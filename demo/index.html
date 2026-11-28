@@ -27,7 +27,7 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1c1b1a;--ink:#f1efe9;--mut:#aaa59d;--line:#363431;--card:#262523;--sel:#FCBE14;--selink:#2a2927}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#1c1b1a;--ink:#f1efe9;--mut:#aaa59d;--line:#363431;--card:#262523;--sel:#FCBE14;--selink:#2a2927}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:hidden;overflow-x:clip}
 button,input,select,textarea{font-family:inherit;font-size:16px;color:inherit}
 .top{background:var(--dk);color:#fff;padding:10px max(4vw,14px);display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
 .brand{display:flex;align-items:center;gap:10px;font:30px/1 Lalezar,"IBM Plex Sans Arabic",sans-serif;color:#fff}
@@ -99,7 +99,7 @@ td.big{font-weight:700}
 .hb span:last-child{text-align:end;font-weight:700}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
 .empty{padding:30px 10px;text-align:center;color:var(--mut)}
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.ov{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
 .dlg{background:var(--bg);border-radius:16px;padding:18px;max-width:560px;width:100%;max-height:92vh;overflow:auto}
 .dlg img{width:100%;border-radius:8px;border:1px solid var(--line);margin:10px 0}
 #toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--dk);color:#fff;padding:10px 18px;border-radius:12px;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw}
@@ -156,7 +156,7 @@ td.big{font-weight:700}
 .tag{font-size:12px;background:var(--card);border-radius:999px;padding:1px 8px;color:var(--mut);font-weight:500}
 @media(max-width:640px){.seg button{font-size:13px}.srow.s5{grid-template-columns:1fr 1fr 1fr}.srow.s5 input,.srow.s5 select{grid-column:span 3}.srow.s5 button{grid-column:auto}}
 .ro .tas button{pointer-events:none;opacity:.7}
-#undo{position:fixed;bottom:18px;inset-inline-start:18px;z-index:19;background:var(--dk);color:#fff;border:0;border-radius:12px;min-height:44px;padding:8px 18px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#undo{position:fixed;bottom:18px;right:18px;z-index:19;background:var(--dk);color:#fff;border:0;border-radius:12px;min-height:44px;padding:8px 18px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .locked .seg button,.locked .tas button,.locked .edit{pointer-events:none;opacity:.55}
 .locked .strip .edit{pointer-events:auto;opacity:1}
 .lockn{border-color:var(--gr);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -193,7 +193,7 @@ table.heat td.n{color:inherit;font-weight:500;background:none}
 .note.miss{border-inline-start:4px solid var(--or);display:grid;gap:4px}.hq summary{cursor:pointer;list-style-position:inside}.hq{margin-top:8px}tr.offr td{opacity:.55}
 .ord{display:inline-flex;flex-direction:column;gap:2px}.ord .xb{padding:0 6px;min-height:22px;line-height:1}
 .snote-in{margin-top:6px;width:100%;min-height:38px!important;font-size:14px}.snote{margin-top:6px;font-size:14px}
-#atoast{position:fixed;inset-inline:12px;bottom:max(16px,env(safe-area-inset-bottom));z-index:60;background:#383735;color:#fff;border-radius:14px;padding:10px 14px;display:none;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25)}#atoast.on{display:flex}#atoast span{flex:1}#atoast a{background:#25D366;color:#fff;text-decoration:none;border-radius:10px;padding:8px 12px;font-weight:700;white-space:nowrap}#atoast button{background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
+#atoast{position:fixed;left:12px;right:12px;bottom:max(16px,env(safe-area-inset-bottom));z-index:60;background:#383735;color:#fff;border-radius:14px;padding:10px 14px;display:none;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25)}#atoast.on{display:flex}#atoast span{flex:1}#atoast a{background:#25D366;color:#fff;text-decoration:none;border-radius:10px;padding:8px 12px;font-weight:700;white-space:nowrap}#atoast button{background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
 .quick .qk{max-width:520px}.qname{font-size:clamp(28px,8vw,40px);font-weight:700;text-align:center;margin:18px 0 4px;line-height:1.3}.qbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.qb{min-height:58px;border-radius:14px;border:2px solid var(--c);background:var(--bg);color:var(--ink);font:inherit;font-size:18px;font-weight:700;cursor:pointer}.qb.on{background:var(--c);color:#fff}.q2 .qb{min-height:48px;font-size:16px}
 .quick .obar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0}.quick .obar i{display:block;height:100%;background:var(--te)}
 .note.news{border-inline-start:4px solid var(--te);display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
@@ -267,7 +267,7 @@ function arabize(root){if(root.nodeType===3){const n=root;if(/[0-9%]/.test(n.nod
  if(root.nodeType!==1||root.closest&&root.closest('script,style'))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(/[0-9%]/.test(n.nodeValue)&&!n.parentElement.closest('script,style,textarea,.lat,[dir=ltr]'))n.nodeValue=ar(n.nodeValue)}}
 new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')arabize(m.target);else m.addedNodes.forEach(arabize)}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 arabize(document.body);
-const HF=(()=>{try{return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'})}catch(e){return null}})();
+const HF=(()=>{for(const c of ['islamic-umalqura','islamic','islamic-civil']){try{const f=new Intl.DateTimeFormat('en-u-ca-'+c+'-nu-latn',{day:'numeric',month:'numeric',year:'numeric'});const o=f.resolvedOptions();if(!String(o.calendar).startsWith('islamic'))continue;const y=parseInt((f.formatToParts(new Date()).find(x=>x.type==='year')||{}).value,10);if(y>1400&&y<1600)return f}catch(e){}}return null})();
 const HM=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
 function hj(d){if(!HF)return null;const p={};for(const x of HF.formatToParts(d))p[x.type]=x.value;return {d:+p.day,m:+p.month,y:parseInt(p.year,10)}}
 const fmt=d=>{const h=hj(d);return h?h.d+'/'+h.m:d.getDate()+'/'+(d.getMonth()+1)};
@@ -300,6 +300,11 @@ async function flush(path){const q=Q[path];if(q.busy){q.again=true;return}q.busy
   else if(c==='unavailable'){q.dirty=true;q.again=true}
   else toast('تعذّر الحفظ، حاول مرة أخرى')}
  q.busy=false;if(q.again)setTimeout(()=>flush(path),q.dirty?800:0)}
+const LB={};const lbMap=l=>{const m={};(l||[]).forEach(x=>{if(x&&x.id!=null)m[x.id]=JSON.stringify(x)});return m};
+function lmerge(path,server,local){const b=LB[path];LB[path]=lbMap(server);if(!b||!pending(path)||!Array.isArray(local))return server;
+ const lm=lbMap(local),sm=lbMap(server),out=[],seen=new Set();
+ local.forEach(x=>{if(!x||x.id==null)return;const id=x.id;seen.add(id);if(!(id in b)){out.push(x);return}if(!(id in sm)){if(lm[id]!==b[id])out.push(x);return}out.push(lm[id]!==b[id]?x:JSON.parse(sm[id]))});
+ server.forEach(x=>{if(x&&!seen.has(x.id)&&!(x.id in b))out.push(x)});return out}
 const pending=p=>{const q=Q[p];return !!q&&(q.busy||q.dirty)};
 const saveCfg=()=>persist('app/config',()=>S.cfg);
 const saveSt=()=>persist('app/students',()=>({list:S.students}));
@@ -1367,8 +1372,8 @@ route();
  const err=()=>{clearTimeout(timer);stale=true;render()};
  const rer=()=>{if(ready){clearTimeout(timer);stale=false}render()};
  db.doc('app/config').onSnapshot(s=>{if(!pending('app/config'))S.cfg=norm(s.exists?s.data():null);if(!s.metadata.fromCache){loaded.cfg=true;afterLoad()}rer()},err);
- db.doc('app/students').onSnapshot(s=>{if(!pending('app/students')&&s.exists)S.students=clone(s.data().list||[]);if(!s.metadata.fromCache){loaded.st=true;afterLoad()}rer()},err);
- db.doc('app/bonus').onSnapshot(s=>{if(!pending('app/bonus')&&s.exists)S.bonus=clone(s.data().list||[]);if(!s.metadata.fromCache){loaded.bn=true;afterLoad()}rer()},err);
+ db.doc('app/students').onSnapshot(s=>{if(s.exists){const was=pending('app/students'),m=lmerge('app/students',clone(s.data().list||[]),S.students);if(JSON.stringify(m)!==JSON.stringify(S.students)){S.students=m;if(was)saveSt()}}if(!s.metadata.fromCache){loaded.st=true;afterLoad()}rer()},err);
+ db.doc('app/bonus').onSnapshot(s=>{if(s.exists){const was=pending('app/bonus'),m=lmerge('app/bonus',clone(s.data().list||[]),S.bonus);if(JSON.stringify(m)!==JSON.stringify(S.bonus)){S.bonus=m;if(was)saveBn()}}if(!s.metadata.fromCache){loaded.bn=true;afterLoad()}rer()},err);
  db.doc('app/trash').onSnapshot(s=>{if(!pending('app/trash')){S.trash=s.exists?((s.data()||{}).list||[]):[];if(ready&&ui.view==='settings')render()}},()=>{});
  db.doc('app/cases').onSnapshot(s=>{const sv=s.exists?clone(s.data().m||{}):{};
   if(isFB()){const bs=BASE['@cases'],lo={m:S.cases||{}};S.cases=(bs&&fdiff(bs,flat(lo)).length)?(rebase(bs,lo,{m:sv}).m||{}):sv;BASE['@cases']=flat({m:sv})}

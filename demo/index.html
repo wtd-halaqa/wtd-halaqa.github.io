@@ -212,7 +212,7 @@ Promise.all(p).then(function(){location.replace(location.pathname+location.searc
 <div id="toast" role="status"></div>
 <button id="undo" hidden>تراجع</button>
 <script>
-{
+(function(){
 const DAYS=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const ST=[
  {k:'sh',l:'حاضر بشماغ',s:'بشماغ',hex:'#F6941F'},
@@ -1215,7 +1215,7 @@ route();
  db.collection('log').orderBy('d','desc').limit(14).onSnapshot(q=>{q.docs.forEach(d=>{const it=(d.data().items)||[];LG[d.id]=clone(it);const ids=new Set(it.map(x=>x.id));
    if(LOCALLOG[d.id]&&!pending('log/'+d.id))LOCALLOG[d.id]=LOCALLOG[d.id].filter(x=>!ids.has(x.id))});if(ui.view==='settings'&&ready)render()},()=>{});
 })();
-}
+})();
 </script>
 </body>
 </html>

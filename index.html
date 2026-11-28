@@ -12,18 +12,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Lalezar&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<script>try{var t=localStorage.getItem('watad-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <style>
 /* VOICE: لوحة تحضير عملية ودودة لحلقة شبابية، سريعة في اليد
    IDEA: كشف الحضور الورقي للمعلّم، بأزرار ملوّنة بدل العلامات
    PICTURE: قائمة الطلاب نفسها بأزرار الحالة، في أعلى الصفحة
    COLOUR and TYPE: ألوان شعار وتد: فحمي، برتقالي، أصفر، فيروزي؛ Lalezar للعناوين وIBM Plex Arabic للنص
    LAYOUT: شريط علوي فحمي، أسابيع ثم جلسات ثم الدفعات؛ عمود واحد على الجوال */
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#1c1b1a);--ink:light-dark(#2a2927,#f1efe9);--mut:light-dark(#6f6b66,#aaa59d);
---line:light-dark(#e8e5e0,#363431);--card:light-dark(#f5f4f1,#262523);--dk:#383735;
---sel:light-dark(#383735,#FCBE14);--selink:light-dark(#ffffff,#2a2927);
+:root{color-scheme:light;
+--bg:#ffffff;--ink:#2a2927;--mut:#6f6b66;
+--line:#e8e5e0;--card:#f5f4f1;--dk:#383735;
+--sel:#383735;--selink:#ffffff;
 --or:#F6941F;--ye:#FCBE14;--te:#2FBFCB;--rd:#E04F3F;--gr:#8a8580}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1c1b1a;--ink:#f1efe9;--mut:#aaa59d;--line:#363431;--card:#262523;--sel:#FCBE14;--selink:#2a2927}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1c1b1a;--ink:#f1efe9;--mut:#aaa59d;--line:#363431;--card:#262523;--sel:#FCBE14;--selink:#2a2927}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
 button,input,select,textarea{font-family:inherit;font-size:16px;color:inherit}
@@ -190,6 +192,7 @@ body.pmode #nav,body.pmode #inst,body.pmode #sst,body.pmode #undo{display:none!i
 table.heat td.n{color:inherit;font-weight:500;background:none}
 @media(max-width:400px){.btn{white-space:normal}}
 @media(max-width:380px){nav a{font-size:13px;padding:9px 1px}.top{padding-inline:8px}}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--card);border-radius:12px;padding:4px}.seg button{border:0;background:none;color:var(--ink);font:inherit;padding:8px 14px;border-radius:9px;cursor:pointer;min-height:40px}.seg button.on{background:var(--sel);color:var(--selink);font-weight:700}
 </style>
 </head>
 <body>
@@ -595,6 +598,8 @@ async function csClick(e){const t=e.target.closest('[data-csnew],[data-csadd],[d
  if(D.csdel){if(!await ask('حذف حالة '+nm+' وكل إجراءاتها نهائياً؟','حذف'))return;delete S.cases[id];saveCs();log('حذف حالة متابعة '+nm);render();return}
  if(D.csdx){const aid=D.csdx.split('|')[1];if(!await ask('حذف هذا الإجراء؟','حذف'))return;if(c.acts)delete c.acts[aid];saveCs();render()}}
 main.addEventListener('click',csClick);
+main.addEventListener('click',e=>{const b=e.target.closest('[data-theme-set]');if(!b)return;const k=b.dataset.themeSet;try{localStorage.setItem('watad-theme',k)}catch(x){}
+ if(k==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',k);render()});
 main.addEventListener('click',e=>{if(e.target.closest('[data-pmsgs]')){e.preventDefault();openParentMsgs()}});
 main.addEventListener('submit',e=>{if(e.target.id!=='csForm')return;e.preventDefault();e.stopImmediatePropagation();if(readOnly)return;const sid=$('#csSid').value,why=$('#csWhy').value.trim();if(!sid)return;
  const ex=openCase(sid);if(ex){toast('عنده حالة مفتوحة');goCase(ex.id);return}$('#csWhy').blur();goCase(newCase(sid,why||'متابعة'))},true);
@@ -689,7 +694,7 @@ main.addEventListener('click',async e=>{const t=e.target.closest('[data-hlogo],[
  if(t.dataset.hlogo&&!readOnly){delete S.cfg.logo;saveCfg();BRAND={};persist('app/brand',()=>({}));log('حذف شعار الحلقة');render()}});
 
 function vSettings(){const d=readOnly?' disabled':'',t=TERM();
- let h='<h1>الإعدادات</h1>'+vAccount()+vHalaqa()+'<h2>النقاط العامة</h2><div class="ptsg">';
+ let h='<h1>الإعدادات</h1>'+'<h2>المظهر</h2><div class="seg" role="group" aria-label="المظهر">'+[['auto','تلقائي حسب الجوال'],['light','نهاري'],['dark','ليلي']].map(([k,l])=>`<button class="${(document.documentElement.getAttribute('data-theme')||'auto')===k?'on':''}" data-theme-set="${k}">${l}</button>`).join('')+'</div>'+vAccount()+vHalaqa()+'<h2>النقاط العامة</h2><div class="ptsg">';
  ST.forEach(x=>{h+=`<label><span><span class="dot" style="--c:${x.hex};display:inline-block"></span> ${x.l}</span><input type="text" value="${ar(+P()[x.k]||0)}" data-pt="${x.k}"${d}></label>`});
  TAS.forEach(x=>{h+=`<label><span><span class="dot" style="--c:${x.hex};display:inline-block"></span> ${x.l} (تُضاف)</span><input type="text" value="${ar(+P()['t'+x.k]||0)}" data-pt="t${x.k}"${d}></label>`});
  h+='</div><p class="mut">تغيير النقاط يُطبّق على كل التحضير المسجّل. البرنامج الذي له نقاط خاصة لا يتأثر بنقاط الحضور العامة. نقاط التسميع تُضاف فوق نقاط الحضور.</p><h2>البرامج</h2>';

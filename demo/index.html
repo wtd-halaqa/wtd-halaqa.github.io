@@ -200,6 +200,15 @@ table.heat td.n{color:inherit;font-weight:500;background:none}
   </nav>
 </header>
 <main id="main"><div class="empty">جاري التحميل…</div></main>
+<script>
+window.__wtdErr=[];window.addEventListener('error',function(e){window.__wtdErr.push((e.message||'error')+' @'+(e.lineno||0)+':'+(e.colno||0))});
+setTimeout(function(){if(window.__wtdOK)return;var m=document.getElementById('main');if(!m)return;
+m.innerHTML='<div class="empty"><h2>الموقع ما اشتغل على هذا الجهاز</h2><p>اضغط الزر تحت. وإذا ما ضبط، صوّر هذي الشاشة وأرسلها للمشرف.</p><p><button class="btn" id="wtdFix">إعادة تحميل نظيفة</button></p><p class="mut lat" dir="ltr" style="font-size:12px;word-break:break-all;text-align:left">'+(window.__wtdErr.join(' | ')||'no js error')+'<br>'+navigator.userAgent+'</p></div>';
+document.getElementById('wtdFix').onclick=function(){var p=[];try{if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}))}catch(e){}
+try{if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}))}catch(e){}
+Promise.all(p).then(function(){location.replace(location.pathname+location.search.replace(/([?&])v=\d+&?/,'$1')+(location.search?'&':'?')+'v='+Date.now())},function(){location.reload()})}},9000);
+</script>
+
 <div id="toast" role="status"></div>
 <button id="undo" hidden>تراجع</button>
 <script>
@@ -216,7 +225,7 @@ const STM=Object.fromEntries(ST.map(s=>[s.k,s]));
 const ATT=new Set(['sh','p','l']);
 const TAS=[{k:'y',l:'سمّع',hex:'#3F9B5B'},{k:'n',l:'لم يسمّع',hex:'#B5523B'}];
 const TASM={y:TAS[0],n:TAS[1]};
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
 const uid=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const pad=n=>String(n).padStart(2,'0');
@@ -241,7 +250,7 @@ const loaded={cfg:false,st:false,wk:false,bn:false};
 const $=s=>document.querySelector(s);
 const AD='٠١٢٣٤٥٦٧٨٩';
 const ar=s=>String(s).replace(/[0-9]/g,d=>AD[d]).replace(/%/g,'٪');
-const toL=s=>String(s??'').replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/[−–]/g,'-');
+const toL=s=>String(s==null?'':s).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/[−–]/g,'-');
 function arabize(root){if(root.nodeType===3){const n=root;if(/[0-9%]/.test(n.nodeValue)&&n.parentElement&&!n.parentElement.closest('script,style,textarea,.lat,[dir=ltr]'))n.nodeValue=ar(n.nodeValue);return}
  if(root.nodeType!==1||root.closest&&root.closest('script,style'))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(/[0-9%]/.test(n.nodeValue)&&!n.parentElement.closest('script,style,textarea,.lat,[dir=ltr]'))n.nodeValue=ar(n.nodeValue)}}
 new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')arabize(m.target);else m.addedNodes.forEach(arabize)}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
@@ -306,7 +315,7 @@ function norm(c){c=c||{};const o=Object.assign(clone(DEF),c);
 /* ---------- model ---------- */
 const P=()=>S.cfg.points;
 const prog=id=>S.cfg.programs.find(x=>x.id===id);
-function ptsOf(k,pid){if(!k)return 0;const p=pid&&prog(pid);const t=(p&&p.points)||P();return +(t[k]??P()[k])||0}
+function ptsOf(k,pid){if(!k)return 0;const p=pid&&prog(pid);const t=(p&&p.points)||P();return +(t[k]==null?P()[k]:t[k])||0}
 const tasPts=v=>v==='y'?(+P().ty||0):v==='n'?(+P().tn||0):0;
 const stu=id=>S.students.find(x=>x.id===id);
 const AS=()=>S.students.filter(s=>!s.arch);
@@ -343,7 +352,7 @@ function alerts(){const A=S.cfg.alerts,out=[],from=addD(today0(),-29);
   if(A.pct>0&&t.length>=3&&pct<A.pct)r.push('نسبة حضوره '+Math.round(pct)+'%');
   if(A.exc>0&&exc>=A.exc)r.push(exc+' أعذار خلال ٣٠ يوماً');
   if(r.length)out.push({st,r,streak,pct})});
- return out.sort((a,b)=>b.streak-a.streak||(a.pct??100)-(b.pct??100))}
+ return out.sort((a,b)=>b.streak-a.streak||(a.pct==null?100:a.pct)-(b.pct==null?100:b.pct))}
 function alertsBox(open){const al=alerts();if(!al.length)return '';
  return `<details class="alerts"${open?' open':''}><summary>تنبيهات (${al.length})</summary>${al.map(a=>`<div class="al"><button class="lnk" data-prof="${esc(a.st.id)}"><b>${esc(a.st.name)}</b></button><span class="mut">${esc(batchName(a.st.b))} · ${a.r.map(esc).join(' · ')}</span>${openCase(a.st.id)?'<span class="tag">تحت المتابعة</span>':readOnly?'':`<button class="xb" data-csnew="${esc(a.st.id)}">فتح حالة متابعة</button>`}</div>`).join('')}</details>`}
 function termSel(){if(S.cfg.terms.length<2)return '';return `<div class="tsel"><span class="mut">الفصل:</span><select id="term" aria-label="الفصل الدراسي">${S.cfg.terms.map(t=>`<option value="${esc(t.id)}"${t.id===TERM().id?' selected':''}>${esc(t.name)}${t.id===S.cfg.cur?' (الحالي)':''}</option>`).join('')}</select></div>`}
@@ -599,7 +608,7 @@ function pDataAll(list){const keep=ui.term;ui.term=S.cfg.cur;try{const rows=calc
   for(let n=Math.min(NW(),weekByDate());n>=1&&weeks.length<10;n--){if(isHol(n)){weeks.push({n,hol:1,f:fmt(dayDate(n,0)),t:fmt(dayDate(n,6))});continue}
    const it=[];active(n).forEach(s=>{const k=recOf(n,s.key)[st.id];if(k)it.push([s.pname,s.day,k,s.tasmee&&ATT.has(k)?(tasOf(n,s.key)[st.id]||''):''])});
    if(it.length)weeks.push({n,f:fmt(dayDate(n,0)),t:fmt(dayDate(n,6)),it})}
-  return {hid:HIDN(),sid:st.id,name:st.name,batch:batchName(st.b),title:hTitle(),logo:S.cfg.logo||'',term:TERM().name,pct:r.pct??null,c,ty:r.ty||0,tn:r.tn||0,pts:r.pts||0,bp:r.bp||0,weeks}})}finally{ui.term=keep}}
+  return {hid:HIDN(),sid:st.id,name:st.name,batch:batchName(st.b),title:hTitle(),logo:S.cfg.logo||'',term:TERM().name,pct:r.pct==null?null:r.pct,c,ty:r.ty||0,tn:r.tn||0,pts:r.pts||0,bp:r.bp||0,weeks}})}finally{ui.term=keep}}
 function portalHTML(d,preview){const lg=d.logo||(d.hid==='wtd'?'logo.png':'');const tas=d.ty+d.tn;
  let h=`<div class="portal">${preview?'<div class="note">معاينة: هذي الصفحة اللي يشوفها ولي الأمر لما يفتح رابطه الخاص.</div>':''}
  <div class="phero">${lg?`<img src="${esc(lg)}" alt="">`:''}<div><div class="mut">${esc(d.title)} · ${esc(d.term||'')}</div><h1>${esc(d.name)}</h1><div class="mut">${esc(d.batch||'')}</div></div></div>
@@ -612,7 +621,7 @@ function portalHTML(d,preview){const lg=d.logo||(d.hid==='wtd'?'logo.png':'');co
  h+=`<p class="mut" style="margin-top:18px">${d.updated?'آخر تحديث: '+hfull(new Date(d.updated))+' · ':''}هذي الصفحة خاصة بولي أمر الطالب، تتحدّث تلقائياً مع كل تحضير.</p></div>`;return h}
 function pView(h){PORTALV=h;document.body.classList.add('pmode');render()}
 function portalLocal(){const st=S.students.find(x=>x.id===PTOK||x.portal===PTOK);pView(st?portalHTML(pDataAll([st])[0],true):'<div class="empty">الرابط غير صالح.</div>')}
-async function portalFB(){pView('<div class="empty">جاري التحميل…</div>');
+async function portalFB(){window.__wtdOK=true;pView('<div class="empty">جاري التحميل…</div>');
  try{await tmo(loadFirebase(),25000,'timeout');firebase.initializeApp(FB);const sn=await tmo(firebase.firestore().doc('portal/'+PTOK).get(),20000,'timeout');
   if(!sn.exists)return pView('<div class="empty"><h2>الرابط غير صالح</h2><p class="mut">يمكن أن المشرف أوقف هذا الرابط. تواصل معه للحصول على رابط جديد.</p></div>');
   const d=sn.data();if(d.title)document.title=d.title+' · '+d.name;pView(portalHTML(d))}catch(e){pView('<div class="empty"><h2>تعذّر التحميل</h2><p class="mut">تأكد من الإنترنت وحدّث الصفحة.</p></div>')}}
@@ -656,7 +665,7 @@ function vSettings(){const d=readOnly?' disabled':'',t=TERM();
  S.cfg.programs.forEach(p=>{h+=`<div class="prow" style="align-items:start"><input type="text" value="${esc(p.name)}" data-pren="${esc(p.id)}" aria-label="اسم البرنامج"${d}><div><div class="days">${DAYS.map((dn,i)=>`<button data-pday="${esc(p.id)}" data-d="${i}" class="${p.days.includes(i)?'on':''}"${d}>${dn}</button>`).join('')}${readOnly?'':`<button class="btn dg s" data-pdel="${esc(p.id)}">حذف</button>`}</div>
   <label class="chk"><input type="checkbox" data-ptas="${esc(p.id)}"${p.tasmee?' checked':''}${d}> فيه تسميع (سمّع / لم يسمّع)</label>
   <label class="chk"><input type="checkbox" data-pown="${esc(p.id)}"${p.points?' checked':''}${d}> نقاط خاصة لهذا البرنامج</label>
-  ${p.points?`<div class="pp" style="grid-template-columns:repeat(6,minmax(0,1fr))">${ST.map(x=>`<label>${x.l}<input type="text" value="${ar(+(p.points[x.k]??P()[x.k])||0)}" data-ppt="${esc(p.id)}" data-k="${x.k}"${d}></label>`).join('')}</div>`:''}</div></div>`});
+  ${p.points?`<div class="pp" style="grid-template-columns:repeat(6,minmax(0,1fr))">${ST.map(x=>`<label>${x.l}<input type="text" value="${ar(+(p.points[x.k]==null?P()[x.k]:p.points[x.k])||0)}" data-ppt="${esc(p.id)}" data-k="${x.k}"${d}></label>`).join('')}</div>`:''}</div></div>`});
  if(!readOnly)h+='<div class="acts" style="margin-top:10px"><button class="btn g" data-act="addprog">+ برنامج جديد</button></div>';
  h+=`<h2>التنبيهات</h2><div class="ptsg"><label>غياب متتالٍ (عدد المرات)<input type="text" inputmode="numeric" value="${ar(+S.cfg.alerts.streak)}" data-al="streak"${d}></label><label>نسبة حضور أقل من (%)<input type="text" inputmode="numeric" value="${ar(+S.cfg.alerts.pct)}" data-al="pct"${d}></label><label>أعذار خلال ٣٠ يوماً (عدد)<input type="text" inputmode="numeric" value="${ar(+S.cfg.alerts.exc)}" data-al="exc"${d}></label></div>
  <p class="mut">ضع 0 لإيقاف أي تنبيه. النسبة تبدأ بعد ٣ جلسات مسجّلة للطالب.</p>
@@ -826,7 +835,7 @@ function vCal(){const t=TERM(),s0=parse(t.start),M=[],idx={};
  return h+'</div><div class="calk"><span class="cd l4"></span>٩٠٪ فأكثر <span class="cd l3"></span>٧٥٪ <span class="cd l2"></span>٦٠٪ <span class="cd l1"></span>أقل <span class="cd hol"></span>إجازة <span class="cd nr"></span>لم يُسجّل</div>'}
 
 /* ---------- Excel import ---------- */
-const nAr=s=>String(s??'').trim().replace(/\s+/g,' ').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ً-ْـ]/g,'');
+const nAr=s=>String(s==null?'':s).trim().replace(/\s+/g,' ').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ً-ْـ]/g,'');
 function stOf(v){v=nAr(v);if(!v)return null;if(/غير حاضر|لم يحضر/.test(v))return 'a';if(/بدون شماغ|بلا شماغ/.test(v))return 'p';if(/شماغ/.test(v))return 'sh';if(/متاخر|تاخر/.test(v))return 'l';if(/محروم/.test(v))return 'm';if(/غائب|غايب|غياب/.test(v))return 'a';if(/معتذر|عذر|مستاذن/.test(v))return 'e';if(/حاضر|حضر/.test(v))return 'p';return undefined}
 function parseSheet(ws,X){if(!ws||!ws['!ref'])return null;const R=X.utils.decode_range(ws['!ref']);const cell=(r,c)=>{const v=ws[X.utils.encode_cell({r,c})];return v&&v.v!=null?String(v.v).trim():''};
  let stopC=R.e.c+1;for(let c=1;c<=R.e.c;c++){if(/احصائ|إحصائ/.test(cell(0,c))||/اجمالي|إجمالي/.test(cell(1,c))){stopC=c;break}}
@@ -963,7 +972,7 @@ async function onMainChange(e){const t=e.target,D=t.dataset;
  if(D.pt){const v=Math.round(+toL(t.value)||0),old=+P()[D.pt]||0;if(v===old){render();return}if(!await ask('تغيير نقاط «'+(STM[D.pt]?STM[D.pt].l:TASM[D.pt.slice(1)].l)+'» من '+old+' إلى '+v+' يغيّر حساب كل التحضير السابق وترتيب الطلاب. متابعة؟','تغيير')){render();return}S.cfg.points[D.pt]=v;saveCfg();log('نقاط '+(STM[D.pt]?STM[D.pt].l:TASM[D.pt.slice(1)].l)+' = '+v);return}
  if(D.ptas){const p=prog(D.ptas);p.tasmee=t.checked;saveCfg();log((t.checked?'تفعيل':'إيقاف')+' التسميع في '+p.name);return}
  if(D.pown){const p=prog(D.pown);if(t.checked)p.points=Object.assign({},P());else delete p.points;saveCfg();log((t.checked?'نقاط خاصة لـ':'إلغاء النقاط الخاصة لـ')+p.name);render();return}
- if(D.ppt){const p=prog(D.ppt),v=Math.round(+toL(t.value)||0);if(p&&p.points){const old=+(p.points[D.k]??P()[D.k])||0;if(v===old){render();return}if(!await ask('تغيير نقاط «'+STM[D.k].l+'» في '+p.name+' من '+old+' إلى '+v+' يغيّر حساب كل التحضير السابق. متابعة؟','تغيير')){render();return}p.points[D.k]=v;saveCfg();log('نقاط '+STM[D.k].l+' في '+p.name+' = '+v)}return}
+ if(D.ppt){const p=prog(D.ppt),v=Math.round(+toL(t.value)||0);if(p&&p.points){const old=+(p.points[D.k]==null?P()[D.k]:p.points[D.k])||0;if(v===old){render();return}if(!await ask('تغيير نقاط «'+STM[D.k].l+'» في '+p.name+' من '+old+' إلى '+v+' يغيّر حساب كل التحضير السابق. متابعة؟','تغيير')){render();return}p.points[D.k]=v;saveCfg();log('نقاط '+STM[D.k].l+' في '+p.name+' = '+v)}return}
  if(D.al){S.cfg.alerts[D.al]=Math.max(0,Math.round(+toL(t.value)||0));saveCfg();return}
  if(/^start[dmy]$/.test(t.id)){TERM().start=iso(sunday(readH('start')));saveCfg();log('بداية '+TERM().name+': '+hlong(parse(TERM().start)));toast('بداية الأسبوع الأول: الأحد '+hlong(parse(TERM().start)));render();return}
  if(t.id==='restore'&&t.files[0]){const rf=t.files[0];t.value='';try{const v=JSON.parse(await rf.text());if(!v.cfg||!Array.isArray(v.students))throw 0;
@@ -1189,7 +1198,7 @@ route();
 (async()=>{const C=window.claude;const safe=p=>p.catch(()=>null);
  [dl,db,U]=C?await Promise.all([safe(C.use('downloads')),safe(C.use('db')),safe(C.use('user'))]):[null,null,null];
  if(C)setupDesktop(C);
- if(!db){local=true;saInit();ready=true;autoWeeks();if(PTOK){portalLocal();return}render();return}
+ if(!db){window.__wtdOK=true;local=true;saInit();ready=true;autoWeeks();if(PTOK){portalLocal();return}render();return}
  try{if(U){ME=await U.id();const w=await U.can('data.write');if(w===false)readOnly=true}}catch(e){}
  const timer=setTimeout(()=>{if(!ready){stale=true;render()}},10000);
  const err=()=>{clearTimeout(timer);stale=true;render()};

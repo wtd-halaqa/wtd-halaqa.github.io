@@ -729,7 +729,7 @@ function missBox(){if(readOnly||!AS().length||TERM().id!==S.cfg.cur)return '';co
  for(let n=Math.max(1,cw-1);n<=cw;n++)active(n).forEach(s=>{const d=dayDate(n,s.day);if(d>t0||Object.keys(recOf(n,s.key)).length)return;out.push({n,s,d,today:+d===+t0})});
  if(!out.length)return '';const td=out.filter(x=>x.today),past=out.filter(x=>!x.today);
  let h='<div class="note miss">';
- if(td.length)h+=`<div>جلسة اليوم ما انحضرت للحين: ${td.map(x=>`<button class="lnk" data-gos="${x.n}|${esc(x.s.key)}"><b>${esc(x.s.pname)}</b></button>`).join('، ')}</div>`;
+ if(td.length)h+=`<div>جلسة اليوم ما تحضّرت للحين: ${td.map(x=>`<button class="lnk" data-gos="${x.n}|${esc(x.s.key)}"><b>${esc(x.s.pname)}</b></button>`).join('، ')}</div>`;
  if(past.length)h+=`<div>جلسات فاتت بدون تحضير: ${past.map(x=>`<button class="lnk" data-gos="${x.n}|${esc(x.s.key)}">${esc(x.s.pname)} ${DAYS[x.s.day]} ${fmt(x.d)}</button>`).join('، ')}</div>`;
  return h+'</div>'}
 function contactBtns(){const w=waNum(PINFO.wa||''),e=(PINFO.email||'').trim();if(!w&&!e)return '';

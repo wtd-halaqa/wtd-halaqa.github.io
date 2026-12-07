@@ -960,7 +960,7 @@ function vSettings(){const d=readOnly?' disabled':'',t=TERM();
  if(!readOnly)h+='<div class="acts" style="margin-top:10px"><button class="btn g" data-act="addprog">+ برنامج جديد</button></div>';
  h+=`<h2>التنبيهات</h2><div class="ptsg"><label>غياب متتالٍ (عدد المرات)<input type="text" inputmode="numeric" value="${ar(+S.cfg.alerts.streak)}" data-al="streak"${d}></label><label>نسبة حضور أقل من (%)<input type="text" inputmode="numeric" value="${ar(+S.cfg.alerts.pct)}" data-al="pct"${d}></label><label>أعذار خلال ٣٠ يوماً (عدد)<input type="text" inputmode="numeric" value="${ar(+S.cfg.alerts.exc)}" data-al="exc"${d}></label></div>
  <p class="mut">ضع 0 لإيقاف أي تنبيه. النسبة تبدأ بعد ٣ جلسات مسجّلة للطالب.</p>
- <h2>الفصول الدراسية</h2>`;
+ <h2>الفصول الدراسية</h2>`;if(HIDN()==='wtd')h+='<p class="mut" style="margin:0 0 8px">هذي الفصول نفسها فصول الخطة والأسر وبرامج الثلاثاء. لما تبدأ فصل جديد هنا، تبدأ خطته في «الخطة» تلقائياً وتوزّع أسره من «الأسر».</p>';
  S.cfg.terms.forEach(x=>{h+=`<div class="srow trow"><input type="text" value="${esc(x.name)}" data-tren="${esc(x.id)}" aria-label="اسم الفصل"${d}><span class="mut">${x.weeks} أسابيع · من ${esc(hlong(parse(x.start)))}${x.id===S.cfg.cur?' · الحالي':''}</span>${x.id===t.id?'<span class="tag">معروض</span>':`<button class="btn g s" data-tview="${esc(x.id)}">عرض</button>`}</div>`});
  if(!readOnly)h+=`<details class="edit" style="margin-top:8px"><summary>بدء فصل دراسي جديد</summary><div class="form" style="grid-template-columns:minmax(0,1fr)"><input type="text" id="ntName" placeholder="اسم الفصل، مثلاً: الفصل الثاني"><div class="lbl" style="margin:4px 0 0">تاريخ البداية</div>${hpick('nts',today0(),'')}<label class="chk" style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" id="ntPro"> ترقية الدفعات معه وتخريج الدفعة الأعلى (بداية سنة جديدة)</label><button class="btn" data-act="newterm">بدء</button></div><p class="mut">الطلاب والدفعات والبرامج تبقى كما هي، وسجل الفصل الحالي يُحفظ وتقدر ترجع له من هنا أو من أعلى صفحة التحضير.</p></details>`;
  h+=`<h2>أسابيع «${esc(t.name)}»</h2><div class="ptsg"><div style="grid-column:1/-1"><div class="lbl" style="margin-top:0">بداية الأسبوع الأول (يُضبط على الأحد)</div>${hpick('start',parse(t.start),d)}<div class="mut">يوافق الأحد ${hlong(parse(t.start))}</div></div>
@@ -1285,7 +1285,7 @@ function navOf(v){return ['take','stats','cases'].includes(v)?'take':v==='tstude
 function subTabs(){const L=['take','stats','cases'].includes(ui.view)?[['take','التحضير'],['stats','الإحصائيات'],['cases','المتابعة']]:ui.view==='students'?[['students','قائمة الطلاب'],['tstudents','بيانات الرحلات']]:null;
  return L?'<nav class="subtabs">'+L.map(([k,l])=>`<a href="#${k}" class="${k===ui.view?'on':''}">${l}</a>`).join('')+'</nav>':''}
 function tripsSync(){const tv=TV(ui.view),on=!!tv&&!PORTALV&&!AUTHV&&(ready||stale);let f=document.getElementById('tripsF');
- if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.src='trips.html?v=1796668769#'+tv;document.body.appendChild(f)}
+ if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.src='trips.html?v=1796669184#'+tv;document.body.appendChild(f)}
   f.hidden=false;main.hidden=true;document.body.classList.add('tripsOn');tripsFit();
   document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('on',x.dataset.v===navOf(ui.view)));
   try{const w=f.contentWindow;if(w.WTD_go)w.WTD_go(tv);w.WTD_onChange&&w.WTD_onChange()}catch(e){}return true}
@@ -1681,7 +1681,27 @@ window.WTD={get S(){return S},get ACC(){return ACC},get ME(){return ME},get ROLE
  accSet:(e,r,nm)=>accSave(A=>{accRm(A,e);A[r+'s'].push(e);if(nm&&!A.names[e])A.names[e]=nm},'تغيّرت صلاحية '+e),
  accDel:e=>accSave(A=>{accRm(A,e);delete A.names[e]},'أُزيل '+e),
  reqOk:async(e,r)=>{const q=(REQS||[]).find(x=>x.email===e)||{};await accSave(A=>{accRm(A,e);A[r+'s'].push(e);if(q.name)A.names[e]=q.name},'وافقت على '+(q.name||e));try{await FBS.doc(HP('requests/'+e)).delete()}catch(x){}},
- reqNo:async e=>{try{await FBS.doc(HP('requests/'+e)).delete();toast('رُفض الطلب')}catch(x){toast('تعذّر الرفض')}}};
+ reqNo:async e=>{try{await FBS.doc(HP('requests/'+e)).delete();toast('رُفض الطلب')}catch(x){toast('تعذّر الرفض')}},
+ get terms(){return (S.cfg&&S.cfg.terms)||[]},get curTerm(){return S.cfg&&S.cfg.cur},
+ att:{
+  ST:Object.fromEntries(ST.map(x=>[x.k,x.l])),PRES:['sh','p','l'],
+  slot(date,kind){if(!S.cfg||!date)return null;const nm=kind==='tue'?'الثلاثاء':'نهاية الأسبوع';
+   const p=S.cfg.programs.find(x=>x.id===kind)||S.cfg.programs.find(x=>x.id===(kind==='tue'?'tue':'wkend'))||S.cfg.programs.find(x=>(x.name||'').includes(nm));if(!p)return null;
+   const d=parse(date);const t=S.cfg.terms.find(t=>{const a=parse(t.start);return d>=a&&d<addD(a,7*t.weeks)});if(!t)return null;
+   const n=Math.floor((d-parse(t.start))/864e5/7)+1,day=d.getDay();return {tid:t.id,tname:t.name,n,day,pid:p.id,pname:p.name,key:p.id+'@'+day,id:wid(n,t.id)}},
+  get(date,kind){const sl=this.slot(date,kind);if(!sl)return null;const w=S.all[sl.id]||{};return Object.assign({},(w.rec||{})[sl.key]||{})},
+  locked(date,kind){const sl=this.slot(date,kind);if(!sl||readOnly||S.cfg.lock===false)return false;const t=S.cfg.terms.find(x=>x.id===sl.tid);
+   if(sl.tid===S.cfg.cur&&sl.n>=weekByDate(t))return false;const w=S.all[sl.id];return !(w&&w.open&&w.open>Date.now())},
+  set(date,kind,changes){const sl=this.slot(date,kind);if(!sl||readOnly)return false;if(this.locked(date,kind))return 'locked';
+   const w=S.all[sl.id]||(S.all[sl.id]={});['rec','sched','notes','cancel','tas'].forEach(k=>w[k]=w[k]||{});w.term=sl.tid;
+   const p=S.cfg.programs.find(x=>x.id===sl.pid),days=(w.sched[sl.pid])||p.days;if(!days.includes(sl.day))w.sched[sl.pid]=[sl.day];
+   const r=w.rec[sl.key]||(w.rec[sl.key]={});Object.entries(changes).forEach(([sid,v])=>{if(v)r[sid]=v;else delete r[sid]});
+   persist('weeks/'+sl.id,()=>S.all[sl.id]||{});log('تحضير '+sl.pname+' من صفحة '+(kind==='tue'?'برامج الثلاثاء':'الرحلة'));render();return true},
+  open(date,kind){const sl=this.slot(date,kind);if(!sl)return false;ui.term=sl.tid===S.cfg.cur?null:sl.tid;ui.week=sl.n;ui.wAuto=null;ui.sess=sl.key;
+   const w=S.all[sl.id]||{},p=S.cfg.programs.find(x=>x.id===sl.pid),days=(w.sched&&w.sched[sl.pid])||p.days;
+   if(!days.includes(sl.day)&&!readOnly){const W=S.all[sl.id]||(S.all[sl.id]={});['rec','sched','notes','cancel','tas'].forEach(k=>W[k]=W[k]||{});W.term=sl.tid;W.sched[sl.pid]=[sl.day];persist('weeks/'+sl.id,()=>S.all[sl.id]||{})}
+   location.hash='take';return true}
+ }};
 })();
 </script>
 </body>

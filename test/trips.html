@@ -1232,6 +1232,7 @@ function setMe(v){ me = v; try { localStorage.setItem('watad_me', v); } catch(e)
 
 function render(){
   if (!db) return;
+  if (syncTerms() && !RO()) persist();
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
   if (FBM()) {
     const mine = db.supervisors.find(x => x.email && x.email === HQ.ME);
@@ -1382,7 +1383,7 @@ function tueCol(){
   const row = ({w, i}, isPast) => { const tu = w.tue, h = hp(tu.date);
     return `<div class="trow ${isPast ? 'past' : ''}" onclick="openTue(${i})">
       <div class="dblock"><b>${h.d}</b><span>${HM[h.m-1]}</span></div>
-      <div class="info"><b>${esc(tu.topic || 'لم يُحدد الموضوع')}</b>${tu.kind ? `<span class="tag">${esc(tu.kind)}</span>` : ''}<small>الثلاثاء ${gTxt(tu.date)} م${tueWho(tu) ? '، ' + esc(tueWho(tu)) : ''}${tu.place ? '، ' + esc(tu.place) : ''}</small></div>
+      <div class="info"><b>${esc(tu.topic || 'لم يُحدد الموضوع')}</b>${tu.kind ? `<span class="tag">${esc(tu.kind)}</span>` : ''}<small>الثلاثاء ${gTxt(tu.date)} م${tueWho(tu) ? '، ' + esc(tueWho(tu)) : ''}${tu.place ? '، ' + esc(tu.place) : ''}${tueAtt(tu.date) ? '، ' + tueAtt(tu.date) : ''}</small></div>
       ${isPast && isAdmin() ? `<span class="stars-s">${rCount(tu.rates) ? '★ ' + rAvg(tu.rates) : '<span class="mut">بدون تقييم</span>'}</span>` : ''}
     </div>`; };
   const hero = nx ? `<div class="panel tue-next" onclick="openTue(${nx.i})" style="cursor:pointer">
@@ -1416,6 +1417,7 @@ function openTue(i){
   openModal('برنامج الثلاثاء', `<p class="mut">الثلاثاء ${hTxt(tu.date)} هـ، ${gTxt(tu.date)} م، الأسبوع ${w.n}</p>
     ${RO() ? `<p><b>${esc(tu.topic || 'لم يُحدد الموضوع')}</b><br><span class="mut">${esc(tueWho(tu))}${tu.place ? '، ' + esc(tu.place) : ''}</span></p>` : tueForm(tu)}
     ${done && tu.topic ? rateBox('نجاح الدرس', tu.rates, 'rateTueN.bind(null,' + i + ')') : (tu.topic ? '<p class="mut" style="margin-top:12px">تقييم نجاح الدرس يفتح يوم البرنامج.</p>' : '')}
+    ${attOn() && HQ.att.slot(tu.date, 'tue') ? `<div class="rbx"><h3>تحضير الطلاب</h3><p class="mut" style="margin:0 0 8px">${tueAtt(tu.date) || 'التحضير من صفحة التحضير'}</p><button class="btn" onclick="closeModal();HQ.att.open('${tu.date}','tue')">افتح التحضير لهذا اليوم</button></div>` : ''}
     <div class="mfoot">${RO() ? '<span></span>' : `<button class="btn btn-del" onclick="delTue(${i})">حذف البرنامج</button>`}<button class="btn btn-main" onclick="${RO() ? 'closeModal()' : `saveTue2(${i})`}">${RO() ? 'إغلاق' : 'حفظ'}</button></div>`);
 }
 function rateTueN(i, n){ const tu = curSem().plan.weeks[i].tue; if (!me) return; if (!RO()) readTue(tu); tu.rates = tu.rates || {}; if (n) tu.rates[me] = n; else delete tu.rates[me]; persist(); openTue(i); }
@@ -1524,7 +1526,58 @@ function warnings(t){
   if (!t.lesson.title) w.push('لم يُحدد عنوان الدرس');
   return w.length ? `<div class="alert no-print">قبل الرحلة:<ul>${w.map(x => `<li>${x}</li>`).join('')}</ul></div>` : '';
 }
-const stageCount = (t, s) => db.students.filter(st => t.att[s] && t.att[s][st.id]).length;
+
+/* =========================================================
+   الربط مع التحضير
+   ========================================================= */
+const attOn = () => !!(HQ && HQ.att && FBM());
+// حضور التجمع = تحضير «برنامج نهاية الأسبوع» يوم الرحلة
+function gAtt(t){
+  if (attOn()) { const r = HQ.att.get(t.date, 'wkend'); if (r) { const o = {}; Object.entries(r).forEach(([k, v]) => { if (HQ.att.PRES.includes(v)) o[k] = true; }); return o; } }
+  return t.att['التجمع'] || {};
+}
+function attSt(t, sid){ if (!attOn()) return ''; const r = HQ.att.get(t.date, 'wkend'); return r && r[sid] && !HQ.att.PRES.includes(r[sid]) ? HQ.att.ST[r[sid]] : ''; }
+function attWrite(date, kind, changes){
+  const res = HQ.att.set(date, kind, changes);
+  if (res === 'locked') alert('أسبوع هذا اليوم مقفل في التحضير. افتحه من «التحضير» ← «فتح للتعديل» وبعدها حضّر.');
+  else if (!res) alert('ما لقيت هذا اليوم في الفصول الدراسية. تأكد من الفصل في «الإعدادات» ← «الفصول الدراسية».');
+  render();
+}
+function tueAtt(date){
+  if (!attOn()) return '';
+  const r = HQ.att.get(date, 'tue'); if (!r) return '';
+  const n = Object.values(r).filter(v => HQ.att.PRES.includes(v)).length;
+  return Object.keys(r).length ? `حضر ${n} من ${db.students.length}` : (date <= todayIso() ? 'ما تحضّر' : '');
+}
+// الفصل الحالي يتبع الفصول الدراسية في الإعدادات
+function syncTerms(){
+  if (!attOn() || !db) return false;
+  const terms = HQ.terms || [], cur = HQ.curTerm;
+  if (!terms.length || !cur || !terms.some(t => t.id === cur)) return false;
+  let ch = false;
+  const rng = t => [t.start, isoOf(new Date(toD(t.start).getTime() + t.weeks * 7 * 864e5))];
+  db.semesters.filter(x => !x.termId && !x.past).forEach(x => {
+    const ds = ((x.plan || {}).weeks || []).flatMap(w => [w.tue && w.tue.date, w.thu]).filter(Boolean);
+    const t = terms.find(t => { const [a, e] = rng(t); return ds.some(d => d >= a && d < e) && !db.semesters.some(y => y.termId === t.id); });
+    if (t) { x.termId = t.id; ch = true; }
+  });
+  let sm = db.semesters.find(x => x.termId === cur);
+  if (!sm) {
+    const c = curSem();
+    if (c && !c.termId && !c.past) { c.termId = cur; sm = c; }
+    else {
+      const t = terms.find(x => x.id === cur);
+      sm = {id:uid(), name:t.name, created:todayIso(), termId:cur, families:[]};
+      sm.plan = newPlanFrom(c && c.plan, t.name);
+      sm.plan.weeks = Array.from({length:t.weeks}, (_, k) => { const b = toD(t.start).getTime() + k * 7 * 864e5; return {n:k + 1, note:'', tue:{date:isoOf(new Date(b + 2 * 864e5)), topic:'', by:[], place:''}, thu:isoOf(new Date(b + 4 * 864e5)), tripId:''}; });
+      db.semesters.push(sm);
+    }
+    ch = true;
+  }
+  if (db.curSem !== sm.id) { db.curSem = sm.id; ch = true; }
+  return ch;
+}
+const stageCount = (t, s) => { const m = s === 'التجمع' ? gAtt(t) : (t.att[s] || {}); return db.students.filter(st => m[st.id]).length; };
 function routeHtml(t){
   const tot = db.students.length;
   return `<div class="panel"><div class="ph"><h2>مسار الرحلة</h2><span class="count">عدد الطلاب في كل مرحلة</span></div>
@@ -1767,7 +1820,7 @@ function schedHtml(t){
    ========================================================= */
 const weight = s => s.size === 'l' ? BIG : 1;
 function presentStudents(t){
-  const g = t.att['التجمع'] || {};
+  const g = gAtt(t);
   const marked = db.students.filter(s => g[s.id]);
   return marked.length ? marked : db.students.slice();
 }
@@ -1883,7 +1936,7 @@ function carsHtml(t){
   if (!db.supervisors.length) return `<div class="panel">${empty('أضف المشرفين وسياراتهم من صفحة المشرفين أولاً')}</div>`;
   const cars = activeCars(t), studs = presentStudents(t);
   const noSeats = db.supervisors.filter(s => !t.absent.includes(s.id) && !s.seats);
-  const marked = Object.values(t.att['التجمع'] || {}).some(Boolean);
+  const marked = Object.values(gAtt(t)).some(Boolean);
   const need = studs.reduce((a, s) => a + weight(s), 0), cap = cars.reduce((a, c) => a + c.seats, 0);
   const o = tripLoc(t);
   const top = `<div class="panel">
@@ -1933,18 +1986,18 @@ function carsHtml(t){
 /* ---------- الحضور والمستلزمات والتقييم ---------- */
 function attHtml(t){
   if (!db.students.length) return `<div class="panel">${empty('أضف الطلاب من صفحة الطلاب أولاً')}</div>`;
-  const tot = db.students.length;
+  const tot = db.students.length, g0 = gAtt(t);
   const head = STAGES.map(s => { const c = stageCount(t, s); return `<th>${s}<span class="cnt ${c === tot ? 'ok' : 'no'}">${c}/${tot}</span></th>`; }).join('');
   const rows = db.students.map((st, i) => `${HQ && (i === 0 || db.students[i - 1].b !== st.b) ? `<tr class="grp-row"><td colspan="${STAGES.length + 1}">${esc(HQ.batchName(st.b))}</td></tr>` : ''}<tr><td><div class="name">${av(st.name, st.id)}<span>${esc(st.name)}</span></div></td>${
-    STAGES.map(s => `<td><input type="checkbox" aria-label="${esc(st.name)}، ${s}" ${t.att[s] && t.att[s][st.id] ? 'checked' : ''} onchange="setAtt('${s}','${st.id}',this.checked)"></td>`).join('')}</tr>`).join('');
+    STAGES.map(s => `<td><input type="checkbox" aria-label="${esc(st.name)}، ${s}" ${(s === 'التجمع' ? g0 : (t.att[s] || {}))[st.id] ? 'checked' : ''} onchange="setAtt('${s}','${st.id}',this.checked)">${s === 'التجمع' && attSt(t, st.id) ? `<small class="mut" style="display:block;font-size:11px">${attSt(t, st.id)}</small>` : ''}</td>`).join('')}</tr>`).join('');
   return `<div class="panel">
-    <div class="ph"><div><h2>كشف الحضور</h2><span class="mut">حضور التجمع هو اللي يحدد من يدخل في توزيع السيارات</span></div><div class="row"><button class="btn" onclick="allStage()">الكل حاضر في التجمع</button><button class="btn" onclick="resetAtt()">تصفير الكشف</button></div></div>
+    <div class="ph"><div><h2>كشف الحضور</h2><span class="mut">حضور التجمع هو اللي يحدد من يدخل في توزيع السيارات${attOn() && HQ.att.slot(t.date, 'wkend') ? '، وهو نفسه تحضير «برنامج نهاية الأسبوع» في صفحة التحضير' : ''}</span></div><div class="row">${attOn() && HQ.att.slot(t.date, 'wkend') ? `<button class="btn" onclick="HQ.att.open(T().date,'wkend')">افتح في التحضير</button>` : ''}<button class="btn" onclick="allStage()">الكل حاضر في التجمع</button><button class="btn" onclick="resetAtt()">تصفير الكشف</button></div></div>
     <div class="tbl att"><table><thead><tr><th>الطالب</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>
   </div>`;
 }
-function setAtt(s, sid, v){ const t = T(); t.att[s] = t.att[s] || {}; t.att[s][sid] = v; save(); }
-function allStage(){ const t = T(); t.att['التجمع'] = Object.fromEntries(db.students.map(s => [s.id, true])); save(); }
-function resetAtt(){ if (!confirm('تصفير كشف الحضور لهذه الرحلة؟')) return; T().att = {}; save(); }
+function setAtt(s, sid, v){ const t = T(); if (s === 'التجمع' && attOn() && HQ.att.slot(t.date, 'wkend')) { attWrite(t.date, 'wkend', {[sid]: v ? 'p' : null}); return; } t.att[s] = t.att[s] || {}; t.att[s][sid] = v; save(); }
+function allStage(){ const t = T(); if (attOn() && HQ.att.slot(t.date, 'wkend')) { const r = HQ.att.get(t.date, 'wkend') || {}, ch = {}; db.students.forEach(x => { if (!HQ.att.PRES.includes(r[x.id])) ch[x.id] = 'p'; }); attWrite(t.date, 'wkend', ch); return; } t.att['التجمع'] = Object.fromEntries(db.students.map(s => [s.id, true])); save(); }
+function resetAtt(){ const lk = attOn() && HQ.att.slot(T().date, 'wkend'); if (!confirm(lk ? 'تصفير الركوب والوصول والعودة والنزول؟ تحضير التجمع ما يتصفّر لأنه نفسه تحضير برنامج نهاية الأسبوع، وتمسحه من صفحة التحضير إذا تبي.' : 'تصفير كشف الحضور لهذه الرحلة؟')) return; T().att = {}; save(); }
 function supplyHtml(t){
   const done = t.supplies.filter(x => x.done).length, tot = t.supplies.length;
   return `<div class="panel">
@@ -2049,10 +2102,12 @@ function famView(){
   const s = semOf(semView) || curSem() || sems[sems.length - 1];
   if (s) semView = s.id;
   const pickSem = sems.length ? `<label class="me">الفصل <select onchange="semView=this.value;render()">${sems.slice().reverse().map(x => `<option value="${x.id}" ${x.id === semView ? 'selected' : ''}>${esc(x.name)}${x.id === db.curSem ? ' (الحالي)' : x.past ? ' (أرشيف)' : ''}</option>`).join('')}</select></label>` : '<span></span>';
-  const head = `<div class="toolbar">${pickSem}<button class="btn ${showForm ? '' : 'btn-main'}" onclick="showForm=!showForm;render()">${showForm ? 'إغلاق' : 'فصل جديد وتوزيع الأسر'}</button></div>`;
-  const form = showForm ? `<div class="panel"><div class="ph"><div><h2>فصل جديد</h2><span class="mut">التوزيع يوازن بين الأسر في الكورة والثقافة والشقردي والدفعات، ويحاول ما يجمع طلاب كانوا مع بعض في فصول سابقة</span></div></div>
+  const head = attOn()
+    ? `<div class="toolbar">${pickSem}${curSem() && !curSem().families.length ? `<button class="btn ${showForm ? '' : 'btn-main'}" onclick="showForm=!showForm;render()">${showForm ? 'إغلاق' : 'وزّع أسر الفصل الحالي'}</button>` : ''}</div><p class="mut" style="margin:-6px 0 14px">الفصل الحالي يتبع «الإعدادات» ← «الفصول الدراسية». لما تبدأ فصل جديد هناك، يبدأ هنا تلقائياً بخطته وتوزّع أسره.</p>`
+    : `<div class="toolbar">${pickSem}<button class="btn ${showForm ? '' : 'btn-main'}" onclick="showForm=!showForm;render()">${showForm ? 'إغلاق' : 'فصل جديد وتوزيع الأسر'}</button></div>`;
+  const form = showForm ? `<div class="panel"><div class="ph"><div><h2>${attOn() ? 'توزيع أسر ' + esc((curSem() || {}).name || '') : 'فصل جديد'}</h2><span class="mut">التوزيع يوازن بين الأسر في الكورة والثقافة والشقردي والدفعات، ويحاول ما يجمع طلاب كانوا مع بعض في فصول سابقة</span></div></div>
     <div class="form">
-      <label class="field">اسم الفصل<input id="semName" value="الفصل ${hp(todayIso()).y} هـ"></label>
+      ${attOn() ? '' : `<label class="field">اسم الفصل<input id="semName" value="الفصل ${hp(todayIso()).y} هـ"></label>`}
       <label class="field">عدد الأسر<input id="semN" type="number" min="2" max="20" value="${Math.max(2, Math.round(db.students.length / 6) || 2)}"></label>
     </div>
     <div style="margin-top:16px"><button class="btn btn-main" onclick="newSemester()">وزّع الأسر</button></div></div>` : '';
@@ -2092,8 +2147,8 @@ function famView(){
   return head + form + `
   <div class="panel">
     <div class="ph"><div><h2>${esc(s.name)}</h2><span class="mut">${s.families.length} أسر، ${placed.size} طالب${reps ? `، ${reps} زوج من الطلاب تكرروا من فصول سابقة` : pp.size ? '، بدون أي تكرار من الفصول السابقة' : ''}</span></div>
-      <div class="row">${s.id !== db.curSem ? `<button class="btn" onclick="db.curSem='${s.id}';save()">اجعله الفصل الحالي</button>` : '<span class="tag">الفصل الحالي</span>'}
-        <button class="btn" onclick="redistribute('${s.id}')">أعد التوزيع</button><button class="btn" onclick="addFamily('${s.id}')">أضف أسرة</button><button class="btn btn-del" onclick="delSemester('${s.id}')">حذف الفصل</button></div></div>
+      <div class="row">${s.id !== db.curSem ? (attOn() ? '' : `<button class="btn" onclick="db.curSem='${s.id}';save()">اجعله الفصل الحالي</button>`) : '<span class="tag">الفصل الحالي</span>'}
+        <button class="btn" onclick="redistribute('${s.id}')">أعد التوزيع</button><button class="btn" onclick="addFamily('${s.id}')">أضف أسرة</button>${attOn() && s.termId ? '' : `<button class="btn btn-del" onclick="delSemester('${s.id}')">حذف الفصل</button>`}</div></div>
   </div>
   ${unplaced.length ? `<div class="panel"><div class="ph"><h2>طلاب بدون أسرة</h2><span class="count">${unplaced.length}</span></div>${unplaced.map(x => `<div class="stu"><span class="nm">${esc(x.name)}</span><select onchange="moveFam('${s.id}','${x.id}',this.value)">${famOpts('')}</select></div>`).join('')}</div>` : ''}
   <div class="groups">${cards}</div>`;
@@ -2106,10 +2161,12 @@ function newPlanFrom(prev, name){
     tasks:{pool:prev ? migrateTasks(prev).pool.map(t => ({id:uid(), name:t.name, sup:''})) : []}};
 }
 function newSemester(){
-  const name = $('#semName').value.trim() || 'فصل جديد', n = +$('#semN').value || 2;
+  const name = ($('#semName') ? $('#semName').value.trim() : '') || 'فصل جديد', n = +$('#semN').value || 2;
   if (!db.students.length) { alert('أضف الطلاب أولاً'); return; }
   const groups = balance(db.students, n, {skills:SK.map(x => x[0]), pairs:pastPairs(null), grade:true});
-  const s = {id:uid(), name, created:todayIso(), families:groups.map((g, i) => ({id:uid(), name:'الأسرة ' + (i + 1), sup:'', head:'', deputy:'', members:g.map(x => x.id)}))};
+  const fams = groups.map((g, i) => ({id:uid(), name:'الأسرة ' + (i + 1), sup:'', head:'', deputy:'', members:g.map(x => x.id)}));
+  if (attOn() && curSem()) { curSem().families = fams; semView = curSem().id; showForm = false; save(); return; }
+  const s = {id:uid(), name, created:todayIso(), families:fams};
   const prev = curSem() && curSem().plan;
   s.plan = newPlanFrom(prev, name);
   db.semesters.push(s); db.curSem = s.id; semView = s.id; showForm = false;

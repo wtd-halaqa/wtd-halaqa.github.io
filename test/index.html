@@ -722,7 +722,7 @@ async function brandManifest(title){if(HIDN()==='wtd')return;const base=location
  const l=document.querySelector('link[rel=manifest]');if(l)l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(m));
  const t=document.querySelector('meta[name=apple-mobile-web-app-title]');if(t)t.content=nm;const a=document.querySelector('link[rel=apple-touch-icon]');if(a)a.href=apple;
  let fv=document.querySelector('link[rel=icon]');if(!fv){fv=document.createElement('link');fv.rel='icon';document.head.appendChild(fv)}fv.href=icons[0].src}
-function vHalaqa(){if(!isFB())return '';const d=readOnly?' disabled':'',u=location.origin+location.pathname+'?h='+HIDN();
+function vHalaqa(){if(!isFB()||HIDN()==='wtd')return '';const d=readOnly?' disabled':'',u=location.origin+location.pathname+'?h='+HIDN();
  let h=`<h2>الحلقة</h2><div class="form" style="grid-template-columns:minmax(0,1fr)"><label class="af">اسم الحلقة: يظهر في الأعلى والتقارير ورسائل أولياء الأمور<input type="text" id="hTitle" value="${esc(S.cfg.title||'')}" placeholder="${esc(HIDN()==='wtd'?'وتد':'مثلاً: حلقة الفرقان')}"${d}></label></div>
  <div class="acts" style="margin-top:8px;align-items:center">${S.cfg.logo?`<img src="${esc(S.cfg.logo)}" alt="الشعار" style="height:52px;border-radius:8px;background:#fff;padding:3px">`:''}${readOnly?'':`<label class="btn g s" style="display:inline-flex;align-items:center;cursor:pointer">${S.cfg.logo?'تغيير الشعار':'رفع شعار الحلقة'}<input type="file" id="hLogo" accept="image/*" hidden></label>${S.cfg.logo?'<button class="btn g s" data-hlogo="x">حذف الشعار</button>':''}`}</div>`;
  if(HIDN()!=='wtd')h+=`<p style="margin:12px 0 4px">رابط حلقتك، أرسله للمشرفين عشان يدخلون ويرسلون طلب انضمام:</p><div class="plink lat" dir="ltr">${esc(u)}</div><div class="acts" style="margin-top:6px"><button class="btn g s" data-hcopy="1">نسخ الرابط</button></div>`;
@@ -761,12 +761,17 @@ function contactBtns(){const w=waNum(PINFO.wa||''),e=(PINFO.email||'').trim();if
  return `<div class="acts">${w?`<a class="btn g s" style="display:inline-flex;align-items:center;text-decoration:none" href="https://wa.me/${w}?text=${encodeURIComponent('السلام عليكم، أنا من '+hTitle()+' في منصة تحضير وتد:\n')}" target="_blank" rel="noopener">واتساب صاحب المنصة</a>`:''}${e?`<a class="btn g s" style="display:inline-flex;align-items:center;text-decoration:none" href="mailto:${esc(e)}?subject=${encodeURIComponent('تحضير '+hTitle())}">إيميل صاحب المنصة</a>`:''}</div>`}
 function contactBox(){if(!isFB()||isOwner())return '';const c=contactBtns();return c?`<h2>تواصل مع صاحب المنصة</h2><p class="mut">لأي مشكلة أو اقتراح.</p>${c}`:''}
 const HELP=[
+ ['الرحلات وبرامج الثلاثاء','الصفحة الأولى مقسومة: يمين برامج الثلاثاء، ويسار الرحلات. اضغط على أي برنامج أو رحلة تفتح تفاصيلها. أمير الطلعة يرتب جدول الرحلة والسيارات والمستلزمات.'],
+ ['تقييم الدروس','بعد الرحلة افتحها ← «التقييم» وقيّم نجاح الدرس من ٥. وبرنامج الثلاثاء تقيّمه من نافذته بعد ما ينقدم. المشرف الرئيسي يشوف تقييم كل مشرف والمعدل، والباقين يشوفون تقييمهم بس.'],
+ ['تقييم اللجان','نهاية الفصل: «الخطة» ← «تقييم اللجان». كل مشرف يقيّم كل لجنة ويكتب ملاحظته.'],
+ ['الأسر والدوري','«الأسر» لتوزيع الطلاب على الأسر كل فصل. و«الدوري» تسوي فيه القرعة وتسجل النتائج والهدافين والبطاقات.'],
+ ['العهد','«العهد» تصوّر العهدة وتحددها عند أي مشرف، وتنقلها لمشرف ثاني ويبقى سجل النقل.'],
  ['كيف أحضّر؟','من «التحضير» اختر الأسبوع ثم الجلسة، واضغط حالة كل طالب. زر «الكل حاضر» يحضّر الجميع، وبعدها عدّل الغائبين والمتأخرين. الحفظ تلقائي ويوصل لكل المشرفين.'],
  ['ضغطت شي بالغلط','زر «تراجع» أسفل الشاشة يرجّع آخر تعديل.'],
  ['الأسبوع مقفل','الأسابيع الماضية تتقفل لحماية السجل. اضغط «فتح للتعديل» ويفتح لكل المشرفين ساعتين، وبعد ما تخلص اضغط «قفل الأسبوع».'],
  ['إجازة أو يوم ملغي','من صفحة التحضير: «إلغاء اليوم» لجلسة وحدة، أو «إلغاء الأسبوع» للإجازة. الأيام الملغية ما تنحسب على الطلاب.'],
  ['تغيير النقاط أو الأيام','من «الإعدادات»: نقاط كل حالة، ولكل برنامج أيامه ونقاطه الخاصة.'],
- ['إضافة مشرف','أرسل له رابط الحلقة. يسوي حساب بإيميله ويرسل طلب انضمام، وأنت توافق من «الإعدادات» وتختار صلاحيته: مشرف رئيسي، أو مشرف يحضّر، أو اطلاع فقط.'],
+ ['إضافة مشرف','أرسل له رابط الموقع. يسوي حساب بإيميله ويرسل طلب انضمام، وأنت توافق من «المشرفون» وتختار صلاحيته: مشرف رئيسي، أو مشرف يحضّر، أو اطلاع فقط.'],
  ['أولياء الأمور','من ملف الطالب: «إنشاء رابط ولي الأمر» يعطيك رابط خاص يشوف فيه حضور ابنه ونقاطه. ومن صفحة التحضير: «رسائل أولياء الأمور» رسالة جاهزة لكل ولي أمر بالواتساب.'],
  ['الطلاب اللي يحتاجون متابعة','الإحصائيات فيها «يحتاجون انتباه» و«الأكثر تحسناً». ومن تبويب «المتابعة» تفتح حالة للطالب وتسجل كل إجراء تسويه.'],
  ['التقارير','من «الإحصائيات»: صورة أو PDF أو ملف إكسل، ومن ملف الطالب تقريره الخاص.'],
@@ -1280,7 +1285,7 @@ function navOf(v){return ['take','stats','cases'].includes(v)?'take':v==='tstude
 function subTabs(){const L=['take','stats','cases'].includes(ui.view)?[['take','التحضير'],['stats','الإحصائيات'],['cases','المتابعة']]:ui.view==='students'?[['students','قائمة الطلاب'],['tstudents','بيانات الرحلات']]:null;
  return L?'<nav class="subtabs">'+L.map(([k,l])=>`<a href="#${k}" class="${k===ui.view?'on':''}">${l}</a>`).join('')+'</nav>':''}
 function tripsSync(){const tv=TV(ui.view),on=!!tv&&!PORTALV&&!AUTHV&&(ready||stale);let f=document.getElementById('tripsF');
- if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.src='trips.html?v=1796641610#'+tv;document.body.appendChild(f)}
+ if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.src='trips.html?v=1796668769#'+tv;document.body.appendChild(f)}
   f.hidden=false;main.hidden=true;document.body.classList.add('tripsOn');tripsFit();
   document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('on',x.dataset.v===navOf(ui.view)));
   try{const w=f.contentWindow;if(w.WTD_go)w.WTD_go(tv);w.WTD_onChange&&w.WTD_onChange()}catch(e){}return true}
@@ -1519,7 +1524,7 @@ function authView(kind,extra){const u=authUser,em=u&&u.email?esc(u.email):'';let
   <label class="af">كلمة المرور<input type="password" id="aPw" autocomplete="current-password" dir="ltr"></label>
   <div class="aerr" id="aErr" role="alert"></div>
   <div class="acts"><button class="btn" data-au="in">دخول</button><button class="btn g" data-au="up">حساب جديد</button></div>
-  <p style="margin:14px 0 0"><button class="lnk" data-au="reset">نسيت كلمة المرور؟</button></p>${NEWH?'':`<p class="mut" style="margin:18px 0 0">مشرف حلقة ثانية؟ <a href="${esc(location.pathname)}?new">أنشئ مساحة لحلقتك</a></p>`}`;
+  <p style="margin:14px 0 0"><button class="lnk" data-au="reset">نسيت كلمة المرور؟</button></p>${NEWH||HIDN()==='wtd'?'':`<p class="mut" style="margin:18px 0 0">مشرف حلقة ثانية؟ <a href="${esc(location.pathname)}?new">أنشئ مساحة لحلقتك</a></p>`}`;
  else if(kind==='verify')b=`<h1>فعّل إيميلك</h1><p>أرسلنا رابط تفعيل إلى <b dir="ltr">${em}</b>. افتح الإيميل واضغط الرابط، وإذا ما لقيته شوف مجلد البريد غير المرغوب.</p>
   <div class="aerr" id="aErr" role="alert"></div><div class="acts"><button class="btn" data-au="checked">فعّلته</button><button class="btn g" data-au="resend">أرسل الرابط مرة ثانية</button><button class="btn g" data-au="out">خروج</button></div>`;
  else if(kind==='first')b=`<h1>أهلاً بك</h1><p>أنت أول من يدخل الموقع، فبتصير <b>المشرف الرئيسي</b>: تضيف المشرفين وتحدد صلاحياتهم من الإعدادات.</p><p class="mut" dir="ltr">${em}</p><label class="af">اسمك<input type="text" id="aNm" autocomplete="name" placeholder="مثلاً: أبو خالد"></label>
@@ -1618,7 +1623,7 @@ function wrapFS(fs){const FP=firebase.firestore.FieldPath,DEL=firebase.firestore
 
 function vAccount(){if(!isFB())return '';const R={admin:'مشرف رئيسي',editor:'مشرف',viewer:'اطلاع فقط'};
  const myN=((ACC||{}).names||{})[ME];let h=`<h2>الحساب</h2><div class="srow trow"><span>أنت داخل${myN?' باسم <b>'+esc(myN)+'</b>':''} بـ <b dir="ltr">${esc(ME)}</b> · ${R[ROLE]||''}</span><button class="btn g s" data-au="out">تسجيل خروج</button><span></span></div>`;
- if(ROLE!=='admin')return h;
+ if(ROLE!=='admin')return h;if(HIDN()==='wtd')return h+'<p class="mut" style="margin:8px 0 0">حسابات المشرفين وصلاحياتهم وطلبات الانضمام في <a href="#sup">صفحة المشرفين</a>.</p>';
  const A=ACC||{},rows=[].concat((A.admins||[]).map(e=>[e,'admin']),(A.editors||[]).map(e=>[e,'editor']),(A.viewers||[]).map(e=>[e,'viewer']));
  h+=`<h2>المشرفون</h2><p class="mut" style="margin:0 0 6px">اكتب اسم كل مشرف في خانته ويتحفظ لحاله. أضف إيميل كل مشرف، ويسوي هو حساب بنفس الإيميل من صفحة الدخول. «مشرف» يحضّر ويعدّل، و«اطلاع فقط» يشوف بدون تعديل، و«مشرف رئيسي» يضيف ويشيل المشرفين.</p>`;
  if(REQS.length){h+=`<h2>طلبات الانضمام (${REQS.length})</h2>`;REQS.forEach(q=>{h+=`<div class="srow trow req"><span><b>${esc(q.name||'بدون اسم')}</b><br><span class="mut" dir="ltr">${esc(q.email)}</span></span><select data-reqrole="${esc(q.email)}" aria-label="الصلاحية"><option value="editor">مشرف</option><option value="viewer">اطلاع فقط</option><option value="admin">مشرف رئيسي</option></select><span class="acts"><button class="btn s" data-reqok="${esc(q.email)}">موافقة</button><button class="btn dg s" data-reqno="${esc(q.email)}">رفض</button></span></div>`})}
@@ -1668,9 +1673,15 @@ function subscribe(){const timer=setTimeout(()=>{if(!ready){stale=true;render()}
  db.collection('log').orderBy('d','desc').limit(14).onSnapshot(q=>{q.docs.forEach(d=>{const it=(d.data().items)||[];LG[d.id]=clone(it);const ids=new Set(it.map(x=>x.id));
    if(LOCALLOG[d.id]&&!pending('log/'+d.id))LOCALLOG[d.id]=LOCALLOG[d.id].filter(x=>!ids.has(x.id))});if(ui.view==='settings'&&ready)render()},()=>{});
 }
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.top nav a');if(a&&a.getAttribute('href')===location.hash){try{const w=document.getElementById('tripsF').contentWindow;w.WTD_home&&w.WTD_home()}catch(x){}}});
 window.WTD={get S(){return S},get ACC(){return ACC},get ME(){return ME},get ROLE(){return ROLE},get readOnly(){return readOnly},
  get ready(){return ready||stale},get FBS(){return FBS},isFB:()=>isFB(),HP:p=>HP(p),batchName:id=>batchName(id),
- parseJSON:t=>JSON.parse(t),get FieldPath(){return firebase.firestore.FieldPath},get DEL(){return firebase.firestore.FieldValue.delete()}};
+ parseJSON:t=>JSON.parse(t),get FieldPath(){return firebase.firestore.FieldPath},get DEL(){return firebase.firestore.FieldValue.delete()},
+ get REQS(){return typeof REQS!=='undefined'?REQS:[]},
+ accSet:(e,r,nm)=>accSave(A=>{accRm(A,e);A[r+'s'].push(e);if(nm&&!A.names[e])A.names[e]=nm},'تغيّرت صلاحية '+e),
+ accDel:e=>accSave(A=>{accRm(A,e);delete A.names[e]},'أُزيل '+e),
+ reqOk:async(e,r)=>{const q=(REQS||[]).find(x=>x.email===e)||{};await accSave(A=>{accRm(A,e);A[r+'s'].push(e);if(q.name)A.names[e]=q.name},'وافقت على '+(q.name||e));try{await FBS.doc(HP('requests/'+e)).delete()}catch(x){}},
+ reqNo:async e=>{try{await FBS.doc(HP('requests/'+e)).delete();toast('رُفض الطلب')}catch(x){toast('تعذّر الرفض')}}};
 })();
 </script>
 </body>

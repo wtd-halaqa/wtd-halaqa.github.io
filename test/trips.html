@@ -78,6 +78,25 @@ h3{font-size:15px;font-weight:600;margin:22px 0 10px}
 .count{color:var(--mut);font-size:13px;white-space:nowrap}
 .empty{color:var(--mut);text-align:center;padding:28px 12px;border:1px dashed var(--line);border-radius:12px}
 .section-t{font:400 22px/1.2 var(--disp);margin:30px 0 12px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.split > section > .col-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.split > section > .col-h h2{font:400 26px/1.2 var(--disp);margin:0}
+.split .section-t{margin-top:22px}
+.tue-next{border-inline-start:4px solid var(--sel)}
+.tue-next .big{font:400 26px/1.3 var(--disp);margin:6px 0 4px;display:block}
+.rbx{display:block;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.panel > .rbx:first-child{margin-top:0;padding-top:0;border-top:0}
+.rbx h3{margin:0 0 6px}
+.rbx .avg{color:var(--ye);font-weight:600}
+.rbx table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+.rbx td{padding:5px 4px;border-top:1px solid var(--line)}
+.crow{display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(0,1fr);gap:12px;align-items:center;padding:12px 4px}
+.crow + .crow{border-top:1px solid var(--line)}
+.crow .who{color:var(--mut);font-size:13px;display:block}
+.crow textarea{min-height:40px}
+.crow .adm{grid-column:1/-1;background:var(--bg);border-radius:10px;padding:8px 12px;font-size:14px}
+.role-tag{font-size:12px;color:var(--mut);display:block}
+@media (max-width:900px){ .split{grid-template-columns:1fr} .crow{grid-template-columns:1fr} }
 .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .alert{border:1px solid rgba(253,190,17,.4);background:rgba(253,190,17,.08);color:var(--ye);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:14px}
@@ -849,6 +868,24 @@ let me = (() => { try { return localStorage.getItem('watad_me') || ''; } catch(e
 const HQ = (() => { try { return window.parent !== window && window.parent.WTD ? window.parent.WTD : null; } catch(e) { return null; } })();
 const FBM = () => !!(HQ && HQ.isFB() && HQ.FBS);
 const RO = () => !!(HQ && HQ.readOnly);
+const isAdmin = () => !HQ || !HQ.isFB() || HQ.ROLE === 'admin';
+/* ---- الأرقام العربية ١٢٣ في كل ما يظهر ---- */
+const AR_D = '٠١٢٣٤٥٦٧٨٩';
+const arD = t => t.replace(/[0-9]/g, d => AR_D[d]);
+function arDigits(root){
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => {
+    const p = n.parentElement;
+    if (!p || !/[0-9]/.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+    if (p.closest('script,style,textarea,input,[dir=ltr],.lat,.leaflet-container,.keep-latin')) return NodeFilter.FILTER_REJECT;
+    return NodeFilter.FILTER_ACCEPT;
+  }});
+  const list = []; while (w.nextNode()) list.push(w.currentNode);
+  list.forEach(n => { const v = arD(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; });
+}
+new MutationObserver(ms => { ms.forEach(m => { if (m.type === 'characterData') { if (m.target.parentElement) arDigits(m.target.parentElement); } else m.addedNodes.forEach(n => { if (n.nodeType === 1) arDigits(n); else if (n.nodeType === 3 && n.parentElement) arDigits(n.parentElement); }); }); })
+  .observe(document.documentElement, {childList:true, subtree:true, characterData:true});
+document.addEventListener('DOMContentLoaded', () => arDigits(document.body));
+
 const MAPS = ['trips', 'semesters', 'leagues', 'supervisors', 'custody'];
 const SEP = '\u0001';
 let IDB = null, tripRef = null, lastSent = null, saveTimer = null, stuXCache = {}, stuSig = '', accSig = '', needRender = false, photoReq = {};
@@ -1187,6 +1224,7 @@ function go(v){
   }
   view = v; curTrip = null; render(); window.scrollTo(0,0);
 }
+window.WTD_home = () => { curTrip = null; if (typeof leagueTab !== 'undefined') mDraft = null; if (db) render(); window.scrollTo(0,0); };
 window.WTD_go = v => { if (v === view) return; view = v; curTrip = null; if (db) render(); window.scrollTo(0,0); };
 function openTrip(id){ view = 'trips'; curTrip = id; tab = 'prog'; render(); window.scrollTo(0,0); if (HQ) try { if (parent.location.hash.slice(1) !== 'trips') parent.location.hash = 'trips'; } catch(e) {} }
 function setTab(k){ tab = k; render(); }
@@ -1200,7 +1238,7 @@ function render(){
     me = mine ? mine.id : '';
     const nm = ((HQ.ACC || {}).names || {})[HQ.ME] || HQ.ME;
     $('#whoami').innerHTML = mine ? `أنت: <b>${esc(mine.name)}</b>` : `حسابك (${esc(nm)}) مو مربوط بمشرف، اربطه من تبويب المشرفين`;
-    window._linkNote = mine ? '' : `<div class="alert">حسابك (${esc(nm)}) مو مربوط بمشرف في الرحلات. افتح تبويب <b>المشرفون</b> واختر حسابك عند اسمك، عشان يعرفك الموقع كأمير طلعة وتقدر تقيّم الطلاب.</div>`;
+    window._linkNote = mine ? '' : `<div class="alert">حسابك (${esc(nm)}) مو مربوط بأي مشرف. افتح تبويب <b>المشرفون</b> واختر حسابك عند اسمك، عشان يعرفك الموقع كأمير طلعة وتقدر تقيّم الدروس واللجان والطلاب.</div>`;
     document.body.classList.toggle('ro', RO());
   } else $('#meSel').innerHTML = supOptions(me, 'اختر اسمك');
   let h;
@@ -1329,7 +1367,85 @@ function ticket(t, opts = {}){
     </div>
   </article>`;
 }
-function tripsView(){
+
+/* =========================================================
+   برامج الثلاثاء (من الخطة الزمنية للفصل الحالي)
+   ========================================================= */
+const TUE_KINDS = ['درس', 'استضافة', 'اجتماع', 'ترفيهي', 'برنامج آخر'];
+const tueWeeks = () => { const P = (curSem() || {}).plan; return P && P.weeks ? P.weeks.map((w, i) => ({w, i})).filter(x => x.w.tue && x.w.tue.date) : []; };
+const tueWho = tu => (tu.by || []).map(supName).filter(Boolean).join(' و') || tu.guest || '';
+function tueCol(){
+  const today = todayIso(), P = (curSem() || {}).plan;
+  const all = tueWeeks().sort((a, b) => a.w.tue.date.localeCompare(b.w.tue.date));
+  const up = all.filter(x => x.w.tue.date >= today), past = all.filter(x => x.w.tue.date < today).reverse();
+  const nx = up[0];
+  const row = ({w, i}, isPast) => { const tu = w.tue, h = hp(tu.date);
+    return `<div class="trow ${isPast ? 'past' : ''}" onclick="openTue(${i})">
+      <div class="dblock"><b>${h.d}</b><span>${HM[h.m-1]}</span></div>
+      <div class="info"><b>${esc(tu.topic || 'لم يُحدد الموضوع')}</b>${tu.kind ? `<span class="tag">${esc(tu.kind)}</span>` : ''}<small>الثلاثاء ${gTxt(tu.date)} م${tueWho(tu) ? '، ' + esc(tueWho(tu)) : ''}${tu.place ? '، ' + esc(tu.place) : ''}</small></div>
+      ${isPast && isAdmin() ? `<span class="stars-s">${rCount(tu.rates) ? '★ ' + rAvg(tu.rates) : '<span class="mut">بدون تقييم</span>'}</span>` : ''}
+    </div>`; };
+  const hero = nx ? `<div class="panel tue-next" onclick="openTue(${nx.i})" style="cursor:pointer">
+      <span class="mut">${nx.w.tue.date === today ? 'برنامج اليوم' : 'برنامج الثلاثاء القادم'}، الأسبوع ${nx.w.n}</span>
+      <span class="big">${esc(nx.w.tue.topic || 'لم يُحدد الموضوع')}</span>
+      <span class="mut">الثلاثاء ${hTxt(nx.w.tue.date)} هـ، ${gTxt(nx.w.tue.date)} م${tueWho(nx.w.tue) ? '، يقدمه ' + esc(tueWho(nx.w.tue)) : ''}${nx.w.tue.place ? '، ' + esc(nx.w.tue.place) : ''}</span>
+      ${!nx.w.tue.topic || !(nx.w.tue.by || []).length ? `<div class="alert" style="margin:12px 0 0">قبل البرنامج: ${[!nx.w.tue.topic ? 'حدد الموضوع' : '', !(nx.w.tue.by || []).length ? 'حدد المقدم' : ''].filter(Boolean).join('، ')}</div>` : ''}
+    </div>` : `<div class="panel hero-empty"><b>ما فيه برنامج ثلاثاء قادم</b><span class="mut">${P ? 'أضف برنامج الثلاثاء الجاي' : 'أنشئ خطة الفصل من صفحة الخطة'}</span></div>`;
+  return `<div class="col-h"><h2>برامج الثلاثاء</h2>${P && !RO() ? '<button class="btn btn-main" onclick="newTue()">برنامج جديد</button>' : ''}</div>
+    ${hero}
+    ${up.length > 1 ? `<h2 class="section-t">القادمة</h2><div class="panel">${up.slice(1).map(x => row(x, false)).join('')}</div>` : ''}
+    ${past.length ? `<h2 class="section-t">السابقة</h2><div class="panel">${past.map(x => row(x, true)).join('')}</div>` : ''}`;
+}
+function tueForm(tu){
+  return `<div class="form">
+      <label class="field wide">الموضوع<input id="etT" value="${esc(tu.topic || '')}" placeholder="مثال: تعامله ﷺ مع جيرانه"></label>
+      <label class="field">النوع<select id="etK">${TUE_KINDS.map(k => `<option ${k === (tu.kind || 'درس') ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
+      <label class="field">المقدم الأول<select id="etA">${supOptions((tu.by || [])[0] || '')}</select></label>
+      <label class="field">المقدم الثاني<select id="etB">${supOptions((tu.by || [])[1] || '', 'بدون')}</select></label>
+      <label class="field">ضيف (إذا استضافة)<input id="etG" value="${esc(tu.guest || '')}" placeholder="اسم الضيف"></label>
+      <label class="field">المكان<input id="etP" value="${esc(tu.place || '')}" placeholder="مثال: المصلى"></label>
+      <label class="field wide">ملاحظات<textarea id="etN" rows="2">${esc(tu.notes || '')}</textarea></label>
+    </div>`;
+}
+function readTue(tu){
+  tu.topic = $('#etT').value.trim(); tu.kind = $('#etK').value; tu.by = [$('#etA').value, $('#etB').value].filter(Boolean);
+  tu.guest = $('#etG').value.trim(); tu.place = $('#etP').value.trim(); tu.notes = $('#etN').value.trim();
+}
+function openTue(i){
+  const w = curSem().plan.weeks[i], tu = w.tue, done = tu.date <= todayIso();
+  openModal('برنامج الثلاثاء', `<p class="mut">الثلاثاء ${hTxt(tu.date)} هـ، ${gTxt(tu.date)} م، الأسبوع ${w.n}</p>
+    ${RO() ? `<p><b>${esc(tu.topic || 'لم يُحدد الموضوع')}</b><br><span class="mut">${esc(tueWho(tu))}${tu.place ? '، ' + esc(tu.place) : ''}</span></p>` : tueForm(tu)}
+    ${done && tu.topic ? rateBox('نجاح الدرس', tu.rates, 'rateTueN.bind(null,' + i + ')') : (tu.topic ? '<p class="mut" style="margin-top:12px">تقييم نجاح الدرس يفتح يوم البرنامج.</p>' : '')}
+    <div class="mfoot">${RO() ? '<span></span>' : `<button class="btn btn-del" onclick="delTue(${i})">حذف البرنامج</button>`}<button class="btn btn-main" onclick="${RO() ? 'closeModal()' : `saveTue2(${i})`}">${RO() ? 'إغلاق' : 'حفظ'}</button></div>`);
+}
+function rateTueN(i, n){ const tu = curSem().plan.weeks[i].tue; if (!me) return; if (!RO()) readTue(tu); tu.rates = tu.rates || {}; if (n) tu.rates[me] = n; else delete tu.rates[me]; persist(); openTue(i); }
+function saveTue2(i){ readTue(curSem().plan.weeks[i].tue); closeModal(); save(); }
+function delTue(i){
+  if (!confirm('حذف برنامج هذا الثلاثاء؟')) return;
+  const P = curSem().plan, w = P.weeks[i];
+  if (!w.thu && !w.tripId && !w.note) P.weeks.splice(i, 1); else w.tue = null;
+  closeModal(); save();
+}
+function newTue(){
+  openModal('برنامج ثلاثاء جديد', `<div class="field wide" style="margin-bottom:12px">التاريخ الهجري${hPicker(nextTuesday())}</div>${tueForm({place:'المصلى'})}
+    <div class="mfoot"><span></span><button class="btn btn-main" onclick="addTue()">إضافة</button></div>`);
+}
+function addTue(){
+  const date = readH(); if (!date) { alert('التاريخ الهجري غير صحيح'); return; }
+  const P = curSem().plan; P.weeks = P.weeks || [];
+  if (P.weeks.some(w => w.tue && w.tue.date === date)) { alert('فيه برنامج مسجل بنفس اليوم'); return; }
+  const tu = {date, topic:'', by:[], place:''}; readTue(tu);
+  let w = P.weeks.find(x => { const r = weekRange(x); return r && date >= r[0] && date <= r[1] && !x.tue; });
+  if (w) w.tue = tu;
+  else {
+    P.weeks.push({n:0, note:'', tue:tu, thu:'', tripId:''});
+    const base = x => (weekRange(x) || [''])[0];
+    P.weeks.sort((a, b) => base(a).localeCompare(base(b)));
+    P.weeks.forEach((x, k) => x.n = k + 1);
+  }
+  closeModal(); save();
+}
+function tripsCol(){
   const today = todayIso();
   const up = db.trips.filter(t => t.date >= today).sort((a,b) => a.date.localeCompare(b.date));
   const past = db.trips.filter(t => t.date < today).sort((a,b) => b.date.localeCompare(a.date));
@@ -1354,6 +1470,9 @@ function tripsView(){
   ${showForm ? newTripForm() : ''}
   ${up.length > 1 ? `<h2 class="section-t">الرحلات القادمة</h2><div class="panel">${up.slice(1).map(t => row(t, false)).join('')}</div>` : ''}
   ${past.length ? `<h2 class="section-t">الرحلات السابقة</h2><div class="panel">${past.map(t => row(t, true)).join('')}</div>` : ''}`;
+}
+function tripsView(){
+  return `<div class="split"><section>${tueCol()}</section><section><div class="col-h"><h2>الرحلات</h2></div>${tripsCol()}</section></div>`;
 }
 function restOptions(sel){
   return `<option value="">مكان آخر</option>` + db.archive.rests.map(r => `<option value="${r.id}" ${r.id === sel ? 'selected' : ''}>${esc(r.name)}</option>`).join('');
@@ -1839,6 +1958,26 @@ function addSupply(){ const v = $('#newSup').value.trim(); if (!v) return; T().s
 function toggleSupply(i){ const t = T(); t.supplies[i].done = !t.supplies[i].done; save(); }
 function delSupply(i){ T().supplies.splice(i, 1); save(); }
 function resetSupplies(){ if (!confirm('استرجاع القائمة الأساسية؟ ستُحذف تعديلاتك عليها.')) return; T().supplies = DEFAULT_SUPPLIES.map(x => ({t:x, done:false})); save(); }
+
+/* ---- التقييم: كل مشرف يقيّم، والمسؤول (المشرف الرئيسي) يشوف تقييمات الكل والمعدل ---- */
+const rAvg = m => { const v = Object.values(m || {}).map(x => typeof x === 'object' ? x.r : x).filter(x => x > 0); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10 : 0; };
+const rCount = m => Object.values(m || {}).map(x => typeof x === 'object' ? x.r : x).filter(x => x > 0).length;
+function rateBox(title, map, call, opts = {}){
+  map = map || {};
+  const mineRaw = me ? map[me] : null, mine = mineRaw ? (typeof mineRaw === 'object' ? mineRaw.r : mineRaw) : 0;
+  let h = `<div class="rbx"><h3>${title}</h3>`;
+  if (!me) h += `<p class="note" style="margin:0">اربط حسابك بمشرف من صفحة المشرفين عشان تقيّم.</p>`;
+  else if (RO()) h += `<p class="mut" style="margin:0">حسابك اطلاع فقط.</p>`;
+  else h += `<div class="stars sm">${[1,2,3,4,5].map(n => `<button class="star ${mine >= n ? 'on' : ''}" aria-label="${n} من 5" onclick="${call}(${n})">★</button>`).join('')}${mine ? `<button class="btn btn-sm" style="margin-inline-start:10px" onclick="${call}(0)">مسح تقييمي</button>` : ''}</div>
+    <small class="mut">${mine ? 'تقييمك ' + mine + ' من 5' : 'ما قيّمت بعد'}${isAdmin() ? '' : '، وتقييمك ما يشوفه إلا المسؤول'}</small>`;
+  if (isAdmin()) {
+    const rows = db.supervisors.filter(x => map[x.id] && (typeof map[x.id] === 'object' ? map[x.id].r : map[x.id]));
+    h += `<p style="margin:10px 0 0">المعدل: ${rCount(map) ? `<span class="avg">${rAvg(map)} من 5</span> <span class="mut">(${rCount(map)} مشرف)</span>` : '<span class="mut">ما قيّم أحد بعد</span>'}</p>`;
+    if (rows.length && !opts.noList) h += `<table>${rows.map(x => { const v = map[x.id], r = typeof v === 'object' ? v.r : v, nt = typeof v === 'object' ? v.n : ''; return `<tr><td>${esc(x.name)}</td><td style="color:var(--ye);white-space:nowrap">${'★'.repeat(r)}</td><td class="mut">${esc(nt || '')}</td></tr>`; }).join('')}</table>`;
+  }
+  return h + '</div>';
+}
+function rateTrip(n){ const t = T(); if (!me) return; t.lrate = t.lrate || {}; if (n) t.lrate[me] = n; else delete t.lrate[me]; save(); }
 function evalHtml(t){
   return `<div class="panel">
     <div class="ph"><h2>تقييم الرحلة</h2></div>
@@ -1847,7 +1986,8 @@ function evalHtml(t){
     <label class="field" style="margin-top:18px">ملاحظات
       <textarea id="tNotes" rows="6" placeholder="ما الذي نجح؟ وما الذي نحسّنه في الرحلة القادمة؟">${esc(t.notes)}</textarea></label>
     <div style="margin-top:14px"><button class="btn btn-main" onclick="T().notes=$('#tNotes').value;save()">حفظ الملاحظات</button></div>
-  </div>`;
+  </div>
+  ${t.lesson.title ? `<div class="panel">${rateBox('نجاح الدرس: ' + esc(t.lesson.title) + (lesWho(t) ? '<span class="mut" style="font-size:14px">، قدمه ' + esc(lesWho(t)) + '</span>' : ''), t.lrate, 'rateTrip')}</div>` : ''}`;
 }
 
 /* =========================================================
@@ -2299,11 +2439,11 @@ function planView(){
   if (!P) return imp + `<div class="panel">${empty('ما فيه خطة للفصل الحالي')}<div style="text-align:center;margin-top:12px"><button class="btn btn-main" onclick="curSem().plan=newPlanFrom(null,curSem().name);save()">إنشاء خطة للفصل</button></div></div>`;
   const today = todayIso();
   const nextTrip = db.trips.filter(t => t.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
-  const all = [['weeks','الخطة الزمنية'],['hist','الدروس المقدمة'],['goals','الأهداف'],['specs','محاور الدروس'],['sups','المشرفون والأسر'],['tasks','المهام'],['rules','الضوابط'],['cal','التقويم الدراسي']];
-  const has = {weeks:!P.past, hist:!!P.past, goals:true, specs:true, sups:!!P.past, tasks:!P.past, rules:!P.past || P.rules.length, cal:!P.past};
+  const all = [['weeks','الخطة الزمنية'],['hist','الدروس المقدمة'],['goals','الأهداف'],['specs','محاور الدروس'],['sups','المشرفون والأسر'],['tasks','المهام'],['crate','تقييم اللجان'],['rules','الضوابط'],['cal','التقويم الدراسي']];
+  const has = {weeks:!P.past, hist:!!P.past, goals:true, specs:true, sups:!!P.past, tasks:!P.past, crate:!P.past, rules:!P.past || P.rules.length, cal:!P.past};
   const tabs = all.filter(([k]) => has[k]);
   if (!tabs.some(([k]) => k === planTab)) planTab = tabs[0][0];
-  const body = {weeks:planWeeks, hist:planHist, goals:planGoals, specs:planSpecs, sups:planSups, tasks:planTasks, rules:planRules, cal:planCal}[planTab](P);
+  const body = {weeks:planWeeks, hist:planHist, goals:planGoals, specs:planSpecs, sups:planSups, tasks:planTasks, crate:planCRate, rules:planRules, cal:planCal}[planTab](P);
   const pick = `<label class="me" style="margin-bottom:14px">الفصل <select onchange="planSemId=this.value;render()">${db.semesters.slice().reverse().filter(x => x.plan).map(x => `<option value="${x.id}" ${x.id === (planSem() || {}).id ? 'selected' : ''}>${esc(x.name)}${x.id === db.curSem ? ' (الحالي)' : ''}</option>`).join('')}</select></label>`;
   return imp + pick + `<div class="panel">
       <h2>${esc(P.title)}</h2>${P.note ? `<p class="mut" style="margin:6px 0 0">${esc(P.note)}</p>` : ''}
@@ -2330,7 +2470,7 @@ function planWeeks(P){
   return `<div class="weeks">${P.weeks.map((w, i) => {
     const r = weekRange(w), now = r && today >= r[0] && today <= r[1], past = r && today > r[1];
     const t = w.tripId ? db.trips.find(x => x.id === w.tripId) : null;
-    const tue = w.tue ? `<div class="wbox tue click" onclick="editTue(${i})"><span class="wd2">الثلاثاء ${hTxt(w.tue.date)}، ${gTxt(w.tue.date)} م</span>${w.tue.topic ? `<b>${esc(w.tue.topic)}</b><span class="wd2">${esc(w.tue.by.map(supName).filter(Boolean).join(' و'))}${w.tue.place ? '، ' + esc(w.tue.place) : ''}</span>` : '<span class="mut">بدون درس</span>'}</div>`
+    const tue = w.tue ? `<div class="wbox tue click" onclick="${P === (curSem() || {}).plan ? 'openTue' : 'editTue'}(${i})"><span class="wd2">الثلاثاء ${hTxt(w.tue.date)}، ${gTxt(w.tue.date)} م</span>${w.tue.topic ? `<b>${esc(w.tue.topic)}</b><span class="wd2">${esc(w.tue.by.map(supName).filter(Boolean).join(' و'))}${w.tue.place ? '، ' + esc(w.tue.place) : ''}</span>` : '<span class="mut">بدون درس</span>'}</div>`
       : `<div class="wbox off">${esc(w.note || '-')}</div>`;
     const trip = t ? `<div class="wbox trip click" onclick="openTrip('${t.id}')"><span class="wd2">${wd(t.date)} ${hTxt(t.date)}، ${gTxt(t.date)} م${showKind(t) ? '، ' + esc(showKind(t)) : ''}</span>
         <b>${esc(t.lesson.title || placeOf(t))}</b><span class="wd2">الأمير ${esc(supName(t.amir) || 'لم يُحدد')}، الدرس ${esc(lesWho(t) || 'لم يُحدد')}، المسابقة ${esc(supName(t.comp.by) || 'لم يُحدد')}، ${esc(placeOf(t))}</span></div>`
@@ -2427,6 +2567,26 @@ function planTasks(P){
     <div class="spec"><b>لجميع المشرفين</b><div class="task-list">${forAll.map(chip).join('') || '<span class="mut">ما فيه</span>'}</div></div></div>
     <p class="mut">الإشراف على الأسر يتحدد من صفحة الأسر.</p>`;
 }
+
+/* ---- تقييم اللجان نهاية الفصل ---- */
+function planCRate(P){
+  const sm = planSem(), pool = migrateTasks(P).pool.filter(t => !isFamHead(t.name));
+  sm.crates = sm.crates || {};
+  if (!pool.length) return `<div class="panel">${empty('ما فيه لجان في خطة هذا الفصل. أضفها من تبويب المهام')}</div>`;
+  const who = t => t.sup === 'all' ? 'لجميع المشرفين' : supName(t.sup) ? 'مسؤولها ' + supName(t.sup) : 'ما توزعت';
+  const can = me && !RO();
+  return `<div class="panel"><div class="ph"><div><h2>تقييم اللجان</h2><span class="mut">كل مشرف يقيّم كل لجنة نهاية الفصل من 5، ويكتب ملاحظته. ${isAdmin() ? 'أنت المسؤول، تشوف تقييمات الكل والمعدل.' : 'تقييمك ما يشوفه إلا المسؤول.'}</span></div></div>
+    ${!me ? '<p class="note">اربط حسابك بمشرف من صفحة المشرفين عشان تقيّم.</p>' : ''}
+    ${pool.map(t => { const m = sm.crates[t.id] || {}, mine = (me && m[me]) || {};
+      const rows = isAdmin() ? db.supervisors.filter(x => m[x.id] && m[x.id].r) : [];
+      return `<div class="crow"><div><b>${esc(t.name)}</b><span class="who">${esc(who(t))}</span></div>
+        <div class="stars sm">${[1,2,3,4,5].map(n => `<button class="star ${(mine.r || 0) >= n ? 'on' : ''}" ${can ? '' : 'disabled'} aria-label="${n} من 5" onclick="rateCom('${t.id}',${n})">★</button>`).join('')}</div>
+        <textarea placeholder="ملاحظتك على اللجنة" ${can ? '' : 'disabled'} onchange="noteCom('${t.id}',this.value)">${esc(mine.n || '')}</textarea>
+        ${isAdmin() ? `<div class="adm">${rows.length ? `المعدل <b style="color:var(--ye)">${rAvg(m)} من 5</b> <span class="mut">(${rows.length} مشرف)</span>: ${rows.map(x => `${esc(x.name)} ${'★'.repeat(m[x.id].r)}${m[x.id].n ? ' <span class="mut">«' + esc(m[x.id].n) + '»</span>' : ''}`).join('، ')}` : '<span class="mut">ما قيّمها أحد بعد</span>'}</div>` : ''}
+      </div>`; }).join('')}</div>`;
+}
+function rateCom(id, n){ if (!me || RO()) return; const sm = planSem(); sm.crates = sm.crates || {}; const m = sm.crates[id] = sm.crates[id] || {}; m[me] = Object.assign({}, m[me] || {}, {r:(m[me] || {}).r === n ? 0 : n}); save(); }
+function noteCom(id, v){ if (!me || RO()) return; const sm = planSem(); sm.crates = sm.crates || {}; const m = sm.crates[id] = sm.crates[id] || {}; m[me] = Object.assign({}, m[me] || {}, {n:v.trim()}); persist(); }
 function assignTask(id, to){ const t = migrateTasks(curPlan()).pool.find(x => x.id === id); if (t) { t.sup = to; save(); } }
 function renameTask(id, v){ v = v.trim(); const t = migrateTasks(curPlan()).pool.find(x => x.id === id); if (t && v) { t.name = v; persist(); } }
 function delTask(id){ const T_ = migrateTasks(curPlan()); if (!confirm('حذف المهمة؟')) return; T_.pool = T_.pool.filter(x => x.id !== id); save(); }
@@ -2481,10 +2641,10 @@ function semByDate(iso){
 function lessonRecords(){
   const today = todayIso(), out = [], tripSem = {};
   db.semesters.forEach(sm => ((sm.plan || {}).weeks || []).forEach(w => { if (w.tripId) tripSem[w.tripId] = sm; }));
-  db.trips.filter(t => t.lesson.title && t.date <= today).forEach(t => out.push({title:t.lesson.title, by:lesWho(t), date:t.date, sem:tripSem[t.id] || semByDate(t.date), where:[showKind(t) || 'رحلة', placeOf(t)].join('، '), tripId:t.id}));
+  db.trips.filter(t => t.lesson.title && t.date <= today).forEach(t => out.push({title:t.lesson.title, by:lesWho(t), date:t.date, sem:tripSem[t.id] || semByDate(t.date), where:[showKind(t) || 'رحلة', placeOf(t)].join('، '), tripId:t.id, rate:rAvg(t.lrate)}));
   db.semesters.forEach(sm => {
     const P = sm.plan || {};
-    (P.weeks || []).forEach(w => { if (w.tue && w.tue.topic && w.tue.date <= today) out.push({title:w.tue.topic, by:w.tue.by.map(supName).filter(Boolean).join(' و'), date:w.tue.date, sem:sm, where:'الدرس الأسبوعي' + (w.tue.place ? '، ' + w.tue.place : '')}); });
+    (P.weeks || []).forEach(w => { if (w.tue && w.tue.topic && w.tue.date <= today) out.push({rate:rAvg(w.tue.rates), title:w.tue.topic, by:w.tue.by.map(supName).filter(Boolean).join(' و'), date:w.tue.date, sem:sm, where:'الدرس الأسبوعي' + (w.tue.place ? '، ' + w.tue.place : '')}); });
     (P.lessons || []).forEach(l => out.push({title:l.t, by:l.by, date:l.date, sem:sm, where:l.where, planned:l.planned}));
   });
   db.archive.lessons.forEach(l => out.push({id:l.id, title:l.title, by:supName(l.by) || l.byTxt || '', date:'', sem:semOf(l.semId) || null, where:'مضاف يدوياً', notes:l.notes}));
@@ -2575,7 +2735,7 @@ function archLessons(){
   const semOpts = `<option value="">كل الفصول</option>` + db.semesters.slice().reverse().map(x => `<option value="${x.id}" ${archSem === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('') + `<option value="none" ${archSem === 'none' ? 'selected' : ''}>بدون فصل</option>`;
   const row = r => { const n = cnt[lessonKey(r.title)] || 0;
     return `<div class="lrow"><div class="info"><b>${esc(r.title)}</b>${r.planned ? '<span class="tag">في الخطة وما تسجل تقديمه</span>' : n > 1 ? `<span class="tag big">تقدم ${n} مرات</span>` : ''}
-      <small class="mut" style="display:block">${[r.by ? 'قدمه ' + esc(r.by) : '', r.date ? hTxt(r.date) + ' هـ' : '', esc(r.where || '')].filter(Boolean).join('، ')}</small>${r.notes ? `<p>${esc(r.notes)}</p>` : ''}</div>
+      <small class="mut" style="display:block">${[r.by ? 'قدمه ' + esc(r.by) : '', r.date ? hTxt(r.date) + ' هـ' : '', esc(r.where || ''), r.rate && isAdmin() ? 'نجاحه ★ ' + r.rate : ''].filter(Boolean).join('، ')}</small>${r.notes ? `<p>${esc(r.notes)}</p>` : ''}</div>
       ${r.id ? `<button class="x" title="حذف" onclick="delArch('lessons','${r.id}')">×</button>` : ''}</div>`; };
   return `<div class="panel"><div class="ph"><div><h2>الدروس</h2><span class="mut">دروس الرحلات ودروس الثلاثاء تنضاف تلقائياً بعد ما تتقدم، ومعها دروس الفصول السابقة من الخطط القديمة</span></div><span class="count">${list.filter(r => !r.planned).length} درس</span></div>
       <div class="add" style="grid-template-columns:1fr 220px;margin:0"><input placeholder="بحث بعنوان الدرس" value="${esc(archQ)}" oninput="archQ=this.value;clearTimeout(window._aq);window._aq=setTimeout(()=>{render();const i=document.querySelector('[placeholder=\'بحث بعنوان الدرس\']');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)"><select onchange="archSem=this.value;render()">${semOpts}</select></div></div>
@@ -2754,12 +2914,34 @@ function addSupFromAcc(email){
   db.supervisors.push({id:uid(), name:a.name || email, email, phone:'', car:'', seats:0, full:'', title:''});
   save();
 }
+
+/* ---- حسابات المشرفين وصلاحياتهم (للمسؤول) ---- */
+const ROLES = {admin:'مشرف رئيسي', editor:'مشرف', viewer:'اطلاع فقط'};
+const roleOf = email => { const A = (HQ && HQ.ACC) || {}; return (A.admins || []).includes(email) ? 'admin' : (A.editors || []).includes(email) ? 'editor' : (A.viewers || []).includes(email) ? 'viewer' : ''; };
+const roleOpts = r => Object.entries(ROLES).map(([k, l]) => `<option value="${k}" ${k === r ? 'selected' : ''}>${l}</option>`).join('');
+async function setRole(email, r){ if (!isAdmin() || !HQ.accSet) return; await HQ.accSet(email, r); }
+async function addAccFor(id){
+  const e = ($('#newAcc').value || '').trim().toLowerCase(), r = $('#newAccR').value;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { alert('اكتب إيميل صحيح'); return; }
+  if (accList().some(a => a.email === e) && db.supervisors.some(x => x.email === e && x.id !== id)) { alert('هذا الإيميل مربوط بمشرف ثاني'); return; }
+  await HQ.accSet(e, r, sup(id).name); sup(id).email = e; persist(); openSup(id);
+}
+async function rmAcc(email){ if (!confirm('إزالة حساب ' + email + '؟ ما يقدر يدخل الموقع بعدها.')) return; await HQ.accDel(email); db.supervisors.forEach(x => { if (x.email === email) x.email = ''; }); save(); }
+function reqPanel(){
+  const R = (HQ && HQ.REQS) || [];
+  if (!isAdmin() || !R.length) return '';
+  return `<div class="panel"><div class="ph"><div><h2>طلبات الانضمام (${R.length})</h2><span class="mut">مشرفين سجلوا وينتظرون موافقتك</span></div></div>
+    ${R.map(q => `<div class="lrow"><div class="info"><b>${esc(q.name || 'بدون اسم')}</b><small class="mut" style="display:block" dir="ltr">${esc(q.email)}</small></div>
+      <select id="rq_${esc(q.email).replace(/[^a-z0-9]/gi, '_')}">${roleOpts('editor')}</select>
+      <button class="btn btn-sm btn-main" onclick="HQ.reqOk('${esc(q.email)}',$('#rq_${esc(q.email).replace(/[^a-z0-9]/gi, '_')}').value)">موافقة</button>
+      <button class="btn btn-sm btn-del" onclick="if(confirm('رفض الطلب؟'))HQ.reqNo('${esc(q.email)}')">رفض</button></div>`).join('')}</div>`;
+}
 function supView(){
   const linkPanel = FBM() ? (() => {
     const linked = new Set(db.supervisors.map(x => x.email).filter(Boolean));
-    const free = accList().filter(a => !linked.has(a.email));
-    return free.length ? `<div class="panel"><div class="ph"><div><h2>حسابات ما ارتبطت بمشرف</h2><span class="mut">كل مشرف في الرحلات يرتبط بحسابه في التحضير، عشان يعرف الموقع مين أمير الطلعة ومين يقيّم. افتح المشرف واختر حسابه، أو أضف الحساب كمشرف جديد.</span></div></div>
-      ${free.map(a => `<div class="lrow"><div class="info"><b>${esc(a.name || a.email)}</b><small class="mut" style="display:block" dir="ltr">${esc(a.email)}</small></div><button class="btn btn-sm" onclick="addSupFromAcc('${esc(a.email)}')">أضفه كمشرف</button></div>`).join('')}</div>` : '';
+    const free = accList().filter(a => !linked.has(a.email)); const adm = isAdmin();
+    return free.length ? `<div class="panel"><div class="ph"><div><h2>حسابات ما ارتبطت بمشرف</h2><span class="mut">كل مشرف يرتبط بحسابه في الموقع، عشان يعرف الموقع مين أمير الطلعة ومين يقيّم. افتح المشرف واختر حسابه، أو أضف الحساب كمشرف جديد.</span></div></div>
+      ${free.map(a => `<div class="lrow"><div class="info"><b>${esc(a.name || a.email)}</b><small class="mut" style="display:block" dir="ltr">${esc(a.email)}</small></div>${adm ? `<select onchange="setRole('${esc(a.email)}',this.value)">${roleOpts(roleOf(a.email))}</select><button class="btn btn-sm btn-del" onclick="rmAcc('${esc(a.email)}')">إزالة</button>` : ''}<button class="btn btn-sm" onclick="addSupFromAcc('${esc(a.email)}')">أضفه كمشرف</button></div>`).join('')}</div>` : '';
   })() : '';
   const stats = id => `أمير ${db.trips.filter(t => t.amir === id).length}، درس ${db.trips.filter(t => t.lesson.by === id).length}، مسابقة ${db.trips.filter(t => t.comp.by === id).length}`;
   return `<div class="panel">
@@ -2774,8 +2956,8 @@ function supView(){
   </div>
   <div class="panel">
     <div class="ph"><div><h2>المشرفون</h2><span class="mut">اضغط على المشرف لتعديل بياناته وسيارته${FBM() ? ' وحسابه' : ''}</span></div><span class="count">${db.supervisors.length} مشرف</span></div>
-    ${db.supervisors.length ? `<div class="people">${db.supervisors.map(s => `<div class="person" onclick="openSup('${s.id}')">${av(s.name, s.id)}<div class="info">${esc(s.name)}${s.title ? `<span class="tag">${esc(s.title)}</span>` : ''}${s.full ? `<small>${esc(s.full)}</small>` : ''}${(tk => tk.length ? `<small class="tasks">${tk.map(esc).join('، ')}</small>` : '')(supTasks(s.id))}<small>${s.seats ? `${esc(s.car || 'سيارة')}، ${s.seats} مقاعد` : '<span class="note">ما حددت السيارة</span>'}</small><small>${stats(s.id)}${(n => n ? '، عهد ' + n : '')(db.custody.filter(c => c.holder === s.id).length)}</small>${FBM() ? (s.email ? `<small class="tasks" dir="ltr" style="text-align:start">${esc(s.email)}</small>` : '<small class="note">بدون حساب</small>') : ''}</div></div>`).join('')}</div>` : empty('لا يوجد مشرفون بعد')}
-  </div>${linkPanel}
+    ${db.supervisors.length ? `<div class="people">${db.supervisors.map(s => `<div class="person" onclick="openSup('${s.id}')">${av(s.name, s.id)}<div class="info">${esc(s.name)}${s.title ? `<span class="tag">${esc(s.title)}</span>` : ''}${FBM() && s.email && roleOf(s.email) && roleOf(s.email) !== 'editor' ? `<span class="role-tag">${ROLES[roleOf(s.email)]}</span>` : ''}${FBM() && !s.email ? '<span class="role-tag">بدون حساب</span>' : ''}${s.full ? `<small>${esc(s.full)}</small>` : ''}${(tk => tk.length ? `<small class="tasks">${tk.map(esc).join('، ')}</small>` : '')(supTasks(s.id))}<small>${s.seats ? `${esc(s.car || 'سيارة')}، ${s.seats} مقاعد` : '<span class="note">ما حددت السيارة</span>'}</small><small>${stats(s.id)}${(n => n ? '، عهد ' + n : '')(db.custody.filter(c => c.holder === s.id).length)}</small>${FBM() ? (s.email ? `<small class="tasks" dir="ltr" style="text-align:start">${esc(s.email)}</small>` : '<small class="note">بدون حساب</small>') : ''}</div></div>`).join('')}</div>` : empty('لا يوجد مشرفون بعد')}
+  </div>${reqPanel()}${linkPanel}
   <div class="panel"><div class="ph"><div><h2>نسخة احتياطية</h2><span class="mut">${FBM() ? 'بيانات الرحلات محفوظة في قاعدة بيانات الحلقة ومشتركة بين المشرفين. تقدر تنزل نسخة، أو ترجع بيانات موقع الرحلات القديم من ملف نسخته.' : 'نزّل نسخة احتياطية بشكل دوري.'}</span></div><button class="btn" onclick="openBackup()">النسخة الاحتياطية</button></div></div>`;
 }
 function supTasks(id){
@@ -2794,7 +2976,8 @@ function openSup(id){
   const s = sup(id);
   openModal(s.name, `<div class="form">
       <label class="field">الاسم<input value="${esc(s.name)}" onchange="setSup('${id}','name',this.value.trim()||sup('${id}').name)"></label>
-      ${FBM() ? `<label class="field">حسابه في التحضير<select onchange="setSup('${id}','email',this.value)">${accOptions(s.email || '', id)}</select></label>` : ''}
+      ${FBM() ? `<label class="field">حسابه في الموقع<select onchange="setSup('${id}','email',this.value);openSup('${id}')">${accOptions(s.email || '', id)}</select></label>` : ''}
+      ${FBM() && isAdmin() && s.email ? `<label class="field">الصلاحية<select onchange="setRole('${esc(s.email)}',this.value)">${roleOpts(roleOf(s.email))}</select></label>` : ''}
       <label class="field">الاسم الكامل<input value="${esc(s.full)}" onchange="setSup('${id}','full',this.value.trim())"></label>
       <label class="field">الصفة<input value="${esc(s.title)}" placeholder="مثال: مسؤول المرحلة" onchange="setSup('${id}','title',this.value.trim())"></label>
       <label class="field">الجوال<input value="${esc(s.phone)}" inputmode="tel" onchange="setSup('${id}','phone',this.value.trim())"></label>
@@ -2802,6 +2985,8 @@ function openSup(id){
       <label class="field">مقاعد الطلاب (بدون السواق)<input type="number" min="0" max="20" value="${s.seats}" onchange="setSup('${id}','seats',Math.max(0,+this.value||0))"></label>
     </div>
     <p class="mut">الطالب الكبير ينحسب بمقعد ونص.</p>
+    ${FBM() && isAdmin() && !s.email ? `<div class="rbx"><h3>إضافة حساب له</h3><p class="mut" style="margin:0 0 8px">اكتب إيميله، ويسوي هو حساب بنفس الإيميل من صفحة الدخول.</p>
+      <div class="add"><input id="newAcc" type="email" dir="ltr" placeholder="الإيميل"><select id="newAccR">${roleOpts('editor')}</select><button class="btn btn-main" onclick="addAccFor('${id}')">إضافة</button></div></div>` : ''}
     <div class="mfoot"><button class="btn btn-del" onclick="delSup('${id}')">حذف المشرف</button><button class="btn btn-main" onclick="closeModal()">تم</button></div>`);
 }
 function delSup(id){
@@ -2823,7 +3008,7 @@ function delSup(id){
    النسخة الاحتياطية
    ========================================================= */
 function openBackup(){
-  openModal('نسخة احتياطية', `<p>${FBM() ? 'تنزيل نسخة من كل بيانات الرحلات والصور. والاسترجاع يقبل ملف نسخة موقع الرحلات القديم، ويطابق طلابه بطلاب التحضير بالأسماء.' : 'البيانات محفوظة في هذا المتصفح فقط. نزّل نسخة احتياطية بشكل دوري، وتقدر تفتحها على جهاز ثاني.'}</p>
+  openModal('نسخة احتياطية', `<p>${FBM() ? 'تنزيل نسخة من كل بيانات الرحلات والصور. والاسترجاع يقبل ملف النسخة القديمة، ويطابق طلابه بقائمة الطلاب بالأسماء.' : 'البيانات محفوظة في هذا المتصفح فقط. نزّل نسخة احتياطية بشكل دوري، وتقدر تفتحها على جهاز ثاني.'}</p>
     <div class="row"><button class="btn btn-main" onclick="exportData()">تنزيل نسخة احتياطية</button>
     <label class="btn">استرجاع من ملف<input type="file" accept=".json,application/json" hidden onchange="importData(this.files[0])"></label></div>
     <p class="note">الاسترجاع يستبدل كل البيانات الحالية بالملف.</p>`);
@@ -2851,7 +3036,7 @@ function importData(file){
         stuXCache = {};
         (d.students || []).forEach(x => { if (db.students.some(y => y.id === x.id)) stuXCache[x.id] = {size:x.size || 'n', loc:x.loc || null, ratings:x.ratings || {}, noWith:x.noWith || []}; });
         d.students = [];
-        if (miss.length) alert('هؤلاء الطلاب ما لقيتهم في التحضير، فما انضافت بياناتهم: ' + miss.join('، '));
+        if (miss.length) alert('هؤلاء الطلاب ما لقيتهم في قائمة الطلاب، فما انضافت بياناتهم: ' + miss.join('، '));
       }
       Object.keys(photos).forEach(photoDel);
       Object.entries(j.photos || {}).forEach(([k, v]) => photoPut(k, v));

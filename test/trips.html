@@ -1249,7 +1249,7 @@ function render(){
     if (view === 'trips') curTrip = null;
     h = ({trips:tripsView, ahd:ahdView, plan:planView, fam:famView, league:leagueView, arch:archView, students:studentsView, sup:supView})[view]();
   }
-  $('#main').innerHTML = (FBM() && view !== 'sup' ? (window._linkNote || '') : '') + (RO() ? '<div class="info-box ro-note">عندك صلاحية اطلاع فقط، تقدر تشوف الرحلات بدون تعديل.</div>' : '') + h;
+  $('#main').innerHTML = (FBM() && view !== 'sup' ? (window._linkNote || '') : '') + (RO() ? '<div class="info-box ro-note">عندك صلاحية اطلاع فقط، تقدر تشوف كل شي بدون تعديل. للتعديل يغيّر صلاحيتك المشرف الرئيسي من صفحة المشرفين.</div>' : '') + h;
   hHint();
 }
 

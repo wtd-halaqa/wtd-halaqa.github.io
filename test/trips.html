@@ -255,6 +255,14 @@ tr.click{cursor:pointer}
 .lb img{max-width:94vw;max-height:90vh;border-radius:10px}
 
 /* المباريات */
+.cd{display:inline-block;width:11px;height:15px;border-radius:2px;vertical-align:-2px;margin-inline-end:4px}
+.cd.y{background:#f5c518}.cd.r{background:#e5392f}
+.fx{display:grid;grid-template-columns:34px 1fr auto 1fr auto;gap:10px;align-items:center;padding:10px 4px}
+.fx + .fx{border-top:1px solid var(--line)}
+.fx .rd{color:var(--mut);font-size:13px;text-align:center}
+.fx.done{opacity:.45}
+.fx .vs{color:var(--mut);font-size:13px}
+.endb{background:rgba(247,148,29,.12);border:1px solid var(--sel);border-radius:12px;padding:12px 14px;margin-bottom:12px}
 .match{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;padding:14px 4px}
 .match + .match{border-top:1px solid var(--line)}
 .match .t{font-weight:600}
@@ -2008,17 +2016,19 @@ function leagueView(){
       <label class="field">اسم الدوري<input id="lgName" placeholder="مثال: دوري الأسر ${hp(todayIso()).y}"></label>
       <label class="field">النوع<select id="lgType" onchange="$('#lgNW').hidden=this.value==='fam'"><option value="fam">دوري الأسر (فرقه أسر الفصل الحالي)</option><option value="gen">دوري عام (فرق متوازنة بالكورة)</option></select></label>
       <label class="field" id="lgNW" hidden>عدد الفرق<input id="lgN" type="number" min="2" max="12" value="4"></label>
+      <label class="field">عدد مباريات كل فريق في الفصل<input id="lgPer" type="number" min="0" max="30" value="0"><small class="mut">0 تعني كل فريق يلاعب كل الفرق مرة</small></label>
+      <label class="field">جدول المباريات<select id="lgDraw"><option value="1">سوّ القرعة تلقائي</option><option value="0">أنا أسجل المباريات بنفسي</option></select></label>
     </div>
     <div style="margin-top:16px"><button class="btn btn-main" onclick="newLeague()">إنشاء الدوري</button></div></div>` : '';
   if (!L) return head + form + (showLeagueForm ? '' : `<div class="panel">${empty('ما فيه دوري بعد. أنشئ دوري الأسر أو دوري عام')}</div>`);
-  const tabs = [['table','الترتيب'],['matches','المباريات'],['scorers','الهدافون والصناع'],['teams','الفرق']];
-  const body = {table:leagueTable, matches:leagueMatches, scorers:leagueScorers, teams:leagueTeams}[leagueTab](L);
-  return head + form + `<div class="panel"><div class="ph"><div><h2>${esc(L.name)}</h2><span class="mut">${L.type === 'fam' ? 'دوري الأسر، ' + esc((semOf(L.semId) || {}).name || 'الفصل محذوف') : 'دوري عام'}، ${L.matches.length} مباراة</span></div><button class="btn btn-del" onclick="delLeague()">حذف الدوري</button></div></div>
+  const tabs = [['table','الترتيب'],['matches','المباريات'],['scorers','الهدافون والصناع'],['cards','البطاقات'],['teams','الفرق']];
+  const body = {table:leagueTable, matches:leagueMatches, scorers:leagueScorers, cards:leagueCards, teams:leagueTeams}[leagueTab](L);
+  return head + form + `<div class="panel"><div class="ph"><div><h2>${esc(L.name)}</h2><span class="mut">${L.type === 'fam' ? 'دوري الأسر، ' + esc((semOf(L.semId) || {}).name || 'الفصل محذوف') : 'دوري عام'}، ${L.matches.length} مباراة${L.ended ? '، منتهي' : ''}</span></div><div class="row">${L.ended ? '<button class="btn" onclick="reopenLeague()">إعادة فتح</button>' : '<button class="btn" onclick="endLeague()">إنهاء الدوري</button>'}<button class="btn btn-del" onclick="delLeague()">حذف الدوري</button></div></div></div>${leagueEndBox(L)}
     <nav class="tabs inner">${tabs.map(([k, l]) => `<button class="${leagueTab === k ? 'on' : ''}" onclick="leagueTab='${k}';render()">${l}</button>`).join('')}</nav>${body}`;
 }
 function newLeague(){
   const type = $('#lgType').value, name = $('#lgName').value.trim() || (type === 'fam' ? 'دوري الأسر' : 'الدوري العام');
-  const L = {id:uid(), name, type, created:todayIso(), teams:[], matches:[], semId:''};
+  const L = {id:uid(), name, type, created:todayIso(), teams:[], matches:[], semId:'', perTeam:Math.max(0, Math.min(30, +($('#lgPer') || {}).value || 0)), fixtures:[], ended:''};
   if (type === 'fam') {
     if (!curSem()) { alert('وزّع الأسر أولاً من صفحة الأسر'); return; }
     L.semId = db.curSem;
@@ -2027,19 +2037,78 @@ function newLeague(){
     const n = +$('#lgN').value || 4;
     L.teams = balance(db.students, n, {skills:['ball'], pairs:new Set(), grade:false}).map((g, i) => ({id:uid(), name:'الفريق ' + (i + 1), members:g.map(s => s.id)}));
   }
-  db.leagues.push(L); leagueId = L.id; leagueTab = 'table'; showLeagueForm = false; mDraft = null;
+  if (($('#lgDraw') || {}).value !== '0') L.fixtures = drawFixtures(L);
+  db.leagues.push(L); leagueId = L.id; leagueTab = L.fixtures.length ? 'matches' : 'table'; showLeagueForm = false; mDraft = null;
   save();
 }
 function delLeague(){ if (!confirm('حذف الدوري بكل مبارياته؟')) return; db.leagues = db.leagues.filter(l => l.id !== leagueId); leagueId = null; save(); }
 function leagueTable(L){
   const st = standings(L);
   if (!st.length) return `<div class="panel">${empty('ما فيه فرق في هذا الدوري')}</div>`;
-  return `<div class="panel"><div class="tbl"><table><thead><tr><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له</th><th>عليه</th><th>الفارق</th><th>النقاط</th></tr></thead><tbody>
-    ${st.map((x, i) => `<tr><td><div class="name"><span class="pos">${i + 1}</span>${x.t.color ? famChip(x.t) : esc(x.t.name)}</div></td><td>${x.p}</td><td>${x.w}</td><td>${x.d}</td><td>${x.l}</td><td>${x.gf}</td><td>${x.ga}</td><td>${x.gd > 0 ? '+' : ''}${x.gd}</td><td class="pts">${x.pts}</td></tr>`).join('')}
+  return `<div class="panel"><div class="tbl"><table><thead><tr><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له</th><th>عليه</th><th>الفارق</th><th>النقاط</th>${(L.fixtures || []).length ? '<th>متبقي</th>' : ''}</tr></thead><tbody>
+    ${st.map((x, i) => `<tr><td><div class="name"><span class="pos">${i + 1}</span>${x.t.color ? famChip(x.t) : esc(x.t.name)}</div></td><td>${x.p}</td><td>${x.w}</td><td>${x.d}</td><td>${x.l}</td><td>${x.gf}</td><td>${x.ga}</td><td>${x.gd > 0 ? '+' : ''}${x.gd}</td><td class="pts">${x.pts}</td>${(L.fixtures || []).length ? `<td>${fxLeft(L, x.t.id)}</td>` : ''}</tr>`).join('')}
   </tbody></table></div><p class="mut" style="margin:10px 0 0">الفوز 3 نقاط والتعادل نقطة.</p></div>`;
 }
-function newDraft(){ return {a:'', b:'', ga:0, gb:0, goals:[]}; }
-function draftSet(k, v){ mDraft[k] = v; if (k === 'a' || k === 'b') mDraft.goals = mDraft.goals.filter(g => g.side !== (k === 'a' ? 'a' : 'b')); render(); }
+
+/* ---- القرعة والإنهاء والبطاقات ---- */
+const fxLeft = (L, tid) => (L.fixtures || []).filter(f => !f.done && (f.a === tid || f.b === tid)).length;
+function drawFixtures(L){
+  const ids = teamsOf(L).map(t => t.id), n = ids.length;
+  if (n < 2) return [];
+  const target = (+L.perTeam > 0) ? +L.perTeam : n - 1;
+  const cnt = {}; ids.forEach(i => cnt[i] = 0);
+  L.matches.forEach(m => { if (cnt[m.a] !== undefined) cnt[m.a]++; if (cnt[m.b] !== undefined) cnt[m.b]++; });
+  const out = []; let rd = 0, guard = 0;
+  while (ids.some(i => cnt[i] < target) && guard++ < 60) {
+    const arr = shuffle(ids.slice()); if (arr.length % 2) arr.push(null);
+    const m = arr.length, half = m / 2;
+    for (let r = 0; r < m - 1; r++) {
+      let used = false;
+      for (let i = 0; i < half; i++) {
+        const a = arr[i], b = arr[m - 1 - i];
+        if (a && b && cnt[a] < target && cnt[b] < target) { cnt[a]++; cnt[b]++; out.push({id:uid(), a:r % 2 ? b : a, b:r % 2 ? a : b, round:rd + 1, done:false}); used = true; }
+      }
+      if (used) rd++;
+      arr.splice(1, 0, arr.pop());
+    }
+  }
+  return out;
+}
+function setPer(v){ const L = lg(leagueId); L.perTeam = Math.max(0, Math.min(30, +v || 0)); save(); }
+function doDraw(){
+  const L = lg(leagueId);
+  if ((L.fixtures || []).some(f => !f.done) && !confirm('القرعة الحالية بتنمسح وتنعمل قرعة جديدة (المباريات اللي انلعبت تبقى). متأكد؟')) return;
+  L.fixtures = (L.fixtures || []).filter(f => f.done).concat(drawFixtures(L));
+  if (!L.fixtures.some(f => !f.done)) alert('كل فريق لعب العدد المطلوب من المباريات');
+  save();
+}
+function pickFx(id){ const L = lg(leagueId), f = L.fixtures.find(x => x.id === id); mDraft = newDraft(); mDraft.a = f.a; mDraft.b = f.b; mDraft.fx = id; render(); scrollTo({top:0, behavior:'smooth'}); }
+function delFx(id){ const L = lg(leagueId); L.fixtures = L.fixtures.filter(f => f.id !== id); save(); }
+function endLeague(){
+  const L = lg(leagueId);
+  if (!confirm('إنهاء الدوري؟ ما يمدي أحد يضيف مباريات بعدها، وتقدر تعيد فتحه إذا احتجت.')) return;
+  L.ended = todayIso(); save();
+}
+function reopenLeague(){ lg(leagueId).ended = ''; save(); }
+function leagueEndBox(L){
+  if (!L.ended) return '';
+  const st = standings(L), top = st[0];
+  return `<div class="endb"><b>انتهى الدوري في ${hTxt(L.ended)} هـ</b>${top && top.p ? `<div class="mut" style="margin-top:4px">البطل: <b style="color:var(--txt)">${esc(top.t.name)}</b> بـ ${top.pts} نقطة</div>` : ''}</div>`;
+}
+function addCard(side, c){ mDraft.cards.push({side, s:'', c}); render(); }
+function cardSet(i, k, v){ mDraft.cards[i][k] = v; }
+function delCard(i){ mDraft.cards.splice(i, 1); render(); }
+function leagueCards(L){
+  const y = {}, r = {};
+  L.matches.forEach(m => (m.cards || []).forEach(x => { if (!x.s) return; if (x.c === 'r') r[x.s] = (r[x.s] || 0) + 1; else y[x.s] = (y[x.s] || 0) + 1; }));
+  const ids = [...new Set([...Object.keys(y), ...Object.keys(r)])].filter(id => stu(id)).sort((a, b) => (r[b] || 0) - (r[a] || 0) || (y[b] || 0) - (y[a] || 0));
+  if (!ids.length) return `<div class="panel">${empty('ما فيه بطاقات بعد. تقدر تضيفها عند تسجيل المباراة')}</div>`;
+  return `<div class="panel"><div class="tbl"><table><thead><tr><th>اللاعب</th><th><span class="cd y"></span>صفراء</th><th><span class="cd r"></span>حمراء</th></tr></thead><tbody>
+    ${ids.map((id, i) => `<tr><td><div class="name"><span class="pos">${i + 1}</span>${esc(stuName(id))}</div></td><td class="pts">${y[id] || 0}</td><td class="pts">${r[id] || 0}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+
+function newDraft(){ return {a:'', b:'', ga:0, gb:0, goals:[], cards:[], fx:''}; }
+function draftSet(k, v){ mDraft[k] = v; if (k === 'a' || k === 'b') mDraft.goals = mDraft.goals.filter(g => g.side !== (k === 'a' ? 'a' : 'b')), mDraft.cards = mDraft.cards.filter(g => g.side !== (k === 'a' ? 'a' : 'b')); render(); }
 function addGoal(side){
   mDraft.goals.push({side, s:'', as:''});
   const n = mDraft.goals.filter(g => g.side === side).length;
@@ -2055,10 +2124,12 @@ function saveMatch(){
   if (!date) { alert('التاريخ غير صحيح'); return; }
   const ca = d.goals.filter(g => g.side === 'a').length, cb = d.goals.filter(g => g.side === 'b').length;
   if (ca > d.ga || cb > d.gb) { alert('عدد الأهداف المسجلة بالأسماء أكثر من النتيجة'); return; }
-  L.matches.push({id:uid(), date, a:d.a, b:d.b, ga:+d.ga, gb:+d.gb, goals:d.goals.filter(g => g.s).map(g => ({team:g.side === 'a' ? d.a : d.b, s:g.s, as:g.as}))});
+  const mid = uid();
+  L.matches.push({id:mid, date, a:d.a, b:d.b, ga:+d.ga, gb:+d.gb, goals:d.goals.filter(g => g.s).map(g => ({team:g.side === 'a' ? d.a : d.b, s:g.s, as:g.as})), cards:d.cards.filter(g => g.s).map(g => ({team:g.side === 'a' ? d.a : d.b, s:g.s, c:g.c})), fx:d.fx || ''});
+  if (d.fx) { const f = (L.fixtures || []).find(x => x.id === d.fx); if (f) { f.done = true; f.mid = mid; } }
   mDraft = null; save();
 }
-function delMatch(id){ if (!confirm('حذف المباراة؟')) return; const L = lg(leagueId); L.matches = L.matches.filter(m => m.id !== id); save(); }
+function delMatch(id){ if (!confirm('حذف المباراة؟')) return; const L = lg(leagueId); L.matches = L.matches.filter(m => m.id !== id); (L.fixtures || []).forEach(f => { if (f.mid === id) { f.done = false; f.mid = ''; } }); save(); }
 function leagueMatches(L){
   const teams = teamsOf(L), tn = id => (teams.find(t => t.id === id) || {}).name || 'فريق محذوف';
   if (!mDraft) mDraft = newDraft();
@@ -2068,6 +2139,14 @@ function leagueMatches(L){
     <select onchange="goalSet(${i},'s',this.value)">${stuOptions(mem(g.side), g.s, 'المسجل')}</select>
     <select onchange="goalSet(${i},'as',this.value)">${stuOptions(mem(g.side), g.as, 'بدون صناعة')}</select>
     <button class="x" onclick="delGoal(${i})">×</button></div>`).join('');
+  const cardRows = d.cards.map((g, i) => `<div class="goal-row"><span class="tag"><span class="cd ${g.c}"></span>${esc(tn(d[g.side]))}</span>
+    <select onchange="cardSet(${i},'s',this.value)">${stuOptions(mem(g.side), g.s, 'اللاعب')}</select>
+    <button class="x" onclick="delCard(${i})">×</button></div>`).join('');
+  const fxs = (L.fixtures || []).slice().sort((a, b) => a.done - b.done || a.round - b.round);
+  const fxPanel = `<div class="panel"><div class="ph"><div><h2>جدول المباريات</h2><span class="mut">${fxs.filter(f => !f.done).length} مباراة باقية من ${fxs.length}</span></div>
+      <div class="row"><label class="me">مباريات كل فريق <input type="number" min="0" max="30" value="${+L.perTeam || 0}" style="width:70px" onchange="setPer(this.value)"></label><button class="btn btn-main" onclick="doDraw()">${fxs.length ? 'أعد القرعة' : 'سوّ القرعة'}</button></div></div>
+      ${fxs.length ? fxs.map(f => `<div class="fx ${f.done ? 'done' : ''}"><span class="rd">${f.round}</span><span class="t">${esc(tn(f.a))}</span><span class="vs">ضد</span><span class="t b">${esc(tn(f.b))}</span>${f.done ? '<span class="mut">انلعبت</span>' : `<span class="row"><button class="btn btn-sm btn-main" onclick="pickFx('${f.id}')">سجّل النتيجة</button><button class="x" aria-label="حذف المباراة من الجدول" onclick="delFx('${f.id}')">×</button></span>`}</div>`).join('') : empty('ما فيه جدول. اضغط "سوّ القرعة" وأنا أرتب لك المباريات')}
+      <p class="mut" style="margin:10px 0 0">الرقم هو رقم الجولة. تقدر تغيّر عدد المباريات وتعيد القرعة، والمباريات اللي انلعبت ما تنمسح.</p></div>`;
   const form = `<div class="panel"><div class="ph"><h2>تسجيل مباراة</h2></div>
     <div class="form">
       <div class="field wide">التاريخ الهجري${hPicker(todayIso())}</div>
@@ -2079,14 +2158,18 @@ function leagueMatches(L){
     <h3>من سجل ومن صنع</h3>
     ${goalRows || '<p class="mut">اختياري، أضف كل هدف باسم المسجل والصانع</p>'}
     <div class="row" style="margin-top:10px">${d.a ? `<button class="btn btn-sm" onclick="addGoal('a')">هدف لـ ${esc(tn(d.a))}</button>` : ''}${d.b ? `<button class="btn btn-sm" onclick="addGoal('b')">هدف لـ ${esc(tn(d.b))}</button>` : ''}</div>
+    <h3>البطاقات</h3>
+    ${cardRows || '<p class="mut">اختياري، أضف بطاقة صفراء أو حمراء للاعب</p>'}
+    <div class="row" style="margin-top:10px">${[['a', 'y'], ['a', 'r'], ['b', 'y'], ['b', 'r']].filter(([sd]) => d[sd]).map(([sd, c]) => `<button class="btn btn-sm" onclick="addCard('${sd}','${c}')"><span class="cd ${c}"></span>${c === 'y' ? 'صفراء' : 'حمراء'} لـ ${esc(tn(d[sd]))}</button>`).join('')}</div>
     <div style="margin-top:18px"><button class="btn btn-main" onclick="saveMatch()">حفظ المباراة</button></div></div>`;
   const list = L.matches.slice().sort((a, b) => b.date.localeCompare(a.date)).map(m => {
     const gl = side => m.goals.filter(g => g.team === m[side]).map(g => esc(stuName(g.s)) + (g.as ? ` (صناعة ${esc(stuName(g.as))})` : '')).join('، ');
     return `<div class="match"><span class="t">${esc(tn(m.a))}</span><span class="score">${m.ga} - ${m.gb}</span><span class="t b">${esc(tn(m.b))}</span>
       <div class="meta"><span>${gl('a') || ''}</span><span>${gl('b') || ''}</span></div>
+      ${(m.cards || []).length ? `<div class="meta"><span>${(m.cards || []).map(x => `<span class="cd ${x.c}"></span>${esc(stuName(x.s))}`).join('، ')}</span></div>` : ''}
       <div class="meta"><span>${wd(m.date)} ${hTxt(m.date)} هـ</span><button class="btn btn-sm btn-del" onclick="delMatch('${m.id}')">حذف</button></div></div>`;
   }).join('');
-  return form + `<div class="panel"><div class="ph"><h2>المباريات</h2><span class="count">${L.matches.length}</span></div>${list || empty('ما فيه مباريات بعد')}</div>`;
+  return (L.ended ? '' : fxPanel + form) + `<div class="panel"><div class="ph"><h2>المباريات</h2><span class="count">${L.matches.length}</span></div>${list || empty('ما فيه مباريات بعد')}</div>`;
 }
 function leagueScorers(L){
   const g = {}, a = {};
@@ -2602,7 +2685,7 @@ function openStudent(id){
       ${HQ ? `<div class="field">الاسم<b style="color:var(--txt);font-size:16px">${esc(s.name)}</b></div><div class="field">الدفعة<b style="color:var(--txt);font-size:16px">${esc(HQ.batchName(s.b))}</b></div>` : `<label class="field">الاسم<input value="${esc(s.name)}" onchange="setS('${id}','name',this.value.trim()||stu('${id}').name)"></label>
       <label class="field">الدفعة<input list="gradeList" value="${esc(s.grade)}" placeholder="مثال: خامس" onchange="setS('${id}','grade',this.value.trim())"><datalist id="gradeList">${grades.map(g => `<option value="${esc(g)}">`).join('')}</datalist></label>`}
       <label class="field">الحجم في السيارة<select onchange="setS('${id}','size',this.value)"><option value="n" ${s.size !== 'l' ? 'selected' : ''}>عادي (مقعد)</option><option value="l" ${s.size === 'l' ? 'selected' : ''}>كبير (مقعد ونص)</option></select></label>
-      ${HQ ? `<div class="field">جوال ولي الأمر<b style="color:var(--txt);font-size:16px" dir="ltr">${esc(s.phone || 'ما انسجل')}</b></div>` : `<label class="field">جوال ولي الأمر<input value="${esc(s.phone)}" inputmode="tel" onchange="setS('${id}','phone',this.value.trim())"></label>`}
+      ${HQ ? `<div class="field">جوال ولي الأمر<b style="color:var(--txt);font-size:16px" dir="ltr">${esc(s.phone || 'ما تسجل')}</b></div>` : `<label class="field">جوال ولي الأمر<input value="${esc(s.phone)}" inputmode="tel" onchange="setS('${id}','phone',this.value.trim())"></label>`}
     </div>
     <h3>التقييم</h3><div id="rateBox">${rateHtml(id)}</div>
     <h3>موقع البيت</h3>${locWidget()}

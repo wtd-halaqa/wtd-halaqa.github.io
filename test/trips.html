@@ -395,6 +395,7 @@ body.ro .ro-note{display:block}
 body.ro main input,body.ro main select,body.ro main textarea,body.ro main .btn,body.ro main .x,body.ro main .star,body.ro main .dots button,body.ro .modal input,body.ro .modal select,body.ro .modal textarea,body.ro .modal .btn:not(.keep),body.ro .modal .x:not(.keep){pointer-events:none;opacity:.6}
 body.ro main .trow,body.ro main .ticket,body.ro main .person,body.ro main tr.click,body.ro main .rest,body.ro main .wbox{pointer-events:auto}
 body.ro main .tabs button,body.ro main .seg2 button,body.ro main .stop{pointer-events:auto;opacity:1}
+body.ro main label.me select,body.ro main .btn.keep,body.ro main input[placeholder^="بحث"]{pointer-events:auto;opacity:1}
 @media (max-width:640px){.top.sub .top-in{padding:0 10px}.whoami{display:none}}
 </style>
 </head>
@@ -1374,27 +1375,28 @@ function ticket(t, opts = {}){
    ========================================================= */
 const TUE_KINDS = ['درس', 'استضافة', 'اجتماع', 'ترفيهي', 'برنامج آخر'];
 const tueWeeks = () => { const P = (curSem() || {}).plan; return P && P.weeks ? P.weeks.map((w, i) => ({w, i})).filter(x => x.w.tue && x.w.tue.date) : []; };
+const tueOff = x => !!((attOn() && HQ.att.off && HQ.att.off(x.w.tue.date, 'tue')) || (!x.w.tue.topic && /إجازة/.test(x.w.note || '')));
 const tueWho = tu => (tu.by || []).map(supName).filter(Boolean).join(' و') || tu.guest || '';
 function tueCol(){
   const today = todayIso(), P = (curSem() || {}).plan;
   const all = tueWeeks().sort((a, b) => a.w.tue.date.localeCompare(b.w.tue.date));
   const up = all.filter(x => x.w.tue.date >= today), past = all.filter(x => x.w.tue.date < today).reverse();
-  const nx = up[0];
-  const row = ({w, i}, isPast) => { const tu = w.tue, h = hp(tu.date);
+  const nx = up.find(x => !tueOff(x));
+  const row = ({w, i}, isPast) => { const tu = w.tue, h = hp(tu.date), off = tueOff({w});
     return `<div class="trow ${isPast ? 'past' : ''}" onclick="openTue(${i})">
       <div class="dblock"><b>${h.d}</b><span>${HM[h.m-1]}</span></div>
-      <div class="info"><b>${esc(tu.topic || 'لم يُحدد الموضوع')}</b>${tu.kind ? `<span class="tag">${esc(tu.kind)}</span>` : ''}<small>الثلاثاء ${gTxt(tu.date)} م${tueWho(tu) ? '، ' + esc(tueWho(tu)) : ''}${tu.place ? '، ' + esc(tu.place) : ''}${tueAtt(tu.date) ? '، ' + tueAtt(tu.date) : ''}</small></div>
-      ${isPast && isAdmin() ? `<span class="stars-s">${rCount(tu.rates) ? '★ ' + rAvg(tu.rates) : '<span class="mut">بدون تقييم</span>'}</span>` : ''}
+      <div class="info"><b>${off ? 'إجازة' + (w.note ? '<span class="mut" style="font-weight:400">، ' + esc(w.note) + '</span>' : '') : esc(tu.topic || 'لم يُحدد الموضوع')}</b>${tu.kind ? `<span class="tag">${esc(tu.kind)}</span>` : ''}<small>الثلاثاء ${gTxt(tu.date)} م${tueWho(tu) ? '، ' + esc(tueWho(tu)) : ''}${tu.place ? '، ' + esc(tu.place) : ''}${tueAtt(tu.date) ? '، ' + tueAtt(tu.date) : ''}</small></div>
+      ${isPast && isAdmin() && !off ? `<span class="stars-s">${rCount(tu.rates) ? '★ ' + rAvg(tu.rates) : '<span class="mut">بدون تقييم</span>'}</span>` : ''}
     </div>`; };
   const hero = nx ? `<div class="panel tue-next" onclick="openTue(${nx.i})" style="cursor:pointer">
-      <span class="mut">${nx.w.tue.date === today ? 'برنامج اليوم' : 'برنامج الثلاثاء القادم'}، الأسبوع ${nx.w.n}</span>
+      <span class="mut">${nx.w.tue.date === today ? 'برنامج اليوم' : 'برنامج الثلاثاء القادم'}</span>
       <span class="big">${esc(nx.w.tue.topic || 'لم يُحدد الموضوع')}</span>
       <span class="mut">الثلاثاء ${hTxt(nx.w.tue.date)} هـ، ${gTxt(nx.w.tue.date)} م${tueWho(nx.w.tue) ? '، يقدمه ' + esc(tueWho(nx.w.tue)) : ''}${nx.w.tue.place ? '، ' + esc(nx.w.tue.place) : ''}</span>
       ${!nx.w.tue.topic || !(nx.w.tue.by || []).length ? `<div class="alert" style="margin:12px 0 0">قبل البرنامج: ${[!nx.w.tue.topic ? 'حدد الموضوع' : '', !(nx.w.tue.by || []).length ? 'حدد المقدم' : ''].filter(Boolean).join('، ')}</div>` : ''}
     </div>` : `<div class="panel hero-empty"><b>ما فيه برنامج ثلاثاء قادم</b><span class="mut">${P ? 'أضف برنامج الثلاثاء الجاي' : 'أنشئ خطة الفصل من صفحة الخطة'}</span></div>`;
   return `<div class="col-h"><h2>برامج الثلاثاء</h2>${P && !RO() ? '<button class="btn btn-main" onclick="newTue()">برنامج جديد</button>' : ''}</div>
     ${hero}
-    ${up.length > 1 ? `<h2 class="section-t">القادمة</h2><div class="panel">${up.slice(1).map(x => row(x, false)).join('')}</div>` : ''}
+    ${up.filter(x => x !== nx).length ? `<h2 class="section-t">القادمة</h2><div class="panel">${up.filter(x => x !== nx).map(x => row(x, false)).join('')}</div>` : ''}
     ${past.length ? `<h2 class="section-t">السابقة</h2><div class="panel">${past.map(x => row(x, true)).join('')}</div>` : ''}`;
 }
 function tueForm(tu){
@@ -1414,11 +1416,11 @@ function readTue(tu){
 }
 function openTue(i){
   const w = curSem().plan.weeks[i], tu = w.tue, done = tu.date <= todayIso();
-  openModal('برنامج الثلاثاء', `<p class="mut">الثلاثاء ${hTxt(tu.date)} هـ، ${gTxt(tu.date)} م، الأسبوع ${w.n}</p>
+  openModal('برنامج الثلاثاء', `<p class="mut">الثلاثاء ${hTxt(tu.date)} هـ، ${gTxt(tu.date)} م</p>
     ${RO() ? `<p><b>${esc(tu.topic || 'لم يُحدد الموضوع')}</b><br><span class="mut">${esc(tueWho(tu))}${tu.place ? '، ' + esc(tu.place) : ''}</span></p>` : tueForm(tu)}
     ${done && tu.topic ? rateBox('نجاح الدرس', tu.rates, 'rateTueN.bind(null,' + i + ')') : (tu.topic ? '<p class="mut" style="margin-top:12px">تقييم نجاح الدرس يفتح يوم البرنامج.</p>' : '')}
-    ${attOn() && HQ.att.slot(tu.date, 'tue') ? `<div class="rbx"><h3>تحضير الطلاب</h3><p class="mut" style="margin:0 0 8px">${tueAtt(tu.date) || 'التحضير من صفحة التحضير'}</p><button class="btn" onclick="closeModal();HQ.att.open('${tu.date}','tue')">افتح التحضير لهذا اليوم</button></div>` : ''}
-    <div class="mfoot">${RO() ? '<span></span>' : `<button class="btn btn-del" onclick="delTue(${i})">حذف البرنامج</button>`}<button class="btn btn-main" onclick="${RO() ? 'closeModal()' : `saveTue2(${i})`}">${RO() ? 'إغلاق' : 'حفظ'}</button></div>`);
+    ${attOn() && HQ.att.slot(tu.date, 'tue') ? `<div class="rbx"><h3>تحضير الطلاب</h3><p class="mut" style="margin:0 0 8px">${tueAtt(tu.date) || 'التحضير من صفحة التحضير'}</p><button class="btn keep" onclick="closeModal();HQ.att.open('${tu.date}','tue')">افتح التحضير لهذا اليوم</button></div>` : ''}
+    <div class="mfoot">${RO() ? '<span></span>' : `<button class="btn btn-del" onclick="delTue(${i})">حذف البرنامج</button>`}<button class="btn btn-main keep" onclick="${RO() ? 'closeModal()' : `saveTue2(${i})`}">${RO() ? 'إغلاق' : 'حفظ'}</button></div>`);
 }
 function rateTueN(i, n){ const tu = curSem().plan.weeks[i].tue; if (!me) return; if (!RO()) readTue(tu); tu.rates = tu.rates || {}; if (n) tu.rates[me] = n; else delete tu.rates[me]; persist(); openTue(i); }
 function saveTue2(i){ readTue(curSem().plan.weeks[i].tue); closeModal(); save(); }
@@ -1545,6 +1547,7 @@ function attWrite(date, kind, changes){
 }
 function tueAtt(date){
   if (!attOn()) return '';
+  if (HQ.att.off && HQ.att.off(date, 'tue')) return 'إجازة';
   const r = HQ.att.get(date, 'tue'); if (!r) return '';
   const n = Object.values(r).filter(v => HQ.att.PRES.includes(v)).length;
   return Object.keys(r).length ? `حضر ${n} من ${db.students.length}` : (date <= todayIso() ? 'ما تحضّر' : '');
@@ -1991,7 +1994,7 @@ function attHtml(t){
   const rows = db.students.map((st, i) => `${HQ && (i === 0 || db.students[i - 1].b !== st.b) ? `<tr class="grp-row"><td colspan="${STAGES.length + 1}">${esc(HQ.batchName(st.b))}</td></tr>` : ''}<tr><td><div class="name">${av(st.name, st.id)}<span>${esc(st.name)}</span></div></td>${
     STAGES.map(s => `<td><input type="checkbox" aria-label="${esc(st.name)}، ${s}" ${(s === 'التجمع' ? g0 : (t.att[s] || {}))[st.id] ? 'checked' : ''} onchange="setAtt('${s}','${st.id}',this.checked)">${s === 'التجمع' && attSt(t, st.id) ? `<small class="mut" style="display:block;font-size:11px">${attSt(t, st.id)}</small>` : ''}</td>`).join('')}</tr>`).join('');
   return `<div class="panel">
-    <div class="ph"><div><h2>كشف الحضور</h2><span class="mut">حضور التجمع هو اللي يحدد من يدخل في توزيع السيارات${attOn() && HQ.att.slot(t.date, 'wkend') ? '، وهو نفسه تحضير «برنامج نهاية الأسبوع» في صفحة التحضير' : ''}</span></div><div class="row">${attOn() && HQ.att.slot(t.date, 'wkend') ? `<button class="btn" onclick="HQ.att.open(T().date,'wkend')">افتح في التحضير</button>` : ''}<button class="btn" onclick="allStage()">الكل حاضر في التجمع</button><button class="btn" onclick="resetAtt()">تصفير الكشف</button></div></div>
+    <div class="ph"><div><h2>كشف الحضور</h2><span class="mut">حضور التجمع هو اللي يحدد من يدخل في توزيع السيارات${attOn() && HQ.att.slot(t.date, 'wkend') ? '، وهو نفسه تحضير «برنامج نهاية الأسبوع» في صفحة التحضير' : ''}</span></div><div class="row">${attOn() && HQ.att.slot(t.date, 'wkend') ? `<button class="btn keep" onclick="HQ.att.open(T().date,'wkend')">افتح في التحضير</button>` : ''}<button class="btn" onclick="allStage()">الكل حاضر في التجمع</button><button class="btn" onclick="resetAtt()">تصفير الكشف</button></div></div>
     <div class="tbl att"><table><thead><tr><th>الطالب</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>
   </div>`;
 }

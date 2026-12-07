@@ -1285,7 +1285,7 @@ function navOf(v){return ['take','stats','cases'].includes(v)?'take':v==='tstude
 function subTabs(){const L=['take','stats','cases'].includes(ui.view)?[['take','التحضير'],['stats','الإحصائيات'],['cases','المتابعة']]:ui.view==='students'?[['students','قائمة الطلاب'],['tstudents','بيانات الرحلات']]:null;
  return L?'<nav class="subtabs">'+L.map(([k,l])=>`<a href="#${k}" class="${k===ui.view?'on':''}">${l}</a>`).join('')+'</nav>':''}
 function tripsSync(){const tv=TV(ui.view),on=!!tv&&!PORTALV&&!AUTHV&&(ready||stale);let f=document.getElementById('tripsF');
- if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.src='trips.html?v=1796669184#'+tv;document.body.appendChild(f)}
+ if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.src='trips.html?v=1796670114#'+tv;document.body.appendChild(f)}
   f.hidden=false;main.hidden=true;document.body.classList.add('tripsOn');tripsFit();
   document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('on',x.dataset.v===navOf(ui.view)));
   try{const w=f.contentWindow;if(w.WTD_go)w.WTD_go(tv);w.WTD_onChange&&w.WTD_onChange()}catch(e){}return true}
@@ -1690,6 +1690,7 @@ window.WTD={get S(){return S},get ACC(){return ACC},get ME(){return ME},get ROLE
    const d=parse(date);const t=S.cfg.terms.find(t=>{const a=parse(t.start);return d>=a&&d<addD(a,7*t.weeks)});if(!t)return null;
    const n=Math.floor((d-parse(t.start))/864e5/7)+1,day=d.getDay();return {tid:t.id,tname:t.name,n,day,pid:p.id,pname:p.name,key:p.id+'@'+day,id:wid(n,t.id)}},
   get(date,kind){const sl=this.slot(date,kind);if(!sl)return null;const w=S.all[sl.id]||{};return Object.assign({},(w.rec||{})[sl.key]||{})},
+  off(date,kind){const sl=this.slot(date,kind);if(!sl)return false;const w=S.all[sl.id]||{};return !!(w.holiday||(w.cancel&&w.cancel[sl.key]))},
   locked(date,kind){const sl=this.slot(date,kind);if(!sl||readOnly||S.cfg.lock===false)return false;const t=S.cfg.terms.find(x=>x.id===sl.tid);
    if(sl.tid===S.cfg.cur&&sl.n>=weekByDate(t))return false;const w=S.all[sl.id];return !(w&&w.open&&w.open>Date.now())},
   set(date,kind,changes){const sl=this.slot(date,kind);if(!sl||readOnly)return false;if(this.locked(date,kind))return 'locked';

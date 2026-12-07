@@ -257,10 +257,13 @@ tr.click{cursor:pointer}
 /* المباريات */
 .cd{display:inline-block;width:11px;height:15px;border-radius:2px;vertical-align:-2px;margin-inline-end:4px}
 .cd.y{background:#f5c518}.cd.r{background:#e5392f}
-.fx{display:grid;grid-template-columns:34px 1fr auto 1fr auto;gap:10px;align-items:center;padding:10px 4px}
+.fx{display:grid;grid-template-columns:1fr auto 1fr auto;gap:10px;align-items:center;padding:10px 4px}
 .fx + .fx{border-top:1px solid var(--line)}
 .fx .rd{color:var(--mut);font-size:13px;text-align:center}
 .fx.done{opacity:.45}
+.rnd{border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin-bottom:12px}
+.rnd.cur{border-color:var(--sel)}
+.rnd .rh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:8px 4px;border-bottom:1px solid var(--line)}
 .fx .vs{color:var(--mut);font-size:13px}
 .endb{background:rgba(247,148,29,.12);border:1px solid var(--sel);border-radius:12px;padding:12px 14px;margin-bottom:12px}
 .match{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;padding:14px 4px}
@@ -2144,11 +2147,17 @@ function leagueMatches(L){
   const cardRows = d.cards.map((g, i) => `<div class="goal-row"><span class="tag"><span class="cd ${g.c}"></span>${esc(tn(d[g.side]))}</span>
     <select onchange="cardSet(${i},'s',this.value)">${stuOptions(mem(g.side), g.s, 'اللاعب')}</select>
     <button class="x" onclick="delCard(${i})">×</button></div>`).join('');
-  const fxs = (L.fixtures || []).slice().sort((a, b) => a.done - b.done || a.round - b.round);
+  const fxs = (L.fixtures || []).slice().sort((a, b) => a.round - b.round);
+  const rounds = [...new Set(fxs.map(f => f.round))];
+  const curRound = (rounds.find(r => fxs.some(f => f.round === r && !f.done)) || 0);
+  const fxRow = f => `<div class="fx ${f.done ? 'done' : ''}"><span class="t">${esc(tn(f.a))}</span><span class="vs">ضد</span><span class="t b">${esc(tn(f.b))}</span>${f.done ? '<span class="mut">انلعبت</span>' : `<span class="row"><button class="btn btn-sm btn-main" onclick="pickFx('${f.id}')">سجّل النتيجة</button><button class="x" aria-label="حذف المباراة من الجدول" onclick="delFx('${f.id}')">×</button></span>`}</div>`;
+  const roundBlock = r => { const list = fxs.filter(f => f.round === r), played = list.filter(f => f.done).length, busy = new Set(list.flatMap(f => [f.a, f.b])), rest = teams.filter(t => !busy.has(t.id));
+    return `<div class="rnd ${r === curRound ? 'cur' : ''}"><div class="rh"><b>الجولة ${r}</b><span class="mut">${played} من ${list.length} انلعبت${r === curRound ? '، الجولة الحالية' : played === list.length ? '، انتهت' : ''}</span></div>${list.map(fxRow).join('')}${rest.length && list.length ? `<div class="mut" style="padding:6px 4px;font-size:13px">يرتاح في هذي الجولة: ${rest.map(t => esc(t.name)).join('، ')}</div>` : ''}</div>`; };
   const fxPanel = `<div class="panel"><div class="ph"><div><h2>جدول المباريات</h2><span class="mut">${fxs.filter(f => !f.done).length} مباراة باقية من ${fxs.length}</span></div>
       <div class="row"><label class="me">مباريات كل فريق <input type="number" min="0" max="30" value="${+L.perTeam || 0}" style="width:70px" onchange="setPer(this.value)"></label><button class="btn btn-main" onclick="doDraw()">${fxs.length ? 'أعد القرعة' : 'سوّ القرعة'}</button></div></div>
-      ${fxs.length ? fxs.map(f => `<div class="fx ${f.done ? 'done' : ''}"><span class="rd">${f.round}</span><span class="t">${esc(tn(f.a))}</span><span class="vs">ضد</span><span class="t b">${esc(tn(f.b))}</span>${f.done ? '<span class="mut">انلعبت</span>' : `<span class="row"><button class="btn btn-sm btn-main" onclick="pickFx('${f.id}')">سجّل النتيجة</button><button class="x" aria-label="حذف المباراة من الجدول" onclick="delFx('${f.id}')">×</button></span>`}</div>`).join('') : empty('ما فيه جدول. اضغط "سوّ القرعة" وأنا أرتب لك المباريات')}
-      <p class="mut" style="margin:10px 0 0">الرقم هو رقم الجولة. تقدر تغيّر عدد المباريات وتعيد القرعة، والمباريات اللي انلعبت ما تنمسح.</p></div>`;
+      ${fxs.length ? rounds.map(roundBlock).join('')
+      : empty('ما فيه جدول. اضغط "سوّ القرعة" وأنا أرتب لك المباريات')}
+      <p class="mut" style="margin:10px 0 0">المباريات مقسمة جولات، وكل فريق يلعب مرة وحدة في الجولة. تقدر تغيّر عدد المباريات وتعيد القرعة، والمباريات اللي انلعبت ما تنمسح.</p></div>`;
   const form = `<div class="panel"><div class="ph"><h2>تسجيل مباراة</h2></div>
     <div class="form">
       <div class="field wide">التاريخ الهجري${hPicker(todayIso())}</div>
@@ -2169,7 +2178,7 @@ function leagueMatches(L){
     return `<div class="match"><span class="t">${esc(tn(m.a))}</span><span class="score">${m.ga} - ${m.gb}</span><span class="t b">${esc(tn(m.b))}</span>
       <div class="meta"><span>${gl('a') || ''}</span><span>${gl('b') || ''}</span></div>
       ${(m.cards || []).length ? `<div class="meta"><span>${(m.cards || []).map(x => `<span class="cd ${x.c}"></span>${esc(stuName(x.s))}`).join('، ')}</span></div>` : ''}
-      <div class="meta"><span>${wd(m.date)} ${hTxt(m.date)} هـ</span><button class="btn btn-sm btn-del" onclick="delMatch('${m.id}')">حذف</button></div></div>`;
+      <div class="meta"><span>${wd(m.date)} ${hTxt(m.date)} هـ${(fx => fx ? '، الجولة ' + fx.round : '')((L.fixtures || []).find(f => f.mid === m.id))}</span><button class="btn btn-sm btn-del" onclick="delMatch('${m.id}')">حذف</button></div></div>`;
   }).join('');
   return (L.ended ? '' : fxPanel + form) + `<div class="panel"><div class="ph"><h2>المباريات</h2><span class="count">${L.matches.length}</span></div>${list || empty('ما فيه مباريات بعد')}</div>`;
 }

@@ -2025,7 +2025,7 @@ function leagueView(){
       <label class="field">اسم الدوري<input id="lgName" placeholder="مثال: دوري الأسر ${hp(todayIso()).y}"></label>
       <label class="field">النوع<select id="lgType" onchange="$('#lgNW').hidden=this.value==='fam'"><option value="fam">دوري الأسر (فرقه أسر الفصل الحالي)</option><option value="gen">دوري عام (فرق متوازنة بالكورة)</option></select></label>
       <label class="field" id="lgNW" hidden>عدد الفرق<input id="lgN" type="number" min="2" max="12" value="4"></label>
-      <label class="field">عدد مباريات كل فريق في الفصل<input id="lgPer" type="number" min="1" max="30" value="3"><small class="mut">مثلاً 3 تعني كل فريق يلعب 3 مباريات في 3 جولات</small></label>
+      <label class="field">كم مرة يلاعب كل فريق الفريق الثاني؟<input id="lgPer" type="number" min="1" max="10" value="1"><small class="mut">مرة وحدة: كل فريق يلعب ضد كل فريق مباراة. مرتين: مباراتين ضد كل فريق. وهكذا</small></label>
       <label class="field">جدول المباريات<select id="lgDraw"><option value="1">سوّ القرعة تلقائي</option><option value="0">أنا أسجل المباريات بنفسي</option></select></label>
     </div>
     <div style="margin-top:16px"><button class="btn btn-main" onclick="newLeague()">إنشاء الدوري</button></div></div>` : '';
@@ -2037,7 +2037,7 @@ function leagueView(){
 }
 function newLeague(){
   const type = $('#lgType').value, name = $('#lgName').value.trim() || (type === 'fam' ? 'دوري الأسر' : 'الدوري العام');
-  const L = {id:uid(), name, type, created:todayIso(), teams:[], matches:[], semId:'', perTeam:Math.max(1, Math.min(30, +($('#lgPer') || {}).value || 3)), fixtures:[], ended:''};
+  const L = {id:uid(), name, type, created:todayIso(), teams:[], matches:[], semId:'', times:Math.max(1, Math.min(10, +($('#lgPer') || {}).value || 1)), fixtures:[], ended:''};
   if (type === 'fam') {
     if (!curSem()) { alert('وزّع الأسر أولاً من صفحة الأسر'); return; }
     L.semId = db.curSem;
@@ -2064,18 +2064,20 @@ const fxLeft = (L, tid) => (L.fixtures || []).filter(f => !f.done && (f.a === ti
 function drawFixtures(L){
   const ids = teamsOf(L).map(t => t.id), n = ids.length;
   if (n < 2) return [];
-  const target = (+L.perTeam > 0) ? +L.perTeam : n - 1;
-  const cnt = {}; ids.forEach(i => cnt[i] = 0);
-  L.matches.forEach(m => { if (cnt[m.a] !== undefined) cnt[m.a]++; if (cnt[m.b] !== undefined) cnt[m.b]++; });
-  const out = []; let rd = 0, guard = 0;
-  while (ids.some(i => cnt[i] < target) && guard++ < 60) {
+  const times = Math.max(1, +L.times || 1);
+  const key = (a, b) => a < b ? a + '|' + b : b + '|' + a;
+  const need = {};
+  ids.forEach((a, i) => ids.slice(i + 1).forEach(b => need[key(a, b)] = times));
+  (L.matches || []).forEach(m => { const k = key(m.a, m.b); if (k in need && need[k] > 0) need[k]--; });
+  const out = []; let rd = Math.max(0, ...(L.fixtures || []).filter(f => f.done).map(f => +f.round || 0));
+  for (let c = 0; c < times; c++) {
     const arr = shuffle(ids.slice()); if (arr.length % 2) arr.push(null);
     const m = arr.length, half = m / 2;
     for (let r = 0; r < m - 1; r++) {
       let used = false;
       for (let i = 0; i < half; i++) {
         const a = arr[i], b = arr[m - 1 - i];
-        if (a && b && cnt[a] < target && cnt[b] < target) { cnt[a]++; cnt[b]++; out.push({id:uid(), a:r % 2 ? b : a, b:r % 2 ? a : b, round:rd + 1, done:false}); used = true; }
+        if (a && b && need[key(a, b)] > 0) { need[key(a, b)]--; out.push({id:uid(), a:(r + c) % 2 ? b : a, b:(r + c) % 2 ? a : b, round:rd + 1, done:false}); used = true; }
       }
       if (used) rd++;
       arr.splice(1, 0, arr.pop());
@@ -2083,7 +2085,7 @@ function drawFixtures(L){
   }
   return out;
 }
-function setPer(v){ const L = lg(leagueId); L.perTeam = Math.max(1, Math.min(30, +v || 3)); save(); }
+function setPer(v){ const L = lg(leagueId); L.times = Math.max(1, Math.min(10, +v || 1)); save(); }
 function doDraw(){
   const L = lg(leagueId);
   if ((L.fixtures || []).some(f => !f.done) && !confirm('القرعة الحالية بتنمسح وتنعمل قرعة جديدة (المباريات اللي انلعبت تبقى). متأكد؟')) return;
@@ -2158,7 +2160,7 @@ function leagueMatches(L){
   const roundBlock = r => { const list = fxs.filter(f => f.round === r), played = list.filter(f => f.done).length, busy = new Set(list.flatMap(f => [f.a, f.b])), rest = teams.filter(t => !busy.has(t.id));
     return `<div class="rnd ${r === curRound ? 'cur' : ''}"><div class="rh"><b>الجولة ${r}</b><span class="mut">${played} من ${list.length} انلعبت${r === curRound ? '، الجولة الحالية' : played === list.length ? '، انتهت' : ''}</span></div>${list.map(fxRow).join('')}${rest.length && list.length ? `<div class="mut" style="padding:6px 4px;font-size:13px">يرتاح في هذي الجولة: ${rest.map(t => esc(t.name)).join('، ')}</div>` : ''}</div>`; };
   const fxPanel = `<div class="panel"><div class="ph"><div><h2>جدول المباريات</h2><span class="mut">${fxs.filter(f => !f.done).length} مباراة باقية من ${fxs.length}</span></div>
-      <div class="row"><label class="me">مباريات كل فريق <input type="number" min="1" max="30" value="${+L.perTeam || 3}" style="width:70px" onchange="setPer(this.value)"></label><button class="btn btn-main" onclick="doDraw()">${fxs.length ? 'أعد القرعة' : 'سوّ القرعة'}</button></div></div>
+      <div class="row"><label class="me">كم مرة يلاعب الفريق كل فريق <input type="number" min="1" max="10" value="${+L.times || 1}" style="width:70px" onchange="setPer(this.value)"></label><button class="btn btn-main" onclick="doDraw()">${fxs.length ? 'أعد القرعة' : 'سوّ القرعة'}</button></div></div>
       ${fxs.length ? rounds.map(roundBlock).join('')
       : empty('ما فيه جدول. اضغط "سوّ القرعة" وأنا أرتب لك المباريات')}
       <p class="mut" style="margin:10px 0 0">المباريات مقسمة جولات، وكل فريق يلعب مرة وحدة في الجولة. تقدر تغيّر عدد المباريات وتعيد القرعة، والمباريات اللي انلعبت ما تنمسح.</p></div>`;

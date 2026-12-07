@@ -1030,8 +1030,8 @@ async function boot(){
     $('#meWrap').hidden = true;
     document.body.classList.toggle('ro', RO());
     tripRef = HQ.FBS.doc(HQ.HP('app/trips'));
-    tripRef.onSnapshot(snap => {
-      if (snap.metadata && snap.metadata.hasPendingWrites) return;
+    const tripSnap = snap => {
+      if (snap.metadata && snap.metadata.hasPendingWrites && db) return;
       if (!snap.exists) {
         if (snap.metadata && snap.metadata.fromCache) return;
         if (db) return;
@@ -1054,7 +1054,9 @@ async function boot(){
       if (first) { afterLoad(); accSig = JSON.stringify(HQ.ACC || {}) + HQ.ME + HQ.readOnly; if (autoLink()) pending = true; }
       if (pending || first) persist();
       first ? render() : softRender();
-    }, e => { $('#main').innerHTML = '<div class="empty">تعذر تحميل الرحلات' + (e && e.code === 'permission-denied' ? ': ما عندك صلاحية' : '، تأكد من الإنترنت') + '</div>'; });
+    };
+    setTimeout(() => { if (!db) $('#main').innerHTML = '<div class="empty">الرحلات تأخرت في التحميل. تأكد من الإنترنت وأعد فتح الصفحة، وإذا تكررت المشكلة صوّر لي الشاشة.</div>'; }, 15000);
+    tripRef.onSnapshot(snap => { try { tripSnap(snap); } catch (err) { console.error(err); if (!db) $('#main').innerHTML = '<div class="empty">صار خطأ وقت تحميل الرحلات: ' + esc(String((err && err.message) || err)) + '</div>'; else throw err; } }, e => { $('#main').innerHTML = '<div class="empty">تعذر تحميل الرحلات' + (e && e.code === 'permission-denied' ? ': ما عندك صلاحية' : '، تأكد من الإنترنت') + '</div>'; });
     return;
   }
   let d = null;

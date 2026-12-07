@@ -378,6 +378,7 @@ body.ro main .tabs button,body.ro main .seg2 button,body.ro main .stop{pointer-e
         <button data-v="fam" onclick="go('fam')">الأسر</button>
         <button data-v="league" onclick="go('league')">الدوري</button>
         <button data-v="arch" onclick="go('arch')">الأرشيف</button>
+        <button data-v="ahd" onclick="go('ahd')">العهد</button>
         <button data-v="students" onclick="go('students')">الطلاب</button>
         <button data-v="sup" onclick="go('sup')">المشرفون</button>
       </nav>
@@ -837,7 +838,7 @@ let me = (() => { try { return localStorage.getItem('watad_me') || ''; } catch(e
 const HQ = (() => { try { return window.parent !== window && window.parent.WTD ? window.parent.WTD : null; } catch(e) { return null; } })();
 const FBM = () => !!(HQ && HQ.isFB() && HQ.FBS);
 const RO = () => !!(HQ && HQ.readOnly);
-const MAPS = ['trips', 'semesters', 'leagues', 'supervisors'];
+const MAPS = ['trips', 'semesters', 'leagues', 'supervisors', 'custody'];
 const SEP = '\u0001';
 let IDB = null, tripRef = null, lastSent = null, saveTimer = null, stuXCache = {}, stuSig = '', accSig = '', needRender = false, photoReq = {};
 function idbOpen(){
@@ -914,7 +915,7 @@ function needPhoto(id){
   if (photos[id]) return photos[id];
   if (FBM() && !photoReq[id]) {
     photoReq[id] = 1;
-    HQ.FBS.doc(HQ.HP('app/tph-' + id)).get().then(sn => { if (sn.exists) { photos[id] = sn.data().d; render(); if (!$('#modal').hidden && $('#rPhotos')) { const r = db.archive.rests.find(x => x.photos.includes(id)); if (r) $('#rPhotos').innerHTML = restPhotos(r.id); } } }).catch(() => {});
+    HQ.FBS.doc(HQ.HP('app/tph-' + id)).get().then(sn => { if (sn.exists) { photos[id] = sn.data().d; render(); if (!$('#modal').hidden && $('#rPhotos')) { const r = db.archive.rests.find(x => x.photos.includes(id)); if (r) $('#rPhotos').innerHTML = restPhotos(r.id); } if (!$('#modal').hidden && $('#aPhotos')) { const c = db.custody.find(x => x.photos.includes(id)); if (c) $('#aPhotos').innerHTML = ahdPhotos(c.id); } } }).catch(() => {});
   }
   return photos[id];
 }
@@ -980,7 +981,7 @@ document.addEventListener('focusout', () => setTimeout(() => { if (needRender &&
 function normalize(d){
   d = d || {};
   d.students = d.students || []; d.supervisors = d.supervisors || []; d.trips = d.trips || [];
-  d.semesters = d.semesters || []; d.leagues = d.leagues || [];
+  d.semesters = d.semesters || []; d.leagues = d.leagues || []; d.custody = d.custody || [];
   d.archive = d.archive || {}; d.archive.lessons = d.archive.lessons || []; d.archive.ideas = d.archive.ideas || []; d.archive.rests = d.archive.rests || [];
   d.curSem = d.curSem || ''; d.imported = d.imported || {};
   d.semesters.forEach(s => s.families.forEach(f => { f.sup2 = f.sup2 || ''; f.supTxt = ''; if (!f.color) f.color = FAM_COLORS[norm(f.name)] || ''; }));
@@ -1189,7 +1190,7 @@ function render(){
   if (view === 'trips' && curTrip && T()) h = tripView();
   else {
     if (view === 'trips') curTrip = null;
-    h = ({trips:tripsView, plan:planView, fam:famView, league:leagueView, arch:archView, students:studentsView, sup:supView})[view]();
+    h = ({trips:tripsView, ahd:ahdView, plan:planView, fam:famView, league:leagueView, arch:archView, students:studentsView, sup:supView})[view]();
   }
   $('#main').innerHTML = (FBM() && view !== 'sup' ? (window._linkNote || '') : '') + (RO() ? '<div class="info-box ro-note">عندك صلاحية اطلاع فقط، تقدر تشوف الرحلات بدون تعديل.</div>' : '') + h;
   hHint();
@@ -2393,6 +2394,70 @@ const lessonKey = t => nameKey(t).replace(/[؟?()«»"،.ﷺ]/g, '').replace(/(�
 function givenCount(recs){ const c = {}; recs.filter(r => !r.planned).forEach(r => { const k = lessonKey(r.title); c[k] = (c[k] || 0) + 1; }); return c; }
 let archSem = '', archQ = '';
 
+
+/* =========================================================
+   العهد
+   ========================================================= */
+let ahdFilter = '';
+const ahd = id => db.custody.find(c => c.id === id);
+function ahdView(){
+  const mineCount = me ? db.custody.filter(c => c.holder === me).length : 0;
+  const opts = `<option value="">كل العهد (${db.custody.length})</option>${me ? `<option value="mine" ${ahdFilter === 'mine' ? 'selected' : ''}>عهدتي (${mineCount})</option>` : ''}`
+    + db.supervisors.map(x => `<option value="${x.id}" ${ahdFilter === x.id ? 'selected' : ''}>عند ${esc(x.name)} (${db.custody.filter(c => c.holder === x.id).length})</option>`).join('')
+    + `<option value="none" ${ahdFilter === 'none' ? 'selected' : ''}>بدون مشرف (${db.custody.filter(c => !c.holder || !sup(c.holder)).length})</option>`;
+  const list = db.custody.filter(c => !ahdFilter || (ahdFilter === 'mine' ? c.holder === me : ahdFilter === 'none' ? (!c.holder || !sup(c.holder)) : c.holder === ahdFilter));
+  return `<div class="toolbar"><label class="me">عرض <select onchange="ahdFilter=this.value;render()">${opts}</select></label><button class="btn btn-main" onclick="newAhd()">عهدة جديدة</button></div>
+    ${list.length ? `<div class="rests">${list.map(c => { const ph = c.photos.find(p => needPhoto(p)); return `<div class="rest" onclick="openAhd('${c.id}')">
+      <div class="ph-img" style="${ph ? `background-image:url(${photos[ph]})` : ''}">${ph ? '' : 'بدون صورة'}</div>
+      <div class="rb"><b>${esc(c.name)}</b>${c.qty > 1 ? `<span class="tag">العدد ${c.qty}</span>` : ''}
+        <small>${c.holder && sup(c.holder) ? `عند <b style="color:var(--txt)">${esc(supName(c.holder))}</b>${c.since ? ' من ' + hTxt(c.since) + ' هـ' : ''}` : '<span class="note">ما هي عند أحد</span>'}</small></div></div>`; }).join('')}</div>`
+      : `<div class="panel">${empty(db.custody.length ? 'ما فيه عهد هنا' : 'ما فيه عهد بعد. اضغط "عهدة جديدة" وصوّرها وحدد المشرف اللي عنده')}</div>`}`;
+}
+function newAhd(){
+  const c = {id:uid(), name:'عهدة جديدة', qty:1, notes:'', photos:[], holder:me || '', since:todayIso(), history:[], added:todayIso(), addedBy:me || ''};
+  db.custody.push(c); persist(); openAhd(c.id, true);
+}
+const ahdPhotos = id => ahd(id).photos.filter(p => needPhoto(p)).map(p => `<div class="photo"><img src="${photos[p]}" alt="" onclick="showPhoto('${p}')"><button class="x" aria-label="حذف الصورة" onclick="delAhdPhoto('${id}','${p}')">×</button></div>`).join('') || '<p class="mut">ما فيه صور</p>';
+function ahdHolderHtml(id){
+  const c = ahd(id);
+  const hist = c.history.map(h => `<div class="lrow"><div class="info"><b>${esc(supName(h.from) || 'بدون مشرف')} ← ${esc(supName(h.to) || 'بدون مشرف')}</b><small class="mut" style="display:block">${hTxt(h.date)} هـ${h.by ? '، نقلها ' + esc(supName(h.by)) : ''}</small></div></div>`).join('');
+  return `<div class="info-box" style="margin:0">${c.holder && sup(c.holder) ? `العهدة عند <b>${esc(supName(c.holder))}</b>${c.since ? ' من ' + hTxt(c.since) + ' هـ' : ''}` : 'العهدة ما هي عند أحد'}</div>
+    <div class="add" style="margin-top:12px"><select id="ahdTo">${supOptions('', 'اختر المشرف')}</select><button class="btn btn-main" onclick="moveAhd('${id}')">انقلها له</button></div>
+    ${hist ? `<h3>سجل النقل</h3>${hist}` : ''}`;
+}
+function openAhd(id, isNew){
+  const c = ahd(id);
+  openModal(isNew ? 'عهدة جديدة' : c.name, `<div class="form">
+      <label class="field">اسم العهدة<input value="${esc(c.name === 'عهدة جديدة' ? '' : c.name)}" placeholder="مثال: سماعة، كاميرا، صندوق الإسعافات" onchange="ahd('${id}').name=this.value.trim()||'عهدة';persist()"></label>
+      <label class="field">العدد<input type="number" min="1" value="${c.qty || 1}" onchange="ahd('${id}').qty=Math.max(1,+this.value||1);persist()"></label>
+    </div>
+    <h3>الصور</h3><div class="photos" id="aPhotos">${ahdPhotos(id)}</div>
+    <label class="btn btn-sm" style="display:inline-block;margin-top:10px">صوّرها أو أضف صورة<input type="file" accept="image/*" capture="environment" multiple hidden onchange="addAhdPhotos('${id}',this.files)"></label>
+    <h3>عند مين</h3><div id="aHolder">${ahdHolderHtml(id)}</div>
+    <h3>ملاحظات</h3><textarea rows="3" placeholder="حالتها، وين محفوظة، أي شي ناقص..." onchange="ahd('${id}').notes=this.value;persist()">${esc(c.notes)}</textarea>
+    <p class="mut" style="margin:10px 0 0">انضافت ${hTxt(c.added || todayIso())} هـ${c.addedBy && sup(c.addedBy) ? '، أضافها ' + esc(supName(c.addedBy)) : ''}</p>
+    <div class="mfoot"><button class="btn btn-del" onclick="delAhd('${id}')">حذف العهدة</button><button class="btn btn-main keep" onclick="closeModal()">تم</button></div>`);
+}
+function moveAhd(id){
+  const to = $('#ahdTo').value, c = ahd(id);
+  if (!to) { alert('اختر المشرف اللي بتنقلها له'); return; }
+  if (to === c.holder) { alert('العهدة عنده أصلاً'); return; }
+  c.history.unshift({from:c.holder || '', to, date:todayIso(), by:me || ''});
+  c.holder = to; c.since = todayIso();
+  persist(); $('#aHolder').innerHTML = ahdHolderHtml(id);
+}
+async function addAhdPhotos(id, files){
+  for (const f of files) { try { const d = await compress(f); const pid = 'p' + uid(); photoPut(pid, d); ahd(id).photos.push(pid); } catch(e) {} }
+  persist(); $('#aPhotos').innerHTML = ahdPhotos(id);
+}
+function delAhdPhoto(id, pid){ if (!confirm('حذف الصورة؟')) return; const c = ahd(id); c.photos = c.photos.filter(p => p !== pid); photoDel(pid); persist(); $('#aPhotos').innerHTML = ahdPhotos(id); }
+function delAhd(id){
+  if (!confirm('حذف العهدة وصورها وسجلها؟')) return;
+  ahd(id).photos.forEach(photoDel);
+  db.custody = db.custody.filter(c => c.id !== id);
+  closeModal(); save();
+}
+
 /* =========================================================
    الأرشيف
    ========================================================= */
@@ -2609,7 +2674,7 @@ function supView(){
   </div>
   <div class="panel">
     <div class="ph"><div><h2>المشرفون</h2><span class="mut">اضغط على المشرف لتعديل بياناته وسيارته${FBM() ? ' وحسابه' : ''}</span></div><span class="count">${db.supervisors.length} مشرف</span></div>
-    ${db.supervisors.length ? `<div class="people">${db.supervisors.map(s => `<div class="person" onclick="openSup('${s.id}')">${av(s.name, s.id)}<div class="info">${esc(s.name)}${s.title ? `<span class="tag">${esc(s.title)}</span>` : ''}${s.full ? `<small>${esc(s.full)}</small>` : ''}${(tk => tk.length ? `<small class="tasks">${tk.map(esc).join('، ')}</small>` : '')(supTasks(s.id))}<small>${s.seats ? `${esc(s.car || 'سيارة')}، ${s.seats} مقاعد` : '<span class="note">ما حددت السيارة</span>'}</small><small>${stats(s.id)}</small>${FBM() ? (s.email ? `<small class="tasks" dir="ltr" style="text-align:start">${esc(s.email)}</small>` : '<small class="note">بدون حساب</small>') : ''}</div></div>`).join('')}</div>` : empty('لا يوجد مشرفون بعد')}
+    ${db.supervisors.length ? `<div class="people">${db.supervisors.map(s => `<div class="person" onclick="openSup('${s.id}')">${av(s.name, s.id)}<div class="info">${esc(s.name)}${s.title ? `<span class="tag">${esc(s.title)}</span>` : ''}${s.full ? `<small>${esc(s.full)}</small>` : ''}${(tk => tk.length ? `<small class="tasks">${tk.map(esc).join('، ')}</small>` : '')(supTasks(s.id))}<small>${s.seats ? `${esc(s.car || 'سيارة')}، ${s.seats} مقاعد` : '<span class="note">ما حددت السيارة</span>'}</small><small>${stats(s.id)}${(n => n ? '، عهد ' + n : '')(db.custody.filter(c => c.holder === s.id).length)}</small>${FBM() ? (s.email ? `<small class="tasks" dir="ltr" style="text-align:start">${esc(s.email)}</small>` : '<small class="note">بدون حساب</small>') : ''}</div></div>`).join('')}</div>` : empty('لا يوجد مشرفون بعد')}
   </div>${linkPanel}
   <div class="panel"><div class="ph"><div><h2>نسخة احتياطية</h2><span class="mut">${FBM() ? 'بيانات الرحلات محفوظة في قاعدة بيانات الحلقة ومشتركة بين المشرفين. تقدر تنزل نسخة، أو ترجع بيانات موقع الرحلات القديم من ملف نسخته.' : 'نزّل نسخة احتياطية بشكل دوري.'}</span></div><button class="btn" onclick="openBackup()">النسخة الاحتياطية</button></div></div>`;
 }
@@ -2648,6 +2713,7 @@ function delSup(id){
     ['go', 'back'].forEach(m => { if (t.cars[m]) delete t.cars[m].map[id]; });
   });
   db.semesters.forEach(s => s.families.forEach(f => { if (f.sup === id) f.sup = ''; }));
+  db.custody.forEach(c => { if (c.holder === id) c.holder = ''; });
   db.students.forEach(s => delete s.ratings[id]);
   if (me === id && !FBM()) setMe('');
   closeModal(); save();
@@ -2663,7 +2729,7 @@ function openBackup(){
     <p class="note">الاسترجاع يستبدل كل البيانات الحالية بالملف.</p>`);
 }
 async function exportData(){
-  if (FBM()) { const ids = db.archive.rests.flatMap(r => r.photos); for (const id of ids) { if (!photos[id]) { try { const sn = await HQ.FBS.doc(HQ.HP('app/tph-' + id)).get(); if (sn.exists) photos[id] = sn.data().d; } catch(e) {} } } }
+  if (FBM()) { const ids = db.archive.rests.flatMap(r => r.photos).concat(db.custody.flatMap(c => c.photos)); for (const id of ids) { if (!photos[id]) { try { const sn = await HQ.FBS.doc(HQ.HP('app/tph-' + id)).get(); if (sn.exists) photos[id] = sn.data().d; } catch(e) {} } } }
   const blob = new Blob([JSON.stringify({v:2, data:db, photos})], {type:'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = `watad-trips-${todayIso()}.json`; a.click();
@@ -2700,7 +2766,7 @@ function importData(file){
 if (HQ) {
   document.body.classList.add('embedded');
   const h0 = location.hash.slice(1);
-  view = h0 === 'students' || h0 === 'tstudents' ? 'students' : (['trips','plan','fam','league','arch','sup'].includes(h0) ? h0 : 'trips');
+  view = h0 === 'students' || h0 === 'tstudents' ? 'students' : (['trips','plan','fam','league','arch','ahd','sup'].includes(h0) ? h0 : 'trips');
 }
 // ننتظر موقع التحضير يجهز (الحساب والطلاب) قبل ما نبدأ
 (function waitParent(n){

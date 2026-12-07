@@ -235,6 +235,7 @@ table.heat td.n{color:inherit;font-weight:500;background:none}
     <a href="#fam" data-v="fam">الأسر</a>
     <a href="#league" data-v="league">الدوري</a>
     <a href="#arch" data-v="arch">الأرشيف</a>
+    <a href="#ahd" data-v="ahd">العهد</a>
     <a href="#students" data-v="students">الطلاب</a>
     <a href="#sup" data-v="sup">المشرفون</a>
     <a href="#settings" data-v="settings">الإعدادات</a>
@@ -1273,7 +1274,7 @@ async function onMainChange(e){const t=e.target,D=t.dataset;
 main.addEventListener('focusout',()=>setTimeout(()=>{if(deferRender&&!main.contains(document.activeElement))render()},0));
 main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-ren],[data-bren],[data-pren],[data-tren],#q'))e.target.blur()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.prof&&document.querySelectorAll('.ov').length===1)closeProfile()});
-function TVM(){return {trips:'trips',plan:'plan',fam:'fam',league:'league',arch:'arch',tstudents:'students',sup:'sup'}}
+function TVM(){return {trips:'trips',plan:'plan',fam:'fam',league:'league',arch:'arch',ahd:'ahd',tstudents:'students',sup:'sup'}}
 function TV(v){return TVM()[v]}
 function navOf(v){return ['take','stats','cases'].includes(v)?'take':v==='tstudents'?'students':['help','platform'].includes(v)?'settings':v}
 function subTabs(){const L=['take','stats','cases'].includes(ui.view)?[['take','التحضير'],['stats','الإحصائيات'],['cases','المتابعة']]:ui.view==='students'?[['students','قائمة الطلاب'],['tstudents','بيانات الرحلات']]:null;

@@ -2646,10 +2646,11 @@ function planCRate(P){
   sm.crates = sm.crates || {};
   if (!pool.length) return `<div class="panel">${empty('ما فيه لجان في خطة هذا الفصل. أضفها من تبويب المهام')}</div>`;
   const who = t => t.sup === 'all' ? 'لجميع المشرفين' : supName(t.sup) ? 'مسؤولها ' + supName(t.sup) : 'ما توزعت';
-  const can = me && !RO();
-  return `<div class="panel"><div class="ph"><div><h2>تقييم اللجان</h2><span class="mut">كل مشرف يقيّم كل لجنة نهاية الفصل من 5، ويكتب ملاحظته. ${isAdmin() ? 'أنت المسؤول، تشوف تقييمات الكل والمعدل.' : 'تقييمك ما يشوفه إلا المسؤول.'}</span></div></div>
+  const open = !!sm.crateOpen, can = me && !RO() && open;
+  return `<div class="panel"><div class="ph"><div><h2>تقييم اللجان</h2><span class="mut">كل مشرف يقيّم كل لجنة نهاية الفصل من 5، ويكتب ملاحظته. ${isAdmin() ? 'أنت المسؤول، تشوف تقييمات الكل والمعدل.' : 'تقييمك ما يشوفه إلا المسؤول.'}</span></div>${isAdmin() && !RO() ? `<button class="btn ${open ? '' : 'btn-main'}" onclick="planSem().crateOpen=${open ? 'false' : 'true'};save()">${open ? 'قفل التقييم' : 'فتح التقييم'}</button>` : ''}</div>
+    ${open ? '' : `<div class="alert">${isAdmin() ? 'التقييم مقفل، والمشرفين ما يقدرون يقيّمون. اضغط «فتح التقييم» لما تبيهم يقيّمون.' : 'تقييم اللجان مقفل، يفتحه المسؤول نهاية الفصل.'}</div>`}
     ${!me ? '<p class="note">اربط حسابك بمشرف من صفحة المشرفين عشان تقيّم.</p>' : ''}
-    ${pool.map(t => { const m = sm.crates[t.id] || {}, mine = (me && m[me]) || {};
+    ${!open && !isAdmin() ? '' : pool.map(t => { const m = sm.crates[t.id] || {}, mine = (me && m[me]) || {};
       const rows = isAdmin() ? db.supervisors.filter(x => m[x.id] && m[x.id].r) : [];
       return `<div class="crow"><div><b>${esc(t.name)}</b><span class="who">${esc(who(t))}</span></div>
         <div class="stars sm">${[1,2,3,4,5].map(n => `<button class="star ${(mine.r || 0) >= n ? 'on' : ''}" ${can ? '' : 'disabled'} aria-label="${n} من 5" onclick="rateCom('${t.id}',${n})">★</button>`).join('')}</div>
@@ -2657,8 +2658,8 @@ function planCRate(P){
         ${isAdmin() ? `<div class="adm">${rows.length ? `المعدل <b style="color:var(--ye)">${rAvg(m)} من 5</b> <span class="mut">(${rows.length} مشرف)</span>: ${rows.map(x => `${esc(x.name)} ${'★'.repeat(m[x.id].r)}${m[x.id].n ? ' <span class="mut">«' + esc(m[x.id].n) + '»</span>' : ''}`).join('، ')}` : '<span class="mut">ما قيّمها أحد بعد</span>'}</div>` : ''}
       </div>`; }).join('')}</div>`;
 }
-function rateCom(id, n){ if (!me || RO()) return; const sm = planSem(); sm.crates = sm.crates || {}; const m = sm.crates[id] = sm.crates[id] || {}; m[me] = Object.assign({}, m[me] || {}, {r:(m[me] || {}).r === n ? 0 : n}); save(); }
-function noteCom(id, v){ if (!me || RO()) return; const sm = planSem(); sm.crates = sm.crates || {}; const m = sm.crates[id] = sm.crates[id] || {}; m[me] = Object.assign({}, m[me] || {}, {n:v.trim()}); persist(); }
+function rateCom(id, n){ if (!me || RO() || !planSem().crateOpen) return; const sm = planSem(); sm.crates = sm.crates || {}; const m = sm.crates[id] = sm.crates[id] || {}; m[me] = Object.assign({}, m[me] || {}, {r:(m[me] || {}).r === n ? 0 : n}); save(); }
+function noteCom(id, v){ if (!me || RO() || !planSem().crateOpen) return; const sm = planSem(); sm.crates = sm.crates || {}; const m = sm.crates[id] = sm.crates[id] || {}; m[me] = Object.assign({}, m[me] || {}, {n:v.trim()}); persist(); }
 function assignTask(id, to){ const t = migrateTasks(curPlan()).pool.find(x => x.id === id); if (t) { t.sup = to; save(); } }
 function renameTask(id, v){ v = v.trim(); const t = migrateTasks(curPlan()).pool.find(x => x.id === id); if (t && v) { t.name = v; persist(); } }
 function delTask(id){ const T_ = migrateTasks(curPlan()); if (!confirm('حذف المهمة؟')) return; T_.pool = T_.pool.filter(x => x.id !== id); save(); }

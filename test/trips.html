@@ -78,6 +78,17 @@ h3{font-size:15px;font-weight:600;margin:22px 0 10px}
 .count{color:var(--mut);font-size:13px;white-space:nowrap}
 .empty{color:var(--mut);text-align:center;padding:28px 12px;border:1px dashed var(--line);border-radius:12px}
 .section-t{font:400 22px/1.2 var(--disp);margin:30px 0 12px}
+.stu-add{display:grid;grid-template-columns:minmax(0,1fr) 180px auto;gap:10px;align-items:center}
+.stu-add + details{margin-top:12px}
+details.more > summary{cursor:pointer;color:var(--mut);font-size:14px;padding:4px 0}
+details.more[open] > summary{margin-bottom:10px}
+.arch-row{display:flex;align-items:center;gap:10px;padding:10px 4px;flex-wrap:wrap}
+.arch-row + .arch-row{border-top:1px solid var(--line)}
+.arch-row .info{flex:1;min-width:160px}
+.ph-miss{color:var(--or);font-size:12.5px}
+.ordb{display:inline-flex;gap:6px;align-items:center}
+@media (max-width:640px){ .stu-add{grid-template-columns:1fr} }
+
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
 .split > section > .col-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
 .split > section > .col-h h2{font:400 26px/1.2 var(--disp);margin:0}
@@ -990,11 +1001,12 @@ function batchRank(b){ const o = HQ ? (HQ.S.cfg.batches || []).map(x => x.id) : 
 function syncStudents(force){
   if (!HQ || !db) return false;
   const S = HQ.S, act = S.students.filter(x => !x.arch);
-  const sig = JSON.stringify(act.map(x => [x.id, x.name, x.b, x.phone || ''])) + JSON.stringify(S.cfg.batches || []);
+  const ord = HQ.order ? HQ.order() : act.map(x => x.id), oi = new Map(ord.map((id, k) => [id, k]));
+  const sig = JSON.stringify(act.map(x => [x.id, x.name, x.b, x.phone || ''])) + JSON.stringify(S.cfg.batches || []) + ord.join();
   if (!force && sig === stuSig) return false;
   stuSig = sig;
   const old = {}; db.students.forEach(x => old[x.id] = x);
-  db.students = act.map((x, i) => ({x, i})).sort((a, b) => batchRank(a.x.b) - batchRank(b.x.b) || a.i - b.i).map(({x}) => {
+  db.students = act.map((x, i) => ({x, i})).sort((a, b) => batchRank(a.x.b) - batchRank(b.x.b) || (oi.has(a.x.id) ? oi.get(a.x.id) : a.i) - (oi.has(b.x.id) ? oi.get(b.x.id) : b.i)).map(({x}) => {
     const e = stuXCache[x.id] || {}, o = old[x.id] || {};
     return Object.assign(o, {id:x.id, name:x.name, b:x.b, grade:gradeName(x.b), phone:x.phone || '',
       size:e.size || o.size || 'n', loc:e.loc !== undefined ? e.loc : (o.loc || null), ratings:e.ratings || o.ratings || {}, noWith:e.noWith || o.noWith || []});
@@ -1218,7 +1230,7 @@ function hChange(){
    ========================================================= */
 function go(v){
   if (HQ) {
-    const h = v === 'students' ? 'tstudents' : v;
+    const h = v;
     if (view !== v) { view = v; curTrip = null; render(); window.scrollTo(0,0); }
     try { if (parent.location.hash.slice(1) !== h) parent.location.hash = h; } catch(e) {}
     return;
@@ -2891,7 +2903,43 @@ function saveBank(){
 /* =========================================================
    الطلاب
    ========================================================= */
+
+/* ---- قائمة الطلاب الموحدة (داخل موقع الحلقة) ---- */
+function batchOpts(sel){ return ((HQ.stu && HQ.stu.batches) || []).map(b => `<option value="${esc(b.id)}" ${b.id === sel ? 'selected' : ''}>${esc(b.name)}</option>`).join(''); }
+function addStuOne(){ const v = $('#stOne').value.trim(); if (!v) return; if (HQ.stu.add([v], $('#stOneB').value)) $('#stOne').value = ''; }
+function addStuMany(){ const n = HQ.stu.add($('#stMany').value.split('\n'), $('#stManyB').value); if (n) $('#stMany').value = ''; }
+function studentsViewHQ(){
+  const sem = curSem(), q = norm(stuSearch), ro = RO();
+  const list = db.students.filter(x => !q || norm(x.name).includes(q) || x.grade.includes(q));
+  const arch = (HQ.stu && HQ.stu.archived) || [];
+  const noPh = db.students.filter(x => !x.phone).length;
+  const cell = (x, k) => { const v = avgR(x, k); return v ? v.toFixed(1) : '<span class="mut">-</span>'; };
+  const firstB = ((HQ.stu && HQ.stu.batches) || [])[0];
+  return `${ro ? '' : `<div class="panel">
+      <div class="ph"><div><h2>إضافة طالب</h2><span class="mut">بعدها اضغط على اسمه وكمّل بياناته: جوال ولي الأمر والتقييم وموقع البيت</span></div></div>
+      <div class="stu-add"><input id="stOne" placeholder="اسم الطالب" onkeydown="if(event.key==='Enter')addStuOne()"><select id="stOneB">${batchOpts(firstB && firstB.id)}</select><button class="btn btn-main" onclick="addStuOne()">إضافة</button></div>
+      <details class="more"><summary>إضافة عدة أسماء دفعة واحدة</summary>
+        <textarea id="stMany" rows="4" placeholder="اسم في كل سطر"></textarea>
+        <div class="stu-add" style="grid-template-columns:180px auto;justify-content:start;margin-top:10px"><select id="stManyB">${batchOpts(firstB && firstB.id)}</select><button class="btn" onclick="addStuMany()">إضافة الكل</button></div>
+      </details>
+    </div>`}
+  <div class="panel">
+    <div class="ph"><div><h2>الطلاب</h2><span class="mut">اضغط على الطالب لتعديل بياناته${noPh ? `، و<span class="ph-miss">${noPh} ناقصهم جوال ولي الأمر</span>` : ''}</span></div><div class="row"><input style="width:200px" placeholder="بحث بالاسم أو الدفعة" value="${esc(stuSearch)}" oninput="stuSearch=this.value;clearTimeout(window._st);window._st=setTimeout(()=>{render();const i=document.querySelector('[placeholder=\'بحث بالاسم أو الدفعة\']');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)"><span class="count">${db.students.length} طالب</span></div></div>
+    ${list.length ? `<div class="tbl"><table><thead><tr><th>الطالب</th><th>الأسرة</th>${SK.map(([, l]) => `<th>${l}</th>`).join('')}<th>الموقع</th><th>جوال ولي الأمر</th></tr></thead><tbody>
+      ${list.map((x, i) => { const f = sem ? sem.families.find(f => f.members.includes(x.id)) : null; return `${i === 0 || list[i - 1].b !== x.b ? `<tr class="grp-row"><td colspan="${4 + SK.length}">${esc(HQ.batchName(x.b))} <span class="mut" style="font-size:14px">(${list.filter(y => y.b === x.b).length})</span></td></tr>` : ''}<tr class="click" onclick="openStudent('${x.id}')"><td><div class="name">${av(x.name, x.id)}<span>${esc(x.name)}${x.size === 'l' ? '<span class="tag big">كبير</span>' : ''}</span></div></td>
+        <td>${famChip(f)}</td>${SK.map(([k]) => `<td>${cell(x, k)}</td>`).join('')}<td>${x.loc ? '<span class="cnt ok">محدد</span>' : '<span class="mut">لا</span>'}</td><td>${x.phone ? '<span class="cnt ok">مسجل</span>' : '<span class="ph-miss">ناقص</span>'}</td></tr>`; }).join('')}
+    </tbody></table></div>` : empty(db.students.length ? 'ما فيه نتائج' : 'لا يوجد طلاب بعد')}
+  </div>
+  ${arch.length ? `<div class="panel"><details class="more"><summary>المؤرشفون (${arch.length}): ما يطلعون في التحضير والرحلات، وسجلهم باقي</summary>
+    ${arch.map(a => `<div class="arch-row"><div class="info"><b>${esc(a.name)}</b><small class="mut" style="display:block">${esc(HQ.batchName(a.b))}${a.grad ? '، متخرّج' : ''}</small></div>
+      <button class="btn btn-sm keep" onclick="HQ.stu.profile('${a.id}')">السجل</button>${ro ? '' : `<button class="btn btn-sm" onclick="HQ.stu.unarch('${a.id}')">استرجاع</button><button class="btn btn-sm btn-del" onclick="HQ.stu.del('${a.id}')">حذف نهائي</button>`}</div>`).join('')}
+  </details></div>` : ''}
+  <p class="mut">الدفعات وترتيبها وترقيتها لسنة جديدة من «الإعدادات».</p>`;
+}
+async function delStuHQ(id){ closeModal(); if (await HQ.stu.del(id)) { db.students.forEach(x => x.noWith = x.noWith.filter(y => y !== id)); db.semesters.forEach(sm => sm.families.forEach(f => { f.members = f.members.filter(y => y !== id); if (f.head === id) f.head = ''; if (f.deputy === id) f.deputy = ''; })); db.leagues.forEach(l => l.teams.forEach(t => t.members = t.members.filter(y => y !== id))); persist(); } }
+function archStuHQ(id){ if (!confirm('أرشفة الطالب؟ ما يطلع في التحضير والرحلات، ويبقى سجله وتقدر ترجعه.')) return; closeModal(); HQ.stu.arch(id); }
 function studentsView(){
+  if (HQ && HQ.stu) return studentsViewHQ();
   const sem = curSem();
   const q = norm(stuSearch);
   const list = db.students.filter(s => !q || s.name.includes(q) || s.grade.includes(q));
@@ -2919,16 +2967,17 @@ function openStudent(id){
   const grades = [...new Set(db.students.map(x => x.grade).filter(Boolean))];
   const others = db.students.filter(x => x.id !== id);
   openModal(s.name, `<div class="form">
-      ${HQ ? `<div class="field">الاسم<b style="color:var(--txt);font-size:16px">${esc(s.name)}</b></div><div class="field">الدفعة<b style="color:var(--txt);font-size:16px">${esc(HQ.batchName(s.b))}</b></div>` : `<label class="field">الاسم<input value="${esc(s.name)}" onchange="setS('${id}','name',this.value.trim()||stu('${id}').name)"></label>
+      ${HQ && HQ.stu ? `<label class="field">الاسم<input value="${esc(s.name)}" onchange="HQ.stu.rename('${id}',this.value)"></label><label class="field">الدفعة<select onchange="HQ.stu.move('${id}',this.value)">${batchOpts(s.b)}</select></label>` : HQ ? `<div class="field">الاسم<b style="color:var(--txt);font-size:16px">${esc(s.name)}</b></div><div class="field">الدفعة<b style="color:var(--txt);font-size:16px">${esc(HQ.batchName(s.b))}</b></div>` : `<label class="field">الاسم<input value="${esc(s.name)}" onchange="setS('${id}','name',this.value.trim()||stu('${id}').name)"></label>
       <label class="field">الدفعة<input list="gradeList" value="${esc(s.grade)}" placeholder="مثال: خامس" onchange="setS('${id}','grade',this.value.trim())"><datalist id="gradeList">${grades.map(g => `<option value="${esc(g)}">`).join('')}</datalist></label>`}
       <label class="field">الحجم في السيارة<select onchange="setS('${id}','size',this.value)"><option value="n" ${s.size !== 'l' ? 'selected' : ''}>عادي (مقعد)</option><option value="l" ${s.size === 'l' ? 'selected' : ''}>كبير (مقعد ونص)</option></select></label>
-      ${HQ ? `<div class="field">جوال ولي الأمر<b style="color:var(--txt);font-size:16px" dir="ltr">${esc(s.phone || 'ما تسجل')}</b></div>` : `<label class="field">جوال ولي الأمر<input value="${esc(s.phone)}" inputmode="tel" onchange="setS('${id}','phone',this.value.trim())"></label>`}
+      ${HQ && HQ.stu ? `<label class="field">جوال ولي الأمر<input value="${esc(arD(s.phone || ''))}" inputmode="tel" placeholder="٠٥٠٠٠٠٠٠٠٠" onchange="HQ.stu.phone('${id}',this.value)"></label>` : HQ ? `<div class="field">جوال ولي الأمر<b style="color:var(--txt);font-size:16px" dir="ltr">${esc(s.phone || 'ما تسجل')}</b></div>` : `<label class="field">جوال ولي الأمر<input value="${esc(s.phone)}" inputmode="tel" onchange="setS('${id}','phone',this.value.trim())"></label>`}
     </div>
     <h3>التقييم</h3><div id="rateBox">${rateHtml(id)}</div>
     <h3>موقع البيت</h3>${locWidget()}
     <h3>ما يركب مع (في الروحة)</h3>
     ${others.length ? `<div class="nowith">${others.map(o => `<label><input type="checkbox" ${s.noWith.includes(o.id) ? 'checked' : ''} onchange="toggleNoWith('${id}','${o.id}',this.checked)"> ${esc(o.name)}</label>`).join('')}</div>` : '<p class="mut">ما فيه طلاب آخرين</p>'}
-    <div class="mfoot">${HQ ? '<span class="mut">الاسم والدفعة والجوال تتعدل من قائمة الطلاب</span>' : `<button class="btn btn-del" onclick="delStudent('${id}')">حذف الطالب</button>`}<button class="btn btn-main keep" onclick="closeModal()">تم</button></div>`);
+    ${HQ && HQ.stu && HQ.sortMode === 'custom' && !RO() ? `<h3>ترتيبه في الحلقة</h3><div class="ordb"><button class="btn btn-sm" onclick="HQ.stu.order('${id}',-1)">▲ فوق</button><button class="btn btn-sm" onclick="HQ.stu.order('${id}',1)">▼ تحت</button></div>` : ''}
+    <div class="mfoot">${HQ && HQ.stu ? `<div class="row"><button class="btn keep" onclick="closeModal();HQ.stu.profile('${id}')">سجل الحضور</button>${RO() ? '' : `<button class="btn" onclick="archStuHQ('${id}')">أرشفة</button><button class="btn btn-del" onclick="delStuHQ('${id}')">حذف</button>`}</div>` : HQ ? '<span class="mut">الاسم والدفعة والجوال تتعدل من قائمة الطلاب</span>' : `<button class="btn btn-del" onclick="delStudent('${id}')">حذف الطالب</button>`}<button class="btn btn-main keep" onclick="closeModal()">تم</button></div>`);
   initLoc(() => stu(id).loc, p => { stu(id).loc = p; });
 }
 function rateHtml(id){

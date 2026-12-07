@@ -586,7 +586,8 @@ function vStudents(){const act=AS(),arch=S.students.filter(s=>s.arch);
   h+='</div>'});
  h+=`<details style="margin-top:18px"><summary>المؤرشفون (${arch.length})</summary><p class="mut">لا يظهرون في التحضير ولا التنبيهات، ويبقى سجلهم في الإحصائيات.</p>`;
  arch.forEach(s=>{h+=`<div class="al"><button class="lnk" data-prof="${esc(s.id)}"><b>${esc(s.name)}</b></button><span class="mut">${esc(batchName(s.b))}${s.grad?' · متخرّج':''}</span>${readOnly?'':`<button class="xb" data-unarch="${esc(s.id)}">استرجاع</button><button class="xb" data-del="${esc(s.id)}" style="color:var(--rd)">حذف نهائي</button>`}</div>`});
- const noPh=act.filter(x=>!x.phone).length;h+='</details>'+`<details style="margin-top:8px"><summary>أرقام أولياء الأمور ${noPh?'(ناقص '+noPh+')':'(مكتملة)'}</summary><p class="mut">اكتب الرقم ويتحفظ لحاله، ويستخدم في رسائل الغياب وواتساب.</p>${act.map(x=>`<div class="srow trow"><span>${esc(x.name)}</span><input type="text" inputmode="tel" data-phone="${esc(x.id)}" value="${esc(ar(x.phone||''))}" placeholder="٠٥٠٠٠٠٠٠٠٠" aria-label="جوال ولي أمر ${esc(x.name)}"${readOnly?' disabled':''}></div>`).join('')}</details>`;h+='<h2>الدفعات</h2><p class="mut">رتّب الدفعات من الأعلى للأدنى، لأن الترقية تنقل كل دفعة للتي فوقها.</p>';
+ const noPh=act.filter(x=>!x.phone).length;h+='</details>'+`<details style="margin-top:8px"><summary>أرقام أولياء الأمور ${noPh?'(ناقص '+noPh+')':'(مكتملة)'}</summary><p class="mut">اكتب الرقم ويتحفظ لحاله، ويستخدم في رسائل الغياب وواتساب.</p>${act.map(x=>`<div class="srow trow"><span>${esc(x.name)}</span><input type="text" inputmode="tel" data-phone="${esc(x.id)}" value="${esc(ar(x.phone||''))}" placeholder="٠٥٠٠٠٠٠٠٠٠" aria-label="جوال ولي أمر ${esc(x.name)}"${readOnly?' disabled':''}></div>`).join('')}</details>`;if(HIDN()!=='wtd')h+=vBatchSec();return h}
+function vBatchSec(){const act=AS();let h='';if(HIDN()==='wtd')h+=`<h2>ترتيب الطلاب</h2><p class="mut" style="margin:0 0 6px">بنفس هذا الترتيب يطلعون في التحضير وقائمة الطلاب.</p><div class="tseg">${[['batch','حسب الإضافة'],['name','أبجدي'],['custom','ترتيب الحلقة']].map(([k,l])=>`<button class="${(S.cfg.sort||'batch')===k?'on':''}" data-sort="${k}"${readOnly?' disabled':''}>${l}</button>`).join('')}</div>${S.cfg.sort==='custom'?'<p class="mut" style="margin:6px 0 0">ترتيب الحلقة تغيّره من ملف كل طالب بالأسهم ▲▼.</p>':''}`;h+='<h2>الدفعات</h2><p class="mut">رتّب الدفعات من الأعلى للأدنى، لأن الترقية تنقل كل دفعة للتي فوقها.</p>';
  S.cfg.batches.forEach((b,i)=>{h+=`<div class="srow s5"><input type="text" value="${esc(b.name)}" data-bren="${esc(b.id)}" aria-label="اسم الدفعة"${readOnly?' disabled':''}><span class="mut">${act.filter(s=>s.b===b.id).length} طالب</span>${readOnly?'':`<button class="btn g s" data-bup="${i}" ${i?'':'disabled'} aria-label="أعلى">▲</button><button class="btn g s" data-bdn="${i}" ${i<S.cfg.batches.length-1?'':'disabled'} aria-label="أدنى">▼</button><button class="btn dg s" data-bdel="${esc(b.id)}">حذف</button>`}</div>`});
  if(!readOnly)h+=`<form class="form edit" id="addB" style="margin-top:10px;grid-template-columns:minmax(0,1fr) auto"><input type="text" id="bName" placeholder="اسم دفعة جديدة"><button class="btn">إضافة دفعة</button></form>
  <div class="panel"><b>ترقية الدفعات لسنة جديدة</b><p class="mut" style="margin:4px 0 10px">كل دفعة تنتقل للتي فوقها في الترتيب، وطلاب الدفعة الأعلى يُؤرشفون كمتخرّجين. السجل القديم محفوظ.</p><button class="btn" data-act="promote">ترقية الدفعات</button></div>`;
@@ -957,7 +958,7 @@ function vSettings(){const d=readOnly?' disabled':'',t=TERM();
   <label class="chk"><input type="checkbox" data-ptas="${esc(p.id)}"${p.tasmee?' checked':''}${d}> فيه تسميع (سمّع / لم يسمّع)</label>
   <label class="chk"><input type="checkbox" data-pown="${esc(p.id)}"${p.points?' checked':''}${d}> نقاط خاصة لهذا البرنامج</label>
   ${p.points?`<div class="pp" style="grid-template-columns:repeat(6,minmax(0,1fr))">${ST.map(x=>`<label>${x.l}<input type="text" value="${ar(+(p.points[x.k]==null?P()[x.k]:p.points[x.k])||0)}" data-ppt="${esc(p.id)}" data-k="${x.k}"${d}></label>`).join('')}</div>`:''}</div></div>`});
- if(!readOnly)h+='<div class="acts" style="margin-top:10px"><button class="btn g" data-act="addprog">+ برنامج جديد</button></div>';
+ if(!readOnly)h+='<div class="acts" style="margin-top:10px"><button class="btn g" data-act="addprog">+ برنامج جديد</button></div>';if(HIDN()==='wtd')h+=vBatchSec();
  h+=`<h2>التنبيهات</h2><div class="ptsg"><label>غياب متتالٍ (عدد المرات)<input type="text" inputmode="numeric" value="${ar(+S.cfg.alerts.streak)}" data-al="streak"${d}></label><label>نسبة حضور أقل من (%)<input type="text" inputmode="numeric" value="${ar(+S.cfg.alerts.pct)}" data-al="pct"${d}></label><label>أعذار خلال ٣٠ يوماً (عدد)<input type="text" inputmode="numeric" value="${ar(+S.cfg.alerts.exc)}" data-al="exc"${d}></label></div>
  <p class="mut">ضع 0 لإيقاف أي تنبيه. النسبة تبدأ بعد ٣ جلسات مسجّلة للطالب.</p>
  <h2>الفصول الدراسية</h2>`;if(HIDN()==='wtd')h+='<p class="mut" style="margin:0 0 8px">هذي الفصول نفسها فصول الخطة والأسر وبرامج الثلاثاء. لما تبدأ فصل جديد هنا، تبدأ خطته في «الخطة» تلقائياً وتوزّع أسره من «الأسر».</p>';
@@ -1279,13 +1280,13 @@ async function onMainChange(e){const t=e.target,D=t.dataset;
 main.addEventListener('focusout',()=>setTimeout(()=>{if(deferRender&&!main.contains(document.activeElement))render()},0));
 main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-ren],[data-bren],[data-pren],[data-tren],#q'))e.target.blur()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.prof&&document.querySelectorAll('.ov').length===1)closeProfile()});
-function TVM(){return {trips:'trips',plan:'plan',fam:'fam',league:'league',arch:'arch',ahd:'ahd',tstudents:'students',sup:'sup'}}
+function TVM(){return {trips:'trips',plan:'plan',fam:'fam',league:'league',arch:'arch',ahd:'ahd',students:'students',tstudents:'students',sup:'sup'}}
 function TV(v){return TVM()[v]}
 function navOf(v){return ['take','stats','cases'].includes(v)?'take':v==='tstudents'?'students':['help','platform'].includes(v)?'settings':v}
-function subTabs(){const L=['take','stats','cases'].includes(ui.view)?[['take','التحضير'],['stats','الإحصائيات'],['cases','المتابعة']]:ui.view==='students'?[['students','قائمة الطلاب'],['tstudents','بيانات الرحلات']]:null;
+function subTabs(){const L=['take','stats','cases'].includes(ui.view)?[['take','التحضير'],['stats','الإحصائيات'],['cases','المتابعة']]:null;
  return L?'<nav class="subtabs">'+L.map(([k,l])=>`<a href="#${k}" class="${k===ui.view?'on':''}">${l}</a>`).join('')+'</nav>':''}
 function tripsSync(){const tv=TV(ui.view),on=!!tv&&!PORTALV&&!AUTHV&&(ready||stale);let f=document.getElementById('tripsF');
- if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.src='trips.html?v=1796670377#'+tv;document.body.appendChild(f)}
+ if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.src='trips.html?v=1796671757#'+tv;document.body.appendChild(f)}
   f.hidden=false;main.hidden=true;document.body.classList.add('tripsOn');tripsFit();
   document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('on',x.dataset.v===navOf(ui.view)));
   try{const w=f.contentWindow;if(w.WTD_go)w.WTD_go(tv);w.WTD_onChange&&w.WTD_onChange()}catch(e){}return true}
@@ -1682,7 +1683,21 @@ window.WTD={get S(){return S},get ACC(){return ACC},get ME(){return ME},get ROLE
  accDel:e=>accSave(A=>{accRm(A,e);delete A.names[e]},'أُزيل '+e),
  reqOk:async(e,r)=>{const q=(REQS||[]).find(x=>x.email===e)||{};await accSave(A=>{accRm(A,e);A[r+'s'].push(e);if(q.name)A.names[e]=q.name},'وافقت على '+(q.name||e));try{await FBS.doc(HP('requests/'+e)).delete()}catch(x){}},
  reqNo:async e=>{try{await FBS.doc(HP('requests/'+e)).delete();toast('رُفض الطلب')}catch(x){toast('تعذّر الرفض')}},
- get terms(){return (S.cfg&&S.cfg.terms)||[]},get curTerm(){return S.cfg&&S.cfg.cur},
+ get terms(){return (S.cfg&&S.cfg.terms)||[]},
+ order:()=>grouped(AS()).flatMap(g=>g.items.map(x=>x.id)),get sortMode(){return S.cfg.sort||'batch'},
+ stu:{
+  add(names,b){const seen=new Set(S.students.map(x=>nAr(x.name)));const all=names.map(x=>x.trim()).filter(Boolean);const ok=all.filter(x=>{const k=nAr(x);if(seen.has(k))return false;seen.add(k);return true});if(all.length>ok.length)toast((all.length-ok.length)+' أسماء موجودة من قبل ما انضافت');if(!ok.length)return 0;ok.forEach(x=>S.students.push({id:uid(),name:x,b}));saveSt();log('إضافة '+ok.length+' طالب إلى '+batchName(b));toast('أُضيف '+ok.length+' طالب');render();return ok.length},
+  rename(id,v){const s=stu(id);v=(v||'').trim();if(s&&v&&v!==s.name){log('تغيير اسم '+s.name+' إلى '+v);s.name=v;saveSt();render()}},
+  move(id,b){const s=stu(id);if(!s||s.b===b)return;s.b=b;saveSt();log('نقل '+s.name+' إلى '+batchName(b));render()},
+  phone(id,v){const s=stu(id);v=toL(v||'').trim();if(s&&v!==(s.phone||'')){s.phone=v;saveSt();log('جوال ولي أمر '+s.name);render()}},
+  arch(id){const s=stu(id);if(!s)return;s.arch=true;saveSt();log('أرشفة '+s.name);toast('أُرشف '+s.name);render()},
+  unarch(id){const s=stu(id);if(!s)return;s.arch=false;delete s.grad;saveSt();log('استرجاع '+s.name+' من الأرشيف');render()},
+  async del(id){const s=stu(id);if(!s)return false;if(!await ask('حذف الطالب «'+s.name+'»؟ يختفي من الإحصائيات، ويبقى في «المحذوفات» ٣٠ يوم تقدر ترجعه منها. للإخفاء فقط استخدم «أرشفة».','حذف'))return false;S.students=S.students.filter(x=>x!==s);saveSt();toTrash('st',s.name,clone(s));log('حذف الطالب '+s.name);render();return true},
+  profile(id){openProfile(id)},
+  order(id,dir){const st=stu(id);const g=grouped(AS()).find(x=>x.items.includes(st));if(!g)return;const it=g.items,i=it.indexOf(st),j=i+(+dir);if(j<0||j>=it.length)return;it.forEach((x,k)=>x.o=k);const o2=it[j];const tmp=st.o;st.o=o2.o;o2.o=tmp;saveSt();render()},
+  get archived(){return S.students.filter(s=>s.arch).map(s=>({id:s.id,name:s.name,b:s.b,grad:!!s.grad}))},
+  get batches(){return S.cfg.batches}
+ },get curTerm(){return S.cfg&&S.cfg.cur},
  att:{
   ST:Object.fromEntries(ST.map(x=>[x.k,x.l])),PRES:['sh','p','l'],
   slot(date,kind){if(!S.cfg||!date)return null;const nm=kind==='tue'?'الثلاثاء':'نهاية الأسبوع';

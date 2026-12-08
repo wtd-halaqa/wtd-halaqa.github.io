@@ -2153,6 +2153,7 @@ const DT = (a, b) => {
 };
 const gkey = () => String((db && db.archive && db.archive.gkey) || '').trim();
 async function gMatrix(origin, dests){
+  if (!/^AIza/.test(gkey())) return ttMatrix(origin, dests);
   const W = p => ({waypoint:{location:{latLng:{latitude:+p.lat, longitude:+p.lng}}}});
   const r = await Promise.race([fetch('https://routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix', {method:'POST',
     headers:{'Content-Type':'application/json', 'X-Goog-Api-Key':gkey(), 'X-Goog-FieldMask':'originIndex,destinationIndex,duration,condition'},
@@ -2162,6 +2163,17 @@ async function gMatrix(origin, dests){
   if (err) throw new Error(/key not valid|API_KEY/i.test(err.message || '') ? 'المفتاح غير صحيح' : (err.message || 'خطأ'));
   const out = {};
   j.forEach(e => { if (e.duration && e.condition !== 'ROUTE_NOT_FOUND') out[e.destinationIndex] = parseInt(e.duration, 10); });
+  return out;
+}
+async function ttMatrix(origin, dests){
+  const W = p => ({point:{latitude:+p.lat, longitude:+p.lng}});
+  const r = await Promise.race([fetch('https://api.tomtom.com/routing/matrix/2?key=' + encodeURIComponent(gkey()), {method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({origins:[W(origin)], destinations:dests.map(W), options:{departAt:'now', traffic:'live', routeType:'fastest', travelMode:'car'}})}), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 20000))]);
+  if (r.status === 403 || r.status === 401) throw new Error('المفتاح غير صحيح');
+  const j = await r.json();
+  if (!j || !Array.isArray(j.data)) throw new Error((j && (j.detailedError && j.detailedError.message || j.errorText)) || ('خطأ ' + r.status));
+  const out = {};
+  j.data.forEach(e => { if (e.routeSummary) out[e.destinationIndex] = e.routeSummary.travelTimeInSeconds; });
   return out;
 }
 // نجيب: من مكان الرحلة لكل بيت، ومن كل بيت لأقرب ٨ بيوت (عشان يبقى الاستخدام ضمن المجاني)
@@ -2183,7 +2195,7 @@ async function loadLive(o, homes){
   return true;
 }
 function setGKey(){
-  const v = prompt('الصق مفتاح قوقل (اتركه فاضي عشان توقف الزحمة)', gkey());
+  const v = prompt('الصق مفتاح الزحمة (TomTom أو قوقل). اتركه فاضي عشان توقف الزحمة', gkey());
   if (v === null) return;
   db.archive.gkey = v.trim(); save();
 }
@@ -3432,7 +3444,7 @@ function zoneBox(t){
   const zs = zonesList().filter(z => zoneCnt(z)), noZ = db.students.filter(x => x.loc && !(x.zone || '').trim()).length;
   return `<div class="panel"><div class="ph"><div><h2>مناطق الرجعة</h2><span class="mut">الطلاب اللي في نفس المنطقة يركبون مع بعض عشان الزحمة. تضيف المناطق وتعدلها من صفحة الطلاب.</span></div>
     <button class="btn btn-sm keep" onclick="go('students')">المناطق في صفحة الطلاب</button></div>
-    <p class="mut" style="margin:0 0 8px">${gkey() ? (t.cars && t.cars.back && t.cars.back.live ? `🚦 التوزيع الحالي حسب زحمة الساعة ${arD(new Date(t.cars.back.live).toLocaleTimeString('ar-SA-u-nu-latn', {hour:'numeric', minute:'2-digit'}))}` : '🚦 الزحمة مفعّلة: لما تضغط «وزّع» يحسبها وقتها') : 'التوزيع حسب وقت الطريق العادي بدون زحمة'}${isAdmin() && !RO() ? ` <button class="btn btn-sm" onclick="setGKey()">${gkey() ? 'مفتاح قوقل' : 'فعّل الزحمة'}</button>` : ''}</p>
+    <p class="mut" style="margin:0 0 8px">${gkey() ? (t.cars && t.cars.back && t.cars.back.live ? `🚦 التوزيع الحالي حسب زحمة الساعة ${arD(new Date(t.cars.back.live).toLocaleTimeString('ar-SA-u-nu-latn', {hour:'numeric', minute:'2-digit'}))}` : '🚦 الزحمة مفعّلة: لما تضغط «وزّع» يحسبها وقتها') : 'التوزيع حسب وقت الطريق العادي بدون زحمة'}${isAdmin() && !RO() ? ` <button class="btn btn-sm" onclick="setGKey()">${gkey() ? 'مفتاح الزحمة' : 'فعّل الزحمة'}</button>` : ''}</p>
     ${zs.length ? `<div class="chips">${zs.map(z => `<span class="tag">${esc(z)} (${arD(String(zoneCnt(z)))})</span>`).join(' ')}</div>` : '<p class="mut" style="margin:0">ما فيه طلاب لهم منطقة، فالتوزيع حسب اتجاه البيوت على الخريطة فقط.</p>'}
     ${zs.length && noZ ? `<p class="mut" style="margin:8px 0 0">${arD(String(noZ))} طالب بدون منطقة، يتوزعون حسب الاتجاه.</p>` : ''}</div>`;
 }

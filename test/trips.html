@@ -2310,6 +2310,18 @@ function dropOrder(ids, o){
   if (!o) return [...withL, ...noL];
   const out = []; let cur = o; const left = withL.slice();
   ensureRT([o, ...withL.map(s => s.loc)]);
+  // للسيارة الصغيرة نجرب كل الترتيبات ونختار اللي يوصّل آخر طالب أسرع
+  if (withL.length > 1 && withL.length <= 7) {
+    let best = null;
+    const go = (path, rest, tm, sum) => {
+      if (best && (tm > best.tm || (tm === best.tm && sum >= best.sum))) return;
+      if (!rest.length) { best = {path, tm, sum}; return; }
+      const last = path.length ? path[path.length - 1].loc : o;
+      rest.forEach((x, i) => { const t2 = tm + DT(last, x.loc) + 60; go(path.concat(x), rest.slice(0, i).concat(rest.slice(i + 1)), t2, sum + t2); });
+    };
+    go([], withL, 0, 0);
+    return [...best.path, ...noL];
+  }
   while (left.length) { left.sort((a, b) => DT(cur, a.loc) - DT(cur, b.loc)); const n = left.shift(); out.push(n); cur = n.loc; }
   return [...out, ...noL];
 }

@@ -418,6 +418,7 @@ body.ro main .trow,body.ro main .ticket,body.ro main .person,body.ro main tr.cli
 body.ro main .tabs button,body.ro main .seg2 button,body.ro main .stop{pointer-events:auto;opacity:1}
 body.ro main label.me select,body.ro main .btn.keep,body.ro main input[placeholder^="بحث"]{pointer-events:auto;opacity:1}
 @media (max-width:640px){.top.sub .top-in{padding:0 10px}.whoami{display:none}}
+.xbtn{border:0;background:none;color:inherit;cursor:pointer;font-size:15px;line-height:1;padding:0 2px;opacity:.65}.xbtn:hover{opacity:1}
 </style>
 </head>
 <body>
@@ -1087,7 +1088,7 @@ function normalize(d){
   d = d || {};
   d.students = d.students || []; d.supervisors = d.supervisors || []; d.trips = d.trips || [];
   d.semesters = d.semesters || []; d.leagues = d.leagues || []; d.custody = d.custody || [];
-  d.archive = d.archive || {}; d.archive.lessons = d.archive.lessons || []; d.archive.ideas = d.archive.ideas || []; d.archive.rests = d.archive.rests || [];
+  d.archive = d.archive || {}; d.archive.lessons = d.archive.lessons || []; d.archive.ideas = d.archive.ideas || []; d.archive.rests = d.archive.rests || []; d.archive.zones = d.archive.zones || [];
   d.curSem = d.curSem || ''; d.imported = d.imported || {};
   d.semesters.forEach(s => s.families.forEach(f => { f.sup2 = f.sup2 || ''; f.supTxt = ''; if (!f.color) f.color = FAM_COLORS[norm(f.name)] || ''; }));
   d.semesters.forEach(s => { if (!s.order) s.order = semOrderOf(s.name); });
@@ -3176,7 +3177,7 @@ function openStudent(id){
     </div>
     <h3>التقييم</h3><div id="rateBox">${rateHtml(id)}</div>
     <h3>موقع البيت</h3>${locWidget()}
-    <label class="field" style="margin-top:12px">منطقة الرجعة<input list="zoneList" value="${esc(s.zone || '')}" placeholder="مثال: شمال الدائري" onchange="setZone('${id}',this.value)" ${RO() ? 'disabled' : ''}><datalist id="zoneList">${zonesList().map(z => `<option value="${esc(z)}">`).join('')}</datalist></label>
+    <label class="field" style="margin-top:12px">منطقة الرجعة<select onchange="zoneSel('${id}',this)" ${RO() ? 'disabled' : ''}>${zoneOpts(s.zone || '')}</select></label>
     <p class="mut" style="margin:4px 0 0">الطلاب اللي في نفس المنطقة يركبون مع بعض في الرجعة حتى لو الخريطة تقول غير كذا. استخدمها عشان الزحمة والطرق.</p>
     <h3>ما يركب مع (في الروحة)</h3>
     ${others.length ? `<div class="nowith">${others.map(o => `<label><input type="checkbox" ${s.noWith.includes(o.id) ? 'checked' : ''} onchange="toggleNoWith('${id}','${o.id}',this.checked)"> ${esc(o.name)}</label>`).join('')}</div>` : '<p class="mut">ما فيه طلاب آخرين</p>'}
@@ -3184,7 +3185,44 @@ function openStudent(id){
     <div class="mfoot">${HQ && HQ.stu ? `<div class="row"><button class="btn keep" onclick="closeModal();HQ.stu.profile('${id}')">سجل الحضور</button>${RO() ? '' : `<button class="btn" onclick="archStuHQ('${id}')">أرشفة</button><button class="btn btn-del" onclick="delStuHQ('${id}')">حذف</button>`}</div>` : HQ ? '<span class="mut">الاسم والدفعة والجوال تتعدل من قائمة الطلاب</span>' : `<button class="btn btn-del" onclick="delStudent('${id}')">حذف الطالب</button>`}<button class="btn btn-main keep" onclick="closeModal()">تم</button></div>`);
   initLoc(() => stu(id).loc, p => { stu(id).loc = p; });
 }
-function zonesList(){ return [...new Set(db.students.map(x => (x.zone || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar')); }
+function zonesList(){
+  const L = (db.archive.zones || []).slice();
+  db.students.forEach(x => { const z = (x.zone || '').trim(); if (z && !L.includes(z)) L.push(z); });
+  return L;
+}
+function addZoneName(v){
+  v = String(v || '').trim().replace(/\s+/g, ' ');
+  if (!v) return '';
+  db.archive.zones = db.archive.zones || [];
+  if (!zonesList().includes(v)) db.archive.zones.push(v);
+  else if (!db.archive.zones.includes(v)) db.archive.zones.push(v);
+  return v;
+}
+function addZone(){
+  const el = $('#zoneNew'); const v = addZoneName(el && el.value);
+  if (!v) return;
+  save();
+}
+function delZone(z){
+  const n = db.students.filter(x => (x.zone || '').trim() === z).length;
+  if (!confirm(n ? `حذف منطقة «${z}»؟ الطلاب اللي فيها (${arD(String(n))}) يصيرون بدون منطقة.` : `حذف منطقة «${z}»؟`)) return;
+  db.archive.zones = (db.archive.zones || []).filter(x => x !== z);
+  db.students.forEach(x => { if ((x.zone || '').trim() === z) x.zone = ''; });
+  save();
+}
+function zoneSel(id, sel){
+  if (sel.value === '__new') {
+    const v = addZoneName(prompt('اسم المنطقة الجديدة، مثال: حي الياسمين'));
+    if (!v) { sel.value = stu(id).zone || ''; return; }
+    stu(id).zone = v; persist();
+    sel.innerHTML = zoneOpts(v);
+    return;
+  }
+  setZone(id, sel.value);
+}
+function zoneOpts(cur){
+  return `<option value="">بدون منطقة</option>` + zonesList().map(z => `<option value="${esc(z)}" ${z === cur ? 'selected' : ''}>${esc(z)}</option>`).join('') + `<option value="__new">+ منطقة جديدة…</option>`;
+}
 function setZone(id, v){ const x = stu(id); if (!x) return; x.zone = String(v || '').trim(); persist(); }
 // تعبئة المناطق من أسماء الأحياء (للطلاب اللي ما لهم منطقة)
 async function autoZones(){
@@ -3198,7 +3236,7 @@ async function autoZones(){
       const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${x.loc.lat}&lon=${x.loc.lng}&zoom=16&accept-language=ar`);
       const a = (await r.json()).address || {};
       const h = a.neighbourhood || a.suburb || a.quarter || a.city_district || '';
-      if (h) x.zone = /^حي/.test(h) ? h : 'حي ' + h;
+      if (h) x.zone = addZoneName(/^حي/.test(h) ? h : 'حي ' + h);
     } catch(e) {}
     await new Promise(ok => setTimeout(ok, 1100));
   }
@@ -3206,11 +3244,12 @@ async function autoZones(){
 }
 function zoneBox(t){
   if (carMode !== 'back') return '';
-  const zs = zonesList(), withLoc = db.students.filter(x => x.loc), noZ = withLoc.filter(x => !(x.zone || '').trim()).length;
   const cnt = z => db.students.filter(x => (x.zone || '').trim() === z).length;
-  return `<div class="panel"><div class="ph"><div><h2>مناطق الرجعة</h2><span class="mut">عشان الزحمة: الطلاب اللي في نفس المنطقة يركبون مع بعض. غيّر منطقة أي طالب من صفحته (اضغط على اسمه في قائمة الطلاب).</span></div>
+  const zs = zonesList().filter(z => cnt(z) || (db.archive.zones || []).includes(z)), withLoc = db.students.filter(x => x.loc), noZ = withLoc.filter(x => !(x.zone || '').trim()).length;
+  return `<div class="panel"><div class="ph"><div><h2>مناطق الرجعة</h2><span class="mut">عشان الزحمة: الطلاب اللي في نفس المنطقة يركبون مع بعض. أضف المناطق هنا، وبعدين اختر منطقة كل طالب من صفحته.</span></div>
     ${!RO() && noZ ? `<button class="btn btn-sm" id="zoneBtn" onclick="autoZones()">عبّي المناطق من أسماء الأحياء</button>` : ''}</div>
-    ${zs.length ? `<div class="chips">${zs.map(z => `<span class="tag">${esc(z)} (${arD(String(cnt(z)))})</span>`).join(' ')}</div>` : '<p class="mut" style="margin:0">ما فيه مناطق محددة، فالتوزيع حسب اتجاه البيوت على الخريطة فقط.</p>'}
+    ${zs.length ? `<div class="chips">${zs.map(z => `<span class="tag">${esc(z)} (${arD(String(cnt(z)))})${RO() ? '' : ` <button class="xbtn" title="حذف" aria-label="حذف ${esc(z)}" onclick="delZone(this.dataset.z)" data-z="${esc(z)}">×</button>`}</span>`).join(' ')}</div>` : '<p class="mut" style="margin:0">ما فيه مناطق محددة، فالتوزيع حسب اتجاه البيوت على الخريطة فقط.</p>'}
+    ${RO() ? '' : `<div class="add" style="margin-top:10px"><input id="zoneNew" placeholder="أضف منطقة، مثال: حي الياسمين" onkeydown="if(event.key==='Enter')addZone()"><button class="btn" onclick="addZone()">إضافة</button></div>`}
     ${zs.length && noZ ? `<p class="mut" style="margin:8px 0 0">${arD(String(noZ))} طالب بدون منطقة، يتوزعون حسب الاتجاه.</p>` : ''}</div>`;
 }
 function rateHtml(id){

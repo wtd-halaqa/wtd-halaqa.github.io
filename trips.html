@@ -2079,10 +2079,11 @@ function planBack(t){
   const totalW = studs.reduce((a2, x) => a2 + weight(x), 0), cap = cars.reduce((a2, c) => a2 + c.seats, 0);
   const base = Math.min(1, totalW / cap);
   let best = null;
-  for (const keep of [true, false]) for (const ratio of [base, base + .1, base + .2, 1]) {
+  const ratios = [base, base + .05, base + .1, base + .2, 1];
+  for (const keep of [true, false]) for (const ratio of ratios) {
     const m = {}, load = {}, extra = [], lost = [];
     cars.forEach(c => { m[c.id] = []; load[c.id] = 0; });
-    const lim = c => Math.min(c.seats, Math.ceil(c.seats * Math.min(1, ratio) + .5));
+    const lim = c => Math.min(c.seats, Math.ceil(c.seats * Math.min(1, ratio) - 1e-9));
     let ci = 0;
     for (const u of units) {
       // المنطقة اللي ما تكفيها السيارة الحالية تنتقل كاملة للي بعدها إذا تكفيها
@@ -2114,8 +2115,26 @@ function planBack(t){
       }
       lost.push(x.id);
     });
-    if (!best || lost.length < best.lost) best = {map:m, lost:lost.length};
-    if (!lost.length) return {map:m};
+    // سيارة فاضية والباقي مليانة؟ ننقل لها من أقرب السيارات في الترتيب (اللي تملا أكثر)
+    for (let guard = 0; guard < 60; guard++) {
+      const fill = c => load[c.id] / c.seats;
+      const X = cars.slice().sort((a2, b2) => fill(a2) - fill(b2))[0];
+      const Ys = cars.filter(c => c !== X && m[c.id].length > 1).sort((a2, b2) => fill(b2) - fill(a2));
+      const Y = Ys[0];
+      if (!Y) break;
+      // نختار من Y طالب ما له زملاء منطقة كثير فيها، وأقربهم اتجاهًا لطلاب X
+      const ax = m[X.id].length ? Math.atan2(mean(m[X.id].map(id => stu(id).loc ? Math.sin(bearing(o, stu(id).loc)) : 0)), mean(m[X.id].map(id => stu(id).loc ? Math.cos(bearing(o, stu(id).loc)) : 0))) : null;
+      const zc = id => zk(stu(id)) ? m[Y.id].filter(j => zk(stu(j)) === zk(stu(id))).length : 0;
+      const dist = id => { const st = stu(id); if (ax === null || !st.loc) return 0; let d = Math.abs(bearing(o, st.loc) - ax); return d > Math.PI ? 2 * Math.PI - d : d; };
+      const cand = m[Y.id].filter(id => load[X.id] + weight(stu(id)) <= X.seats + 1e-9).sort((i1, i2) => zc(i1) - zc(i2) || dist(i1) - dist(i2))[0];
+      if (!cand) break;
+      const w = weight(stu(cand));
+      if (fill(Y) - (load[X.id] + w) / X.seats < .2) break;
+      m[Y.id] = m[Y.id].filter(id => id !== cand); m[X.id].push(cand); load[Y.id] -= w; load[X.id] += w;
+    }
+    const empties = cars.filter(c => !m[c.id].length).length;
+    const score = lost.length * 1000 + empties * 100 + (keep ? 0 : 5) + ratios.indexOf(ratio);
+    if (!best || score < best.score) best = {map:m, score};
   }
   return {map:best.map};
 }

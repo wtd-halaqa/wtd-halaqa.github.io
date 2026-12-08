@@ -418,6 +418,7 @@ body.ro main .trow,body.ro main .ticket,body.ro main .person,body.ro main tr.cli
 body.ro main .tabs button,body.ro main .seg2 button,body.ro main .stop{pointer-events:auto;opacity:1}
 body.ro main label.me select,body.ro main .btn.keep,body.ro main input[placeholder^="بحث"]{pointer-events:auto;opacity:1}
 @media (max-width:640px){.top.sub .top-in{padding:0 10px}.whoami{display:none}}
+.zrows{display:grid;gap:8px}.zrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center}.zrow input{min-width:0}
 .xbtn{border:0;background:none;color:inherit;cursor:pointer;font-size:15px;line-height:1;padding:0 2px;opacity:.65}.xbtn:hover{opacity:1}
 </style>
 </head>
@@ -2133,6 +2134,11 @@ function runPlan(mode){
   if (!p) return;
   t.cars[mode] = p; save();
 }
+function clearPlan(mode){
+  const t = T();
+  if (!t.cars[mode] || !confirm(`حذف توزيع ${mode === 'go' ? 'الروحة' : 'الرجعة'}؟ يرجع كل الطلاب بدون سيارة.`)) return;
+  t.cars[mode] = null; save();
+}
 function moveCar(sid, to){
   const t = T(), p = t.cars[carMode];
   for (const k in p.map) p.map[k] = p.map[k].filter(x => x !== sid);
@@ -2160,7 +2166,7 @@ function carsHtml(t){
   ${noSeats.length ? `<div class="alert">ما حددت سعة سيارة: ${noSeats.map(s => esc(s.name)).join('، ')}. حددها من صفحة المشرفين.</div>` : ''}
   ${need > cap ? `<div class="alert">المقاعد ما تكفي: تحتاج ${fmtNum(need)} مقعد والمتاح ${fmtNum(cap)}.</div>` : ''}
   <div class="toolbar"><div class="seg2"><button class="${carMode === 'go' ? 'on' : ''}" onclick="carMode='go';render()">الروحة</button><button class="${carMode === 'back' ? 'on' : ''}" onclick="carMode='back';render()">الرجعة</button></div>
-    ${cars.length ? `<button class="btn btn-main" onclick="runPlan('${carMode}')" ${carMode === 'back' && !o ? 'disabled' : ''}>${t.cars[carMode] ? 'أعد التوزيع' : (carMode === 'go' ? 'وزّع الروحة' : 'وزّع الرجعة')}</button>` : ''}</div>`;
+    ${cars.length ? `<button class="btn btn-main" onclick="runPlan('${carMode}')" ${carMode === 'back' && !o ? 'disabled' : ''}>${t.cars[carMode] ? 'أعد التوزيع' : (carMode === 'go' ? 'وزّع الروحة' : 'وزّع الرجعة')}</button>` : ''}${t.cars[carMode] ? `<button class="btn btn-del" onclick="clearPlan('${carMode}')">احذف التوزيع</button>` : ''}</div>`;
   if (!cars.length) return top + `<div class="panel">${empty('ما فيه سيارات متاحة. حدد سعة سيارات المشرفين الحاضرين')}</div>`;
   const help = carMode === 'go'
     ? 'الروحة: توزيع عشوائي يراعي سعة كل سيارة (الكبير بمقعد ونص)، ويخلط الدفعات، وما يجمع الطلاب الممنوعين مع بعض. اضغط إعادة التوزيع لتوزيع ثاني.'
@@ -2364,7 +2370,7 @@ function famView(){
   <div class="panel">
     <div class="ph"><div><h2>${esc(s.name)}</h2><span class="mut">${s.families.length} أسر، ${placed.size} طالب${reps ? `، ${reps} زوج من الطلاب تكرروا من فصول سابقة` : pp.size ? '، بدون أي تكرار من الفصول السابقة' : ''}</span></div>
       <div class="row">${s.id !== db.curSem ? (attOn() ? '' : `<button class="btn" onclick="db.curSem='${s.id}';save()">اجعله الفصل الحالي</button>`) : '<span class="tag">الفصل الحالي</span>'}
-        <button class="btn" onclick="redistribute('${s.id}')">أعد التوزيع</button><button class="btn" onclick="addFamily('${s.id}')">أضف أسرة</button>${attOn() && s.termId ? '' : `<button class="btn btn-del" onclick="delSemester('${s.id}')">حذف الفصل</button>`}</div></div>
+        <button class="btn" onclick="redistribute('${s.id}')">أعد التوزيع</button><button class="btn btn-del" onclick="clearFamilies('${s.id}')">احذف التوزيع</button><button class="btn" onclick="addFamily('${s.id}')">أضف أسرة</button>${attOn() && s.termId ? '' : `<button class="btn btn-del" onclick="delSemester('${s.id}')">حذف الفصل</button>`}</div></div>
   </div>
   ${unplaced.length ? `<div class="panel"><div class="ph"><h2>طلاب بدون أسرة</h2><span class="count">${unplaced.length}</span></div>${unplaced.map(x => `<div class="stu"><span class="nm">${esc(x.name)}</span><select onchange="moveFam('${s.id}','${x.id}',this.value)">${famOpts('')}</select></div>`).join('')}</div>` : ''}
   <div class="groups">${cards}</div>`;
@@ -2393,6 +2399,12 @@ function redistribute(sid){
   if (!confirm('إعادة توزيع الطلاب على الأسر؟ الأسماء والمشرفون يبقون، والرئيس والنائب ينحذفون إذا انتقلوا.')) return;
   const groups = balance(db.students, s.families.length, {skills:SK.map(x => x[0]), pairs:pastPairs(sid), grade:true});
   s.families.forEach((f, i) => { f.members = (groups[i] || []).map(x => x.id); if (!f.members.includes(f.head)) f.head = ''; if (!f.members.includes(f.deputy)) f.deputy = ''; });
+  save();
+}
+function clearFamilies(sid){
+  const s = semOf(sid);
+  if (!confirm('حذف توزيع الطلاب على الأسر؟ الأسر وأسماؤها ومشرفوها يبقون، والطلاب يصيرون بدون أسرة.')) return;
+  s.families.forEach(f => { f.members = []; f.head = ''; f.deputy = ''; });
   save();
 }
 function addFamily(sid){ const s = semOf(sid); s.families.push({id:uid(), name:'الأسرة ' + (s.families.length + 1), sup:'', head:'', deputy:'', members:[]}); save(); }
@@ -3128,11 +3140,12 @@ function studentsViewHQ(){
     </div>`}
   <div class="panel">
     <div class="ph"><div><h2>الطلاب</h2><span class="mut">اضغط على الطالب لتعديل بياناته${noPh ? `، و<span class="ph-miss">${noPh} ناقصهم جوال ولي الأمر</span>` : ''}</span></div><div class="row"><input style="width:200px" placeholder="بحث بالاسم أو الدفعة" value="${esc(stuSearch)}" oninput="stuSearch=this.value;clearTimeout(window._st);window._st=setTimeout(()=>{render();const i=document.querySelector('[placeholder=\'بحث بالاسم أو الدفعة\']');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)"><span class="count">${db.students.length} طالب</span></div></div>
-    ${list.length ? `<div class="tbl"><table><thead><tr><th>الطالب</th><th>الأسرة</th>${SK.map(([, l]) => `<th>${l}</th>`).join('')}<th>الموقع</th><th>جوال ولي الأمر</th></tr></thead><tbody>
-      ${list.map((x, i) => { const f = sem ? sem.families.find(f => f.members.includes(x.id)) : null; return `${i === 0 || list[i - 1].b !== x.b ? `<tr class="grp-row"><td colspan="${4 + SK.length}">${esc(HQ.batchName(x.b))} <span class="mut" style="font-size:14px">(${list.filter(y => y.b === x.b).length})</span></td></tr>` : ''}<tr class="click" onclick="openStudent('${x.id}')"><td><div class="name">${av(x.name, x.id)}<span>${esc(x.name)}${x.size === 'l' ? '<span class="tag big">كبير</span>' : ''}</span></div></td>
-        <td>${famChip(f)}</td>${SK.map(([k]) => `<td>${cell(x, k)}</td>`).join('')}<td>${x.loc ? '<span class="cnt ok">محدد</span>' : '<span class="mut">لا</span>'}</td><td>${x.phone ? '<span class="cnt ok">مسجل</span>' : '<span class="ph-miss">ناقص</span>'}</td></tr>`; }).join('')}
+    ${list.length ? `<div class="tbl"><table><thead><tr><th>الطالب</th><th>الأسرة</th>${SK.map(([, l]) => `<th>${l}</th>`).join('')}<th>الموقع</th><th>المنطقة</th><th>جوال ولي الأمر</th></tr></thead><tbody>
+      ${list.map((x, i) => { const f = sem ? sem.families.find(f => f.members.includes(x.id)) : null; return `${i === 0 || list[i - 1].b !== x.b ? `<tr class="grp-row"><td colspan="${5 + SK.length}">${esc(HQ.batchName(x.b))} <span class="mut" style="font-size:14px">(${list.filter(y => y.b === x.b).length})</span></td></tr>` : ''}<tr class="click" onclick="openStudent('${x.id}')"><td><div class="name">${av(x.name, x.id)}<span>${esc(x.name)}${x.size === 'l' ? '<span class="tag big">كبير</span>' : ''}</span></div></td>
+        <td>${famChip(f)}</td>${SK.map(([k]) => `<td>${cell(x, k)}</td>`).join('')}<td>${x.loc ? '<span class="cnt ok">محدد</span>' : '<span class="mut">لا</span>'}</td><td>${x.zone ? esc(x.zone) : '<span class="mut">-</span>'}</td><td>${x.phone ? '<span class="cnt ok">مسجل</span>' : '<span class="ph-miss">ناقص</span>'}</td></tr>`; }).join('')}
     </tbody></table></div>` : empty(db.students.length ? 'ما فيه نتائج' : 'لا يوجد طلاب بعد')}
   </div>
+  ${zonesPanel()}
   ${arch.length ? `<div class="panel"><details class="more"><summary>المؤرشفون (${arch.length}): ما يطلعون في التحضير والرحلات، وسجلهم باقي</summary>
     ${arch.map(a => `<div class="arch-row"><div class="info"><b>${esc(a.name)}</b><small class="mut" style="display:block">${esc(HQ.batchName(a.b))}${a.grad ? '، متخرّج' : ''}</small></div>
       <button class="btn btn-sm keep" onclick="HQ.stu.profile('${a.id}')">السجل</button>${ro ? '' : `<button class="btn btn-sm" onclick="HQ.stu.unarch('${a.id}')">استرجاع</button><button class="btn btn-sm btn-del" onclick="HQ.stu.del('${a.id}')">حذف نهائي</button>`}</div>`).join('')}
@@ -3242,15 +3255,34 @@ async function autoZones(){
   }
   persist(); render();
 }
+const zoneCnt = z => db.students.filter(x => (x.zone || '').trim() === z).length;
 function zoneBox(t){
   if (carMode !== 'back') return '';
-  const cnt = z => db.students.filter(x => (x.zone || '').trim() === z).length;
-  const zs = zonesList().filter(z => cnt(z) || (db.archive.zones || []).includes(z)), withLoc = db.students.filter(x => x.loc), noZ = withLoc.filter(x => !(x.zone || '').trim()).length;
-  return `<div class="panel"><div class="ph"><div><h2>مناطق الرجعة</h2><span class="mut">عشان الزحمة: الطلاب اللي في نفس المنطقة يركبون مع بعض. أضف المناطق هنا، وبعدين اختر منطقة كل طالب من صفحته.</span></div>
-    ${!RO() && noZ ? `<button class="btn btn-sm" id="zoneBtn" onclick="autoZones()">عبّي المناطق من أسماء الأحياء</button>` : ''}</div>
-    ${zs.length ? `<div class="chips">${zs.map(z => `<span class="tag">${esc(z)} (${arD(String(cnt(z)))})${RO() ? '' : ` <button class="xbtn" title="حذف" aria-label="حذف ${esc(z)}" onclick="delZone(this.dataset.z)" data-z="${esc(z)}">×</button>`}</span>`).join(' ')}</div>` : '<p class="mut" style="margin:0">ما فيه مناطق محددة، فالتوزيع حسب اتجاه البيوت على الخريطة فقط.</p>'}
-    ${RO() ? '' : `<div class="add" style="margin-top:10px"><input id="zoneNew" placeholder="أضف منطقة، مثال: حي الياسمين" onkeydown="if(event.key==='Enter')addZone()"><button class="btn" onclick="addZone()">إضافة</button></div>`}
+  const zs = zonesList().filter(z => zoneCnt(z)), noZ = db.students.filter(x => x.loc && !(x.zone || '').trim()).length;
+  return `<div class="panel"><div class="ph"><div><h2>مناطق الرجعة</h2><span class="mut">الطلاب اللي في نفس المنطقة يركبون مع بعض عشان الزحمة. تضيف المناطق وتعدلها من صفحة الطلاب.</span></div>
+    <button class="btn btn-sm keep" onclick="go('students')">المناطق في صفحة الطلاب</button></div>
+    ${zs.length ? `<div class="chips">${zs.map(z => `<span class="tag">${esc(z)} (${arD(String(zoneCnt(z)))})</span>`).join(' ')}</div>` : '<p class="mut" style="margin:0">ما فيه طلاب لهم منطقة، فالتوزيع حسب اتجاه البيوت على الخريطة فقط.</p>'}
     ${zs.length && noZ ? `<p class="mut" style="margin:8px 0 0">${arD(String(noZ))} طالب بدون منطقة، يتوزعون حسب الاتجاه.</p>` : ''}</div>`;
+}
+function renameZone(old, el){
+  const v = String(el.value || '').trim().replace(/\s+/g, ' ');
+  if (!v || v === old) { el.value = old; return; }
+  if (zonesList().includes(v) && !confirm(`فيه منطقة اسمها «${v}». ندمج المنطقتين؟`)) { el.value = old; return; }
+  db.archive.zones = db.archive.zones || [];
+  const i = db.archive.zones.indexOf(old);
+  if (zonesList().includes(v)) db.archive.zones = db.archive.zones.filter(z => z !== old);
+  else if (i >= 0) db.archive.zones[i] = v; else db.archive.zones.push(v);
+  db.students.forEach(x => { if ((x.zone || '').trim() === old) x.zone = v; });
+  save();
+}
+function zonesPanel(){
+  const ro = RO(), zs = zonesList(), noZ = db.students.filter(x => x.loc && !(x.zone || '').trim()).length;
+  return `<div class="panel" id="zonesP"><div class="ph"><div><h2>مناطق الرجعة</h2><span class="mut">الطلاب اللي في نفس المنطقة يركبون مع بعض في الرجعة عشان الزحمة. اختر منطقة كل طالب من صفحته.</span></div>
+    ${!ro && noZ ? `<button class="btn btn-sm" id="zoneBtn" onclick="autoZones()">عبّي المناطق من أسماء الأحياء</button>` : ''}</div>
+    ${zs.length ? `<div class="zrows">${zs.map(z => `<div class="zrow">${ro ? `<b>${esc(z)}</b>` : `<input value="${esc(z)}" aria-label="اسم المنطقة" onchange="renameZone(this.dataset.z,this)" data-z="${esc(z)}">`}
+      <span class="mut">${arD(String(zoneCnt(z)))} طالب</span>${ro ? '' : `<button class="btn btn-sm btn-del" onclick="delZone(this.dataset.z)" data-z="${esc(z)}">حذف</button>`}</div>`).join('')}</div>` : '<p class="mut" style="margin:0">ما فيه مناطق بعد.</p>'}
+    ${ro ? '' : `<div class="add" style="margin-top:10px"><input id="zoneNew" placeholder="أضف منطقة، مثال: حي الياسمين" onkeydown="if(event.key==='Enter')addZone()"><button class="btn" onclick="addZone()">إضافة</button></div>`}
+    ${zs.length && noZ ? `<p class="mut" style="margin:8px 0 0">${arD(String(noZ))} طالب عنده موقع بس بدون منطقة.</p>` : ''}</div>`;
 }
 function rateHtml(id){
   const s = stu(id);

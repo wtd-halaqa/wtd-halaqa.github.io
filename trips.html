@@ -2297,6 +2297,23 @@ function planBackRoad(t){
   cars.forEach(c => { m[c.id] = []; load[c.id] = 0; });
   best.segs.forEach(([i, j], c) => { const id = best.order[c].id; P.slice(i, j).forEach(x => { m[id].push(x.id); load[id] += weight(x); }); });
   improveBack(o, cars, m, load);
+  {
+    const sc = mm => { let mx = 0, sm = 0; cars.forEach(c => { const r = bestRoute(o, mm[c.id].map(stu)); if (r.tm > mx) mx = r.tm; sm += r.sum; }); return [mx, sm]; };
+    let bestS = sc(m); const ids = Object.values(m).flat(), t0 = Date.now();
+    while (Date.now() - t0 < 4000) {
+      const m2 = {}, l2 = {}; cars.forEach(c => { m2[c.id] = []; l2[c.id] = 0; });
+      let ok = true;
+      for (const id of ids.slice().sort(() => Math.random() - .5)) {
+        const x = stu(id), cs = cars.filter(c => l2[c.id] + weight(x) <= c.seats + 1e-9);
+        if (!cs.length) { ok = false; break; }
+        const c = cs[Math.floor(Math.random() * cs.length)]; m2[c.id].push(id); l2[c.id] += weight(x);
+      }
+      if (!ok) continue;
+      improveBack(o, cars, m2, l2);
+      const s2 = sc(m2);
+      if (s2[0] < bestS[0] - .5 || (s2[0] <= bestS[0] + .5 && s2[1] < bestS[1] - .5)) { bestS = s2; cars.forEach(c => { m[c.id] = m2[c.id]; load[c.id] = l2[c.id]; }); }
+    }
+  }
   for (const x of noLoc.sort((a, b) => weight(b) - weight(a))) {
     const mates = c => zk(x) ? m[c.id].filter(id => zk(stu(id)) === zk(x)).length : 0;
     const c = cars.filter(c => load[c.id] + weight(x) <= c.seats + 1e-9).sort((a2, b2) => mates(b2) - mates(a2) || (load[a2.id] / a2.seats) - (load[b2.id] / b2.seats))[0];

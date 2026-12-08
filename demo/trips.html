@@ -1761,11 +1761,14 @@ function prayCalc(iso, lat, lng){
   return o;
 }
 const PRAY = [['asr', 'العصر'], ['maghrib', 'المغرب'], ['isha', 'العشاء']];
+// كم دقيقة تقدر تتأخر الصلاة عن الأذان إذا فيه فقرة ما خلصت
+const prayFlex = (t, k) => { const v = (t.sched.flex || {})[k]; return v != null ? +v : ({asr:15, maghrib:5, isha:60})[k]; };
+function setFlex(k, v){ const t = T(); if (!canEdit(t)) return; t.sched.flex = t.sched.flex || {}; t.sched.flex[k] = Math.max(0, +v || 0); save(); }
 // أوقات صلاة يوم معيّن (بالدقائق)، والمكان: موقع الرحلة أو حي الطلاب
 function prayOf(date, loc){ const L = loc && loc.lat ? loc : HOME_LOC; return prayCalc(date, +L.lat, +L.lng); }
 function tripPray(t){
   const base = prayOf(t.date, tripLoc(t)), ov = t.prayT || {}, D = t.prayD || {};
-  return PRAY.map(([k, name]) => ({k, name, time:ov[k] ? toMin(ov[k]) : base[k], base:base[k], edited:!!ov[k], dur:D[k] != null ? +D[k] : (k === 'asr' ? 15 : 20), flex:k === 'isha' ? (t.sched.ishaFlex != null ? +t.sched.ishaFlex : 30) : 0}));
+  return PRAY.map(([k, name]) => ({k, name, time:ov[k] ? toMin(ov[k]) : base[k], base:base[k], edited:!!ov[k], dur:D[k] != null ? +D[k] : 30, flex:prayFlex(t, k)}));
 }
 const prayLine = (date, loc) => { const p = prayOf(date, loc); return PRAY.map(([k, n]) => `${n} ${fmtM(p[k])}`).join('، '); };
 function setPray(k, v){ const t = T(); if (!canEdit(t)) return; t.prayT = t.prayT || {}; if (v) t.prayT[k] = v; else delete t.prayT[k]; save(); }
@@ -1800,20 +1803,21 @@ function schedCalc(t){
     .filter(p => p.time >= st && (ret == null ? p.time < st + 300 : p.time < ret))
     .map(p => Object.assign(p, {it:{id:'pray-' + p.k, kind:'pray', pk:p.k, pname:p.name, dur:p.dur}}));
   if (sc.mode === 'auto') {
-    let cur = st; rows = [];
+    const c5 = n => Math.ceil(n / 5) * 5;
+    let cur = st == null ? null : c5(st); rows = [];
     const pend = prays.slice();
     // الصلاة تنحط بوقتها: المغرب بالضبط، والعشاء تتأخر لين الحد المسموح لو فيه فقرة قبلها ما خلصت
-    const place = p => { const from = Math.max(cur, p.time); rows.push({it:p.it, from, to:from + p.dur, gap:from - cur, late:from > p.time + p.flex}); cur = from + p.dur; };
+    const place = p => { const from = c5(Math.max(cur, p.time)); rows.push({it:p.it, from, to:from + p.dur, pt:p.time, gap:from - cur, late:from > p.time + p.flex}); cur = c5(from + p.dur); };
     items.forEach(it => {
       const dur = +it.dur || 0;
       if (cur == null) { rows.push({it, from:null, to:null}); return; }
       while (pend.length && (cur >= pend[0].time || cur + dur > pend[0].time + pend[0].flex)) place(pend.shift());
-      rows.push({it, from:cur, to:cur + dur}); cur += dur;
+      rows.push({it, from:cur, to:cur + dur}); cur = c5(cur + dur);
     });
     while (cur != null && pend.length) place(pend.shift());
   } else {
     rows = items.map(it => { const f = toMin(it.at); return {it, from:f == null ? null : after(f), to:f == null ? null : after(f) + (+it.dur || 0)}; })
-      .concat(prays.map(p => ({it:p.it, from:p.time, to:p.time + p.dur})))
+      .concat(prays.map(p => ({it:p.it, from:p.time, to:p.time + p.dur, pt:p.time})))
       .sort((a, b) => (a.from ?? 1e9) - (b.from ?? 1e9));
   }
   const warn = [];
@@ -1858,24 +1862,52 @@ function moveItem(id, d){if (!canEdit(T())) return;
 }
 function schedMessage(t){
   const sc = t.sched, {rows} = schedCalc(t), loc = tripLoc(t);
+  const ic = it => it.kind === 'pray' ? '🕌' : it.kind === 'lesson' ? '📖' : it.kind === 'comp' ? '🏆' : '▫️';
   const L = [];
-  L.push(`*جدول رحلة ${wd(t.date)}*`);
-  L.push(`${hTxt(t.date)} هـ، الموافق ${gTxt(t.date)} م`);
-  L.push('');
-  L.push(`المكان: ${placeOf(t)}`);
-  if (loc) L.push(`الموقع: ${gmap(loc)}`);
-  if (t.amir) L.push(`أمير الطلعة: ${supName(t.amir)}`);
-  L.push('');
-  if (t.meet) L.push(`التجمع: ${fmtTime(t.meet)}`);
-  if (sc.depart) L.push(`المشية: ${fmtTime(sc.depart)}`);
+  L.push(`🏕️ *جدول رحلة ${wd(t.date)}*`);
+  L.push(`📅 ${hTxt(t.date)} هـ (${gTxt(t.date)} م)`);
+  L.push(`📍 المكان: ${placeOf(t)}`);
+  if (loc) L.push(`🗺️ الموقع: ${gmap(loc)}`);
+  if (t.amir) L.push(`👤 أمير الطلعة: ${supName(t.amir)}`);
+  const tm = [];
+  if (t.meet) tm.push(`⏰ التجمع: ${fmtTime(t.meet)}`);
+  if (sc.depart) tm.push(`🚗 المشية: ${fmtTime(sc.depart)}`);
+  if (tm.length) { L.push(''); L.push(...tm); }
   const shown = rows.filter(r => r.from != null);
   if (shown.length) {
-    L.push('');
-    L.push('*البرنامج*');
-    shown.forEach(r => { const inf = itemInfo(t, r.it); L.push(`${fmtM(r.from)} إلى ${fmtM(r.to)}: ${inf.name}${inf.byName ? ' (' + inf.byName + ')' : ''}`); });
+    L.push(''); L.push('📋 *البرنامج*');
+    shown.forEach(r => { const inf = itemInfo(t, r.it); L.push(`${ic(r.it)} ${fmtM(r.from)} - ${fmtM(r.to)}  ${inf.name}${inf.byName ? ' (' + inf.byName + ')' : ''}`); });
   }
-  if (sc.ret) { L.push(''); L.push(`العودة: ${fmtTime(sc.ret)}`); }
+  if (sc.ret) { L.push(''); L.push(`🏠 العودة: ${fmtTime(sc.ret)}`); }
+  L.push(''); L.push('بالتوفيق للجميع 🤍');
   return L.map(x => /https?:\/\//.test(x) ? x : arD(x)).join('\n');
+}
+function carsMessage(t, mode){
+  const p = t.cars[mode]; if (!p) return '';
+  const cars = activeCars(t), o = tripLoc(t), L = [];
+  L.push(`${mode === 'go' ? '🚗' : '🏠'} *توزيع السيارات: ${mode === 'go' ? 'الروحة' : 'الرجعة'}*`);
+  L.push(`🏕️ رحلة ${wd(t.date)} ${hTxt(t.date)} هـ، ${placeOf(t)}`);
+  const placed = new Set();
+  cars.forEach(c => {
+    const ids = (p.map[c.id] || []).filter(x => stu(x));
+    if (!ids.length) return;
+    const list = mode === 'back' ? dropOrder(ids, o) : ids.map(stu);
+    list.forEach(x => placed.add(x.id));
+    L.push('');
+    L.push(`🚙 *${c.name}*${c.car ? ' (' + c.car + ')' : ''}: ${list.length} ${list.length > 2 && list.length < 11 ? 'طلاب' : 'طالب'}`);
+    list.forEach((x, i) => L.push(`${mode === 'back' ? (i + 1) + '. ' : '• '}${x.name}`));
+    if (mode === 'back' && o && list.some(x => x.loc)) L.push(`🗺️ المشوار: https://www.google.com/maps/dir/${o.lat},${o.lng}/${list.filter(x => x.loc).map(x => x.loc.lat + ',' + x.loc.lng).join('/')}`);
+  });
+  const left = presentStudents(t).filter(x => !placed.has(x.id));
+  if (left.length) { L.push(''); L.push(`⚠️ بدون سيارة: ${left.map(x => x.name).join('، ')}`); }
+  if (mode === 'back') { L.push(''); L.push('الترتيب حسب أقرب بيت 📍'); }
+  return L.map(x => /https?:\/\//.test(x) ? x : arD(x)).join('\n');
+}
+function copyBox(id, btn){
+  const ta = $('#' + id), txt = ta.value, b = $('#' + btn);
+  const done = () => { b.textContent = 'تم النسخ ✓'; setTimeout(() => { if ($('#' + btn)) $('#' + btn).textContent = 'نسخ الرسالة'; }, 1800); };
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, () => { ta.select(); document.execCommand('copy'); done(); });
+  else { ta.select(); document.execCommand('copy'); done(); }
 }
 function copyMsg(){
   const ta = $('#schedMsg'), txt = ta.value;
@@ -1890,7 +1922,7 @@ function schedHtml(t){
     const it = r.it, inf = itemInfo(t, it), fixed = it.kind === 'lesson' || it.kind === 'comp';
     if (it.kind === 'pray') return `<div class="sch pray">
       <div class="mv"></div>
-      <div class="fixed-name">${esc(inf.name)}<small>${it.pk === 'isha' ? `تتأخر لين ${sc.ishaFlex != null ? +sc.ishaFlex : 30} دقيقة إذا احتاج` : 'بوقت الأذان'}${r.gap > 0 ? `، قبلها ${r.gap} دقيقة فاضية` : ''}</small></div>
+      <div class="fixed-name">${esc(inf.name)}<small>${r.from > (r.pt ?? r.from) ? `بعد الأذان بـ ${r.from - r.pt} دقيقة` : 'بوقت الأذان'}، وتقدر تتأخر لين ${prayFlex(t, it.pk)} دقيقة${r.gap > 0 ? `، قبلها ${r.gap} دقيقة فاضية` : ''}</small></div>
       <input type="number" min="0" step="5" value="${+it.dur || 0}" aria-label="مدة الصلاة بالدقائق" onchange="setPrayD('${it.pk}',this.value)">
       <div class="by"></div><div class="at"></div>
       <span class="when ${r.late ? 'bad' : ''}">${fmtM(r.from)} إلى ${fmtM(r.to)}</span>
@@ -1920,7 +1952,8 @@ function schedHtml(t){
         <div class="row">${pr.some(p => p.edited) ? '<button class="btn btn-sm" onclick="resetPray()">رجّعها لأم القرى</button>' : ''}</div></div>
       <div class="times">${pr.map(p => `<label class="field">${p.name}${p.edited ? ` <small class="mut">(أم القرى ${fmtM(p.base)})</small>` : ''}<input type="time" value="${fromMin(p.time)}" onchange="setPray('${p.k}',this.value)"></label>`).join('')}</div>
       <div class="row" style="margin-top:10px;gap:16px"><label class="chk"><input type="checkbox" ${sc.prayOn === false ? '' : 'checked'} onchange="setSched('prayOn',this.checked)"> أضف الصلوات لجدول البرنامج</label>
-        <label class="me">العشاء تتأخر لين <input type="number" min="0" max="90" step="5" style="width:70px" value="${sc.ishaFlex != null ? +sc.ishaFlex : 30}" onchange="setSched('ishaFlex',Math.max(0,+this.value||0))"> دقيقة</label></div>
+        <label class="me">المغرب تتأخر لين <input type="number" min="0" max="60" step="5" style="width:64px" value="${prayFlex(t, 'maghrib')}" onchange="setFlex('maghrib',this.value)"> دقيقة</label>
+        <label class="me">العشاء لين <input type="number" min="0" max="180" step="5" style="width:64px" value="${prayFlex(t, 'isha')}" onchange="setFlex('isha',this.value)"> دقيقة</label></div>
     </div>`; })() : ''}
   </div>
   <div class="panel">
@@ -1940,7 +1973,7 @@ function schedHtml(t){
   </div></fieldset>
   <div class="panel">
     <div class="ph"><div><h2>رسالة الجدول</h2><span class="mut">تتحدث تلقائياً. انسخها وأرسلها لقروب المشرفين</span></div>
-      <div class="row"><button class="btn btn-main" id="copyBtn" onclick="copyMsg()">نسخ الرسالة</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(schedMessage(t))}">إرسال بالواتس</a></div></div>
+      <div class="row"><button class="btn btn-main keep" id="copyBtn" onclick="copyMsg()">نسخ الرسالة</button><a class="btn keep" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(schedMessage(t))}">إرسال بالواتس</a></div></div>
     <textarea id="schedMsg" class="msg" rows="${schedMessage(t).split('\n').length + 1}" readonly>${esc(schedMessage(t))}</textarea>
   </div>`;
 }
@@ -2110,7 +2143,11 @@ function carsHtml(t){
   }).join('');
   const un = unplaced.length ? `<div class="panel"><div class="ph"><h2>طلاب بدون سيارة</h2><span class="count">${unplaced.length}</span></div>
     ${unplaced.map(s => `<div class="stu"><span class="nm">${esc(s.name)}</span><select onchange="moveCar('${s.id}',this.value)">${opts('')}</select></div>`).join('')}</div>` : '';
-  return top + `<p class="mut">${help}</p>` + un + `<div class="groups">${cards}</div>`;
+  const msg = carsMessage(t, carMode);
+  const msgBox = `<div class="panel" style="margin-top:16px"><div class="ph"><div><h2>رسالة ${carMode === 'go' ? 'الروحة' : 'الرجعة'}</h2><span class="mut">انسخها وأرسلها لقروب المشرفين، وتتحدث مع أي تعديل</span></div>
+      <div class="row"><button class="btn btn-main keep" id="carCopy" onclick="copyBox('carMsg','carCopy')">نسخ الرسالة</button><a class="btn keep" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">إرسال بالواتس</a></div></div>
+    <textarea id="carMsg" class="msg" rows="${Math.min(msg.split('\n').length + 1, 30)}" readonly>${esc(msg)}</textarea></div>`;
+  return top + `<p class="mut">${help}</p>` + un + `<div class="groups">${cards}</div>` + msgBox;
 }
 
 /* ---------- الحضور والمستلزمات والتقييم ---------- */

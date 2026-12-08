@@ -2151,7 +2151,8 @@ const DT = (a, b) => {
   const v = rt(a, b), base = v === null ? km(a, b) * 1.4 * 60 : v;
   return liveOn() ? base * LTf : base;
 };
-const gkey = () => String((db && db.archive && db.archive.gkey) || '').trim();
+window.WTD_DEMO = true;
+const gkey = () => String((db && db.archive && db.archive.gkey) || '247S0ayC1NXwjl69zJyrQTGsR3kXF9kX').trim();
 async function gMatrix(origin, dests){
   if (!/^AIza/.test(gkey())) return ttMatrix(origin, dests);
   const W = p => ({waypoint:{location:{latLng:{latitude:+p.lat, longitude:+p.lng}}}});
@@ -2193,13 +2194,14 @@ async function loadLive(o, homes){
   };
   const first = await call(o, pts);
   Object.entries(first).forEach(([i, v]) => put(o, pts[i], v));
-  for (const a of pts) {
-    const near = pts.filter(b => b !== a).sort((x, y) => (rt(a, x) ?? km(a, x) * 84) - (rt(a, y) ?? km(a, y) * 84)).slice(0, 8);
-    if (!near.length) continue;
-    await wait(350);
+  const NEAR = window.WTD_DEMO ? 8 : 999;
+  const one = async a => {
+    const near = pts.filter(b => b !== a).sort((x, y) => (rt(a, x) ?? km(a, x) * 84) - (rt(a, y) ?? km(a, y) * 84)).slice(0, NEAR);
+    if (!near.length) return;
     const r = await call(a, near);
     Object.entries(r).forEach(([i, v]) => put(a, near[i], v));
-  }
+  };
+  for (let i = 0; i < pts.length; i += 3) { await wait(i ? 1100 : 300); await Promise.all(pts.slice(i, i + 3).map(one)); }
   ratios.sort((x, y) => x - y);
   LT = lt; LTf = ratios.length ? Math.max(1, ratios[Math.floor(ratios.length / 2)]) : 1; LTat = Date.now();
   return true;
@@ -2295,6 +2297,7 @@ function planBackRoad(t){
   const m = {}, load = {};
   cars.forEach(c => { m[c.id] = []; load[c.id] = 0; });
   best.segs.forEach(([i, j], c) => { const id = best.order[c].id; P.slice(i, j).forEach(x => { m[id].push(x.id); load[id] += weight(x); }); });
+  improveBack(o, cars, m, load);
   for (const x of noLoc.sort((a, b) => weight(b) - weight(a))) {
     const mates = c => zk(x) ? m[c.id].filter(id => zk(stu(id)) === zk(x)).length : 0;
     const c = cars.filter(c => load[c.id] + weight(x) <= c.seats + 1e-9).sort((a2, b2) => mates(b2) - mates(a2) || (load[a2.id] / a2.seats) - (load[b2.id] / b2.seats))[0];
@@ -2303,25 +2306,71 @@ function planBackRoad(t){
   }
   return {map:m, road:true};
 }
+// تحسين: ننقل طالب من سيارة لسيارة أو نبدّل طالبين، ونقبل التغيير إذا قلّ وقت آخر طالب (أو قلّ المجموع بنفس الوقت)
+function improveBack(o, cars, m, load){
+  const memo = new Map();
+  const rc = ids => { const k = ids.slice().sort().join(','); let v = memo.get(k); if (!v) { v = bestRoute(o, ids.map(stu)); memo.set(k, v); } return v; };
+  const score = () => { let mx = 0, sm = 0; cars.forEach(c => { const r = rc(m[c.id]); if (r.tm > mx) mx = r.tm; sm += r.sum; }); return [mx, sm]; };
+  const better = (a, b) => a[0] < b[0] - .5 || (a[0] <= b[0] + .5 && a[1] < b[1] - .5);
+  let cur = score(); const t0 = Date.now();
+  for (let pass = 0, changed = true; changed && pass < 40 && Date.now() - t0 < 6000; pass++) {
+    changed = false;
+    for (const A of cars) for (const id of m[A.id].slice()) for (const B of cars) {
+      if (A === B) continue;
+      const x = stu(id), w = weight(x);
+      if (load[B.id] + w <= B.seats + 1e-9) {
+        m[A.id] = m[A.id].filter(z => z !== id); m[B.id].push(id);
+        const s2 = score();
+        if (better(s2, cur)) { cur = s2; load[A.id] -= w; load[B.id] += w; changed = true; break; }
+        m[B.id].pop(); m[A.id].push(id);
+      }
+      for (const jd of m[B.id].slice()) {
+        const y = stu(jd), wy = weight(y);
+        if (load[B.id] - wy + w > B.seats + 1e-9 || load[A.id] - w + wy > A.seats + 1e-9) continue;
+        m[A.id] = m[A.id].filter(z => z !== id).concat(jd); m[B.id] = m[B.id].filter(z => z !== jd).concat(id);
+        const s2 = score();
+        if (better(s2, cur)) { cur = s2; load[A.id] += wy - w; load[B.id] += w - wy; changed = true; break; }
+        m[A.id] = m[A.id].filter(z => z !== jd).concat(id); m[B.id] = m[B.id].filter(z => z !== id).concat(jd);
+      }
+      if (changed) break;
+    }
+  }
+}
 function planBack(t){ return planBackRoad(t) || planBackSweep(t); }
+const STOP_S = 60;
+function bestRoute(o, L){
+  const n = L.length;
+  if (!n) return {order:[], tm:0, sum:0};
+  if (n > 10) {
+    // كثير: الأقرب فالأقرب ثم تحسين
+    let A = [], left = L.slice(), cur = o;
+    while (left.length) { left.sort((a, b) => DT(cur, a.loc) - DT(cur, b.loc)); const x = left.shift(); A.push(x); cur = x.loc; }
+    const ev = B => { let tm = 0, sum = 0, c = o; B.forEach(x => { tm += DT(c, x.loc) + STOP_S; sum += tm; c = x.loc; }); return [tm, sum]; };
+    let e = ev(A);
+    for (let better = true, g = 0; better && g < 30; g++) { better = false;
+      for (let i = 0; i < n - 1; i++) for (let j = i + 1; j < n; j++) { const B = A.slice(0, i).concat(A.slice(i, j + 1).reverse(), A.slice(j + 1)); const f = ev(B); if (f[0] < e[0] - .5 || (f[0] <= e[0] + .5 && f[1] < e[1] - .5)) { A = B; e = f; better = true; } } }
+    return {order:A, tm:e[0], sum:e[1]};
+  }
+  const N = 1 << n;
+  const Dm = L.map(a => L.map(b => DT(a.loc, b.loc) + STOP_S));
+  // الهدف الأول: أقل وقت لآخر طالب. نحسبه بدقة بدورة ثانية على وقت الإنهاء
+  const G = new Float64Array(N * n).fill(Infinity), GP = new Int16Array(N * n).fill(-1);
+  for (let i = 0; i < n; i++) G[(1 << i) * n + i] = DT(o, L[i].loc) + STOP_S;
+  for (let m = 1; m < N; m++) for (let i = 0; i < n; i++) { const c = G[m * n + i]; if (c === Infinity) continue;
+    for (let j = 0; j < n; j++) { if (m & (1 << j)) continue; const nm = m | (1 << j), t = c + Dm[i][j]; if (t < G[nm * n + j]) { G[nm * n + j] = t; GP[nm * n + j] = i; } } }
+  let bi = 0; for (let i = 1; i < n; i++) if (G[(N - 1) * n + i] < G[(N - 1) * n + bi]) bi = i;
+  const order = []; let m = N - 1, i = bi;
+  while (i >= 0) { order.unshift(L[i]); const p = GP[m * n + i]; m &= ~(1 << i); i = p; }
+  let tm = 0, sum = 0, c = o; order.forEach(x => { tm += DT(c, x.loc) + STOP_S; sum += tm; c = x.loc; });
+  return {order, tm, sum};
+}
 // ترتيب التوصيل: الأقرب فالأقرب (بوقت الطريق) ابتداءً من مكان الرحلة
 function dropOrder(ids, o){
   const withL = ids.map(stu).filter(s => s && s.loc), noL = ids.map(stu).filter(s => s && !s.loc);
   if (!o) return [...withL, ...noL];
   const out = []; let cur = o; const left = withL.slice();
   ensureRT([o, ...withL.map(s => s.loc)]);
-  // للسيارة الصغيرة نجرب كل الترتيبات ونختار اللي يوصّل آخر طالب أسرع
-  if (withL.length > 1 && withL.length <= 7) {
-    let best = null;
-    const go = (path, rest, tm, sum) => {
-      if (best && (tm > best.tm || (tm === best.tm && sum >= best.sum))) return;
-      if (!rest.length) { best = {path, tm, sum}; return; }
-      const last = path.length ? path[path.length - 1].loc : o;
-      rest.forEach((x, i) => { const t2 = tm + DT(last, x.loc) + 60; go(path.concat(x), rest.slice(0, i).concat(rest.slice(i + 1)), t2, sum + t2); });
-    };
-    go([], withL, 0, 0);
-    return [...best.path, ...noL];
-  }
+  if (withL.length > 1) return [...bestRoute(o, withL).order, ...noL];
   while (left.length) { left.sort((a, b) => DT(cur, a.loc) - DT(cur, b.loc)); const n = left.shift(); out.push(n); cur = n.loc; }
   return [...out, ...noL];
 }

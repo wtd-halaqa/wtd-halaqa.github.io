@@ -2170,6 +2170,7 @@ async function ttMatrix(origin, dests){
   const r = await Promise.race([fetch('https://api.tomtom.com/routing/matrix/2?key=' + encodeURIComponent(gkey()), {method:'POST', headers:{'Content-Type':'application/json'},
     body:JSON.stringify({origins:[W(origin)], destinations:dests.map(W), options:{departAt:'now', traffic:'live', routeType:'fastest', travelMode:'car'}})}), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 20000))]);
   if (r.status === 403 || r.status === 401) throw new Error('المفتاح غير صحيح');
+  if (r.status === 429) throw new Error('rate limit');
   const j = await r.json();
   if (!j || !Array.isArray(j.data)) throw new Error((j && (j.detailedError && j.detailedError.message || j.errorText)) || ('خطأ ' + r.status));
   const out = {};
@@ -2182,14 +2183,23 @@ async function loadLive(o, homes){
   if (!gkey() || !pts.length) return false;
   const lt = {}, ratios = [];
   const put = (a, b, v) => { lt[pk(a) + '|' + pk(b)] = v; const base = rt(a, b); if (base) ratios.push(v / base); };
-  const first = await gMatrix(o, pts);
+  const wait = ms => new Promise(ok => setTimeout(ok, ms));
+  // نعيد المحاولة إذا قال الخادم إننا أسرعنا
+  const call = async (a, ds) => {
+    for (let k = 0; ; k++) {
+      try { return await gMatrix(a, ds); }
+      catch(e) { if (k < 4 && /rate limit|too many|429/i.test(e.message)) { await wait(1200 * (k + 1)); continue; } throw e; }
+    }
+  };
+  const first = await call(o, pts);
   Object.entries(first).forEach(([i, v]) => put(o, pts[i], v));
-  await Promise.all(pts.map(async a => {
+  for (const a of pts) {
     const near = pts.filter(b => b !== a).sort((x, y) => (rt(a, x) ?? km(a, x) * 84) - (rt(a, y) ?? km(a, y) * 84)).slice(0, 8);
-    if (!near.length) return;
-    const r = await gMatrix(a, near);
+    if (!near.length) continue;
+    await wait(350);
+    const r = await call(a, near);
     Object.entries(r).forEach(([i, v]) => put(a, near[i], v));
-  }));
+  }
   ratios.sort((x, y) => x - y);
   LT = lt; LTf = ratios.length ? Math.max(1, ratios[Math.floor(ratios.length / 2)]) : 1; LTat = Date.now();
   return true;

@@ -936,7 +936,7 @@ const pj = o => HQ.parseJSON(JSON.stringify(enc(o)));
 function serialize(d){
   const o = {v:3, curSem:d.curSem || '', imported:d.imported || {}, archive:d.archive, halaqaUrl:d.halaqaUrl || '', stuX:Object.assign({}, stuXCache)};
   MAPS.forEach(k => { o[k] = {}; d[k].forEach((x, i) => { o[k][x.id] = Object.assign({}, x, {_o:i}); }); });
-  d.students.forEach(st => { o.stuX[st.id] = {size:st.size || 'n', loc:st.loc || null, ratings:st.ratings || {}, noWith:st.noWith || []}; });
+  d.students.forEach(st => { o.stuX[st.id] = {size:st.size || 'n', loc:st.loc || null, zone:st.zone || '', ratings:st.ratings || {}, noWith:st.noWith || []}; });
   return o;
 }
 function deserialize(o){
@@ -1049,7 +1049,7 @@ function syncStudents(force){
   db.students = act.map((x, i) => ({x, i})).sort((a, b) => batchRank(a.x.b) - batchRank(b.x.b) || (oi.has(a.x.id) ? oi.get(a.x.id) : a.i) - (oi.has(b.x.id) ? oi.get(b.x.id) : b.i)).map(({x}) => {
     const e = stuXCache[x.id] || {}, o = old[x.id] || {};
     return Object.assign(o, {id:x.id, name:x.name, b:x.b, grade:gradeName(x.b), phone:x.phone || '',
-      size:e.size || o.size || 'n', loc:e.loc !== undefined ? e.loc : (o.loc || null), ratings:e.ratings || o.ratings || {}, noWith:e.noWith || o.noWith || []});
+      size:e.size || o.size || 'n', loc:e.loc !== undefined ? e.loc : (o.loc || null), zone:e.zone !== undefined ? e.zone : (o.zone || ''), ratings:e.ratings || o.ratings || {}, noWith:e.noWith || o.noWith || []});
   });
   return true;
 }
@@ -1095,7 +1095,7 @@ function normalize(d){
   d.archive.bank = d.archive.bank || [];
   d.halaqaUrl = d.halaqaUrl || HALAQA_URL;
   d.semesters.forEach(s => ((s.plan || {}).lessons || []).forEach(l => { l.planned = false; }));
-  d.students.forEach(s => { s.grade = s.grade || ''; s.size = s.size || 'n'; s.phone = s.phone || ''; s.loc = s.loc || null; s.ratings = s.ratings || {}; s.noWith = s.noWith || []; });
+  d.students.forEach(s => { s.grade = s.grade || ''; s.size = s.size || 'n'; s.phone = s.phone || ''; s.loc = s.loc || null; s.zone = s.zone || ''; s.ratings = s.ratings || {}; s.noWith = s.noWith || []; });
   d.supervisors.forEach(s => { s.car = s.car || ''; s.seats = +s.seats || 0; s.phone = s.phone || ''; s.full = s.full || ''; s.title = s.title || ''; });
   d.trips.forEach(t => {
     t.amir = t.amir || ''; t.lesson = t.lesson || {title:'', by:''}; t.lesson.guest = t.lesson.guest || ''; t.kind = t.kind || ''; t.comp = t.comp || {by:''}; t.comp.idea = t.comp.idea || '';
@@ -1342,14 +1342,16 @@ function defaultCenter(){
 const gmap = p => `https://www.google.com/maps?q=${p.lat},${p.lng}`;
 function parseLoc(str){
   str = String(str || '');
-  const pats = [/@(-?\d+\.\d+),(-?\d+\.\d+)/, /[?&](?:q|query|ll|destination|center)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/, /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/, /^\s*(-?\d+\.\d+)\s*[,،]\s*(-?\d+\.\d+)\s*$/];
+  for (let i = 0; i < 2; i++) { try { str = decodeURIComponent(str); } catch(e) {} }
+  str = str.split('\\u0026').join('&');
+  const pats = [/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/, /\/(?:place|search|dir)\/(-?\d{1,2}\.\d{3,}),\s*\+?(-?\d{1,3}\.\d{3,})/, /@(-?\d+\.\d+),(-?\d+\.\d+)/, /[?&](?:q|query|ll|destination|center)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/, /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/, /^\s*(-?\d+\.\d+)\s*[,،]\s*(-?\d+\.\d+)\s*$/];
   for (const p of pats) { const m = str.match(p); if (m) { const lat = +m[1], lng = +m[2]; if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return {lat, lng}; } }
   return null;
 }
 function locWidget(){
   return `<div id="lmap" class="lmap"></div>
     <p class="mut" style="margin:6px 0 0">اضغط على الخريطة لتحديد الموقع</p>
-    <div class="add" style="margin:10px 0 0"><input id="lpaste" placeholder="أو الصق رابط قوقل ماب أو الإحداثيات"><button class="btn" onclick="locPaste()">تطبيق</button></div>
+    <div class="add" style="margin:10px 0 0"><input id="lpaste" placeholder="أو الصق رابط الموقع (قوقل ماب أو مختصر) أو الإحداثيات"><button class="btn" onclick="locPaste()">تطبيق</button></div>
     <div class="row" style="margin-top:10px"><button class="btn btn-sm" onclick="locMine()">موقعي الحالي</button><button class="btn btn-sm btn-del" onclick="locClear()">مسح الموقع</button><span id="lstat" class="mut"></span></div>`;
 }
 async function initLoc(get, set){
@@ -1372,11 +1374,42 @@ function locApply(p, move = true){
     if (move) map.setView([p.lat, p.lng], 15);
   }
 }
-function locPaste(){
-  const p = parseLoc($('#lpaste').value);
-  if (!p) { alert('ما قدرت أقرأ الموقع. الروابط المختصرة ما تنقرا، افتح الرابط في قوقل ماب وانسخ الرابط الطويل من المتصفح، أو انسخ الإحداثيات مثل: 24.7136, 46.6753'); return; }
+// الروابط المختصرة (maps.app.goo.gl) نفتحها عن طريق خدمة وسيطة ونطلع منها الإحداثيات
+async function expandLink(u){
+  const tries = [
+    async () => { const r = await fetch('https://unshorten.me/json/' + u); const j = await r.json(); return (j.resolved_url || '') + ' ' + JSON.stringify(j); },
+    async () => (await fetch('https://api.cors.lol/?url=' + encodeURIComponent(u))).text()
+  ];
+  for (const f of tries) {
+    try { const txt = await Promise.race([f(), new Promise((_, no) => setTimeout(() => no(), 12000))]); const p = parseLoc(txt); if (p) return p; } catch(e) {}
+  }
+  return null;
+}
+async function locPaste(){
+  const v = $('#lpaste').value.trim(); if (!v) return;
+  let p = parseLoc(v);
+  const link = (v.match(/https?:\/\/\S+/) || [])[0];
+  if (!p && link) {
+    const st = $('#lstat'); if (st) st.textContent = 'جاري قراءة الرابط…';
+    p = await expandLink(link);
+  }
+  if (!p) { locStat(); alert('ما قدرت أقرأ الموقع من هذا الرابط. جرّب تضغط على الخريطة مكان الموقع، أو انسخ الإحداثيات مثل: 24.7136, 46.6753'); return; }
+  $('#lpaste').value = '';
   locApply(p);
 }
+// هدهد ما عنده روابط ويب، فنفتحه عن طريق تطبيقات الخرائط في الجوال، وفي الآيفون ننسخ الإحداثيات
+const isAndroid = /android/i.test(navigator.userAgent);
+const hudHref = p => isAndroid ? `geo:${p.lat},${p.lng}?q=${p.lat},${p.lng}` : '#';
+function hudGo(ev, lat, lng){
+  if (isAndroid) return true;
+  ev.preventDefault();
+  const c = `${lat}, ${lng}`;
+  const done = () => alert('تم نسخ الموقع ✓\nافتح هدهد والصقه في البحث');
+  if (navigator.clipboard) navigator.clipboard.writeText(c).then(done, () => prompt('انسخ الموقع والصقه في بحث هدهد', c));
+  else prompt('انسخ الموقع والصقه في بحث هدهد', c);
+  return false;
+}
+const hudA = (p, txt = 'هدهد') => `<a class="keep" href="${hudHref(p)}" onclick="return hudGo(event,${p.lat},${p.lng})">${txt}</a>`;
 function locMine(){
   if (!navigator.geolocation) return alert('المتصفح ما يدعم تحديد الموقع');
   navigator.geolocation.getCurrentPosition(pos => locApply({lat:+pos.coords.latitude.toFixed(6), lng:+pos.coords.longitude.toFixed(6)}), () => alert('ما قدرنا نحدد موقعك، تأكد إنك سمحت للمتصفح'));
@@ -1384,7 +1417,7 @@ function locMine(){
 function locClear(){ locCtx.set(null); persist(); locStat(); if (mk && map) { map.removeLayer(mk); mk = null; } }
 function locStat(){
   const p = locCtx.get(), el = $('#lstat'); if (!el) return;
-  el.innerHTML = p ? `الموقع محفوظ، <a href="${gmap(p)}" target="_blank" rel="noopener">افتحه في قوقل ماب</a>` : 'لم يُحدد موقع';
+  el.innerHTML = p ? `الموقع محفوظ، افتحه في ${hudA(p)} أو <a href="${gmap(p)}" target="_blank" rel="noopener">قوقل ماب</a>` : 'لم يُحدد موقع';
 }
 
 /* =========================================================
@@ -1697,7 +1730,7 @@ function progHtml(t){
 }
 function progBody(t){
   const loc = tripLoc(t), r = restOf(t.restId);
-  const locLine = loc ? `<span class="hint">موقع الرحلة محفوظ${!t.loc && r ? ' من الاستراحة' : ''}، <a href="${gmap(loc)}" target="_blank" rel="noopener">افتحه</a></span>` : '<span class="note">حدد موقع الرحلة عشان يشتغل توزيع الرجعة</span>';
+  const locLine = loc ? `<span class="hint">موقع الرحلة محفوظ${!t.loc && r ? ' من الاستراحة' : ''}، افتحه في ${hudA(loc)} أو <a href="${gmap(loc)}" target="_blank" rel="noopener">قوقل</a></span>` : '<span class="note">حدد موقع الرحلة عشان يشتغل توزيع الرجعة</span>';
   return `<div class="prog">
     <div class="panel p-amir">
       <h3>الرحلة</h3>
@@ -1867,7 +1900,7 @@ function schedMessage(t){
   L.push(`🏕️ *جدول رحلة ${wd(t.date)}*`);
   L.push(`📅 ${hTxt(t.date)} هـ (${gTxt(t.date)} م)`);
   L.push(`📍 المكان: ${placeOf(t)}`);
-  if (loc) L.push(`🗺️ الموقع: ${gmap(loc)}`);
+  if (loc) { L.push(`🗺️ الموقع: ${gmap(loc)}`); L.push(`📌 للصق في هدهد: ${loc.lat}, ${loc.lng}`); }
   if (t.amir) L.push(`👤 أمير الطلعة: ${supName(t.amir)}`);
   const tm = [];
   if (t.meet) tm.push(`⏰ التجمع: ${fmtTime(t.meet)}`);
@@ -1880,7 +1913,7 @@ function schedMessage(t){
   }
   if (sc.ret) { L.push(''); L.push(`🏠 العودة: ${fmtTime(sc.ret)}`); }
   L.push(''); L.push('بالتوفيق للجميع 🤍');
-  return L.map(x => /https?:\/\//.test(x) ? x : arD(x)).join('\n');
+  return L.map(x => /https?:\/\/|هدهد/.test(x) ? x : arD(x)).join('\n');
 }
 function carsMessage(t, mode){
   const p = t.cars[mode]; if (!p) return '';
@@ -1901,7 +1934,7 @@ function carsMessage(t, mode){
   const left = presentStudents(t).filter(x => !placed.has(x.id));
   if (left.length) { L.push(''); L.push(`⚠️ بدون سيارة: ${left.map(x => x.name).join('، ')}`); }
   if (mode === 'back') { L.push(''); L.push('الترتيب حسب أقرب بيت 📍'); }
-  return L.map(x => /https?:\/\//.test(x) ? x : arD(x)).join('\n');
+  return L.map(x => /https?:\/\/|هدهد/.test(x) ? x : arD(x)).join('\n');
 }
 function copyBox(id, btn){
   const ta = $('#' + id), txt = ta.value, b = $('#' + btn);
@@ -2025,49 +2058,64 @@ function bearing(o, p){ return Math.atan2((p.lat - o.lat) * 110.57, (p.lng - o.l
 function planBack(t){
   const o = tripLoc(t), studs = presentStudents(t), cars = activeCars(t);
   if (!o || !cars.length) return null;
-  const withLoc = studs.filter(s => s.loc).map(s => ({s, a:bearing(o, s.loc)})).sort((x, y) => x.a - y.a);
-  const noLoc = studs.filter(s => !s.loc);
-  // نبدأ الدوران من أكبر فجوة بين الاتجاهات عشان ما ينقسم حي بين سيارتين
-  if (withLoc.length > 1) {
+  const zk = x => (x.zone || '').trim();
+  // كل منطقة مجموعة وحدة، والطالب بدون منطقة مجموعة لحاله
+  const groups = {};
+  studs.filter(x => x.loc).forEach(x => { const k = zk(x) || ('#' + x.id); (groups[k] = groups[k] || []).push(x); });
+  let units = Object.entries(groups).map(([k, m]) => {
+    const as = m.map(x => bearing(o, x.loc));
+    const a = Math.atan2(mean(as.map(Math.sin)), mean(as.map(Math.cos)));
+    return {k, a, m:m.map(x => ({x, a:bearing(o, x.loc)})).sort((p, q) => p.a - q.a).map(p => p.x), w:m.reduce((s2, x) => s2 + weight(x), 0)};
+  }).sort((p, q) => p.a - q.a);
+  // نبدأ الدوران من أكبر فجوة بين الاتجاهات عشان ما تنقسم جهة بين سيارتين
+  if (units.length > 1) {
     let gi = 0, gmax = -1;
-    withLoc.forEach((x, i) => { const nx = withLoc[(i + 1) % withLoc.length]; let g = nx.a - x.a; if (g <= 0) g += 2 * Math.PI; if (g > gmax) { gmax = g; gi = (i + 1) % withLoc.length; } });
-    withLoc.push(...withLoc.splice(0, gi));
+    units.forEach((u, i) => { const nx = units[(i + 1) % units.length]; let g = nx.a - u.a; if (g <= 0) g += 2 * Math.PI; if (g > gmax) { gmax = g; gi = (i + 1) % units.length; } });
+    units = units.slice(gi).concat(units.slice(0, gi));
   }
-  const totalW = studs.reduce((a, s) => a + weight(s), 0), cap = cars.reduce((a, c) => a + c.seats, 0);
+  const noLoc = studs.filter(x => !x.loc);
+  const totalW = studs.reduce((a2, x) => a2 + weight(x), 0), cap = cars.reduce((a2, c) => a2 + c.seats, 0);
   const base = Math.min(1, totalW / cap);
   let best = null;
-  // نجرب نسب تعبئة من المتساوية للكاملة، ونوقف عند أول توزيع يركّب الكل
-  for (const ratio of [base, base + .1, base + .2, 1]) {
+  for (const keep of [true, false]) for (const ratio of [base, base + .1, base + .2, 1]) {
     const m = {}, load = {}, extra = [], lost = [];
     cars.forEach(c => { m[c.id] = []; load[c.id] = 0; });
+    const lim = c => Math.min(c.seats, Math.ceil(c.seats * Math.min(1, ratio) + .5));
     let ci = 0;
-    for (const {s} of withLoc) {
-      while (ci < cars.length && load[cars[ci].id] + weight(s) > Math.min(cars[ci].seats, Math.ceil(cars[ci].seats * Math.min(1, ratio) + .5)) + 1e-9) ci++;
-      if (ci >= cars.length) { extra.push(s); continue; }
-      m[cars[ci].id].push(s.id); load[cars[ci].id] += weight(s);
+    for (const u of units) {
+      // المنطقة اللي ما تكفيها السيارة الحالية تنتقل كاملة للي بعدها إذا تكفيها
+      if (keep && ci < cars.length - 1 && load[cars[ci].id] > 0) {
+        const rem = lim(cars[ci]) - load[cars[ci].id], L2 = lim(cars[ci + 1]);
+        // ننتقل لسيارة جديدة إذا ما بتزيد عدد السيارات اللي تنقسم عليها المنطقة
+        if (u.w > rem + 1e-9 && Math.ceil((u.w - 1e-9) / L2) <= Math.ceil((u.w - Math.max(0, rem) - 1e-9) / L2)) ci++;
+      }
+      for (const x of u.m) {
+        while (ci < cars.length && load[cars[ci].id] + weight(x) > lim(cars[ci]) + 1e-9) ci++;
+        if (ci >= cars.length) { extra.push(x); continue; }
+        m[cars[ci].id].push(x.id); load[cars[ci].id] += weight(x);
+      }
     }
-    // الباقي (بدون موقع أو ما لقوا مكان) في أقرب سيارة فيها مقعد
-    [...extra, ...noLoc].sort((x, y) => weight(y) - weight(x)).forEach(s => {
-      const c = cars.filter(c => load[c.id] + weight(s) <= c.seats + 1e-9).sort((a, b) => (load[a.id] / a.seats) - (load[b.id] / b.seats))[0];
-      if (c) { m[c.id].push(s.id); load[c.id] += weight(s); return; }
-      // تبديل طالب كبير بطالب عادي بين سيارتين عشان تتجمع أنصاف المقاعد الفاضية
+    // الباقي: نفضّل السيارة اللي فيها أحد من منطقته، وبعدها الأقل تعبئة
+    [...extra, ...noLoc].sort((x, y) => weight(y) - weight(x)).forEach(x => {
+      const mates = c => zk(x) ? m[c.id].filter(id => zk(stu(id)) === zk(x)).length : 0;
+      const c = cars.filter(c => load[c.id] + weight(x) <= c.seats + 1e-9).sort((a2, b2) => mates(b2) - mates(a2) || (load[a2.id] / a2.seats) - (load[b2.id] / b2.seats))[0];
+      if (c) { m[c.id].push(x.id); load[c.id] += weight(x); return; }
       const free = c => c.seats - load[c.id];
       for (const X of cars) for (const Y of cars) {
         if (X === Y || free(Y) < .5 - 1e-9) continue;
-        const L = m[X.id].map(stu).find(x => x.size === 'l'), N = m[Y.id].map(stu).find(x => x.size !== 'l');
-        if (!L || !N || free(X) + .5 < weight(s) - 1e-9) continue;
-        m[X.id] = m[X.id].filter(x => x !== L.id).concat(N.id); m[Y.id] = m[Y.id].filter(x => x !== N.id).concat(L.id);
+        const L = m[X.id].map(stu).find(z => z.size === 'l'), N = m[Y.id].map(stu).find(z => z.size !== 'l');
+        if (!L || !N || free(X) + .5 < weight(x) - 1e-9) continue;
+        m[X.id] = m[X.id].filter(z => z !== L.id).concat(N.id); m[Y.id] = m[Y.id].filter(z => z !== N.id).concat(L.id);
         load[X.id] -= .5; load[Y.id] += .5;
-        m[X.id].push(s.id); load[X.id] += weight(s);
+        m[X.id].push(x.id); load[X.id] += weight(x);
         return;
       }
-      lost.push(s.id);
+      lost.push(x.id);
     });
     if (!best || lost.length < best.lost) best = {map:m, lost:lost.length};
-    if (!lost.length) break;
+    if (!lost.length) return {map:m};
   }
-  const m = best.map;
-  return {map:m};
+  return {map:best.map};
 }
 // ترتيب التوصيل: الأقرب فالأقرب ابتداءً من مكان الرحلة
 function dropOrder(ids, o){
@@ -2115,9 +2163,9 @@ function carsHtml(t){
   if (!cars.length) return top + `<div class="panel">${empty('ما فيه سيارات متاحة. حدد سعة سيارات المشرفين الحاضرين')}</div>`;
   const help = carMode === 'go'
     ? 'الروحة: توزيع عشوائي يراعي سعة كل سيارة (الكبير بمقعد ونص)، ويخلط الدفعات، وما يجمع الطلاب الممنوعين مع بعض. اضغط إعادة التوزيع لتوزيع ثاني.'
-    : (o ? 'الرجعة: الطلاب اللي بيوتهم في نفس الاتجاه في سيارة وحدة، ومرتبين حسب أقرب بيت. الطلاب الممنوعين ممكن يجتمعون في الرجعة إذا احتاج.' : 'حدد موقع الرحلة من تبويب البرنامج عشان يشتغل توزيع الرجعة.');
+    : (o ? 'الرجعة: طلاب المنطقة الوحدة في سيارة وحدة، والباقي حسب اتجاه البيوت، ومرتبين حسب أقرب بيت. الطلاب الممنوعين ممكن يجتمعون في الرجعة إذا احتاج.' : 'حدد موقع الرحلة من تبويب البرنامج عشان يشتغل توزيع الرجعة.');
   const p = t.cars[carMode];
-  if (!p) return top + `<div class="panel">${empty(help)}</div>`;
+  if (!p) return top + zoneBox(t) + `<div class="panel">${empty(help)}</div>`;
   const present = new Set(studs.map(s => s.id));
   for (const k in p.map) p.map[k] = p.map[k].filter(x => stu(x));
   const placed = new Set(cars.flatMap(c => p.map[c.id] || []));
@@ -2130,10 +2178,10 @@ function carsHtml(t){
     const over = load > c.seats;
     const rows = list.map((s, i) => {
       const bad = carMode === 'go' && list.some(x => x.id !== s.id && conflict(s, x));
-      return `<div class="stu"><span class="nm">${carMode === 'back' ? `<span class="seq">${i + 1}</span>` : ''}${esc(s.name)}${s.size === 'l' ? '<span class="tag big">كبير</span>' : ''}${s.grade ? `<span class="tag">${esc(s.grade)}</span>` : ''}${bad ? '<span class="tag warn">ممنوع مع أحد</span>' : ''}${!present.has(s.id) ? '<span class="tag warn">غير حاضر</span>' : ''}${carMode === 'back' && !s.loc ? '<span class="tag warn">بدون موقع</span>' : ''}</span>
+      return `<div class="stu"><span class="nm">${carMode === 'back' ? `<span class="seq">${i + 1}</span>` : ''}${esc(s.name)}${s.size === 'l' ? '<span class="tag big">كبير</span>' : ''}${s.grade ? `<span class="tag">${esc(s.grade)}</span>` : ''}${bad ? '<span class="tag warn">ممنوع مع أحد</span>' : ''}${!present.has(s.id) ? '<span class="tag warn">غير حاضر</span>' : ''}${carMode === 'back' && !s.loc ? '<span class="tag warn">بدون موقع</span>' : ''}${carMode === 'back' && s.zone ? `<span class="tag">${esc(s.zone)}</span>` : ''}</span>
         <select aria-label="نقل" onchange="moveCar('${s.id}',this.value)">${opts(c.id)}</select></div>`;
     }).join('');
-    const route = carMode === 'back' && o && list.some(s => s.loc) ? `<a class="btn btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/${o.lat},${o.lng}/${list.filter(s => s.loc).map(s => s.loc.lat + ',' + s.loc.lng).join('/')}">خريطة المشوار</a>` : '';
+    const route = carMode === 'back' && o && list.some(s => s.loc) ? `<a class="btn btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/${o.lat},${o.lng}/${list.filter(s => s.loc).map(s => s.loc.lat + ',' + s.loc.lng).join('/')}">خريطة المشوار (قوقل)</a>` : '';
     return `<div class="gcard ${over ? 'over' : ''}">
       <div class="gh">${av(c.name, c.id)}<div class="who"><b>${esc(c.name)}</b><small>${esc(c.car || 'السيارة')}</small></div>
         <span class="load ${over ? 'over' : load === c.seats ? 'full' : ''}">${fmtNum(load)} / ${c.seats}</span></div>
@@ -2147,7 +2195,7 @@ function carsHtml(t){
   const msgBox = `<div class="panel" style="margin-top:16px"><div class="ph"><div><h2>رسالة ${carMode === 'go' ? 'الروحة' : 'الرجعة'}</h2><span class="mut">انسخها وأرسلها لقروب المشرفين، وتتحدث مع أي تعديل</span></div>
       <div class="row"><button class="btn btn-main keep" id="carCopy" onclick="copyBox('carMsg','carCopy')">نسخ الرسالة</button><a class="btn keep" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">إرسال بالواتس</a></div></div>
     <textarea id="carMsg" class="msg" rows="${Math.min(msg.split('\n').length + 1, 30)}" readonly>${esc(msg)}</textarea></div>`;
-  return top + `<p class="mut">${help}</p>` + un + `<div class="groups">${cards}</div>` + msgBox;
+  return top + zoneBox(t) + `<p class="mut">${help}</p>` + un + `<div class="groups">${cards}</div>` + msgBox;
 }
 
 /* ---------- الحضور والمستلزمات والتقييم ---------- */
@@ -3128,11 +3176,42 @@ function openStudent(id){
     </div>
     <h3>التقييم</h3><div id="rateBox">${rateHtml(id)}</div>
     <h3>موقع البيت</h3>${locWidget()}
+    <label class="field" style="margin-top:12px">منطقة الرجعة<input list="zoneList" value="${esc(s.zone || '')}" placeholder="مثال: شمال الدائري" onchange="setZone('${id}',this.value)" ${RO() ? 'disabled' : ''}><datalist id="zoneList">${zonesList().map(z => `<option value="${esc(z)}">`).join('')}</datalist></label>
+    <p class="mut" style="margin:4px 0 0">الطلاب اللي في نفس المنطقة يركبون مع بعض في الرجعة حتى لو الخريطة تقول غير كذا. استخدمها عشان الزحمة والطرق.</p>
     <h3>ما يركب مع (في الروحة)</h3>
     ${others.length ? `<div class="nowith">${others.map(o => `<label><input type="checkbox" ${s.noWith.includes(o.id) ? 'checked' : ''} onchange="toggleNoWith('${id}','${o.id}',this.checked)"> ${esc(o.name)}</label>`).join('')}</div>` : '<p class="mut">ما فيه طلاب آخرين</p>'}
     ${HQ && HQ.stu && HQ.sortMode === 'custom' && !RO() ? `<h3>ترتيبه في الحلقة</h3><div class="ordb"><button class="btn btn-sm" onclick="HQ.stu.order('${id}',-1)">▲ فوق</button><button class="btn btn-sm" onclick="HQ.stu.order('${id}',1)">▼ تحت</button></div>` : ''}
     <div class="mfoot">${HQ && HQ.stu ? `<div class="row"><button class="btn keep" onclick="closeModal();HQ.stu.profile('${id}')">سجل الحضور</button>${RO() ? '' : `<button class="btn" onclick="archStuHQ('${id}')">أرشفة</button><button class="btn btn-del" onclick="delStuHQ('${id}')">حذف</button>`}</div>` : HQ ? '<span class="mut">الاسم والدفعة والجوال تتعدل من قائمة الطلاب</span>' : `<button class="btn btn-del" onclick="delStudent('${id}')">حذف الطالب</button>`}<button class="btn btn-main keep" onclick="closeModal()">تم</button></div>`);
   initLoc(() => stu(id).loc, p => { stu(id).loc = p; });
+}
+function zonesList(){ return [...new Set(db.students.map(x => (x.zone || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar')); }
+function setZone(id, v){ const x = stu(id); if (!x) return; x.zone = String(v || '').trim(); persist(); }
+// تعبئة المناطق من أسماء الأحياء (للطلاب اللي ما لهم منطقة)
+async function autoZones(){
+  const list = db.students.filter(x => x.loc && !(x.zone || '').trim());
+  if (!list.length) return alert('كل الطلاب اللي لهم موقع عندهم منطقة');
+  if (!confirm(`بنعبّي منطقة ${arD(String(list.length))} طالب من اسم الحي. تقدر تعدلها بعدين. نكمل؟`)) return;
+  const b = $('#zoneBtn'); let n = 0;
+  for (const x of list) {
+    if (b) b.textContent = `جاري… ${arD(String(++n))} من ${arD(String(list.length))}`;
+    try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${x.loc.lat}&lon=${x.loc.lng}&zoom=16&accept-language=ar`);
+      const a = (await r.json()).address || {};
+      const h = a.neighbourhood || a.suburb || a.quarter || a.city_district || '';
+      if (h) x.zone = /^حي/.test(h) ? h : 'حي ' + h;
+    } catch(e) {}
+    await new Promise(ok => setTimeout(ok, 1100));
+  }
+  persist(); render();
+}
+function zoneBox(t){
+  if (carMode !== 'back') return '';
+  const zs = zonesList(), withLoc = db.students.filter(x => x.loc), noZ = withLoc.filter(x => !(x.zone || '').trim()).length;
+  const cnt = z => db.students.filter(x => (x.zone || '').trim() === z).length;
+  return `<div class="panel"><div class="ph"><div><h2>مناطق الرجعة</h2><span class="mut">عشان الزحمة: الطلاب اللي في نفس المنطقة يركبون مع بعض. غيّر منطقة أي طالب من صفحته (اضغط على اسمه في قائمة الطلاب).</span></div>
+    ${!RO() && noZ ? `<button class="btn btn-sm" id="zoneBtn" onclick="autoZones()">عبّي المناطق من أسماء الأحياء</button>` : ''}</div>
+    ${zs.length ? `<div class="chips">${zs.map(z => `<span class="tag">${esc(z)} (${arD(String(cnt(z)))})</span>`).join(' ')}</div>` : '<p class="mut" style="margin:0">ما فيه مناطق محددة، فالتوزيع حسب اتجاه البيوت على الخريطة فقط.</p>'}
+    ${zs.length && noZ ? `<p class="mut" style="margin:8px 0 0">${arD(String(noZ))} طالب بدون منطقة، يتوزعون حسب الاتجاه.</p>` : ''}</div>`;
 }
 function rateHtml(id){
   const s = stu(id);
@@ -3297,7 +3376,7 @@ function importData(file){
         (d.students || []).forEach(x => { const n = db.students.find(y => nameKey(y.name) === nameKey(x.name)); if (!n) miss.push(x.name); else if (n.id !== x.id) txt = txt.split('"' + x.id + '"').join('"' + n.id + '"'); });
         d = JSON.parse(txt);
         stuXCache = {};
-        (d.students || []).forEach(x => { if (db.students.some(y => y.id === x.id)) stuXCache[x.id] = {size:x.size || 'n', loc:x.loc || null, ratings:x.ratings || {}, noWith:x.noWith || []}; });
+        (d.students || []).forEach(x => { if (db.students.some(y => y.id === x.id)) stuXCache[x.id] = {size:x.size || 'n', loc:x.loc || null, zone:x.zone || '', ratings:x.ratings || {}, noWith:x.noWith || []}; });
         d.students = [];
         if (miss.length) alert('هؤلاء الطلاب ما لقيتهم في قائمة الطلاب، فما انضافت بياناتهم: ' + miss.join('، '));
       }

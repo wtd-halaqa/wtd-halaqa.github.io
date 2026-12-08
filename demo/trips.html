@@ -2143,7 +2143,50 @@ const RT = (() => { try { const o = JSON.parse(localStorage.getItem('wtd_rt') ||
 const pk = p => (+p.lat).toFixed(5) + ',' + (+p.lng).toFixed(5);
 function rt(a, b){ if (pk(a) === pk(b)) return 0; const v = RT[pk(a) + '|' + pk(b)]; return v === undefined ? null : v; }
 // وقت الطريق بالثواني، وإذا ما توفر نقدّره من المسافة
-const DT = (a, b) => { const v = rt(a, b); return v === null ? km(a, b) * 1.4 * 60 : v; };
+// زحمة اللحظة من قوقل: صالحة نص ساعة بعد ما نجيبها
+let LT = {}, LTat = 0, LTf = 1;
+const liveOn = () => Date.now() - LTat < 30 * 60 * 1000;
+const DT = (a, b) => {
+  if (liveOn()) { if (pk(a) === pk(b)) return 0; const l = LT[pk(a) + '|' + pk(b)]; if (l !== undefined) return l; }
+  const v = rt(a, b), base = v === null ? km(a, b) * 1.4 * 60 : v;
+  return liveOn() ? base * LTf : base;
+};
+const gkey = () => String((db && db.archive && db.archive.gkey) || '').trim();
+async function gMatrix(origin, dests){
+  const W = p => ({waypoint:{location:{latLng:{latitude:+p.lat, longitude:+p.lng}}}});
+  const r = await Promise.race([fetch('https://routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix', {method:'POST',
+    headers:{'Content-Type':'application/json', 'X-Goog-Api-Key':gkey(), 'X-Goog-FieldMask':'originIndex,destinationIndex,duration,condition'},
+    body:JSON.stringify({origins:[W(origin)], destinations:dests.map(W), travelMode:'DRIVE', routingPreference:'TRAFFIC_AWARE'})}), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 20000))]);
+  const j = await r.json();
+  const err = Array.isArray(j) ? (j[0] && j[0].error) : (j.error || {message:'خطأ'});
+  if (err) throw new Error(/key not valid|API_KEY/i.test(err.message || '') ? 'المفتاح غير صحيح' : (err.message || 'خطأ'));
+  const out = {};
+  j.forEach(e => { if (e.duration && e.condition !== 'ROUTE_NOT_FOUND') out[e.destinationIndex] = parseInt(e.duration, 10); });
+  return out;
+}
+// نجيب: من مكان الرحلة لكل بيت، ومن كل بيت لأقرب ٨ بيوت (عشان يبقى الاستخدام ضمن المجاني)
+async function loadLive(o, homes){
+  const pts = []; homes.forEach(p => { if (!pts.some(q => pk(q) === pk(p))) pts.push(p); });
+  if (!gkey() || !pts.length) return false;
+  const lt = {}, ratios = [];
+  const put = (a, b, v) => { lt[pk(a) + '|' + pk(b)] = v; const base = rt(a, b); if (base) ratios.push(v / base); };
+  const first = await gMatrix(o, pts);
+  Object.entries(first).forEach(([i, v]) => put(o, pts[i], v));
+  await Promise.all(pts.map(async a => {
+    const near = pts.filter(b => b !== a).sort((x, y) => (rt(a, x) ?? km(a, x) * 84) - (rt(a, y) ?? km(a, y) * 84)).slice(0, 8);
+    if (!near.length) return;
+    const r = await gMatrix(a, near);
+    Object.entries(r).forEach(([i, v]) => put(a, near[i], v));
+  }));
+  ratios.sort((x, y) => x - y);
+  LT = lt; LTf = ratios.length ? Math.max(1, ratios[Math.floor(ratios.length / 2)]) : 1; LTat = Date.now();
+  return true;
+}
+function setGKey(){
+  const v = prompt('الصق مفتاح قوقل (اتركه فاضي عشان توقف الزحمة)', gkey());
+  if (v === null) return;
+  db.archive.gkey = v.trim(); save();
+}
 const rtTried = new Set();
 async function loadRT(pts){
   const uniq = []; pts.forEach(p => { if (p && !uniq.some(q => pk(q) === pk(p))) uniq.push(p); });
@@ -2251,9 +2294,15 @@ async function runPlan(mode, btn){
     const ok = await loadRT([tripLoc(t), ...presentStudents(t).filter(x => x.loc).map(x => x.loc)]);
     if (btn) { btn.disabled = false; }
     if (!ok && !confirm('ما قدرت أجيب أوقات الطرق الحين (تأكد من الإنترنت). أوزّع حسب المسافة على الخريطة؟')) { render(); return; }
+    if (gkey()) {
+      if (btn) btn.textContent = 'جاري حساب الزحمة…';
+      try { await loadLive(tripLoc(t), presentStudents(t).filter(x => x.loc).map(x => x.loc)); }
+      catch(e) { if (!confirm('ما قدرت أجيب الزحمة من قوقل الحين (' + e.message + '). أوزّع بدون زحمة؟')) { render(); return; } }
+    }
   }
   const p = mode === 'go' ? planGo(t) : planBack(t);
   if (!p) return;
+  if (mode === 'back') p.live = liveOn() ? Date.now() : 0;
   t.cars[mode] = p; save();
 }
 function clearPlan(mode){
@@ -3383,6 +3432,7 @@ function zoneBox(t){
   const zs = zonesList().filter(z => zoneCnt(z)), noZ = db.students.filter(x => x.loc && !(x.zone || '').trim()).length;
   return `<div class="panel"><div class="ph"><div><h2>مناطق الرجعة</h2><span class="mut">الطلاب اللي في نفس المنطقة يركبون مع بعض عشان الزحمة. تضيف المناطق وتعدلها من صفحة الطلاب.</span></div>
     <button class="btn btn-sm keep" onclick="go('students')">المناطق في صفحة الطلاب</button></div>
+    <p class="mut" style="margin:0 0 8px">${gkey() ? (t.cars && t.cars.back && t.cars.back.live ? `🚦 التوزيع الحالي حسب زحمة الساعة ${arD(new Date(t.cars.back.live).toLocaleTimeString('ar-SA-u-nu-latn', {hour:'numeric', minute:'2-digit'}))}` : '🚦 الزحمة مفعّلة: لما تضغط «وزّع» يحسبها وقتها') : 'التوزيع حسب وقت الطريق العادي بدون زحمة'}${isAdmin() && !RO() ? ` <button class="btn btn-sm" onclick="setGKey()">${gkey() ? 'مفتاح قوقل' : 'فعّل الزحمة'}</button>` : ''}</p>
     ${zs.length ? `<div class="chips">${zs.map(z => `<span class="tag">${esc(z)} (${arD(String(zoneCnt(z)))})</span>`).join(' ')}</div>` : '<p class="mut" style="margin:0">ما فيه طلاب لهم منطقة، فالتوزيع حسب اتجاه البيوت على الخريطة فقط.</p>'}
     ${zs.length && noZ ? `<p class="mut" style="margin:8px 0 0">${arD(String(noZ))} طالب بدون منطقة، يتوزعون حسب الاتجاه.</p>` : ''}</div>`;
 }

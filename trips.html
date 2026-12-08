@@ -320,6 +320,11 @@ tr.click{cursor:pointer}
 .mv button:hover{color:var(--txt)}
 .fixed-name{font-weight:600}
 .fixed-name small{display:block;color:var(--mut);font-weight:400}
+.sch.pray{background:rgba(47,192,204,.07);border-radius:10px}
+.sch.pray .fixed-name{color:var(--te)}
+.pray-box{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.pray-box .times{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pray-line{color:var(--mut);font-size:13.5px;margin-top:6px}
 .msg{width:100%;min-height:200px;resize:none;font-size:14px;line-height:1.8;background:var(--bg);white-space:pre-wrap}
 @media (max-width:900px){
   .times{grid-template-columns:1fr 1fr}
@@ -1464,7 +1469,7 @@ function readTue(tu){
 }
 function openTue(i){
   const w = curSem().plan.weeks[i], tu = w.tue, done = tu.date <= todayIso();
-  openModal('برنامج الثلاثاء', `<p class="mut">الثلاثاء ${hTxt(tu.date)} هـ، ${gTxt(tu.date)} م</p>
+  openModal('برنامج الثلاثاء', `<p class="mut">الثلاثاء ${hTxt(tu.date)} هـ، ${gTxt(tu.date)} م</p><p class="pray-line">أوقات الصلاة (أم القرى): ${prayLine(tu.date)}</p>
     ${RO() ? `<p><b>${esc(tu.topic || 'لم يُحدد الموضوع')}</b><br><span class="mut">${esc(tueWho(tu))}${tu.place ? '، ' + esc(tu.place) : ''}</span></p>` : tueForm(tu)}
     ${done && tu.topic ? rateBox('نجاح الدرس', tu.rates, 'rateTueN.bind(null,' + i + ')') : (tu.topic ? '<p class="mut" style="margin-top:12px">تقييم نجاح الدرس يفتح يوم البرنامج.</p>' : '')}
     ${attOn() && HQ.att.slot(tu.date, 'tue') ? `<div class="rbx"><h3>تحضير الطلاب</h3><p class="mut" style="margin:0 0 8px">${tueAtt(tu.date) || 'التحضير من صفحة التحضير'}</p><button class="btn keep" onclick="closeModal();HQ.att.open('${tu.date}','tue')">افتح التحضير لهذا اليوم</button></div>` : ''}
@@ -1734,6 +1739,39 @@ function openTripLoc(){
 const toMin = v => { if (!v) return null; const [h, m] = v.split(':').map(Number); return h * 60 + m; };
 const fromMin = n => { n = ((n % 1440) + 1440) % 1440; return `${String(Math.floor(n / 60)).padStart(2,'0')}:${String(n % 60).padStart(2,'0')}`; };
 const fmtM = n => fmtTime(fromMin(n));
+/* =========================================================
+   أوقات الصلاة: تقويم أم القرى (الفجر ١٨٫٥ درجة، العصر بالمثل، العشاء بعد المغرب بساعة ونص، وفي رمضان ساعتين)
+   ========================================================= */
+const HOME_LOC = {lat:24.81, lng:46.64};
+function prayCalc(iso, lat, lng){
+  const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI, fix = (a, b) => { a = a - b * Math.floor(a / b); return a < 0 ? a + b : a; };
+  let [y, m, d] = iso.split('-').map(Number); if (m <= 2) { y--; m += 12; }
+  const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+  const jd = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5 - lng / 360;
+  const sun = x => { const D = x - 2451545, g = fix(357.529 + 0.98560028 * D, 360), q = fix(280.459 + 0.98564736 * D, 360), L = fix(q + 1.915 * Math.sin(rad(g)) + 0.020 * Math.sin(rad(2 * g)), 360), e = 23.439 - 0.00000036 * D;
+    const RA = fix(deg(Math.atan2(Math.cos(rad(e)) * Math.sin(rad(L)), Math.cos(rad(L)))) / 15, 24); return {decl:deg(Math.asin(Math.sin(rad(e)) * Math.sin(rad(L)))), eqt:q / 15 - RA}; };
+  const mid = t => fix(12 - sun(jd + t).eqt, 24);
+  const at = (ang, t, before) => { const s0 = sun(jd + t), v = deg(Math.acos((-Math.sin(rad(ang)) - Math.sin(rad(s0.decl)) * Math.sin(rad(lat))) / (Math.cos(rad(s0.decl)) * Math.cos(rad(lat))))) / 15; return mid(t) + (before ? -v : v); };
+  const asr = t => { const s0 = sun(jd + t); return at(-deg(Math.atan(1 / (1 + Math.tan(rad(Math.abs(lat - s0.decl)))))), t); };
+  let t = {fajr:5 / 24, dhuhr:.5, asr:13 / 24, maghrib:.75};
+  for (let i = 0; i < 2; i++) t = {fajr:at(18.5, t.fajr, true) / 24, dhuhr:mid(t.dhuhr) / 24, asr:asr(t.asr) / 24, maghrib:at(.833, t.maghrib) / 24};
+  const toM = h => Math.round((h * 24 + 3 - lng / 15) * 60);
+  const o = {fajr:toM(t.fajr), dhuhr:toM(t.dhuhr) + 1, asr:toM(t.asr), maghrib:toM(t.maghrib)};
+  o.isha = o.maghrib + (hp(iso).m === 9 ? 120 : 90);
+  return o;
+}
+const PRAY = [['asr', 'العصر'], ['maghrib', 'المغرب'], ['isha', 'العشاء']];
+// أوقات صلاة يوم معيّن (بالدقائق)، والمكان: موقع الرحلة أو حي الطلاب
+function prayOf(date, loc){ const L = loc && loc.lat ? loc : HOME_LOC; return prayCalc(date, +L.lat, +L.lng); }
+function tripPray(t){
+  const base = prayOf(t.date, tripLoc(t)), ov = t.prayT || {}, D = t.prayD || {};
+  return PRAY.map(([k, name]) => ({k, name, time:ov[k] ? toMin(ov[k]) : base[k], base:base[k], edited:!!ov[k], dur:D[k] != null ? +D[k] : (k === 'asr' ? 15 : 20), flex:k === 'isha' ? (t.sched.ishaFlex != null ? +t.sched.ishaFlex : 30) : 0}));
+}
+const prayLine = (date, loc) => { const p = prayOf(date, loc); return PRAY.map(([k, n]) => `${n} ${fmtM(p[k])}`).join('، '); };
+function setPray(k, v){ const t = T(); if (!canEdit(t)) return; t.prayT = t.prayT || {}; if (v) t.prayT[k] = v; else delete t.prayT[k]; save(); }
+function setPrayD(k, v){ const t = T(); if (!canEdit(t)) return; t.prayD = t.prayD || {}; t.prayD[k] = Math.max(0, +v || 0); save(); }
+function resetPray(){ const t = T(); if (!canEdit(t)) return; t.prayT = {}; save(); }
+
 function schedItems(t){
   const sc = t.sched;
   if (!sc.items) {
@@ -1746,6 +1784,7 @@ function schedItems(t){
 }
 // اسم الفقرة ومقدمها: الدرس والمسابقة مربوطين ببرنامج الرحلة
 function itemInfo(t, it){
+  if (it.kind === 'pray') return {name:'صلاة ' + it.pname, by:'', byName:''};
   if (it.kind === 'lesson') return {name:'الدرس' + (t.lesson.title ? ': ' + t.lesson.title : ''), by:t.lesson.by, byName:lesWho(t)};
   if (it.kind === 'comp') { const i = ideaOf(t.comp.idea); return {name:'المسابقة' + (i ? ': ' + i.title : ''), by:t.comp.by, byName:supName(t.comp.by)}; }
   return {name:it.name || 'فقرة', by:it.by, byName:supName(it.by)};
@@ -1755,15 +1794,30 @@ function schedCalc(t){
   const sc = t.sched, items = schedItems(t);
   const after = d => { let x = d; if (sc.start && x < toMin(sc.start) - 360) x += 1440; return x; };
   let rows;
+  const ret = sc.ret ? after(toMin(sc.ret)) : null, st = toMin(sc.start);
+  // الصلوات اللي تجي وقت البرنامج: من بدايته لين العودة
+  const prays = sc.prayOn === false || st == null || !t.date ? [] : tripPray(t)
+    .filter(p => p.time >= st && (ret == null ? p.time < st + 300 : p.time < ret))
+    .map(p => Object.assign(p, {it:{id:'pray-' + p.k, kind:'pray', pk:p.k, pname:p.name, dur:p.dur}}));
   if (sc.mode === 'auto') {
-    let cur = toMin(sc.start);
-    rows = items.map(it => { const r = {it, from:cur, to:cur == null ? null : cur + (+it.dur || 0)}; if (cur != null) cur = r.to; return r; });
+    let cur = st; rows = [];
+    const pend = prays.slice();
+    // الصلاة تنحط بوقتها: المغرب بالضبط، والعشاء تتأخر لين الحد المسموح لو فيه فقرة قبلها ما خلصت
+    const place = p => { const from = Math.max(cur, p.time); rows.push({it:p.it, from, to:from + p.dur, gap:from - cur, late:from > p.time + p.flex}); cur = from + p.dur; };
+    items.forEach(it => {
+      const dur = +it.dur || 0;
+      if (cur == null) { rows.push({it, from:null, to:null}); return; }
+      while (pend.length && (cur >= pend[0].time || cur + dur > pend[0].time + pend[0].flex)) place(pend.shift());
+      rows.push({it, from:cur, to:cur + dur}); cur += dur;
+    });
+    while (cur != null && pend.length) place(pend.shift());
   } else {
     rows = items.map(it => { const f = toMin(it.at); return {it, from:f == null ? null : after(f), to:f == null ? null : after(f) + (+it.dur || 0)}; })
+      .concat(prays.map(p => ({it:p.it, from:p.time, to:p.time + p.dur})))
       .sort((a, b) => (a.from ?? 1e9) - (b.from ?? 1e9));
   }
   const warn = [];
-  const ret = sc.ret ? after(toMin(sc.ret)) : null;
+  rows.forEach(r => { if (r.late) warn.push(`صلاة ${r.it.pname} تأخرت عن الوقت المسموح`); });
   rows.forEach((r, i) => {
     const n = itemInfo(t, r.it).name;
     if (r.from == null) { if (sc.mode === 'manual') warn.push(`${n}: ما حددت وقتها`); return; }
@@ -1832,8 +1886,16 @@ function copyMsg(){
 function schedHtml(t){
   const sc = t.sched, items = schedItems(t), {rows, warn, free} = schedCalc(t);
   const auto = sc.mode === 'auto';
-  const list = (auto ? items.map(it => rows.find(r => r.it === it)) : rows).map(r => {
+  const list = (auto ? rows.filter(r => r.from != null).concat(rows.filter(r => r.from == null)) : rows).map(r => {
     const it = r.it, inf = itemInfo(t, it), fixed = it.kind === 'lesson' || it.kind === 'comp';
+    if (it.kind === 'pray') return `<div class="sch pray">
+      <div class="mv"></div>
+      <div class="fixed-name">${esc(inf.name)}<small>${it.pk === 'isha' ? `تتأخر لين ${sc.ishaFlex != null ? +sc.ishaFlex : 30} دقيقة إذا احتاج` : 'بوقت الأذان'}${r.gap > 0 ? `، قبلها ${r.gap} دقيقة فاضية` : ''}</small></div>
+      <input type="number" min="0" step="5" value="${+it.dur || 0}" aria-label="مدة الصلاة بالدقائق" onchange="setPrayD('${it.pk}',this.value)">
+      <div class="by"></div><div class="at"></div>
+      <span class="when ${r.late ? 'bad' : ''}">${fmtM(r.from)} إلى ${fmtM(r.to)}</span>
+      <span></span>
+    </div>`;
     return `<div class="sch">
       <div class="mv">${auto ? `<button aria-label="فوق" onclick="moveItem('${it.id}',-1)">▲</button><button aria-label="تحت" onclick="moveItem('${it.id}',1)">▼</button>` : ''}</div>
       ${fixed ? `<div class="fixed-name">${esc(inf.name)}<small>من برنامج الرحلة</small></div>` : `<input value="${esc(it.name)}" aria-label="اسم الفقرة" onchange="setItem('${it.id}','name',this.value.trim())">`}
@@ -1853,12 +1915,19 @@ function schedHtml(t){
       <label class="field">بداية البرنامج<input type="time" value="${esc(sc.start)}" onchange="setSched('start',this.value)"></label>
       <label class="field">العودة<input type="time" value="${esc(sc.ret)}" onchange="setSched('ret',this.value)"></label>
     </div>
+    ${t.date ? (() => { const pr = tripPray(t); return `<div class="pray-box">
+      <div class="ph" style="margin-bottom:8px"><div><h3 style="margin:0">أوقات الصلاة</h3><span class="mut">حسب تقويم أم القرى ${tripLoc(t) ? 'لموقع الرحلة' : 'للرياض'}. تقدر تعدّلها${pr.some(p => p.edited) ? '، وفيه وقت معدّل' : ''}</span></div>
+        <div class="row">${pr.some(p => p.edited) ? '<button class="btn btn-sm" onclick="resetPray()">رجّعها لأم القرى</button>' : ''}</div></div>
+      <div class="times">${pr.map(p => `<label class="field">${p.name}${p.edited ? ` <small class="mut">(أم القرى ${fmtM(p.base)})</small>` : ''}<input type="time" value="${fromMin(p.time)}" onchange="setPray('${p.k}',this.value)"></label>`).join('')}</div>
+      <div class="row" style="margin-top:10px;gap:16px"><label class="chk"><input type="checkbox" ${sc.prayOn === false ? '' : 'checked'} onchange="setSched('prayOn',this.checked)"> أضف الصلوات لجدول البرنامج</label>
+        <label class="me">العشاء تتأخر لين <input type="number" min="0" max="90" step="5" style="width:70px" value="${sc.ishaFlex != null ? +sc.ishaFlex : 30}" onchange="setSched('ishaFlex',Math.max(0,+this.value||0))"> دقيقة</label></div>
+    </div>`; })() : ''}
   </div>
   <div class="panel">
     <div class="ph"><div><h2>فقرات البرنامج</h2><span class="mut">${auto ? 'الموقع يرتب الأوقات ورا بعض من بداية البرنامج حسب مدة كل فقرة. رتّب الفقرات بالأسهم.' : 'اكتب وقت بداية كل فقرة بنفسك، والموقع يرتبها وينبهك إذا تداخلت.'}</span></div>
       <div class="seg2"><button class="${auto ? 'on' : ''}" onclick="setSched('mode','auto')">يسويه الموقع</button><button class="${auto ? '' : 'on'}" onclick="setSched('mode','manual')">أسويه بنفسي</button></div></div>
     ${warn.length ? `<div class="alert">${warn.map(esc).join('<br>')}</div>` : ''}
-    ${items.length ? `<div class="sch head"><span></span><span>الفقرة</span><span>المدة (دقيقة)</span><span>المسؤول</span><span>${auto ? '' : 'تبدأ'}</span><span>الوقت</span><span></span></div>${list}` : empty('أضف فقرات البرنامج')}
+    ${items.length || rows.length ? `<div class="sch head"><span></span><span>الفقرة</span><span>المدة (دقيقة)</span><span>المسؤول</span><span>${auto ? '' : 'تبدأ'}</span><span>الوقت</span><span></span></div>${list}` : empty('أضف فقرات البرنامج')}
     ${free ? `<p class="hint" style="margin:10px 0 0">باقي ${free} دقيقة فاضية قبل العودة</p>` : ''}
     ${canEdit(t) ? '' : '<div hidden>'}<h3>فقرة جديدة</h3>
     <div class="form sch-add" style="grid-template-columns:2fr 1fr 1.4fr auto;align-items:end">

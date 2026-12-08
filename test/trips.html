@@ -2256,30 +2256,35 @@ function planBackRoad(t){
   }
   const n = P.length, k = cars.length;
   // تكلفة مجموعة متتالية من المشوار: مجموع وقت وصول كل طالب لبيته (نجرب الاتجاهين)
+  // وقت وصول آخر طالب في المجموعة (بالوقت الحقيقي للطريق)، ومجموع أوقات الوصول للترجيح
   const segCost = (i, j) => {
-    const seg = P.slice(i, j); if (!seg.length) return 0;
-    const run = A => { let tm = DT(o, A[0].loc), sum = tm; for (let m = 1; m < A.length; m++) { tm += STOP + D(A[m - 1], A[m]); sum += tm; } return sum; };
-    return Math.min(run(seg), run(seg.slice().reverse()));
+    const seg = P.slice(i, j); if (!seg.length) return [0, 0];
+    const run = A => { let tm = DT(o, A[0].loc), sum = tm; for (let m = 1; m < A.length; m++) { tm += STOP + DT(A[m - 1].loc, A[m].loc); sum += tm; } return [tm, sum]; };
+    const a = run(seg), b = run(seg.slice().reverse());
+    return a[0] < b[0] || (a[0] === b[0] && a[1] <= b[1]) ? a : b;
   };
   const W = [0]; P.forEach((x, i) => W.push(W[i] + weight(x)));
   const SC = []; for (let i = 0; i <= n; i++) { SC.push([]); for (let j = i; j <= n; j++) SC[i][j] = segCost(i, j); }
   const mustUse = n >= k;
   const solve = order => {
-    const INF = 1e18, f = [Array(n + 1).fill(INF)], cut = [];
-    f[0][0] = 0;
+    // الهدف: أقل وقت لوصول آخر طالب من كل السيارات، وبعده أقل مجموع
+    const INF = 1e18, val = (p) => p[0] * 1e7 + p[1], f = [Array(n + 1).fill(null)], cut = [];
+    f[0][0] = [0, 0];
     for (let c = 1; c <= k; c++) {
-      f.push(Array(n + 1).fill(INF)); cut.push(Array(n + 1).fill(-1));
+      f.push(Array(n + 1).fill(null)); cut.push(Array(n + 1).fill(-1));
       const seats = order[c - 1].seats;
       for (let j = 0; j <= n; j++) for (let i = j; i >= 0; i--) {
         if (W[j] - W[i] > seats + 1e-9) break;
         if (mustUse && i === j) continue;
-        if (f[c - 1][i] + SC[i][j] < f[c][j]) { f[c][j] = f[c - 1][i] + SC[i][j]; cut[c - 1][j] = i; }
+        if (!f[c - 1][i]) continue;
+        const cand = [Math.max(f[c - 1][i][0], SC[i][j][0]), f[c - 1][i][1] + SC[i][j][1]];
+        if (!f[c][j] || val(cand) < val(f[c][j])) { f[c][j] = cand; cut[c - 1][j] = i; }
       }
     }
-    if (f[k][n] >= INF) return null;
+    if (!f[k][n]) return null;
     const segs = []; let j = n;
     for (let c = k; c >= 1; c--) { const i = cut[c - 1][j]; segs.unshift([i, j]); j = i; }
-    return {cost:f[k][n], segs, order};
+    return {cost:val(f[k][n]), segs, order};
   };
   const orders = [];
   const perm = (a, m = []) => { if (orders.length > 6000) return; if (!a.length) { orders.push(m); return; } a.forEach((x, i) => perm(a.slice(0, i).concat(a.slice(i + 1)), m.concat(x))); };
@@ -2363,7 +2368,7 @@ function carsHtml(t){
   if (!cars.length) return top + `<div class="panel">${empty('ما فيه سيارات متاحة. حدد سعة سيارات المشرفين الحاضرين')}</div>`;
   const help = carMode === 'go'
     ? 'الروحة: توزيع عشوائي يراعي سعة كل سيارة (الكبير بمقعد ونص)، ويخلط الدفعات، وما يجمع الطلاب الممنوعين مع بعض. اضغط إعادة التوزيع لتوزيع ثاني.'
-    : (o ? 'الرجعة: حسب وقت الطريق الفعلي بالسيارة (مو الخط المستقيم)، بحيث يوصل كل الطلاب لبيوتهم بأسرع وقت، وطلاب المنطقة الوحدة مع بعض. الطلاب الممنوعين ممكن يجتمعون في الرجعة إذا احتاج.' : 'حدد موقع الرحلة من تبويب البرنامج عشان يشتغل توزيع الرجعة.');
+    : (o ? 'الرجعة: حسب وقت الطريق الفعلي بالسيارة، والهدف إن آخر طالب يوصل بيته بأقل وقت ممكن، حتى لو صار عدد الطلاب مختلف بين السيارات. وطلاب المنطقة الوحدة مع بعض. الطلاب الممنوعين ممكن يجتمعون في الرجعة إذا احتاج.' : 'حدد موقع الرحلة من تبويب البرنامج عشان يشتغل توزيع الرجعة.');
   const p = t.cars[carMode];
   if (!p) return top + zoneBox(t) + `<div class="panel">${empty(help)}</div>`;
   const present = new Set(studs.map(s => s.id));

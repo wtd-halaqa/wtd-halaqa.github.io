@@ -2057,7 +2057,7 @@ function planGo(t){
 function km(a, b){ const dx = (b.lng - a.lng) * 111.32 * Math.cos((a.lat + b.lat) / 2 * Math.PI / 180), dy = (b.lat - a.lat) * 110.57; return Math.hypot(dx, dy); }
 function bearing(o, p){ return Math.atan2((p.lat - o.lat) * 110.57, (p.lng - o.lng) * 111.32 * Math.cos(o.lat * Math.PI / 180)); }
 
-function planBack(t){
+function planBackSweep(t){
   const o = tripLoc(t), studs = presentStudents(t), cars = activeCars(t);
   if (!o || !cars.length) return null;
   const zk = x => (x.zone || '').trim();
@@ -2138,17 +2138,120 @@ function planBack(t){
   }
   return {map:best.map};
 }
-// ترتيب التوصيل: الأقرب فالأقرب ابتداءً من مكان الرحلة
+// ===== أوقات الطرق الفعلية (بالسيارة) =====
+const RT = (() => { try { const o = JSON.parse(localStorage.getItem('wtd_rt') || '{}'); return Object.keys(o).length > 30000 ? {} : o; } catch(e) { return {}; } })();
+const pk = p => (+p.lat).toFixed(5) + ',' + (+p.lng).toFixed(5);
+function rt(a, b){ if (pk(a) === pk(b)) return 0; const v = RT[pk(a) + '|' + pk(b)]; return v === undefined ? null : v; }
+// وقت الطريق بالثواني، وإذا ما توفر نقدّره من المسافة
+const DT = (a, b) => { const v = rt(a, b); return v === null ? km(a, b) * 1.4 * 60 : v; };
+const rtTried = new Set();
+async function loadRT(pts){
+  const uniq = []; pts.forEach(p => { if (p && !uniq.some(q => pk(q) === pk(p))) uniq.push(p); });
+  if (!uniq.some(a => uniq.some(b => rt(a, b) === null))) return true;
+  try {
+    const u = 'https://router.project-osrm.org/table/v1/driving/' + uniq.map(p => (+p.lng).toFixed(5) + ',' + (+p.lat).toFixed(5)).join(';') + '?annotations=duration';
+    const r = await Promise.race([fetch(u), new Promise((_, no) => setTimeout(() => no(), 15000))]);
+    const j = await r.json();
+    if (j.code !== 'Ok') return false;
+    uniq.forEach((a, i) => uniq.forEach((b, k) => { const v = j.durations[i][k]; if (i !== k && v != null) RT[pk(a) + '|' + pk(b)] = Math.round(v); }));
+    try { localStorage.setItem('wtd_rt', JSON.stringify(RT)); } catch(e) {}
+    return true;
+  } catch(e) { return false; }
+}
+function ensureRT(pts){
+  const key = pts.map(pk).sort().join(';');
+  if (rtTried.has(key)) return;
+  if (!pts.some(a => pts.some(b => rt(a, b) === null))) return;
+  rtTried.add(key);
+  loadRT(pts).then(ok => { if (ok && db) render(); });
+}
+// توزيع الرجعة: نرتب البيوت في مشوار واحد حسب وقت الطريق، ونقسمه على السيارات بحيث يكون مجموع وقت وصول الطلاب لبيوتهم أقل ما يمكن
+function planBackRoad(t){
+  const o = tripLoc(t), studs = presentStudents(t), cars = activeCars(t);
+  if (!o || !cars.length) return null;
+  const zk = x => (x.zone || '').trim();
+  const L = studs.filter(x => x.loc), noLoc = studs.filter(x => !x.loc);
+  if (!L.length) return null;
+  const STOP = 60;
+  const D = (x, y) => { let d = DT(x.loc, y.loc); if (zk(x) && zk(x) === zk(y)) d *= .25; else if (zk(x) && zk(y)) d += 300; return d; };
+  const Ds = (x, y) => (D(x, y) + D(y, x)) / 2;
+  // مشوار مبدئي: الأقرب فالأقرب، ثم تحسينه
+  let P = [], left = L.slice(), cur = null;
+  while (left.length) {
+    left.sort((a, b) => (cur ? Ds(cur, a) : DT(o, a.loc)) - (cur ? Ds(cur, b) : DT(o, b.loc)));
+    cur = left.shift(); P.push(cur);
+  }
+  const pathCost = A => A.reduce((s2, x, i) => s2 + (i ? Ds(A[i - 1], x) : DT(o, x.loc)), 0);
+  for (let pass = 0, better = true; better && pass < 50; pass++) {
+    better = false;
+    for (let i = 0; i < P.length - 1; i++) for (let j = i + 1; j < P.length; j++) {
+      const Q = P.slice(0, i).concat(P.slice(i, j + 1).reverse(), P.slice(j + 1));
+      if (pathCost(Q) < pathCost(P) - 1) { P = Q; better = true; }
+    }
+  }
+  const n = P.length, k = cars.length;
+  // تكلفة مجموعة متتالية من المشوار: مجموع وقت وصول كل طالب لبيته (نجرب الاتجاهين)
+  const segCost = (i, j) => {
+    const seg = P.slice(i, j); if (!seg.length) return 0;
+    const run = A => { let tm = DT(o, A[0].loc), sum = tm; for (let m = 1; m < A.length; m++) { tm += STOP + D(A[m - 1], A[m]); sum += tm; } return sum; };
+    return Math.min(run(seg), run(seg.slice().reverse()));
+  };
+  const W = [0]; P.forEach((x, i) => W.push(W[i] + weight(x)));
+  const SC = []; for (let i = 0; i <= n; i++) { SC.push([]); for (let j = i; j <= n; j++) SC[i][j] = segCost(i, j); }
+  const mustUse = n >= k;
+  const solve = order => {
+    const INF = 1e18, f = [Array(n + 1).fill(INF)], cut = [];
+    f[0][0] = 0;
+    for (let c = 1; c <= k; c++) {
+      f.push(Array(n + 1).fill(INF)); cut.push(Array(n + 1).fill(-1));
+      const seats = order[c - 1].seats;
+      for (let j = 0; j <= n; j++) for (let i = j; i >= 0; i--) {
+        if (W[j] - W[i] > seats + 1e-9) break;
+        if (mustUse && i === j) continue;
+        if (f[c - 1][i] + SC[i][j] < f[c][j]) { f[c][j] = f[c - 1][i] + SC[i][j]; cut[c - 1][j] = i; }
+      }
+    }
+    if (f[k][n] >= INF) return null;
+    const segs = []; let j = n;
+    for (let c = k; c >= 1; c--) { const i = cut[c - 1][j]; segs.unshift([i, j]); j = i; }
+    return {cost:f[k][n], segs, order};
+  };
+  const orders = [];
+  const perm = (a, m = []) => { if (orders.length > 6000) return; if (!a.length) { orders.push(m); return; } a.forEach((x, i) => perm(a.slice(0, i).concat(a.slice(i + 1)), m.concat(x))); };
+  if (k <= 7) perm(cars); else { orders.push(cars, cars.slice().sort((a, b) => b.seats - a.seats), cars.slice().sort((a, b) => a.seats - b.seats)); }
+  let best = null;
+  orders.forEach(ord => { const r = solve(ord); if (r && (!best || r.cost < best.cost)) best = r; });
+  if (!best) return null;
+  const m = {}, load = {};
+  cars.forEach(c => { m[c.id] = []; load[c.id] = 0; });
+  best.segs.forEach(([i, j], c) => { const id = best.order[c].id; P.slice(i, j).forEach(x => { m[id].push(x.id); load[id] += weight(x); }); });
+  for (const x of noLoc.sort((a, b) => weight(b) - weight(a))) {
+    const mates = c => zk(x) ? m[c.id].filter(id => zk(stu(id)) === zk(x)).length : 0;
+    const c = cars.filter(c => load[c.id] + weight(x) <= c.seats + 1e-9).sort((a2, b2) => mates(b2) - mates(a2) || (load[a2.id] / a2.seats) - (load[b2.id] / b2.seats))[0];
+    if (!c) return null;
+    m[c.id].push(x.id); load[c.id] += weight(x);
+  }
+  return {map:m, road:true};
+}
+function planBack(t){ return planBackRoad(t) || planBackSweep(t); }
+// ترتيب التوصيل: الأقرب فالأقرب (بوقت الطريق) ابتداءً من مكان الرحلة
 function dropOrder(ids, o){
   const withL = ids.map(stu).filter(s => s && s.loc), noL = ids.map(stu).filter(s => s && !s.loc);
   if (!o) return [...withL, ...noL];
   const out = []; let cur = o; const left = withL.slice();
-  while (left.length) { left.sort((a, b) => km(cur, a.loc) - km(cur, b.loc)); const n = left.shift(); out.push(n); cur = n.loc; }
+  ensureRT([o, ...withL.map(s => s.loc)]);
+  while (left.length) { left.sort((a, b) => DT(cur, a.loc) - DT(cur, b.loc)); const n = left.shift(); out.push(n); cur = n.loc; }
   return [...out, ...noL];
 }
-function runPlan(mode){
+async function runPlan(mode, btn){
   const t = T();
   if (t.cars[mode] && !confirm('إعادة التوزيع بتلغي التوزيع الحالي والتعديلات اليدوية. متأكد؟')) return;
+  if (mode === 'back' && tripLoc(t)) {
+    if (btn) { btn.disabled = true; btn.textContent = 'جاري حساب الطرق…'; }
+    const ok = await loadRT([tripLoc(t), ...presentStudents(t).filter(x => x.loc).map(x => x.loc)]);
+    if (btn) { btn.disabled = false; }
+    if (!ok && !confirm('ما قدرت أجيب أوقات الطرق الحين (تأكد من الإنترنت). أوزّع حسب المسافة على الخريطة؟')) { render(); return; }
+  }
   const p = mode === 'go' ? planGo(t) : planBack(t);
   if (!p) return;
   t.cars[mode] = p; save();
@@ -2185,11 +2288,11 @@ function carsHtml(t){
   ${noSeats.length ? `<div class="alert">ما حددت سعة سيارة: ${noSeats.map(s => esc(s.name)).join('، ')}. حددها من صفحة المشرفين.</div>` : ''}
   ${need > cap ? `<div class="alert">المقاعد ما تكفي: تحتاج ${fmtNum(need)} مقعد والمتاح ${fmtNum(cap)}.</div>` : ''}
   <div class="toolbar"><div class="seg2"><button class="${carMode === 'go' ? 'on' : ''}" onclick="carMode='go';render()">الروحة</button><button class="${carMode === 'back' ? 'on' : ''}" onclick="carMode='back';render()">الرجعة</button></div>
-    ${cars.length ? `<button class="btn btn-main" onclick="runPlan('${carMode}')" ${carMode === 'back' && !o ? 'disabled' : ''}>${t.cars[carMode] ? 'أعد التوزيع' : (carMode === 'go' ? 'وزّع الروحة' : 'وزّع الرجعة')}</button>` : ''}${t.cars[carMode] ? `<button class="btn btn-del" onclick="clearPlan('${carMode}')">احذف التوزيع</button>` : ''}</div>`;
+    ${cars.length ? `<button class="btn btn-main" onclick="runPlan('${carMode}',this)" ${carMode === 'back' && !o ? 'disabled' : ''}>${t.cars[carMode] ? 'أعد التوزيع' : (carMode === 'go' ? 'وزّع الروحة' : 'وزّع الرجعة')}</button>` : ''}${t.cars[carMode] ? `<button class="btn btn-del" onclick="clearPlan('${carMode}')">احذف التوزيع</button>` : ''}</div>`;
   if (!cars.length) return top + `<div class="panel">${empty('ما فيه سيارات متاحة. حدد سعة سيارات المشرفين الحاضرين')}</div>`;
   const help = carMode === 'go'
     ? 'الروحة: توزيع عشوائي يراعي سعة كل سيارة (الكبير بمقعد ونص)، ويخلط الدفعات، وما يجمع الطلاب الممنوعين مع بعض. اضغط إعادة التوزيع لتوزيع ثاني.'
-    : (o ? 'الرجعة: طلاب المنطقة الوحدة في سيارة وحدة، والباقي حسب اتجاه البيوت، ومرتبين حسب أقرب بيت. الطلاب الممنوعين ممكن يجتمعون في الرجعة إذا احتاج.' : 'حدد موقع الرحلة من تبويب البرنامج عشان يشتغل توزيع الرجعة.');
+    : (o ? 'الرجعة: حسب وقت الطريق الفعلي بالسيارة (مو الخط المستقيم)، بحيث يوصل كل الطلاب لبيوتهم بأسرع وقت، وطلاب المنطقة الوحدة مع بعض. الطلاب الممنوعين ممكن يجتمعون في الرجعة إذا احتاج.' : 'حدد موقع الرحلة من تبويب البرنامج عشان يشتغل توزيع الرجعة.');
   const p = t.cars[carMode];
   if (!p) return top + zoneBox(t) + `<div class="panel">${empty(help)}</div>`;
   const present = new Set(studs.map(s => s.id));

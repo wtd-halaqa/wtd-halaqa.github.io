@@ -190,6 +190,7 @@ details.more[open] > summary{margin-bottom:10px}
 .prog .p-comp{border-top-color:var(--or)}
 .prog .panel .field + .field,.prog .panel .field + .hint{margin-top:14px}
 .prog h3{margin-top:0}
+.navbar{margin:0 0 12px}
 .prog .p-ann{border-top-color:var(--te)}.prog .p-ex{border-top-color:var(--ye)}.prog .p-alb{border-top-color:var(--or)}
 .prog textarea.msgbox{width:100%;min-height:210px;box-sizing:border-box;font:inherit;line-height:1.7}
 .eve{border-top:4px solid var(--ye);margin-bottom:16px}.eve .sup{padding:6px 0}
@@ -1300,6 +1301,29 @@ function openTrip(id){ view = 'trips'; curTrip = id; tab = 'prog'; render(); win
 function setTab(k){ tab = k; render(); }
 function setMe(v){ me = v; try { localStorage.setItem('watad_me', v); } catch(e) {} render(); }
 
+/* ---------- زر الرجوع للصفحة السابقة ---------- */
+let navStack = [];
+const navKey = x => x.view + '|' + (x.curTrip || '');
+function navTrack(){
+  const x = {view, curTrip:view === 'trips' ? curTrip : null}, top = navStack[navStack.length - 1];
+  if (top && navKey(top) === navKey(x)) return;
+  navStack.push(x); if (navStack.length > 30) navStack.shift();
+}
+function navLabel(x){
+  if (x.curTrip) { const t = db.trips.find(y => y.id === x.curTrip); return t ? 'رحلة ' + placeOf(t) : 'الرحلات'; }
+  const b = document.querySelector(`#nav button[data-v="${x.view}"]`); return b ? b.textContent.trim() : 'الصفحة السابقة';
+}
+function navBar(){
+  if (navStack.length < 2) return '';
+  return `<div class="navbar no-print"><button class="btn" onclick="goBack()">→ رجوع إلى ${esc(navLabel(navStack[navStack.length - 2]))}</button></div>`;
+}
+function goBack(){
+  if (navStack.length < 2) return;
+  navStack.pop(); const x = navStack[navStack.length - 1];
+  view = x.view; curTrip = x.curTrip; if (x.curTrip) tab = 'prog';
+  render(); window.scrollTo(0, 0);
+  if (HQ) try { if (parent.location.hash.slice(1) !== view) parent.location.hash = view; } catch (e) {}
+}
 function render(){
   if (!db) return;
   if (syncTerms() && !RO()) persist();
@@ -1318,7 +1342,8 @@ function render(){
     if (view === 'trips') curTrip = null;
     h = ({trips:tripsView, ahd:ahdView, plan:planView, fam:famView, league:leagueView, arch:archView, students:studentsView, sup:supView})[view]();
   }
-  $('#main').innerHTML = (FBM() && view !== 'sup' ? (window._linkNote || '') : '') + (RO() ? '<div class="info-box ro-note">عندك صلاحية اطلاع فقط، تقدر تشوف كل شي بدون تعديل. للتعديل يغيّر صلاحيتك المشرف الرئيسي من صفحة المشرفين.</div>' : '') + h;
+  navTrack();
+  $('#main').innerHTML = navBar() + (FBM() && view !== 'sup' ? (window._linkNote || '') : '') + (RO() ? '<div class="info-box ro-note">عندك صلاحية اطلاع فقط، تقدر تشوف كل شي بدون تعديل. للتعديل يغيّر صلاحيتك المشرف الرئيسي من صفحة المشرفين.</div>' : '') + h;
   hHint();
 }
 

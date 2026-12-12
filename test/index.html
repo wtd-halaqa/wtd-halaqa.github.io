@@ -1033,7 +1033,7 @@ function drawProfile(force){const st=stu(ui.prof);if(!st){closeProfile();return}
  bl.forEach(b=>{h+=`<div class="al"><span class="bon">${sgn(b.pts)}</span><span>${esc(b.reason||'بدون سبب')}</span><span class="mut">الأسبوع ${b.week||'—'} · ${esc(b.date?hfull(parse(b.date)):'')}</span>${readOnly?'':`<button class="xb" data-bx="${esc(b.id)}">حذف</button>`}</div>`});
  profEl.innerHTML=h+'</div>';if(keepMsg)profEl.querySelector('#msgBox').replaceWith(keepMsg.parentElement);profEl.firstElementChild.scrollTop=sc}
 function tripsWin(){try{const f=document.getElementById('tripsF'),w=f&&f.contentWindow;return w&&w.WTD_stuTrips?w:null}catch(e){return null}}
-function ensureTrips(){if(document.getElementById('tripsF'))return;const f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.hidden=true;f.src='trips.html?v=1797089507#trips';document.body.appendChild(f)}
+function ensureTrips(){if(document.getElementById('tripsF'))return;const f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.hidden=true;f.src='trips.html?v=1797089622#trips';document.body.appendChild(f)}
 function termRange(){const t=TERM();if(!t)return ['',''];const a=parse(t.start);return [iso(a),iso(addD(a,7*t.weeks-1))]}
 function tripInfo(id){const w=tripsWin();if(!w)return null;const [a,b]=termRange();try{return w.WTD_stuTrips(id,a,b)}catch(e){return null}}
 let profTry=0;
@@ -1346,7 +1346,7 @@ function navOf(v){return ['take','stats','cases'].includes(v)?'take':v==='tstude
 function subTabs(){const L=['take','stats','cases'].includes(ui.view)?[['take','التحضير'],['stats','الإحصائيات'],['cases','المتابعة']]:null;
  return L?'<nav class="subtabs">'+L.map(([k,l])=>`<a href="#${k}" class="${k===ui.view?'on':''}">${l}</a>`).join('')+'</nav>':''}
 function tripsSync(){const tv=TV(ui.view),on=!!tv&&!PORTALV&&!AUTHV&&(ready||stale);let f=document.getElementById('tripsF');
- if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.src='trips.html?v=1797089507#'+tv;document.body.appendChild(f)}
+ if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.src='trips.html?v=1797089622#'+tv;document.body.appendChild(f)}
   f.hidden=false;main.hidden=true;document.body.classList.add('tripsOn');tripsFit();
   document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('on',x.dataset.v===navOf(ui.view)));
   try{const w=f.contentWindow;if(w.WTD_go)w.WTD_go(tv);w.WTD_onChange&&w.WTD_onChange()}catch(e){}return true}
@@ -1770,6 +1770,7 @@ window.WTD={get S(){return S},get ACC(){return ACC},get ME(){return ME},get ROLE
  },get curTerm(){return S.cfg&&S.cfg.cur},
  att:{
   ST:Object.fromEntries(ST.map(x=>[x.k,x.l])),PRES:['sh','p','l'],
+  rates(){const o={};progGroups().forEach(([l,ps])=>{const k=l==='حضور الحلقة'?'hal':l==='برامج الثلاثاء'?'tue':'trip';ps.forEach(p=>calc({stW:'all',stP:p.id,stB:'all'}).rows.forEach(r=>{const a=o[r.s.id]||(o[r.s.id]={}),x=a[k]||(a[k]={n:0,a:0,e:0});x.n+=r.n;x.a+=r.sh+r.p+r.l;x.e+=r.e}))});return o},
   slot(date,kind){if(!S.cfg||!date)return null;const nm=kind==='tue'?'الثلاثاء':'نهاية الأسبوع';
    const p=S.cfg.programs.find(x=>x.id===kind)||S.cfg.programs.find(x=>x.id===(kind==='tue'?'tue':'wkend'))||S.cfg.programs.find(x=>(x.name||'').includes(nm));if(!p)return null;
    const d=parse(date);const t=S.cfg.terms.find(t=>{const a=parse(t.start);return d>=a&&d<addD(a,7*t.weeks)});if(!t)return null;

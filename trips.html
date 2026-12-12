@@ -1801,32 +1801,25 @@ function annMessage(t){
 }
 function waSend(id){ const v = $('#' + id).value; window.open('https://wa.me/?text=' + encodeURIComponent(v), '_blank', 'noopener'); }
 function excelRank(){
-  const sem = curSem(), today = todayIso();
-  const inSem = d => !sem || (semByDate(d) || {}).id === sem.id;
-  const trips = db.trips.filter(t => t.date <= today && inSem(t.date) && Object.values(gAtt(t)).some(Boolean));
-  const tues = !attOn() ? [] : tueWeeks().map(x => x.w.tue.date).filter(d => d <= today && !(HQ.att.off && HQ.att.off(d, 'tue')) && Object.keys(HQ.att.get(d, 'tue') || {}).length);
-  return db.students.map(s => {
-    const went = trips.filter(t => gAtt(t)[s.id]).length, tr = trips.length ? went / trips.length : null;
-    const tw = tues.filter(d => HQ.att.PRES.includes((HQ.att.get(d, 'tue') || {})[s.id])).length, tu = tues.length ? tw / tues.length : null;
-    const rs = SK.map(([k]) => avgR(s, k)).filter(Boolean), rt = rs.length ? mean(rs) : null;
-    const parts = [[tr, .5], [tu, .3], [rt == null ? null : rt / 5, .2]].filter(x => x[0] != null), w = parts.reduce((a, x) => a + x[1], 0);
-    return {s, score:w ? parts.reduce((a, x) => a + x[0] * x[1], 0) / w : 0, went, tot:trips.length, tw, tt:tues.length, rt};
-  }).sort((a, b) => b.score - a.score || a.s.name.localeCompare(b.s.name, 'ar'));
+  const R = (typeof HQ === 'object' && HQ && HQ.att && HQ.att.rates) ? HQ.att.rates() : null, t = T();
+  const exc = t.exExc !== false, th = +t.exH || 80, tt = +t.exT || 70;
+  const pc = x => !x || !x.n ? null : (x.a + (exc ? x.e : 0)) / x.n * 100;
+  return {has:!!R, th, tt, list:db.students.map(s => {
+    const r = R ? R[s.id] || {} : {}, h = pc(r.hal), u = pc(r.tue);
+    const okH = h != null && h >= th, okT = u != null && u >= tt;
+    return {s, h, u, ok:okH && okT, near:!(okH && okT) && h != null && u != null && h >= th - 10 && u >= tt - 10};
+  }).sort((x, y) => (y.ok - x.ok) || ((y.h || 0) + (y.u || 0)) - ((x.h || 0) + (x.u || 0)) || x.s.name.localeCompare(y.s.name, 'ar'))};
 }
 function exWhy(r){
-  const b = [];
-  if (r.tot) b.push(`حضر ${r.went} من ${r.tot} ${r.tot > 2 && r.tot < 11 ? 'رحلات' : 'رحلة'}`);
-  if (r.tt) b.push(`الثلاثاء ${r.tw} من ${r.tt}`);
-  if (r.rt) b.push(`التقييم ${r.rt.toFixed(1)} من 5`);
-  return arD(b.join('، ') || 'ما فيه حضور مسجل بعد');
+  if (r.h == null && r.u == null) return 'ما فيه حضور مسجل بعد';
+  return arD(`الحلقة ${r.h == null ? '-' : Math.round(r.h)}٪، الثلاثاء ${r.u == null ? '-' : Math.round(r.u)}٪`);
 }
-function suggestEx(n){ if (!canEdit(T())) return; const t = T(); t.excelN = n; t.excel = excelRank().slice(0, n).map(r => r.s.id); save(); }
+function suggestEx(){ if (!canEdit(T())) return; const t = T(); t.excel = excelRank().list.filter(r => r.ok).map(r => r.s.id); save(); }
 function addEx(id){ if (!canEdit(T())) return; const t = T(); t.excel = (t.excel || []).filter(x => x !== id).concat(id); save(); }
 function delEx(id){ if (!canEdit(T())) return; const t = T(); t.excel = (t.excel || []).filter(x => x !== id); save(); }
 function annPanels(t){
-  const n = t.excelN || 10, ex = (t.excel || []).map(stu).filter(Boolean), rank = excelRank();
-  const chosen = new Set(t.excel || []);
-  const more = rank.filter(r => !chosen.has(r.s.id)).slice(0, 8);
+  const ex = (t.excel || []).map(stu).filter(Boolean), RK = excelRank(), chosen = new Set(t.excel || []);
+  const okN = RK.list.filter(r => r.ok).length, more = RK.list.filter(r => !chosen.has(r.s.id) && (r.near || r.ok)).slice(0, 10);
   return `<div class="panel p-ann">
       <h3>رسالة الإعلان للأهالي</h3>
       <label class="field">مكان التجمع<input value="${esc(t.meetAt || '')}" placeholder="مثال: الجامع" onchange="setTF('meetAt',this.value.trim())"></label>
@@ -1839,10 +1832,15 @@ function annPanels(t){
     </div>
     <div class="panel p-ex">
       <h3>اقتراح المتميزين</h3>
-      <span class="hint">الترتيب حسب حضور الرحلات (٥٠٪) وبرامج الثلاثاء (٣٠٪) والتقييم (٢٠٪) في هذا الفصل</span>
-      <div class="row" style="margin:10px 0"><select id="exN" aria-label="العدد">${[5, 8, 10, 12, 15, 20].map(x => `<option ${x === n ? 'selected' : ''}>${x}</option>`).join('')}</select><button class="btn btn-main btn-sm" onclick="suggestEx(+$('#exN').value)">اقترح أفضل العدد</button></div>
-      ${ex.length ? ex.map(x => { const r = rank.find(y => y.s.id === x.id); return `<div class="exrow"><b>${esc(x.name)}</b><small>${r ? exWhy(r) : ''}</small><button class="x" title="إزالة" onclick="delEx('${x.id}')">×</button></div>`; }).join('') : '<p class="mut">ما اخترت متميزين بعد</p>'}
-      ${more.length ? `<h3 style="margin-top:14px">ترشيحات إضافية</h3>${more.map(r => `<div class="exrow"><span>${esc(r.s.name)}</span><small>${exWhy(r)}</small><button class="btn btn-sm" onclick="addEx('${r.s.id}')">أضف</button></div>`).join('')}` : ''}
+      <span class="hint">الشرط: حضور الحلقة ${arD(String(RK.th))}٪ فأكثر، وبرامج الثلاثاء ${arD(String(RK.tt))}٪ فأكثر. حضور الرحلات ما يُحسب.</span>
+      <div class="row" style="margin:10px 0;gap:8px;align-items:center">
+        <label class="field" style="flex:1">الحلقة ٪<input type="number" min="0" max="100" value="${RK.th}" onchange="setTF('exH',+this.value||80)"></label>
+        <label class="field" style="flex:1">الثلاثاء ٪<input type="number" min="0" max="100" value="${RK.tt}" onchange="setTF('exT',+this.value||70)"></label>
+      </div>
+      <label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" ${t.exExc !== false ? 'checked' : ''} onchange="setTF('exExc',this.checked)">المعتذر يُحسب حاضر</label>
+      ${RK.has ? `<div class="row" style="margin:10px 0"><button class="btn btn-main btn-sm" onclick="suggestEx()">اعتمد كل من تنطبق عليه الشروط (${arD(String(okN))})</button></div>` : '<p class="note">يحتاج بيانات التحضير، افتح الموقع الرئيسي.</p>'}
+      ${ex.length ? ex.map(x => { const r = RK.list.find(y => y.s.id === x.id); return `<div class="exrow"><b>${esc(x.name)}</b><small>${r ? exWhy(r) : ''}</small><button class="x" title="إزالة" onclick="delEx('${x.id}')">×</button></div>`; }).join('') : '<p class="mut">ما اخترت متميزين بعد</p>'}
+      ${more.length ? `<h3 style="margin-top:14px">قريبون من الشرط</h3>${more.map(r => `<div class="exrow"><span>${esc(r.s.name)}</span><small>${exWhy(r)}</small><button class="btn btn-sm" onclick="addEx('${r.s.id}')">أضف</button></div>`).join('')}` : ''}
     </div>
     <div class="panel p-alb">
       <h3>ألبوم صور الرحلة</h3>

@@ -1274,7 +1274,7 @@ function hChange(){
 function go(v){
   if (HQ) {
     const h = v;
-    if (view !== v) { view = v; curTrip = null; render(); window.scrollTo(0,0); }
+    if (view !== v || curTrip) { view = v; curTrip = null; render(); window.scrollTo(0,0); }
     try { if (parent.location.hash.slice(1) !== h) parent.location.hash = h; } catch(e) {}
     return;
   }

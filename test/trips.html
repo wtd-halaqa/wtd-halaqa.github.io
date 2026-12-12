@@ -190,6 +190,11 @@ details.more[open] > summary{margin-bottom:10px}
 .prog .p-comp{border-top-color:var(--or)}
 .prog .panel .field + .field,.prog .panel .field + .hint{margin-top:14px}
 .prog h3{margin-top:0}
+.prog .p-ann{border-top-color:var(--te)}.prog .p-ex{border-top-color:var(--ye)}.prog .p-alb{border-top-color:var(--or)}
+.prog textarea.msgbox{width:100%;min-height:210px;box-sizing:border-box;font:inherit;line-height:1.7}
+.eve{border-top:4px solid var(--ye);margin-bottom:16px}.eve .sup{padding:6px 0}
+.exrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.exrow small{flex:1 1 auto;color:var(--mut)}
+
 
 /* أشخاص */
 .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:var(--ink);font-size:13px;flex:none}
@@ -1557,11 +1562,13 @@ function tripsCol(){
     return `<div class="trow ${isPast ? 'past' : ''}" onclick="openTrip('${t.id}')">
       <div class="dblock"><b>${h.d}</b><span>${HM[h.m-1]}</span></div>
       <div class="info"><b>${esc(placeOf(t))}</b>${showKind(t) ? `<span class="tag">${esc(showKind(t))}</span>` : ''}<small>${wd(t.date)} ${gTxt(t.date)} م${bits ? '، ' + bits : ''}</small></div>
+      ${t.album ? `<a class="tag" href="${esc(t.album)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">الصور</a>` : ''}
       ${isPast ? `<span class="stars-s">${t.rating ? '★'.repeat(t.rating) : '<span class="mut">بدون تقييم</span>'}</span>` : ''}
     </div>`;
   };
   return `
   ${!db.imported[PLAN_KEY] ? `<div class="info-box row" style="justify-content:space-between"><span>خطة ${esc(PLAN.semName)} جاهزة للاستيراد.</span><button class="btn btn-main btn-sm" onclick="importPlan(false)">استيراد الخطة</button></div>` : ''}
+  ${eveCard()}
   ${next ? ticket(next, {link:true, label: next.date === today ? 'رحلة اليوم' : 'الرحلة القادمة'})
          : `<div class="panel hero-empty"><b>لا توجد رحلة قادمة</b><span class="mut">أنشئ رحلة الأسبوع وحدد الدرس والمسابقة وأمير الطلعة</span></div>`}
   <div class="toolbar no-print">
@@ -1703,7 +1710,7 @@ function tripView(){
   return `
   <div class="toolbar">
     <button class="btn" onclick="go('trips')">كل الرحلات</button>
-    <div class="row"><button class="btn" onclick="window.print()">طباعة</button>${canEdit(t) ? '<button class="btn btn-del" onclick="delTrip()">حذف الرحلة</button>' : ''}</div>
+    <div class="row">${t.album ? `<a class="btn" href="${esc(t.album)}" target="_blank" rel="noopener">ألبوم الصور</a>` : ''}<button class="btn" onclick="window.print()">طباعة</button>${canEdit(t) ? '<button class="btn btn-del" onclick="delTrip()">حذف الرحلة</button>' : ''}</div>
   </div>
   ${ticket(t)}
   ${warnings(t)}
@@ -1767,6 +1774,102 @@ function progBody(t){
       ${db.archive.ideas.some(i => i.type === 'comp') ? '' : '<span class="mut">أضف أفكار المسابقات من الأرشيف عشان تختار منها</span>'}
       <label class="field">مقدم المسابقة<select onchange="setF('comp.by',this.value)">${supOptions(t.comp.by)}</select></label>
     </div>
+    ${annPanels(t)}
+  </div>`;
+}
+/* ---------- إعلان الأهالي، المتميزون، ألبوم الصور، ليلة الرحلة ---------- */
+function setTF(k, v){ if (!canEdit(T())) return; T()[k] = v; save(); }
+function setAlbum(v){ v = v.trim(); if (v && !/^https?:\/\//i.test(v)) v = 'https://' + v; setTF('album', v); }
+function annMessage(t){
+  const loc = tripLoc(t), sc = t.sched || {}, L = [];
+  L.push(`🏕️ *${showKind(t) || 'رحلة'}${placeOf(t) ? ': ' + placeOf(t) : ''}*`);
+  L.push(`📅 ${wd(t.date)} ${hTxt(t.date)} هـ (${gTxt(t.date)} م)`);
+  const meet = [t.meetTxt || (t.meet ? fmtTime(t.meet) : ''), t.meetAt ? 'في ' + t.meetAt : ''].filter(Boolean).join(' ');
+  if (meet) L.push(`⏰ التجمع: ${meet}`);
+  if (sc.ret) L.push(`🏠 العودة المتوقعة: ${fmtTime(sc.ret)}`);
+  if (loc) L.push(`📍 الموقع: ${gmap(loc)}`);
+  if (t.annProg) {
+    let names = []; try { names = schedItems(t).filter(i => i.kind !== 'pray').map(i => itemInfo(t, i).name).filter(Boolean); } catch (e) {}
+    if (names.length) L.push(`📋 البرنامج: ${names.join('، ')}`);
+  }
+  const bring = (t.bring || '').split('\n').map(x => x.trim()).filter(Boolean);
+  if (bring.length) { L.push(''); L.push('🎒 يحضر الطالب:'); bring.forEach(x => L.push('• ' + x)); }
+  const ex = (t.excel || []).map(stu).filter(Boolean);
+  if (t.annNames && ex.length) { L.push(''); L.push('🌟 الطلاب المتميزون:'); ex.forEach(x => L.push('• ' + x.name)); }
+  L.push(''); L.push('نرجو تأكيد حضور ابنكم بالرد على هذه الرسالة 🤍');
+  return L.map(x => /https?:\/\//.test(x) ? x : arD(x)).join('\n');
+}
+function waSend(id){ const v = $('#' + id).value; window.open('https://wa.me/?text=' + encodeURIComponent(v), '_blank', 'noopener'); }
+function excelRank(){
+  const sem = curSem(), today = todayIso();
+  const inSem = d => !sem || (semByDate(d) || {}).id === sem.id;
+  const trips = db.trips.filter(t => t.date <= today && inSem(t.date) && Object.values(gAtt(t)).some(Boolean));
+  const tues = !attOn() ? [] : tueWeeks().map(x => x.w.tue.date).filter(d => d <= today && !(HQ.att.off && HQ.att.off(d, 'tue')) && Object.keys(HQ.att.get(d, 'tue') || {}).length);
+  return db.students.map(s => {
+    const went = trips.filter(t => gAtt(t)[s.id]).length, tr = trips.length ? went / trips.length : null;
+    const tw = tues.filter(d => HQ.att.PRES.includes((HQ.att.get(d, 'tue') || {})[s.id])).length, tu = tues.length ? tw / tues.length : null;
+    const rs = SK.map(([k]) => avgR(s, k)).filter(Boolean), rt = rs.length ? mean(rs) : null;
+    const parts = [[tr, .5], [tu, .3], [rt == null ? null : rt / 5, .2]].filter(x => x[0] != null), w = parts.reduce((a, x) => a + x[1], 0);
+    return {s, score:w ? parts.reduce((a, x) => a + x[0] * x[1], 0) / w : 0, went, tot:trips.length, tw, tt:tues.length, rt};
+  }).sort((a, b) => b.score - a.score || a.s.name.localeCompare(b.s.name, 'ar'));
+}
+function exWhy(r){
+  const b = [];
+  if (r.tot) b.push(`حضر ${r.went} من ${r.tot} ${r.tot > 2 && r.tot < 11 ? 'رحلات' : 'رحلة'}`);
+  if (r.tt) b.push(`الثلاثاء ${r.tw} من ${r.tt}`);
+  if (r.rt) b.push(`التقييم ${r.rt.toFixed(1)} من 5`);
+  return arD(b.join('، ') || 'ما فيه حضور مسجل بعد');
+}
+function suggestEx(n){ if (!canEdit(T())) return; const t = T(); t.excelN = n; t.excel = excelRank().slice(0, n).map(r => r.s.id); save(); }
+function addEx(id){ if (!canEdit(T())) return; const t = T(); t.excel = (t.excel || []).filter(x => x !== id).concat(id); save(); }
+function delEx(id){ if (!canEdit(T())) return; const t = T(); t.excel = (t.excel || []).filter(x => x !== id); save(); }
+function annPanels(t){
+  const n = t.excelN || 10, ex = (t.excel || []).map(stu).filter(Boolean), rank = excelRank();
+  const chosen = new Set(t.excel || []);
+  const more = rank.filter(r => !chosen.has(r.s.id)).slice(0, 8);
+  return `<div class="panel p-ann">
+      <h3>رسالة الإعلان للأهالي</h3>
+      <label class="field">مكان التجمع<input value="${esc(t.meetAt || '')}" placeholder="مثال: الجامع" onchange="setTF('meetAt',this.value.trim())"></label>
+      <label class="field">وقت التجمع بالكلام (اختياري)<input value="${esc(t.meetTxt || '')}" placeholder="مثال: بعد صلاة الفجر" onchange="setTF('meetTxt',this.value.trim())"></label>
+      <label class="field">يحضر الطالب (كل سطر شي)<textarea rows="3" onchange="setTF('bring',this.value)">${esc(t.bring || '')}</textarea></label>
+      <label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" ${t.annProg ? 'checked' : ''} onchange="setTF('annProg',this.checked)">اذكر أسماء البرامج</label>
+      <label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" ${t.annNames ? 'checked' : ''} onchange="setTF('annNames',this.checked)">اذكر أسماء المتميزين</label>
+      <textarea class="msgbox" id="annMsg" readonly>${esc(annMessage(t))}</textarea>
+      <div class="row" style="margin-top:10px"><button class="btn btn-main" id="annCopy" onclick="copyBox('annMsg','annCopy')">نسخ الرسالة</button><button class="btn" onclick="waSend('annMsg')">فتح الواتساب</button></div>
+    </div>
+    <div class="panel p-ex">
+      <h3>اقتراح المتميزين</h3>
+      <span class="hint">الترتيب حسب حضور الرحلات (٥٠٪) وبرامج الثلاثاء (٣٠٪) والتقييم (٢٠٪) في هذا الفصل</span>
+      <div class="row" style="margin:10px 0"><select id="exN" aria-label="العدد">${[5, 8, 10, 12, 15, 20].map(x => `<option ${x === n ? 'selected' : ''}>${x}</option>`).join('')}</select><button class="btn btn-main btn-sm" onclick="suggestEx(+$('#exN').value)">اقترح أفضل العدد</button></div>
+      ${ex.length ? ex.map(x => { const r = rank.find(y => y.s.id === x.id); return `<div class="exrow"><b>${esc(x.name)}</b><small>${r ? exWhy(r) : ''}</small><button class="x" title="إزالة" onclick="delEx('${x.id}')">×</button></div>`; }).join('') : '<p class="mut">ما اخترت متميزين بعد</p>'}
+      ${more.length ? `<h3 style="margin-top:14px">ترشيحات إضافية</h3>${more.map(r => `<div class="exrow"><span>${esc(r.s.name)}</span><small>${exWhy(r)}</small><button class="btn btn-sm" onclick="addEx('${r.s.id}')">أضف</button></div>`).join('')}` : ''}
+    </div>
+    <div class="panel p-alb">
+      <h3>ألبوم صور الرحلة</h3>
+      <label class="field">رابط الصور (قوقل درايف أو أي رابط)<input type="url" value="${esc(t.album || '')}" placeholder="الصق الرابط هنا" onchange="setAlbum(this.value)"></label>
+      ${t.album ? `<a class="btn" style="margin-top:12px;display:inline-block" href="${esc(t.album)}" target="_blank" rel="noopener">افتح الألبوم</a>` : '<span class="mut">بعد ما تحط الرابط يظهر زر الصور في الرحلة وفي قائمة الرحلات</span>'}
+    </div>`;
+}
+function eveInfo(){
+  const today = todayIso(), t = db.trips.filter(x => x.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
+  if (!t) return null;
+  const days = Math.round((toD(t.date) - toD(today)) / 864e5);
+  return days <= 2 ? {t, days} : null;
+}
+function toggleSupplyOf(id, i){ const t = db.trips.find(x => x.id === id); if (!t || !t.supplies[i] || RO()) return; t.supplies[i].done = !t.supplies[i].done; save(); }
+function eveCard(){
+  const e = eveInfo(); if (!e) return '';
+  const {t, days} = e, left = t.supplies.filter(x => !x.done).length, miss = [];
+  if (!t.amir) miss.push('ما تحدد أمير الطلعة');
+  if (!t.meet && !t.meetTxt) miss.push('ما تحدد وقت التجمع');
+  if (!(t.cars && t.cars.go)) miss.push('توزيع السيارات ما انحفظ');
+  const when = days === 0 ? 'اليوم رحلة' : days === 1 ? 'بكرة رحلة' : 'بعد يومين رحلة';
+  const meet = [t.meetTxt || (t.meet ? fmtTime(t.meet) : ''), t.meetAt ? 'في ' + t.meetAt : ''].filter(Boolean).join(' ');
+  return `<div class="panel eve">
+    <div class="ph"><div><h2>${when}: ${esc(placeOf(t))}</h2><span class="mut">${wd(t.date)} ${hTxt(t.date)} هـ${meet ? '، التجمع ' + esc(meet) : ''}${t.amir ? '، الأمير ' + esc(supName(t.amir)) : ''}</span></div><button class="btn btn-main" onclick="openTrip('${t.id}')">افتح الرحلة</button></div>
+    ${miss.length ? `<div class="alert">قبل الرحلة: ${miss.join('، ')}</div>` : ''}
+    <h3 style="margin:10px 0 4px">جهّزوا الأغراض${left ? ` (باقي ${arD(String(left))})` : ' (كلها جاهزة)'}</h3>
+    ${t.supplies.map((x, i) => `<div class="sup ${x.done ? 'done' : ''}"><label><input type="checkbox" ${x.done ? 'checked' : ''} onchange="toggleSupplyOf('${t.id}',${i})"><span>${esc(x.t)}</span></label></div>`).join('')}
   </div>`;
 }
 function openTripLoc(){

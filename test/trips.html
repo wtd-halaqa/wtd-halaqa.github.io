@@ -1280,6 +1280,14 @@ function go(v){
   }
   view = v; curTrip = null; render(); window.scrollTo(0,0);
 }
+window.WTD_stuTrips = (id, from, to) => {
+  if (!db) return null;
+  const now = todayIso(), L = db.trips.filter(t => t.date && t.date <= now && (!from || t.date >= from) && (!to || t.date <= to)).sort((a, b) => a.date.localeCompare(b.date));
+  const marked = L.filter(t => Object.values(gAtt(t)).some(Boolean)), went = marked.filter(t => gAtt(t)[id]);
+  const sem = curSem(), f = sem ? sem.families.find(x => x.members.includes(id)) : null, st = stu(id);
+  return {n:went.length, tot:marked.length, list:went.map(t => ({d:t.date, p:placeOf(t)})), fam:f ? f.name : '',
+    rate:st ? SK.map(([k, l]) => [l, avgR(st, k)]).filter(x => x[1]) : []};
+};
 window.WTD_home = () => { curTrip = null; if (typeof leagueTab !== 'undefined') mDraft = null; if (db) render(); window.scrollTo(0,0); };
 window.WTD_go = v => { if (v === view) return; view = v; curTrip = null; if (db) render(); window.scrollTo(0,0); };
 function openTrip(id){ view = 'trips'; curTrip = id; tab = 'prog'; render(); window.scrollTo(0,0); if (HQ) try { if (parent.location.hash.slice(1) !== 'trips') parent.location.hash = 'trips'; } catch(e) {} }
@@ -2392,6 +2400,7 @@ function dropOrder(ids, o){
 }
 async function runPlan(mode, btn){
   const t = T();
+  if (t.cars[mode] && t.cars[mode].lock) { alert('التوزيع مثبّت. فك التثبيت أول إذا تبي توزيع جديد.'); return; }
   if (t.cars[mode] && !confirm('إعادة التوزيع بتلغي التوزيع الحالي والتعديلات اليدوية. متأكد؟')) return;
   if (mode === 'back' && tripLoc(t)) {
     if (btn) { btn.disabled = true; btn.textContent = 'جاري حساب الطرق…'; }
@@ -2411,8 +2420,59 @@ async function runPlan(mode, btn){
 }
 function clearPlan(mode){
   const t = T();
+  if (t.cars[mode] && t.cars[mode].lock) { alert('التوزيع مثبّت. فك التثبيت أول.'); return; }
   if (!t.cars[mode] || !confirm(`حذف توزيع ${mode === 'go' ? 'الروحة' : 'الرجعة'}؟ يرجع كل الطلاب بدون سيارة.`)) return;
   t.cars[mode] = null; save();
+}
+function planBtns(t, cars, o){
+  const p = t.cars[carMode];
+  if (p && p.lock) return `<span class="tag" style="font-size:14px;padding:6px 10px">مثبّت: ما يتغير إلا إذا نقلت طالب بيدك</span><button class="btn" onclick="lockPlan(0)">فك التثبيت</button>`;
+  let h = cars.length ? `<button class="btn btn-main" onclick="runPlan('${carMode}',this)" ${carMode === 'back' && !o ? 'disabled' : ''}>${p ? 'أعد التوزيع' : (carMode === 'go' ? 'وزّع الروحة' : 'وزّع الرجعة')}</button>` : '';
+  if (p) h += `<button class="btn" onclick="lockPlan(1)">ثبّت التوزيع</button><button class="btn btn-del" onclick="clearPlan('${carMode}')">احذف التوزيع</button>`;
+  else if (cars.length && prevPlan(t, carMode)) h += `<button class="btn" onclick="copyPrev()">نفس توزيع الرحلة الماضية</button>`;
+  return h;
+}
+function lockPlan(v){ const p = T().cars[carMode]; if (!p) return; p.lock = !!v; save(); }
+function prevPlan(t, mode){
+  return db.trips.filter(x => x.id !== t.id && x.cars && x.cars[mode] && x.cars[mode].map && (x.date || '') <= (t.date || '9999'))
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0] || null;
+}
+function copyPrev(){
+  const t = T(), pr = prevPlan(t, carMode); if (!pr) return;
+  const pp = pr.cars[carMode], here = new Set(presentStudents(t).map(x => x.id)), cars = activeCars(t), map = {};
+  let moved = 0, lost = 0;
+  cars.forEach(c => { map[c.id] = (pp.map[c.id] || []).filter(x => here.has(x) && stu(x)); moved += map[c.id].length; });
+  here.forEach(x => { if (!cars.some(c => map[c.id].includes(x))) lost++; });
+  const np = JSON.parse(JSON.stringify(pp)); np.map = map; delete np.lock; delete np.start; delete np.done; delete np.exp;
+  t.cars[carMode] = np; save();
+  if (lost) alert(`نسخت توزيع رحلة ${wd(pr.date)}. باقي ${lost} طالب بدون سيارة (جدد أو سيارتهم غايبة)، وزّعهم بيدك تحت.`);
+}
+const hmT = ts => new Date(ts).toLocaleTimeString('ar-SA', {hour:'numeric', minute:'2-digit'});
+const minT = sec => Math.max(1, Math.round(sec / 60));
+function backStart(){
+  const t = T(), p = t.cars.back, o = tripLoc(t); if (!p) return;
+  p.start = Date.now(); p.done = {}; p.exp = {};
+  if (o) activeCars(t).forEach(c => { const L = (p.map[c.id] || []).map(stu).filter(s => s && s.loc); if (L.length) p.exp[c.id] = Math.round(bestRoute(o, L).tm); });
+  save();
+}
+function backReset(){ const p = T().cars.back; if (!p || !confirm('تصفير وقت الانطلاق ووصول السيارات؟')) return; delete p.start; delete p.done; delete p.exp; save(); }
+function carArrived(cid, v){ const p = T().cars.back; if (!p || !p.start) return; p.done = p.done || {}; if (v) p.done[cid] = Date.now(); else delete p.done[cid]; save(); }
+function arrBtn(t, cid){
+  const p = t.cars.back; if (carMode !== 'back' || !p || !p.start || !(p.map[cid] || []).length) return '';
+  const d = (p.done || {})[cid], e = (p.exp || {})[cid];
+  if (d) return `<span class="tag" style="font-size:13px">وصّل آخر طالب ${hmT(d)}، بعد ${arD(String(minT((d - p.start) / 1000)))} دقيقة${e ? `، والمتوقع ${arD(String(minT(e)))}` : ''}</span>${RO() ? '' : `<button class="btn btn-sm" onclick="carArrived('${cid}',0)">تراجع</button>`}`;
+  return RO() ? '<span class="mut">ما وصل للحين</span>' : `<button class="btn btn-sm btn-main" onclick="carArrived('${cid}',1)">وصلنا (وصّلت آخر طالب)</button>`;
+}
+function trackBox(t, p, cars){
+  if (carMode !== 'back' || !p) return '';
+  if (!p.start) return `<div class="info-box">إذا تحركتوا من مكان الرحلة اضغط «انطلقنا»، وكل مشرف يضغط «وصلنا» بعد ما يوصّل آخر طالب عنده. كذا نعرف الوقت الفعلي ونقارنه بتوقع الموقع.${RO() ? '' : ` <button class="btn btn-main btn-sm" onclick="backStart()">انطلقنا</button>`}</div>`;
+  const used = cars.filter(c => (p.map[c.id] || []).length), done = used.filter(c => (p.done || {})[c.id]);
+  let h = `انطلقتوا الساعة ${hmT(p.start)}. وصل ${arD(String(done.length))} من ${arD(String(used.length))} سيارات.`;
+  if (used.length && done.length === used.length) {
+    const last = Math.max(...done.map(c => p.done[c.id])), ex = Math.max(0, ...used.map(c => (p.exp || {})[c.id] || 0));
+    h += ` <b>آخر سيارة وصلت بعد ${arD(String(minT((last - p.start) / 1000)))} دقيقة</b>${ex ? `، والموقع كان متوقع ${arD(String(minT(ex)))} دقيقة` : ''}.`;
+  }
+  return `<div class="info-box">${h}${RO() ? '' : ` <button class="btn btn-sm" onclick="backReset()">تصفير</button>`}</div>`;
 }
 function moveCar(sid, to){
   const t = T(), p = t.cars[carMode];
@@ -2441,7 +2501,7 @@ function carsHtml(t){
   ${noSeats.length ? `<div class="alert">ما حددت سعة سيارة: ${noSeats.map(s => esc(s.name)).join('، ')}. حددها من صفحة المشرفين.</div>` : ''}
   ${need > cap ? `<div class="alert">المقاعد ما تكفي: تحتاج ${fmtNum(need)} مقعد والمتاح ${fmtNum(cap)}.</div>` : ''}
   <div class="toolbar"><div class="seg2"><button class="${carMode === 'go' ? 'on' : ''}" onclick="carMode='go';render()">الروحة</button><button class="${carMode === 'back' ? 'on' : ''}" onclick="carMode='back';render()">الرجعة</button></div>
-    ${cars.length ? `<button class="btn btn-main" onclick="runPlan('${carMode}',this)" ${carMode === 'back' && !o ? 'disabled' : ''}>${t.cars[carMode] ? 'أعد التوزيع' : (carMode === 'go' ? 'وزّع الروحة' : 'وزّع الرجعة')}</button>` : ''}${t.cars[carMode] ? `<button class="btn btn-del" onclick="clearPlan('${carMode}')">احذف التوزيع</button>` : ''}</div>`;
+    ${planBtns(t, cars, o)}</div>`;
   if (!cars.length) return top + `<div class="panel">${empty('ما فيه سيارات متاحة. حدد سعة سيارات المشرفين الحاضرين')}</div>`;
   const help = carMode === 'go'
     ? 'الروحة: توزيع عشوائي يراعي سعة كل سيارة (الكبير بمقعد ونص)، ويخلط الدفعات، وما يجمع الطلاب الممنوعين مع بعض. اضغط إعادة التوزيع لتوزيع ثاني.'
@@ -2468,7 +2528,7 @@ function carsHtml(t){
       <div class="gh">${av(c.name, c.id)}<div class="who"><b>${esc(c.name)}</b><small>${esc(c.car || 'السيارة')}</small></div>
         <span class="load ${over ? 'over' : load === c.seats ? 'full' : ''}">${fmtNum(load)} / ${c.seats}</span></div>
       <div class="gb">${rows || '<p class="mut">فاضية</p>'}</div>
-      ${route ? `<div class="gf">${route}</div>` : ''}
+      ${route || (carMode === 'back' && p.start) ? `<div class="gf">${route}${arrBtn(t, c.id)}</div>` : ''}
     </div>`;
   }).join('');
   const un = unplaced.length ? `<div class="panel"><div class="ph"><h2>طلاب بدون سيارة</h2><span class="count">${unplaced.length}</span></div>
@@ -2477,7 +2537,7 @@ function carsHtml(t){
   const msgBox = `<div class="panel" style="margin-top:16px"><div class="ph"><div><h2>رسالة ${carMode === 'go' ? 'الروحة' : 'الرجعة'}</h2><span class="mut">انسخها وأرسلها لقروب المشرفين، وتتحدث مع أي تعديل</span></div>
       <div class="row"><button class="btn btn-main keep" id="carCopy" onclick="copyBox('carMsg','carCopy')">نسخ الرسالة</button><a class="btn keep" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">إرسال بالواتس</a></div></div>
     <textarea id="carMsg" class="msg" rows="${Math.min(msg.split('\n').length + 1, 30)}" readonly>${esc(msg)}</textarea></div>`;
-  return top + zoneBox(t) + `<p class="mut">${help}</p>` + un + `<div class="groups">${cards}</div>` + msgBox;
+  return top + trackBox(t, p, cars) + zoneBox(t) + `<p class="mut">${help}</p>` + un + `<div class="groups">${cards}</div>` + msgBox;
 }
 
 /* ---------- الحضور والمستلزمات والتقييم ---------- */
@@ -3414,10 +3474,11 @@ function studentsViewHQ(){
       </details>
     </div>`}
   <div class="panel">
+    <div class="toolbar" style="margin-bottom:10px"><span></span><button class="btn" onclick="HQ.stu.reports && HQ.stu.reports()">تقارير نهاية الفصل للطباعة</button></div>
     <div class="ph"><div><h2>الطلاب</h2><span class="mut">اضغط على الطالب لتعديل بياناته${noPh ? `، و<span class="ph-miss">${noPh} ناقصهم جوال ولي الأمر</span>` : ''}</span></div><div class="row"><input style="width:200px" placeholder="بحث بالاسم أو الدفعة" value="${esc(stuSearch)}" oninput="stuSearch=this.value;clearTimeout(window._st);window._st=setTimeout(()=>{render();const i=document.querySelector('[placeholder=\'بحث بالاسم أو الدفعة\']');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)"><span class="count">${db.students.length} طالب</span></div></div>
     ${list.length ? `<div class="tbl"><table><thead><tr><th>الطالب</th><th>الأسرة</th>${SK.map(([, l]) => `<th>${l}</th>`).join('')}<th>الموقع</th><th>المنطقة</th><th>جوال ولي الأمر</th></tr></thead><tbody>
       ${list.map((x, i) => { const f = sem ? sem.families.find(f => f.members.includes(x.id)) : null; return `${i === 0 || list[i - 1].b !== x.b ? `<tr class="grp-row"><td colspan="${5 + SK.length}">${esc(HQ.batchName(x.b))} <span class="mut" style="font-size:14px">(${list.filter(y => y.b === x.b).length})</span></td></tr>` : ''}<tr class="click" onclick="openStudent('${x.id}')"><td><div class="name">${av(x.name, x.id)}<span>${esc(x.name)}${x.size === 'l' ? '<span class="tag big">كبير</span>' : ''}</span></div></td>
-        <td>${famChip(f)}</td>${SK.map(([k]) => `<td>${cell(x, k)}</td>`).join('')}<td>${x.loc ? '<span class="cnt ok">محدد</span>' : '<span class="mut">لا</span>'}</td><td>${x.zone ? esc(x.zone) : '<span class="mut">-</span>'}</td><td>${x.phone ? '<span class="cnt ok">مسجل</span>' : '<span class="ph-miss">ناقص</span>'}</td></tr>`; }).join('')}
+        <td>${famChip(f)}</td>${SK.map(([k]) => `<td>${cell(x, k)}</td>`).join('')}<td>${x.loc ? '<span class="cnt ok">محدد</span>' : '<span class="mut">لا</span>'}</td><td>${x.zone ? esc(x.zone) : '<span class="mut">-</span>'}</td><td>${x.phone ? phoneBtns(x.phone) : '<span class="ph-miss">ناقص</span>'}</td></tr>`; }).join('')}
     </tbody></table></div>` : empty(db.students.length ? 'ما فيه نتائج' : 'لا يوجد طلاب بعد')}
   </div>
   ${zonesPanel()}
@@ -3452,6 +3513,8 @@ function addStudents(){
   $('#newStu').value.split('\n').map(x => x.trim()).filter(Boolean).forEach(n => db.students.push(normalize({students:[{id:uid(), name:n}]}).students[0]));
   save();
 }
+function waN(p){ let d = String(p || '').replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('05') && d.length === 10) d = '966' + d.slice(1); else if (d.startsWith('5') && d.length === 9) d = '966' + d; return d.length >= 11 ? d : ''; }
+function phoneBtns(p){ const w = waN(p); if (!w) return '<span class="cnt ok">مسجل</span>'; return `<span class="row" style="gap:6px;flex-wrap:nowrap" onclick="event.stopPropagation()"><a class="btn btn-sm keep" href="tel:+${w}">اتصال</a><a class="btn btn-sm keep" target="_blank" rel="noopener" href="https://wa.me/${w}">واتساب</a></span>`; }
 function setS(id, k, v){ stu(id)[k] = v; persist(); render(); }
 function openStudent(id){
   const s = stu(id);
@@ -3461,7 +3524,7 @@ function openStudent(id){
       ${HQ && HQ.stu ? `<label class="field">الاسم<input value="${esc(s.name)}" onchange="HQ.stu.rename('${id}',this.value)"></label><label class="field">الدفعة<select onchange="HQ.stu.move('${id}',this.value)">${batchOpts(s.b)}</select></label>` : HQ ? `<div class="field">الاسم<b style="color:var(--txt);font-size:16px">${esc(s.name)}</b></div><div class="field">الدفعة<b style="color:var(--txt);font-size:16px">${esc(HQ.batchName(s.b))}</b></div>` : `<label class="field">الاسم<input value="${esc(s.name)}" onchange="setS('${id}','name',this.value.trim()||stu('${id}').name)"></label>
       <label class="field">الدفعة<input list="gradeList" value="${esc(s.grade)}" placeholder="مثال: خامس" onchange="setS('${id}','grade',this.value.trim())"><datalist id="gradeList">${grades.map(g => `<option value="${esc(g)}">`).join('')}</datalist></label>`}
       <label class="field">الحجم في السيارة<select onchange="setS('${id}','size',this.value)"><option value="n" ${s.size !== 'l' ? 'selected' : ''}>عادي (مقعد)</option><option value="l" ${s.size === 'l' ? 'selected' : ''}>كبير (مقعد ونص)</option></select></label>
-      ${HQ && HQ.stu ? `<label class="field">جوال ولي الأمر<input value="${esc(arD(s.phone || ''))}" inputmode="tel" placeholder="٠٥٠٠٠٠٠٠٠٠" onchange="HQ.stu.phone('${id}',this.value)"></label>` : HQ ? `<div class="field">جوال ولي الأمر<b style="color:var(--txt);font-size:16px" dir="ltr">${esc(s.phone || 'ما تسجل')}</b></div>` : `<label class="field">جوال ولي الأمر<input value="${esc(s.phone)}" inputmode="tel" onchange="setS('${id}','phone',this.value.trim())"></label>`}
+      ${HQ && HQ.stu ? `<label class="field">جوال ولي الأمر<input value="${esc(arD(s.phone || ''))}" inputmode="tel" placeholder="٠٥٠٠٠٠٠٠٠٠" onchange="HQ.stu.phone('${id}',this.value)"></label>${s.phone ? `<div class="field">التواصل${phoneBtns(s.phone)}</div>` : ''}` : HQ ? `<div class="field">جوال ولي الأمر<b style="color:var(--txt);font-size:16px" dir="ltr">${esc(s.phone || 'ما تسجل')}</b>${s.phone ? phoneBtns(s.phone) : ''}</div>` : `<label class="field">جوال ولي الأمر<input value="${esc(s.phone)}" inputmode="tel" onchange="setS('${id}','phone',this.value.trim())"></label>`}
     </div>
     <h3>التقييم</h3><div id="rateBox">${rateHtml(id)}</div>
     <h3>موقع البيت</h3>${locWidget()}

@@ -1798,10 +1798,17 @@ function flag(){try{return localStorage.getItem(K)}catch(e){return null}}
 function done(){try{localStorage.setItem(K,'1')}catch(e){}b.hidden=true}
 function show(){b.hidden=!!(stand()||flag())}
 b.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-left:6px"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>ثبّت التطبيق';
-function guide(){var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- var st=ios?['افتح الموقع من سفاري.','اضغط زر المشاركة تحت (المربع اللي فيه سهم).','اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».']:['افتح قائمة المتصفح (النقاط الثلاث فوق).','اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».'];
+function guide(){var ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),mob=ios||/android|mobile/i.test(ua),
+ edge=/Edg\//.test(ua),chrome=/Chrome\//.test(ua)&&!edge&&!/OPR\//.test(ua),ff=/Firefox\//.test(ua),saf=/Safari\//.test(ua)&&!/Chrome\/|Chromium\//.test(ua),hd='',st;
+ if(ios){hd=' على الآيفون';st=['افتح الموقع من سفاري.','اضغط زر المشاركة تحت (المربع اللي فيه سهم).','اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».']}
+ else if(mob)st=['افتح قائمة المتصفح (النقاط الثلاث فوق).','اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».'];
+ else if(edge){hd=' على اللابتوب';st=['اضغط النقاط الثلاث (…) فوق يمين المتصفح.','اختر «التطبيقات» ثم «تثبيت هذا الموقع كتطبيق».','اضغط «تثبيت».','إذا ما لقيت الخيار، فالتطبيق مثبّت من قبل: تلقاه في قائمة البرامج باسم «تحضير وتد».']}
+ else if(chrome){hd=' على اللابتوب';st=['اضغط النقاط الثلاث (⋮) فوق يمين كروم.','اختر «حفظ ومشاركة» ثم «تثبيت الصفحة كتطبيق». أو اضغط أيقونة الشاشة اللي فيها سهم آخر شريط الرابط.','اضغط «تثبيت».','إذا ما لقيت الخيار، فالتطبيق مثبّت من قبل: تلقاه في قائمة البرامج باسم «تحضير وتد».']}
+ else if(saf){hd=' على الماك';st=['من القائمة فوق اختر «ملف».','اختر «إضافة إلى Dock» ثم «إضافة».']}
+ else if(ff){hd=' على اللابتوب';st=['فايرفوكس ما يدعم تثبيت المواقع كتطبيق.','افتح الموقع من كروم أو إيدج، واضغط زر «ثبّت التطبيق» من هناك.']}
+ else st=['افتح الموقع من كروم أو إيدج.','اضغط زر «ثبّت التطبيق» من هناك.'];
  var o=document.createElement('div');o.className='ov';o.style.zIndex=30;
- o.innerHTML='<div class="dlg"><h3 style="margin:0 0 10px">تثبيت التطبيق'+(ios?' على الآيفون':'')+'</h3><ol style="margin:0 0 12px;padding-inline-start:22px;line-height:1.9">'+st.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol><p class="mut" style="margin:0 0 14px">إذا ثبّته اضغط «ثبّته» ويختفي هالزر.</p><div class="acts"><button class="btn" style="background:var(--ye);color:var(--dk);border:0" data-a="1">ثبّته</button><button class="btn g" data-a="0">لاحقًا</button></div></div>';
+ o.innerHTML='<div class="dlg"><h3 style="margin:0 0 10px">تثبيت التطبيق'+hd+'</h3><ol style="margin:0 0 12px;padding-inline-start:22px;line-height:1.9">'+st.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol><p class="mut" style="margin:0 0 14px">إذا ثبّته اضغط «ثبّته» ويختفي هالزر.</p><div class="acts"><button class="btn" style="background:var(--ye);color:var(--dk);border:0" data-a="1">ثبّته</button><button class="btn g" data-a="0">لاحقًا</button></div></div>';
  o.onclick=function(e){var a=e.target.closest&&e.target.closest('[data-a]');if(e.target===o||a){if(a&&a.dataset.a==='1')done();o.remove()}};document.body.appendChild(o)}
 b.onclick=function(){if(dp){var e=dp;dp=null;e.prompt();e.userChoice.then(function(r){if(r&&r.outcome==='accepted')done()}).catch(function(){});return}guide()};
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;show()});

@@ -1804,15 +1804,18 @@ function excelRank(){
   const R = (typeof HQ === 'object' && HQ && HQ.att && HQ.att.rates) ? HQ.att.rates() : null, t = T();
   const exc = t.exExc !== false, th = +t.exH || 80, tt = +t.exT || 70;
   const pc = x => !x || !x.n ? null : (x.a + (exc ? x.e : 0)) / x.n * 100;
+  const need = (x, th) => { if (!x || !x.n) return null; const a = x.a + (exc ? x.e : 0); if (a / x.n * 100 >= th) return 0; return th >= 100 ? Infinity : Math.ceil((th * x.n - 100 * a) / (100 - th)); };
   return {has:!!R, th, tt, list:db.students.map(s => {
     const r = R ? R[s.id] || {} : {}, h = pc(r.hal), u = pc(r.tue);
     const okH = h != null && h >= th, okT = u != null && u >= tt;
-    return {s, h, u, ok:okH && okT, near:!(okH && okT) && h != null && u != null && h >= th - 10 && u >= tt - 10};
-  }).sort((x, y) => (y.ok - x.ok) || ((y.h || 0) + (y.u || 0)) - ((x.h || 0) + (x.u || 0)) || x.s.name.localeCompare(y.s.name, 'ar'))};
+    const nh = need(r.hal, th), nu = need(r.tue, tt), ok = okH && okT;
+    return {s, h, u, ok, nh, nu, near:!ok && nh != null && nu != null && nh <= 6 && nu <= 6};
+  }).sort((x, y) => (y.ok - x.ok) || (y.near - x.near) || (x.ok ? 0 : ((x.nh || 0) + (x.nu || 0)) - ((y.nh || 0) + (y.nu || 0))) || ((y.h || 0) + (y.u || 0)) - ((x.h || 0) + (x.u || 0)) || x.s.name.localeCompare(y.s.name, 'ar'))};
 }
 function exWhy(r){
   if (r.h == null && r.u == null) return 'ما فيه حضور مسجل بعد';
-  return arD(`الحلقة ${r.h == null ? '-' : Math.round(r.h)}٪، الثلاثاء ${r.u == null ? '-' : Math.round(r.u)}٪`);
+  const nd = [r.nh > 0 ? `${r.nh} حضور في الحلقة` : '', r.nu > 0 ? `${r.nu} في الثلاثاء` : ''].filter(Boolean).join(' و');
+  return arD(`الحلقة ${r.h == null ? '-' : Math.round(r.h)}٪، الثلاثاء ${r.u == null ? '-' : Math.round(r.u)}٪${!r.ok && nd ? '، يحتاج ' + nd + ' ورا بعض' : ''}`);
 }
 function suggestEx(){ if (!canEdit(T())) return; const t = T(); t.excel = excelRank().list.filter(r => r.ok).map(r => r.s.id); save(); }
 function addEx(id){ if (!canEdit(T())) return; const t = T(); t.excel = (t.excel || []).filter(x => x !== id).concat(id); save(); }
@@ -1840,7 +1843,7 @@ function annPanels(t){
       <label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" ${t.exExc !== false ? 'checked' : ''} onchange="setTF('exExc',this.checked)">المعتذر يُحسب حاضر</label>
       ${RK.has ? `<div class="row" style="margin:10px 0"><button class="btn btn-main btn-sm" onclick="suggestEx()">اعتمد كل من تنطبق عليه الشروط (${arD(String(okN))})</button></div>` : '<p class="note">يحتاج بيانات التحضير، افتح الموقع الرئيسي.</p>'}
       ${ex.length ? ex.map(x => { const r = RK.list.find(y => y.s.id === x.id); return `<div class="exrow"><b>${esc(x.name)}</b><small>${r ? exWhy(r) : ''}</small><button class="x" title="إزالة" onclick="delEx('${x.id}')">×</button></div>`; }).join('') : '<p class="mut">ما اخترت متميزين بعد</p>'}
-      ${more.length ? `<h3 style="margin-top:14px">قريبون من الشرط</h3>${more.map(r => `<div class="exrow"><span>${esc(r.s.name)}</span><small>${exWhy(r)}</small><button class="btn btn-sm" onclick="addEx('${r.s.id}')">أضف</button></div>`).join('')}` : ''}
+      ${more.length ? `<h3 style="margin-top:14px">قريبون من الشرط</h3><span class="hint">إذا حضروا بدون غياب، يحققون الشرط بعد العدد المذكور</span>${more.map(r => `<div class="exrow"><span>${esc(r.s.name)}</span><small>${exWhy(r)}</small><button class="btn btn-sm" onclick="addEx('${r.s.id}')">أضف</button></div>`).join('')}` : ''}
     </div>
     <div class="panel p-alb">
       <h3>ألبوم صور الرحلة</h3>

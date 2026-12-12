@@ -1098,7 +1098,7 @@ function normalize(d){
   d.halaqaUrl = d.halaqaUrl || HALAQA_URL;
   d.semesters.forEach(s => ((s.plan || {}).lessons || []).forEach(l => { l.planned = false; }));
   d.students.forEach(s => { s.grade = s.grade || ''; s.size = s.size || 'n'; s.phone = s.phone || ''; s.loc = s.loc || null; s.zone = s.zone || ''; s.ratings = s.ratings || {}; s.noWith = s.noWith || []; });
-  d.supervisors.forEach(s => { s.car = s.car || ''; s.seats = +s.seats || 0; s.phone = s.phone || ''; s.full = s.full || ''; s.title = s.title || ''; });
+  d.supervisors.forEach(s => { s.age = +s.age || 0; s.car = s.car || ''; s.seats = +s.seats || 0; s.phone = s.phone || ''; s.full = s.full || ''; s.title = s.title || ''; });
   d.trips.forEach(t => {
     t.amir = t.amir || ''; t.lesson = t.lesson || {title:'', by:''}; t.lesson.guest = t.lesson.guest || ''; t.kind = t.kind || ''; t.comp = t.comp || {by:''}; t.comp.idea = t.comp.idea || '';
     t.absent = t.absent || []; t.att = t.att || {}; t.restId = t.restId || ''; t.loc = t.loc || null;
@@ -1288,6 +1288,7 @@ window.WTD_stuTrips = (id, from, to) => {
   return {n:went.length, tot:marked.length, list:went.map(t => ({d:t.date, p:placeOf(t)})), fam:f ? f.name : '',
     rate:st ? SK.map(([k, l]) => [l, avgR(st, k)]).filter(x => x[1]) : []};
 };
+window.WTD_planSetup = () => { planSemId = ''; planTab = 'setup'; if (db) render(); };
 window.WTD_home = () => { curTrip = null; if (typeof leagueTab !== 'undefined') mDraft = null; if (db) render(); window.scrollTo(0,0); };
 window.WTD_go = v => { if (v === view) return; view = v; curTrip = null; if (db) render(); window.scrollTo(0,0); };
 function openTrip(id){ view = 'trips'; curTrip = id; tab = 'prog'; render(); window.scrollTo(0,0); if (HQ) try { if (parent.location.hash.slice(1) !== 'trips') parent.location.hash = 'trips'; } catch(e) {} }
@@ -1678,7 +1679,7 @@ function syncTerms(){
       const t = terms.find(x => x.id === cur);
       sm = {id:'term-' + cur, name:t.name, created:todayIso(), termId:cur, families:[]};
       sm.plan = newPlanFrom(c && c.plan, t.name);
-      sm.plan.weeks = Array.from({length:t.weeks}, (_, k) => { const b = toD(t.start).getTime() + k * 7 * 864e5; return {n:k + 1, note:'', tue:{date:isoOf(new Date(b + 2 * 864e5)), topic:'', by:[], place:''}, thu:isoOf(new Date(b + 4 * 864e5)), tripId:''}; });
+      sm.plan.weeks = Array.from({length:Math.max(t.weeks, +t.pw || 0)}, (_, k) => { const b = toD(t.start).getTime() + k * 7 * 864e5; return {n:k + 1, note:'', tue:{date:isoOf(new Date(b + 2 * 864e5)), topic:'', by:[], place:''}, thu:isoOf(new Date(b + 4 * 864e5)), tripId:''}; });
       db.semesters.push(sm);
     }
     ch = true;
@@ -3059,11 +3060,11 @@ function planView(){
   if (!P) return imp + `<div class="panel">${empty('ما فيه خطة للفصل الحالي')}<div style="text-align:center;margin-top:12px"><button class="btn btn-main" onclick="curSem().plan=newPlanFrom(null,curSem().name);save()">إنشاء خطة للفصل</button></div></div>`;
   const today = todayIso();
   const nextTrip = db.trips.filter(t => t.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
-  const all = [['weeks','الخطة الزمنية'],['hist','الدروس المقدمة'],['goals','الأهداف'],['specs','محاور الدروس'],['sups','المشرفون والأسر'],['tasks','المهام'],['crate','تقييم اللجان'],['rules','الضوابط'],['cal','التقويم الدراسي']];
-  const has = {weeks:!P.past, hist:!!P.past, goals:true, specs:true, sups:!!P.past, tasks:!P.past, crate:!P.past, rules:!P.past || P.rules.length, cal:!P.past};
+  const all = [['setup','تجهيز الفصل'],['weeks','الخطة الزمنية'],['hist','الدروس المقدمة'],['goals','الأهداف'],['specs','محاور الدروس'],['sups','المشرفون والأسر'],['tasks','المهام'],['crate','تقييم اللجان'],['rules','الضوابط'],['cal','التقويم الدراسي']];
+  const has = {setup:!P.past && P === (curSem() || {}).plan, weeks:!P.past, hist:!!P.past, goals:true, specs:true, sups:!!P.past, tasks:!P.past, crate:!P.past, rules:!P.past || P.rules.length, cal:!P.past};
   const tabs = all.filter(([k]) => has[k]);
-  if (!tabs.some(([k]) => k === planTab)) planTab = tabs[0][0];
-  const body = {weeks:planWeeks, hist:planHist, goals:planGoals, specs:planSpecs, sups:planSups, tasks:planTasks, crate:planCRate, rules:planRules, cal:planCal}[planTab](P);
+  if (!tabs.some(([k]) => k === planTab)) planTab = tabs[0][0] === 'setup' && P.weeks.some(w => w.tripId) ? 'weeks' : tabs[0][0];
+  const body = {setup:planSetup, weeks:planWeeks, hist:planHist, goals:planGoals, specs:planSpecs, sups:planSups, tasks:planTasks, crate:planCRate, rules:planRules, cal:planCal}[planTab](P);
   const pick = `<label class="me" style="margin-bottom:14px">الفصل <select onchange="planSemId=this.value;render()">${db.semesters.slice().reverse().filter(x => x.plan).map(x => `<option value="${x.id}" ${x.id === (planSem() || {}).id ? 'selected' : ''}>${esc(x.name)}${x.id === db.curSem ? ' (الحالي)' : ''}</option>`).join('')}</select></label>`;
   return imp + pick + `<div class="panel">
       <h2>${esc(P.title)}</h2>${P.note ? `<p class="mut" style="margin:6px 0 0">${esc(P.note)}</p>` : ''}
@@ -3071,6 +3072,141 @@ function planView(){
       ${!P.past && nextTrip && nextTrip.amir ? `<p class="mut" style="margin:10px 0 0">مسؤول اجتماع المشرفين هذا الأسبوع هو أمير الرحلة القادمة: <b style="color:var(--txt)">${esc(supName(nextTrip.amir))}</b></p>` : ''}
     </div>
     <nav class="tabs inner">${tabs.map(([k, l]) => `<button class="${planTab === k ? 'on' : ''}" onclick="planTab='${k}';render()">${l}</button>`).join('')}</nav>${body}`;
+}
+/* ---------- تجهيز الفصل الجديد ---------- */
+const addDays = (iso, n) => isoOf(new Date(toD(iso).getTime() + n * 864e5));
+function fillCalendar(P){
+  if ((P.calendar || []).length) return;
+  P.calendar = (PLAN.calendar || []).map(c => ({title:c.title, from:h2iso(...c.from) || '', to:c.to ? h2iso(...c.to) || '' : ''})).filter(c => c.from);
+}
+function holidays(P){
+  return (P.calendar || []).filter(c => /إجازة/.test(c.title)).map(c => ({title:c.title.replace(/^بداية /, ''), from:c.from, to:c.to || (/نهاية/.test(c.title) ? addDays(c.from, 90) : c.from)}));
+}
+const inHol = (P, d) => holidays(P).find(h => d >= h.from && d <= h.to);
+function weekFlags(P, w){
+  if (!w.tue || !w.thu) return [];
+  const a = addDays(w.tue.date, -2), e = w.thu, out = [];
+  holidays(P).forEach(h => { if (h.from <= e && h.to >= a) out.push(h.title); });
+  return out;
+}
+const semTrips = P => P.weeks.map(w => w.tripId && db.trips.find(t => t.id === w.tripId)).filter(Boolean).sort((a, b) => a.date.localeCompare(b.date));
+function setupWeeks(){
+  const P = curSem().plan; fillCalendar(P);
+  let made = 0;
+  P.weeks.forEach(w => {
+    if (!w.thu) return;
+    const fl = weekFlags(P, w);
+    if (fl.length && !w.note) w.note = fl.join('، ');
+    if (w.tripId && db.trips.some(t => t.id === w.tripId)) return;
+    if (inHol(P, w.thu) || w.noTrip) return;
+    addWeekTrip(w); made++;
+  });
+  save();
+  alert(made ? `انضافت ${arD(String(made))} رحلة، رحلة لكل أسبوع. الأسابيع اللي فيها إجازة مكتوبة تحت.` : 'كل الأسابيع فيها رحلات من قبل.');
+}
+function addWeekTrip(w){
+  const t = normalize({trips:[{id:uid(), date:w.thu, restId:'', place:'', meet:'', amir:'', lesson:{title:'', by:''}, comp:{by:'', idea:''}}]}).trips[0];
+  db.trips.push(t); w.tripId = t.id; delete w.noTrip;
+}
+function weekTrip(i){ const w = curSem().plan.weeks[i]; addWeekTrip(w); save(); }
+function weekNoTrip(i){
+  const w = curSem().plan.weeks[i], t = db.trips.find(x => x.id === w.tripId);
+  if (t && !confirm(`حذف رحلة ${wd(t.date)} ${hTxt(t.date)}؟`)) return;
+  if (t) db.trips = db.trips.filter(x => x !== t);
+  w.tripId = ''; w.noTrip = true; save();
+}
+function addLes(){
+  const P = curSem().plan, ti = $('#lesT').value.trim(); if (!ti) return;
+  const g = $('#lesG').value.trim();
+  (P.les = P.les || []).push({id:uid(), title:ti, by:g ? 'guest' : '', guest:g});
+  save(); setTimeout(() => { const i = $('#lesT'); if (i) i.focus(); }, 50);
+}
+function setLes(id, k, v){ const l = (curSem().plan.les || []).find(x => x.id === id); if (!l) return; l[k] = v; if (k === 'by' && v !== 'guest') l.guest = ''; save(); }
+function delLes(id){ const P = curSem().plan; P.les = (P.les || []).filter(x => x.id !== id); save(); }
+const amirOrder = () => db.supervisors.slice().sort((a, b) => (b.age || 0) - (a.age || 0) || a.name.localeCompare(b.name, 'ar'));
+function autoRoles(){
+  const P = curSem().plan, today = todayIso(), all = semTrips(P), fut = all.filter(t => t.date >= today), sups = db.supervisors;
+  if (sups.length < 3) { alert('تحتاج ٣ مشرفين على الأقل عشان ما يصير عند أحد مهمتين بنفس الرحلة.'); return; }
+  if (!fut.length) { alert('ما فيه رحلات قادمة. جهّز الرحلات من الخطوة الأولى.'); return; }
+  if (fut.some(t => t.amir || t.lesson.title || t.comp.by) && !confirm(`توزيع المهام على ${arD(String(fut.length))} رحلة قادمة؟ المهام اللي فيها الحين بتتبدل. الرحلات اللي راحت ما تتغير.`)) return;
+  const order = amirOrder(), past = all.filter(t => t.date < today);
+  const last = past[past.length - 1];
+  let k = 0; const lastAmir = past.filter(t => t.amir).pop();
+  if (lastAmir) { const i = order.findIndex(x => x.id === lastAmir.amir); if (i >= 0) k = i + 1; }
+  const done = new Set(past.map(t => t.lesson.lid).filter(Boolean));
+  const queue = (P.les || []).filter(l => !done.has(l.id));
+  const cnt = {les:{}, comp:{}}; sups.forEach(x => { cnt.les[x.id] = 0; cnt.comp[x.id] = 0; });
+  past.forEach(t => { if (cnt.comp[t.comp.by] != null) cnt.comp[t.comp.by]++; if (cnt.les[t.lesson.by] != null) cnt.les[t.lesson.by]++; });
+  let prev = {amir:last ? last.amir : '', les:last ? last.lesson.by : '', comp:last ? last.comp.by : ''};
+  const least = (L, m) => L.slice().sort((a, b) => m[a.id] - m[b.id] || order.indexOf(a) - order.indexOf(b))[0];
+  let noLes = 0;
+  fut.forEach(t => {
+    let amir = order[k % order.length].id; k++;
+    if (amir === prev.amir) { amir = order[k % order.length].id; k++; }
+    let by = '', li = queue.findIndex(l => l.by === 'guest' || !l.by || (sup(l.by) && l.by !== amir && l.by !== prev.les)), les = null;
+    if (li >= 0) {
+      les = queue.splice(li, 1)[0]; by = les.by;
+      if (!by || !sup(by) && by !== 'guest') { const c = least(sups.filter(x => x.id !== amir && x.id !== prev.les), cnt.les); by = c ? c.id : ''; }
+    } else noLes++;
+    if (cnt.les[by] != null) cnt.les[by]++;
+    const cc = least(sups.filter(x => x.id !== amir && x.id !== by && x.id !== prev.comp), cnt.comp);
+    const comp = cc ? cc.id : ''; if (comp) cnt.comp[comp]++;
+    t.amir = amir;
+    t.lesson = les ? {title:les.title, by, guest:les.guest || '', lid:les.id} : {title:'', by:'', guest:''};
+    t.comp.by = comp;
+    prev = {amir, les:by, comp};
+  });
+  save();
+  if (noLes) alert(`توزعت المهام. باقي ${arD(String(noLes))} رحلة بدون درس لأن قائمة الدروس خلصت أو ما فيه درس يناسب بدون ما يتكرر المقدم. أضف دروس للقائمة وأعد التوزيع.`);
+}
+function roleIssues(P){
+  const L = semTrips(P), out = [];
+  const nm = id => id === 'guest' ? '' : supName(id);
+  L.forEach((t, i) => {
+    const r = [['الأمارة', t.amir], ['الدرس', t.lesson.by], ['المسابقة', t.comp.by]].filter(x => x[1] && x[1] !== 'guest');
+    const seen = {}; r.forEach(([l, id]) => { (seen[id] = seen[id] || []).push(l); });
+    Object.entries(seen).forEach(([id, ls]) => { if (ls.length > 1) out.push(`رحلة ${hTxt(t.date)}: ${nm(id)} عنده ${ls.join(' و')}`); });
+    const p = L[i - 1]; if (!p) return;
+    if (t.amir && t.amir === p.amir) out.push(`${nm(t.amir)} أمير رحلتين ورا بعض (${hTxt(p.date)} و${hTxt(t.date)})`);
+    if (t.lesson.by && t.lesson.by !== 'guest' && t.lesson.by === p.lesson.by) out.push(`${nm(t.lesson.by)} يلقي الدرس رحلتين ورا بعض (${hTxt(p.date)} و${hTxt(t.date)})`);
+    if (t.comp.by && t.comp.by === p.comp.by) out.push(`${nm(t.comp.by)} يقدم المسابقة رحلتين ورا بعض (${hTxt(p.date)} و${hTxt(t.date)})`);
+  });
+  return out;
+}
+function planSetup(P){
+  fillCalendar(P);
+  const ro = RO(), today = todayIso(), trips = semTrips(P), les = P.les || [];
+  const weeksRows = P.weeks.map((w, i) => {
+    const fl = weekFlags(P, w), t = w.tripId && db.trips.find(x => x.id === w.tripId), thuOff = w.thu && inHol(P, w.thu);
+    return `<div class="cal-row" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span><b>الأسبوع ${arD(String(w.n))}</b> <span class="mut">${w.thu ? hTxt(w.thu) : ''}</span>
+      ${fl.length ? ` <span class="tag warn">${esc(fl.join('، '))}</span>` : ''}${t ? ` <span class="tag">رحلة ${wd(t.date)}</span>` : thuOff ? ' <span class="tag warn">ما فيه رحلة (إجازة)</span>' : w.thu ? ' <span class="mut">بدون رحلة</span>' : ''}</span>
+      ${ro || !w.thu ? '' : t ? `<button class="btn btn-sm" onclick="weekNoTrip(${i})">بدون رحلة</button>` : `<button class="btn btn-sm" onclick="weekTrip(${i})">أضف رحلة</button>`}</div>`;
+  }).join('');
+  const flagged = P.weeks.filter(w => weekFlags(P, w).length);
+  const lesRows = les.map(l => {
+    const usedT = trips.find(t => t.lesson.lid === l.id);
+    return `<div class="stu" style="flex-wrap:wrap"><span class="nm"><b>${esc(l.title)}</b>${usedT ? ` <span class="tag">رحلة ${hTxt(usedT.date)}</span>` : ''}</span>
+      <span class="row" style="gap:6px">${ro ? `<span class="mut">${esc(whoName(l.by, l.guest) || 'ما أحد مسكه')}</span>` : `<select onchange="setLes('${l.id}','by',this.value)">${lessonByOptions(l.by).replace('اختر المقدم', 'ما أحد مسكه')}</select>
+      ${l.by === 'guest' ? `<input style="width:140px" placeholder="اسم الضيف" value="${esc(l.guest || '')}" onchange="setLes('${l.id}','guest',this.value.trim())">` : ''}
+      ${!l.by && me && sup(me) ? `<button class="btn btn-sm btn-main" onclick="setLes('${l.id}','by',me)">أنا أمسكه</button>` : ''}
+      <button class="btn btn-sm btn-del" onclick="delLes('${l.id}')">حذف</button>`}</span></div>`;
+  }).join('');
+  const order = amirOrder(), noAge = db.supervisors.filter(x => !x.age);
+  const issues = roleIssues(P);
+  const rolesT = trips.length ? `<div class="tbl"><table><thead><tr><th>الرحلة</th><th>الأمير</th><th>الدرس</th><th>المسابقة</th></tr></thead><tbody>${trips.map(t => `<tr class="click" style="${t.date < today ? 'opacity:.55' : ''}" onclick="openTrip('${t.id}')"><td>${wd(t.date)} ${hTxt(t.date)}</td><td>${esc(supName(t.amir) || '-')}</td><td>${esc(t.lesson.title || '-')}${t.lesson.by ? `<small class="mut" style="display:block">${esc(lesWho(t))}</small>` : ''}</td><td>${esc(supName(t.comp.by) || '-')}</td></tr>`).join('')}</tbody></table></div>` : '';
+  return `<div class="info-box">تجهيز الفصل على أربع خطوات: رحلة وبرنامج لكل أسبوع، بعدها قائمة الدروس وكل مشرف يمسك منها، بعدها أعمار المشرفين، وآخر شي توزيع المهام على الرحلات.</div>
+  <div class="panel"><div class="ph"><div><h2>١. الرحلات والبرامج</h2><span class="mut">${arD(String(P.weeks.length))} أسبوع، و${arD(String(trips.length))} رحلة. برنامج الثلاثاء موجود في كل أسبوع وتكتب موضوعه من الخطة الزمنية.</span></div>${ro ? '' : `<button class="btn btn-main" onclick="setupWeeks()">جهّز رحلة لكل أسبوع</button>`}</div>
+    ${flagged.length ? `<div class="alert">انتبه: فيه إجازة في ${arD(String(flagged.length))} ${flagged.length > 2 && flagged.length < 11 ? 'أسابيع' : 'أسبوع'}: ${flagged.map(w => 'الأسبوع ' + arD(String(w.n)) + ' (' + esc(weekFlags(P, w).join('، ')) + ')').join('، ')}. إذا الإجازة يوم الخميس ما أحط رحلة، وتقدر تضيفها بيدك.</div>` : ''}
+    <details class="more"><summary>الأسابيع</summary>${weeksRows}</details></div>
+  <div class="panel"><div class="ph"><div><h2>٢. قائمة الدروس</h2><span class="mut">نزّل دروس الفصل، وكل مشرف يمسك درس. وإذا الدرس لضيف اكتب اسمه.</span></div><span class="count">${arD(String(les.length))}</span></div>
+    ${ro ? '' : `<div class="stu-add" style="grid-template-columns:minmax(0,1fr) 160px auto"><input id="lesT" placeholder="عنوان الدرس" onkeydown="if(event.key==='Enter')addLes()"><input id="lesG" placeholder="اسم الضيف (إذا مستضاف)"><button class="btn btn-main" onclick="addLes()">إضافة</button></div>`}
+    ${lesRows || '<p class="mut">ما فيه دروس للحين.</p>'}</div>
+  <div class="panel"><div class="ph"><div><h2>٣. أعمار المشرفين</h2><span class="mut">الأمارة تمشي بالترتيب من الأكبر للأصغر، وترجع من أول.</span></div></div>
+    ${db.supervisors.map(x => `<div class="stu"><span class="nm">${esc(x.name)}</span>${ro ? `<span class="mut">${x.age ? arD(String(x.age)) : '-'}</span>` : `<input type="number" min="10" max="99" style="width:90px" placeholder="العمر" value="${x.age || ''}" onchange="setSup('${x.id}','age',Math.max(0,+this.value||0))">`}</div>`).join('')}
+    <p class="mut" style="margin:8px 0 0">ترتيب الأمارة: ${order.map(x => esc(x.name)).join('، ')}${noAge.length ? `. <span class="ph-miss">ناقصهم العمر: ${noAge.map(x => esc(x.name)).join('، ')}</span>` : ''}</p></div>
+  <div class="panel"><div class="ph"><div><h2>٤. توزيع المهام</h2><span class="mut">أمير وملقي درس ومقدم مسابقة لكل رحلة قادمة. ما يصير عند مشرف مهمتين بنفس الرحلة، ولا يمسك نفس المهمة رحلتين ورا بعض.</span></div>${ro ? '' : `<button class="btn btn-main" onclick="autoRoles()">وزّع المهام</button>`}</div>
+    ${issues.length ? `<div class="alert">${issues.map(esc).join('<br>')}</div>` : ''}
+    ${rolesT || '<p class="mut">جهّز الرحلات أول.</p>'}</div>`;
 }
 function planHist(P){
   const cnt = givenCount(lessonRecords());
@@ -3735,6 +3871,7 @@ function openSup(id){
       <label class="field">الجوال<input value="${esc(s.phone)}" inputmode="tel" onchange="setSup('${id}','phone',this.value.trim())"></label>
       <label class="field">السيارة<input value="${esc(s.car)}" onchange="setSup('${id}','car',this.value.trim())"></label>
       <label class="field">مقاعد الطلاب (بدون السواق)<input type="number" min="0" max="20" value="${s.seats}" onchange="setSup('${id}','seats',Math.max(0,+this.value||0))"></label>
+      <label class="field">العمر (الأمارة تمشي من الأكبر للأصغر)<input type="number" min="10" max="99" value="${s.age || ''}" onchange="setSup('${id}','age',Math.max(0,+this.value||0))"></label>
     </div>
     <p class="mut">الطالب الكبير ينحسب بمقعد ونص.</p>
     ${FBM() && isAdmin() && !s.email ? `<div class="rbx"><h3>إضافة حساب له</h3><p class="mut" style="margin:0 0 8px">اكتب إيميله، ويسوي هو حساب بنفس الإيميل من صفحة الدخول.</p>

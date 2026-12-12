@@ -3164,11 +3164,11 @@ function planView(){
   if (!P) return imp + `<div class="panel">${empty('ما فيه خطة للفصل الحالي')}<div style="text-align:center;margin-top:12px"><button class="btn btn-main" onclick="curSem().plan=newPlanFrom(null,curSem().name);save()">إنشاء خطة للفصل</button></div></div>`;
   const today = todayIso();
   const nextTrip = db.trips.filter(t => t.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
-  const all = [['setup','تجهيز الفصل'],['weeks','الخطة الزمنية'],['hist','الدروس المقدمة'],['goals','الأهداف'],['specs','محاور الدروس'],['sups','المشرفون والأسر'],['tasks','المهام'],['crate','تقييم اللجان'],['rules','الضوابط'],['cal','التقويم الدراسي']];
-  const has = {setup:!P.past && P === (curSem() || {}).plan, weeks:!P.past, hist:!!P.past, goals:true, specs:true, sups:!!P.past, tasks:!P.past, crate:!P.past, rules:!P.past || P.rules.length, cal:!P.past};
+  const all = [['setup','تجهيز الفصل'],['weeks','الخطة الزمنية'],['hist','الدروس المقدمة'],['goals','الأهداف'],['specs','محاور الدروس'],['sups','المشرفون والأسر'],['tasks','المهام'],['bal','ميزان الأدوار'],['crate','تقييم اللجان'],['rules','الضوابط'],['cal','التقويم الدراسي']];
+  const has = {setup:!P.past && P === (curSem() || {}).plan, weeks:!P.past, hist:!!P.past, goals:true, specs:true, sups:!!P.past, tasks:!P.past, bal:!P.past, crate:!P.past, rules:!P.past || P.rules.length, cal:!P.past};
   const tabs = all.filter(([k]) => has[k]);
   if (!tabs.some(([k]) => k === planTab)) planTab = tabs[0][0] === 'setup' && P.weeks.some(w => w.tripId) ? 'weeks' : tabs[0][0];
-  const body = {setup:planSetup, weeks:planWeeks, hist:planHist, goals:planGoals, specs:planSpecs, sups:planSups, tasks:planTasks, crate:planCRate, rules:planRules, cal:planCal}[planTab](P);
+  const body = {setup:planSetup, weeks:planWeeks, hist:planHist, goals:planGoals, specs:planSpecs, sups:planSups, tasks:planTasks, bal:planBal, crate:planCRate, rules:planRules, cal:planCal}[planTab](P);
   const pick = `<label class="me" style="margin-bottom:14px">الفصل <select onchange="planSemId=this.value;render()">${db.semesters.slice().reverse().filter(x => x.plan).map(x => `<option value="${x.id}" ${x.id === (planSem() || {}).id ? 'selected' : ''}>${esc(x.name)}${x.id === db.curSem ? ' (الحالي)' : ''}</option>`).join('')}</select></label>`;
   return imp + pick + `<div class="panel">
       <h2>${esc(P.title)}</h2>${P.note ? `<p class="mut" style="margin:6px 0 0">${esc(P.note)}</p>` : ''}
@@ -3429,6 +3429,26 @@ function planTasks(P){
 }
 
 /* ---- تقييم اللجان نهاية الفصل ---- */
+function planBal(P){
+  const sm = planSem(), today = todayIso();
+  const trips = db.trips.filter(t => sm && (semByDate(t.date) || {}).id === sm.id);
+  const cols = [['amir', 'الأمارة', t => t.amir], ['les', 'إلقاء الدرس', t => t.lesson && t.lesson.by], ['comp', 'تقديم المسابقة', t => t.comp && t.comp.by]];
+  const rows = db.supervisors.map(x => {
+    const r = {x, tot:0, fut:0};
+    cols.forEach(([k, , get]) => { const m = trips.filter(t => get(t) === x.id); r[k] = m.length; r[k + 'F'] = m.filter(t => t.date > today).length; r.tot += m.length; r.fut += r[k + 'F']; });
+    return r;
+  });
+  const mm = {}; cols.forEach(([k]) => { const v = rows.map(r => r[k]); mm[k] = [Math.min(...v), Math.max(...v)]; });
+  const mt = [Math.min(...rows.map(r => r.tot)), Math.max(...rows.map(r => r.tot))];
+  const cell = (v, f, lo, hi) => { const flag = hi - lo >= 2 ? (v === hi ? ' ▲' : v === lo ? ' ▼' : '') : ''; return `<td style="${flag === ' ▲' ? 'color:var(--or);font-weight:700' : flag === ' ▼' ? 'color:var(--te);font-weight:700' : ''}">${arD(String(v))}${f ? `<small class="mut"> (${arD(String(f))} قادمة)</small>` : ''}${flag}</td>`; };
+  const noAmir = trips.filter(t => !t.amir).length;
+  if (!rows.length) return `<div class="panel">${empty('أضف المشرفين من صفحة المشرفين')}</div>`;
+  return `<div class="panel"><div class="ph"><div><h2>ميزان الأدوار</h2><span class="mut">كم مرة أخذ كل مشرف كل دور في رحلات ${esc(sm ? sm.name : 'الفصل')}، المنفذة والقادمة. ▲ الأكثر و ▼ الأقل إذا الفرق مرتين أو أكثر.</span></div></div>
+    <div class="tbl"><table><thead><tr><th>المشرف</th>${cols.map(c => `<th>${c[1]}</th>`).join('')}<th>المجموع</th></tr></thead><tbody>
+    ${rows.sort((a, b) => b.tot - a.tot || a.x.name.localeCompare(b.x.name, 'ar')).map(r => `<tr><td>${esc(r.x.name)}</td>${cols.map(([k]) => cell(r[k], r[k + 'F'], mm[k][0], mm[k][1])).join('')}${cell(r.tot, r.fut, mt[0], mt[1])}</tr>`).join('')}
+    </tbody></table></div>
+    <p class="mut" style="margin:10px 0 0">عدد رحلات الفصل: ${arD(String(trips.length))}${noAmir ? '، وبدون أمير: ' + arD(String(noAmir)) : ''}</p></div>`;
+}
 function planCRate(P){
   const sm = planSem(), pool = migrateTasks(P).pool.filter(t => !isFamHead(t.name));
   sm.crates = sm.crates || {};

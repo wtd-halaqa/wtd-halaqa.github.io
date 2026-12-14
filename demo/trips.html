@@ -2751,7 +2751,18 @@ function groupCost(groups, o){
   if (o.pairs.size) groups.forEach(g => { for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) if (o.pairs.has(pairKey(g[i].id, g[j].id))) c += 6; });
   if (o.grade) { const gr = [...new Set(groups.flat().map(s => s.grade || '-'))]; gr.forEach(x => c += variance(groups.map(g => g.filter(s => (s.grade || '-') === x).length))); }
   c += variance(groups.map(g => g.filter(s => s.size === 'l').length)) * .5;
+  if (o.abs) { c += variance(groups.map(g => g.reduce((a, s) => a + (o.abs[s.id] || 0), 0))) * 30; c += variance(groups.map(g => g.filter(s => (o.abs[s.id] || 0) >= ABS_HI).length)) * 4; }
   return c;
+}
+// نسبة غياب كل طالب (الحلقة والثلاثاء)، من صفحة التحضير
+const ABS_HI = 0.3;
+function absMap(){
+  try {
+    const R = HQ && HQ.att && HQ.att.rates ? HQ.att.rates() : null; if (!R) return null;
+    const o = {}; let any = false;
+    Object.entries(R).forEach(([id, r]) => { let n = 0, a = 0; ['hal', 'tue'].forEach(k => { if (r[k]) { n += r[k].n; a += r[k].a; } }); if (n) { o[id] = 1 - a / n; any = true; } });
+    return any ? o : null;
+  } catch (e) { return null; }
 }
 // توزيع أولي متناوب حسب مجموع التقييم، ثم تبديلات تقلل الفرق والتكرار
 function balance(studs, n, o){
@@ -2793,7 +2804,7 @@ function famView(){
   const head = attOn()
     ? `<div class="toolbar">${pickSem}${curSem() && !curSem().families.length ? `<button class="btn ${showForm ? '' : 'btn-main'}" onclick="showForm=!showForm;render()">${showForm ? 'إغلاق' : 'وزّع أسر الفصل الحالي'}</button>` : ''}</div><p class="mut" style="margin:-6px 0 14px">الفصل الحالي يتبع «الإعدادات» ← «الفصول الدراسية». لما تبدأ فصل جديد هناك، يبدأ هنا تلقائياً بخطته وتوزّع أسره.</p>`
     : `<div class="toolbar">${pickSem}<button class="btn ${showForm ? '' : 'btn-main'}" onclick="showForm=!showForm;render()">${showForm ? 'إغلاق' : 'فصل جديد وتوزيع الأسر'}</button></div>`;
-  const form = showForm ? `<div class="panel"><div class="ph"><div><h2>${attOn() ? 'توزيع أسر ' + esc((curSem() || {}).name || '') : 'فصل جديد'}</h2><span class="mut">التوزيع يوازن بين الأسر في الكورة والثقافة والشقردي والدفعات، ويحاول ما يجمع طلاب كانوا مع بعض في فصول سابقة</span></div></div>
+  const form = showForm ? `<div class="panel"><div class="ph"><div><h2>${attOn() ? 'توزيع أسر ' + esc((curSem() || {}).name || '') : 'فصل جديد'}</h2><span class="mut">التوزيع يوازن بين الأسر في الكورة والثقافة والشقردي والدفعات، ويفرّق كثيري الغياب على الأسر، ويحاول ما يجمع طلاب كانوا مع بعض في فصول سابقة</span></div></div>
     <div class="form">
       ${attOn() ? '' : `<label class="field">اسم الفصل<input id="semName" value="الفصل ${hp(todayIso()).y} هـ"></label>`}
       <label class="field">عدد الأسر<input id="semN" type="number" min="2" max="20" value="${Math.max(2, Math.round(db.students.length / 6) || 2)}"></label>
@@ -2802,7 +2813,7 @@ function famView(){
   if (!s) return head + form + (showForm ? '' : `<div class="panel">${empty('ما فيه أسر بعد. ابدأ فصل جديد ووزّع الطلاب على الأسر')}</div>`);
   if (s.past) return head + form + `<div class="panel"><div class="ph"><div><h2>${esc(s.name)}</h2><span class="mut">فصل سابق من الخطط القديمة، فيه أسماء الأسر بس</span></div></div>
     ${s.families.length ? `<div class="task-list">${s.families.map(f => `<span class="task-chip fam" style="padding:8px 14px;font-size:15px"><b style="color:var(--txt)">${esc(f.name === 'بدون اسم' ? 'أسرة بدون اسم' : f.name)}</b></span>`).join('')}</div>` : '<p class="mut" style="margin:0">ما فيه أسر مسجلة لهذا الفصل</p>'}</div>`;
-  const pp = pastPairs(s.id);
+  const pp = pastPairs(s.id); window._absM = absMap();
   const placed = new Set(s.families.flatMap(f => f.members));
   const unplaced = db.students.filter(x => !placed.has(x.id));
   let reps = 0;
@@ -2827,6 +2838,7 @@ function famView(){
           <label class="field">النائب<select onchange="setFam('${s.id}','${f.id}','deputy',this.value)">${stuOptions(f.members, f.deputy, 'اختر')}</select></label>
         </div>
         ${skillBars(f.members)}
+        ${(() => { const A = window._absM; if (!A) return ''; const hi = f.members.filter(id => (A[id] || 0) >= ABS_HI); return hi.length ? `<div class="mut" style="margin-top:8px;font-size:13px">كثيرو الغياب: ${hi.map(id => esc(stuName(id))).join('، ')}</div>` : ''; })()}
         ${rp.length ? `<div class="note">كانوا مع بعض قبل: ${rp.map(esc).join('، ')}</div>` : ''}
       </div>
       <div class="gb">${rows || '<p class="mut">لا يوجد طلاب</p>'}</div>
@@ -2851,7 +2863,7 @@ function newPlanFrom(prev, name){
 function newSemester(){
   const name = ($('#semName') ? $('#semName').value.trim() : '') || 'فصل جديد', n = +$('#semN').value || 2;
   if (!db.students.length) { alert('أضف الطلاب أولاً'); return; }
-  const groups = balance(db.students, n, {skills:SK.map(x => x[0]), pairs:pastPairs(null), grade:true});
+  const groups = balance(db.students, n, {skills:SK.map(x => x[0]), pairs:pastPairs(null), grade:true, abs:absMap()});
   const fams = groups.map((g, i) => ({id:uid(), name:'الأسرة ' + (i + 1), sup:'', head:'', deputy:'', members:g.map(x => x.id)}));
   if (attOn() && curSem()) { curSem().families = fams; semView = curSem().id; showForm = false; save(); return; }
   const s = {id:uid(), name, created:todayIso(), families:fams};
@@ -2863,7 +2875,7 @@ function newSemester(){
 function redistribute(sid){
   const s = semOf(sid);
   if (!confirm('إعادة توزيع الطلاب على الأسر؟ الأسماء والمشرفون يبقون، والرئيس والنائب ينحذفون إذا انتقلوا.')) return;
-  const groups = balance(db.students, s.families.length, {skills:SK.map(x => x[0]), pairs:pastPairs(sid), grade:true});
+  const groups = balance(db.students, s.families.length, {skills:SK.map(x => x[0]), pairs:pastPairs(sid), grade:true, abs:absMap()});
   s.families.forEach((f, i) => { f.members = (groups[i] || []).map(x => x.id); if (!f.members.includes(f.head)) f.head = ''; if (!f.members.includes(f.deputy)) f.deputy = ''; });
   save();
 }

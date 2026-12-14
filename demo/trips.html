@@ -440,6 +440,7 @@ fieldset.lock{border:0;padding:0;margin:0;min-width:0}
 .pcar ol{margin:6px 0 0;padding-inline-start:20px}
 .pcar ol.dots{list-style:disc}
 @media(max-width:640px){.mrow{grid-template-columns:1fr auto;}.mrow .bar{grid-column:1/-1;order:3}.mrow small{display:none}}
+.duty{display:grid;gap:10px}.drow{display:grid;grid-template-columns:90px repeat(3,1fr);gap:8px;align-items:end;padding:8px 0;border-top:1px solid var(--line)}.drow:first-child{border-top:0}.drow b{align-self:center}@media(max-width:700px){.drow{grid-template-columns:1fr}}
 @media print{
   .top,.tabs,.btn,.x,.toolbar,.no-print,.modal{display:none!important}
   body,body *{background:#fff!important;color:#000!important}
@@ -1004,7 +1005,7 @@ function splitAt(p){
   const [k, , f] = p;
   if (p.length === 1) return MAPS.includes(k) || k === 'stuX';
   if (p.length === 2) return k === 'trips' || k === 'semesters' || k === 'stuX';
-  if (p.length === 3) return (k === 'trips' && ['att', 'lrate', 'mk', 'mi'].includes(f)) || (k === 'semesters' && ['crates', 'matn', 'contests', 'xman', 'mx'].includes(f)) || (k === 'stuX' && f === 'ratings');
+  if (p.length === 3) return (k === 'trips' && ['att', 'lrate', 'mk', 'mi', 'pr'].includes(f)) || (k === 'semesters' && ['crates', 'matn', 'contests', 'xman', 'mx'].includes(f)) || (k === 'stuX' && f === 'ratings');
   if (p.length === 4) return (k === 'trips' && (f === 'att' || f === 'mk')) || (k === 'semesters' && (f === 'crates' || f === 'xman' || (f === 'matn' && p[3] === 'done')));
   return false;
 }
@@ -1983,7 +1984,7 @@ function schedItems(t){
 }
 // اسم الفقرة ومقدمها: الدرس والمسابقة مربوطين ببرنامج الرحلة
 function itemInfo(t, it){
-  if (it.kind === 'pray') return {name:'صلاة ' + it.pname, by:'', byName:''};
+  if (it.kind === 'pray') return {name:'صلاة ' + it.pname, by:'', byName:dutyTxt(t, it.pk)};
   if (it.kind === 'lesson') return {name:'الدرس' + (t.lesson.title ? ': ' + t.lesson.title : ''), by:t.lesson.by, byName:lesWho(t)};
   if (it.kind === 'comp') { const i = ideaOf(t.comp.idea); return {name:'المسابقة' + (i ? ': ' + i.title : ''), by:t.comp.by, byName:supName(t.comp.by)}; }
   return {name:it.name || 'فقرة', by:it.by, byName:supName(it.by)};
@@ -2120,7 +2121,7 @@ function schedHtml(t){
       <div class="mv"></div>
       <div class="fixed-name">${esc(inf.name)}<small>${r.from > (r.pt ?? r.from) ? `بعد الأذان بـ ${r.from - r.pt} دقيقة` : 'بوقت الأذان'}، وتقدر تتأخر لين ${prayFlex(t, it.pk)} دقيقة${r.gap > 0 ? `، قبلها ${r.gap} دقيقة فاضية` : ''}</small></div>
       <input type="number" min="0" step="5" value="${+it.dur || 0}" aria-label="مدة الصلاة بالدقائق" onchange="setPrayD('${it.pk}',this.value)">
-      <div class="by"></div><div class="at"></div>
+      <div class="by">${inf.byName ? `<span class="mut">${esc(inf.byName)}</span>` : ''}</div><div class="at"></div>
       <span class="when ${r.late ? 'bad' : ''}">${fmtM(r.from)} إلى ${fmtM(r.to)}</span>
       <span></span>
     </div>`;
@@ -4476,6 +4477,40 @@ function tripMotHtml(t){
   return recHtml(s ? semMot(s) : null, t.id);
 }
 
+/* ---------- قائمة مشايخ الطلعة: المؤذن والخطيب (كلمة الصلاة) والمشرف الإمام لكل صلاة ---------- */
+const DUTY = [['a', 'المؤذن'], ['k', 'الكلمة'], ['i', 'الإمام']];
+// الصلوات اللي تجي وقت الطلعة حسب الجدول، وإذا الجدول ما تجهز نعرض العصر والمغرب والعشاء
+function tripPrays(t){
+  let ks = []; try { ks = schedCalc(t).rows.filter(r => r.it.kind === 'pray').map(r => r.it.pk); } catch (e) {}
+  const pr = t.pr || {};
+  Object.keys(pr).forEach(k => { if (!ks.includes(k) && Object.values(pr[k] || {}).some(Boolean)) ks.push(k); });
+  if (!ks.length) ks = PRAY.map(p => p[0]);
+  return PRAY.filter(([k]) => ks.includes(k));
+}
+// كم مرة كل طالب أذّن أو ألقى كلمة في طلعات الفصل، عشان تتوزع بالعدل
+function dutyCount(t){
+  const s = db.semesters.find(x => motTrips(x).includes(t)), L = s ? motTrips(s) : [t], c = {};
+  L.forEach(x => Object.values(x.pr || {}).forEach(p => ['a', 'k'].forEach(d => { const id = p && p[d]; if (id) { c[id] = c[id] || {a:0, k:0}; c[id][d]++; } })));
+  return c;
+}
+function setDuty(k, d, v){ const t = T(); if (!canEdit(t)) return; t.pr = t.pr || {}; const o = Object.assign({}, t.pr[k] || {}); if (v) o[d] = v; else delete o[d]; if (Object.keys(o).length) t.pr[k] = o; else delete t.pr[k]; save(); }
+const dutyName = (d, id) => d === 'i' ? supName(id) : stuName(id);
+function dutyTxt(t, k){ const p = (t.pr || {})[k] || {}; return DUTY.filter(([d]) => p[d] && dutyName(d, p[d])).map(([d, l]) => `${l}: ${dutyName(d, p[d])}`).join('، '); }
+function dutyHtml(t){
+  const ed = canEdit(t), pr = t.pr || {}, prays = tripPrays(t);
+  if (!ed) return `<div class="panel"><h3>الأذان والكلمة والإمامة</h3>${prays.map(([k, n]) => `<div class="pline"><span>🕌 ${n}</span><span>${esc(dutyTxt(t, k)) || '<span class="mut">ما تحدد</span>'}</span></div>`).join('')}</div>`;
+  const cnt = dutyCount(t), g = gAtt(t), here = db.students.filter(x => g[x.id]), rest = db.students.filter(x => !g[x.id]);
+  const sOpt = (d, sel) => {
+    const o = x => { const n = (cnt[x.id] || {})[d] || 0; return `<option value="${x.id}" ${x.id === sel ? 'selected' : ''}>${esc(x.name)}${n ? ` (${cntW(n, 'مرة', 'مرتين', 'مرات')})` : ''}</option>`; };
+    return `<option value="">اختر طالب</option>` + (here.length ? `<optgroup label="الحاضرين">${here.map(o).join('')}</optgroup>${rest.length ? `<optgroup label="الباقين">${rest.map(o).join('')}</optgroup>` : ''}` : db.students.map(o).join(''));
+  };
+  return `<div class="panel"><h3>الأذان والكلمة والإمامة</h3><p class="mut" style="margin-top:0">الرقم جنب اسم الطالب: كم مرة أذّن أو ألقى كلمة في طلعات هالفصل.</p>
+    <div class="duty">${prays.map(([k, n]) => { const p = pr[k] || {}; return `<div class="drow"><b>🕌 ${n}</b>
+      <label class="field">المؤذن<select onchange="setDuty('${k}','a',this.value)">${sOpt('a', p.a)}</select></label>
+      <label class="field">الكلمة<select onchange="setDuty('${k}','k',this.value)">${sOpt('k', p.k)}</select></label>
+      <label class="field">الإمام<select onchange="setDuty('${k}','i',this.value)">${supOptions(p.i, 'اختر مشرف')}</select></label></div>`; }).join('')}</div></div>`;
+}
+
 /* ---------- صفحة الطلعة: كل شي يحتاجه المشرف في الطلعة بصفحة وحدة ---------- */
 function tripPageHtml(t){
   const sc = t.sched || {}, loc = tripLoc(t);
@@ -4502,6 +4537,7 @@ function tripPageHtml(t){
       <div class="pline"><span>📖 الدرس</span><span>${lesson}</span></div>
       <div class="pline"><span>🏆 المسابقة</span><span>${esc(idea ? idea.title : 'لم تُحدد')}${t.comp.by ? ` <span class="mut">(${esc(supName(t.comp.by))})</span>` : ''}</span></div>
       ${rows.length ? `<div class="psched">${rows.map(r => { const inf = itemInfo(t, r.it); return `<div class="pline"><span class="tm">${fmtM(r.from)}</span><span>${ic(r.it)} ${esc(inf.name)}${inf.byName ? ` <span class="mut">(${esc(inf.byName)})</span>` : ''}</span></div>`; }).join('')}</div>` : '<p class="mut">الجدول ما تجهز. جهّزه من تبويب الجدول.</p>'}</div>
+    ${dutyHtml(t)}
     <div class="panel"><h3>سيارات الرجعة</h3>${carsBox('back')}</div>
     <div class="panel"><h3>سيارات الروحة</h3>${carsBox('go')}</div>
     <div class="panel no-print"><div class="ph"><div><h2>رسالة الصفحة كاملة</h2><span class="mut">للمشرفين بس، لا ترسلها في قروب الأهالي</span></div><div class="row"><button class="btn btn-main keep" id="tpCopy" onclick="copyBox('tpMsg','tpCopy')">نسخ الرسالة</button><a class="btn keep" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">إرسال بالواتس</a></div></div>

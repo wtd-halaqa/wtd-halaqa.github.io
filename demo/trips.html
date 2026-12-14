@@ -4496,6 +4496,13 @@ function dutyCount(t){
 function setDuty(k, d, v){ const t = T(); if (!canEdit(t)) return; t.pr = t.pr || {}; const o = Object.assign({}, t.pr[k] || {}); if (v) o[d] = v; else delete o[d]; if (Object.keys(o).length) t.pr[k] = o; else delete t.pr[k]; save(); }
 const dutyName = (d, id) => d === 'i' ? supName(id) : stuName(id);
 function dutyTxt(t, k){ const p = (t.pr || {})[k] || {}; return DUTY.filter(([d]) => p[d] && dutyName(d, p[d])).map(([d, l]) => `${l}: ${dutyName(d, p[d])}`).join('، '); }
+// للرسالة: إذا الجدول ما فيه الصلوات، نكتب الأذان والكلمة والإمامة لحالها
+function dutyMsg(t){
+  let inSched = false; try { inSched = schedCalc(t).rows.some(r => r.it.kind === 'pray' && r.from != null); } catch (e) {}
+  if (inSched) return '';
+  const L = tripPrays(t).map(([k, n]) => { const x = dutyTxt(t, k); return x ? `🕌 ${n}: ${x}` : ''; }).filter(Boolean);
+  return L.length ? arD(['🕌 *الأذان والكلمة والإمامة*'].concat(L).join('\n')) : '';
+}
 function dutyHtml(t){
   const ed = canEdit(t), pr = t.pr || {}, prays = tripPrays(t);
   if (!ed) return `<div class="panel"><h3>الأذان والكلمة والإمامة</h3>${prays.map(([k, n]) => `<div class="pline"><span>🕌 ${n}</span><span>${esc(dutyTxt(t, k)) || '<span class="mut">ما تحدد</span>'}</span></div>`).join('')}</div>`;
@@ -4529,7 +4536,7 @@ function tripPageHtml(t){
       return `<div class="pcar"><b>${esc(c.name)}</b>${c.car ? ` <small class="mut">${esc(c.car)}</small>` : ''}<ol${mode === 'back' ? '' : ' class="dots"'}>${list.map(x => `<li>${esc(x.name)}</li>`).join('')}</ol></div>`; }).join('');
     return cards ? `<div class="pcars">${cards}</div>` : '<p class="mut">ما فيه طلاب في السيارات</p>';
   };
-  const msg = [schedMessage(t), carsMessage(t, 'go'), carsMessage(t, 'back')].filter(Boolean).join('\n\n');
+  const msg = [schedMessage(t), dutyMsg(t), carsMessage(t, 'go'), carsMessage(t, 'back')].filter(Boolean).join('\n\n');
   return `<div class="tpage">
     <div class="panel"><div class="ph"><div><h2>${esc(showKind(t) || 'رحلة')}: ${esc(placeOf(t))}</h2><span class="mut">صفحة للمشرفين فيها البرنامج والسيارات. ما تظهر لأحد غير المشرفين.</span></div><div class="row no-print"><button class="btn" onclick="window.print()">طباعة</button>${loc ? `<a class="btn" href="${gmap(loc)}" target="_blank" rel="noopener">الموقع</a>` : ''}</div></div>
       <div class="pinfo">${info.map(([k, v]) => `<div><small class="mut">${k}</small><b>${v}</b></div>`).join('')}</div></div>

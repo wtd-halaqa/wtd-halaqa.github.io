@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>تحضير وتد · نسخة تجريبية</title>
+<title>موقع وتد · نسخة تجريبية</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#383735">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="تحضير وتد">
+<meta name="apple-mobile-web-app-title" content="موقع وتد">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -786,7 +786,7 @@ function missBox(){if(readOnly||!AS().length||TERM().id!==S.cfg.cur)return '';co
  if(past.length)h+=`<div>جلسات فاتت بدون تحضير: ${past.map(x=>`<button class="lnk" data-gos="${x.n}|${esc(x.s.key)}">${esc(x.s.pname)} ${DAYS[x.s.day]} ${fmt(x.d)}</button>`).join('، ')}</div>`;
  return h+'</div>'}
 function contactBtns(){const w=waNum(PINFO.wa||''),e=(PINFO.email||'').trim();if(!w&&!e)return '';
- return `<div class="acts">${w?`<a class="btn g s" style="display:inline-flex;align-items:center;text-decoration:none" href="https://wa.me/${w}?text=${encodeURIComponent('السلام عليكم، أنا من '+hTitle()+' في منصة تحضير وتد:\n')}" target="_blank" rel="noopener">واتساب صاحب المنصة</a>`:''}${e?`<a class="btn g s" style="display:inline-flex;align-items:center;text-decoration:none" href="mailto:${esc(e)}?subject=${encodeURIComponent('تحضير '+hTitle())}">إيميل صاحب المنصة</a>`:''}</div>`}
+ return `<div class="acts">${w?`<a class="btn g s" style="display:inline-flex;align-items:center;text-decoration:none" href="https://wa.me/${w}?text=${encodeURIComponent('السلام عليكم، أنا من '+hTitle()+' في منصة موقع وتد:\n')}" target="_blank" rel="noopener">واتساب صاحب المنصة</a>`:''}${e?`<a class="btn g s" style="display:inline-flex;align-items:center;text-decoration:none" href="mailto:${esc(e)}?subject=${encodeURIComponent('تحضير '+hTitle())}">إيميل صاحب المنصة</a>`:''}</div>`}
 function contactBox(){if(!isFB()||isOwner())return '';const c=contactBtns();return c?`<h2>تواصل مع صاحب المنصة</h2><p class="mut">لأي مشكلة أو اقتراح.</p>${c}`:''}
 const HELP=[
  ['الرحلات وبرامج الثلاثاء','الصفحة الأولى مقسومة: يمين برامج الثلاثاء، ويسار الرحلات. اضغط على أي برنامج أو رحلة تفتح تفاصيلها. أمير الطلعة يرتب جدول الرحلة والسيارات والمستلزمات.'],
@@ -1828,8 +1828,8 @@ function guide(){var ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(n
  edge=/Edg\//.test(ua),chrome=/Chrome\//.test(ua)&&!edge&&!/OPR\//.test(ua),ff=/Firefox\//.test(ua),saf=/Safari\//.test(ua)&&!/Chrome\/|Chromium\//.test(ua),hd='',st;
  if(ios){hd=' على الآيفون';st=['افتح الموقع من سفاري.','اضغط زر المشاركة تحت (المربع اللي فيه سهم).','اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».']}
  else if(mob)st=['افتح قائمة المتصفح (النقاط الثلاث فوق).','اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».'];
- else if(edge){hd=' على اللابتوب';st=['اضغط النقاط الثلاث (…) فوق يمين المتصفح.','اختر «التطبيقات» ثم «تثبيت هذا الموقع كتطبيق».','اضغط «تثبيت».','إذا ما لقيت الخيار، فالتطبيق مثبّت من قبل: تلقاه في قائمة البرامج باسم «تحضير وتد».']}
- else if(chrome){hd=' على اللابتوب';st=['اضغط النقاط الثلاث (⋮) فوق يمين كروم.','اختر «حفظ ومشاركة» ثم «تثبيت الصفحة كتطبيق». أو اضغط أيقونة الشاشة اللي فيها سهم آخر شريط الرابط.','اضغط «تثبيت».','إذا ما لقيت الخيار، فالتطبيق مثبّت من قبل: تلقاه في قائمة البرامج باسم «تحضير وتد».']}
+ else if(edge){hd=' على اللابتوب';st=['اضغط النقاط الثلاث (…) فوق يمين المتصفح.','اختر «التطبيقات» ثم «تثبيت هذا الموقع كتطبيق».','اضغط «تثبيت».','إذا ما لقيت الخيار، فالتطبيق مثبّت من قبل: تلقاه في قائمة البرامج باسم «موقع وتد».']}
+ else if(chrome){hd=' على اللابتوب';st=['اضغط النقاط الثلاث (⋮) فوق يمين كروم.','اختر «حفظ ومشاركة» ثم «تثبيت الصفحة كتطبيق». أو اضغط أيقونة الشاشة اللي فيها سهم آخر شريط الرابط.','اضغط «تثبيت».','إذا ما لقيت الخيار، فالتطبيق مثبّت من قبل: تلقاه في قائمة البرامج باسم «موقع وتد».']}
  else if(saf){hd=' على الماك';st=['من القائمة فوق اختر «ملف».','اختر «إضافة إلى Dock» ثم «إضافة».']}
  else if(ff){hd=' على اللابتوب';st=['فايرفوكس ما يدعم تثبيت المواقع كتطبيق.','افتح الموقع من كروم أو إيدج، واضغط زر «ثبّت التطبيق» من هناك.']}
  else st=['افتح الموقع من كروم أو إيدج.','اضغط زر «ثبّت التطبيق» من هناك.'];

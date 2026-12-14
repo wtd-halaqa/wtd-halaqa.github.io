@@ -4482,9 +4482,9 @@ const DUTY = [['a', 'المؤذن'], ['k', 'الكلمة'], ['i', 'الإمام'
 // الصلوات اللي تجي وقت الطلعة حسب الجدول، وإذا الجدول ما تجهز نعرض العصر والمغرب والعشاء
 function tripPrays(t){
   let ks = []; try { ks = schedCalc(t).rows.filter(r => r.it.kind === 'pray').map(r => r.it.pk); } catch (e) {}
+  if (!ks.length) ks = PRAY.map(p => p[0]);
   const pr = t.pr || {};
   Object.keys(pr).forEach(k => { if (!ks.includes(k) && Object.values(pr[k] || {}).some(Boolean)) ks.push(k); });
-  if (!ks.length) ks = PRAY.map(p => p[0]);
   return PRAY.filter(([k]) => ks.includes(k));
 }
 // كم مرة كل طالب أذّن أو ألقى كلمة في طلعات الفصل، عشان تتوزع بالعدل

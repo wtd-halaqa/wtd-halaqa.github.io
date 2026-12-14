@@ -4136,7 +4136,7 @@ function matnHtml(s){
     return `<div class="mrow" ${ed ? `onclick="matnOpen('${x.id}')"` : ''}>
       <div class="nm"><b>${esc(x.name)}</b>${f ? famChip(f) : ''}</div>
       <div class="bar"><i style="width:${pc}%;background:${pc >= 100 ? 'var(--te)' : 'var(--or)'}"></i></div>
-      <span class="pc">${arD(String(pc))}٪</span><small class="mut">${arD(String(k))} من ${arD(String(n))}</small>
+      <span class="pc">${arD(String(pc))}٪</span><small class="mut">${arD(String(k))} من ${arD(String(n))}${k < n ? `، باقي ${arD(String(n - k))}` : ''}</small>
     </div>`;
   }).join('');
   return head + `<div class="toolbar">${famFilter(s, matnFam, 'matnFam')}<span class="count">أنجز المتن كامل: ${arD(String(full))} من ${arD(String(rows.length))}</span></div>
@@ -4162,7 +4162,7 @@ function matnSave(){
   const lines = [...new Set($('#mnParts').value.split('\n').map(norm).filter(Boolean))];
   M.name = $('#mnName').value.trim();
   M.parts = lines.map(t => old.find(p => p.t === t) || {id:uid(), t});
-  M.gone = old.filter(p => !M.parts.includes(p) && !(M.gone || []).some(g => g !== p && g.t === p.t)).filter((p, i, a) => a.findIndex(q => q.t === p.t) === i && !M.parts.some(q => q.t === p.t));
+  M.gone = old.filter((p, i, a) => !M.parts.some(q => q.t === p.t) && a.findIndex(q => q.t === p.t) === i);
   closeModal(); save();
 }
 function matnCopy(fromId){
@@ -4192,6 +4192,7 @@ function matnAll(sid){
 }
 
 /* ---------- المتميزون ---------- */
+const cntW = (n, one, few, many) => n === 0 ? '' : n === 1 ? one : n === 2 ? few : `${arD(String(n))} ${n < 11 ? many : one}`;
 const EXC_TXT = c => c.exc === 'a' ? 'المعتذر يُحسب غائب' : c.exc === 'n' ? `كل ${arD(String(c.every || 3))} اعتذارات تُحسب غياب` : 'المعتذر يُحسب حاضر';
 function critTxt(c){
   if (c.type === 'att') return `حضور ${progNm(c.prog)} ${arD(String(c.min))}٪ فأكثر (${EXC_TXT(c)})`;
@@ -4264,7 +4265,7 @@ function critOpen(i){
     <label class="field">نوع البند<select id="crT" onchange="critKind()">${[['att','نسبة حضور'],['matn','إنجاز المتن'],['pts','نقاط الماراثون'],['man','بند يحدده المشرف (مثل حسن السلوك)']].map(([k, l]) => `<option value="${k}" ${c.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     <label class="field" data-k="att">البرنامج<select id="crP">${PROGS.map(([k, l]) => `<option value="${k}" ${c.prog === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     <label class="field" data-k="att matn pts"><span id="crML">الحد الأدنى</span><input id="crM" type="number" min="0" value="${esc(c.min ?? '')}"></label>
-    <label class="field" data-k="att">المعتذر<select id="crE" onchange="critKind()"><option value="p" ${c.exc === 'p' ? 'selected' : ''}>يُحسب حاضر</option><option value="a" ${c.exc === 'a' ? 'selected' : ''}>يُحسب غائب</option><option value="n" ${c.exc === 'n' ? 'selected' : ''}>كل عدد من الاعتذارات يُحسب غياب</option></select></label>
+    <label class="field" data-k="att">المعتذر<select id="crE" onchange="critKind()"><option value="p" ${c.exc === 'p' ? 'selected' : ''}>يُحسب حاضر</option><option value="a" ${c.exc === 'a' ? 'selected' : ''}>يُحسب غائب</option><option value="n" ${c.exc === 'n' ? 'selected' : ''}>كل عدد منها يُحسب غياب</option></select></label>
     <label class="field" data-k="attn">كل كم اعتذار يُحسب غياب؟<input id="crN" type="number" min="1" max="20" value="${esc(c.every || 3)}"></label>
     <label class="field wide" data-k="man">اسم البند<input id="crName" value="${esc(c.name || '')}" placeholder="مثال: حسن السلوك"></label>
   </div>
@@ -4339,7 +4340,7 @@ function rankHtml(s){
     const T2 = famTotals(s), ord = F.slice().sort((a, b) => T2[b.id] - T2[a.id]);
     const place = f => 1 + F.filter(g => T2[g.id] > T2[f.id]).length;
     const cs = Object.values(s.contests), cnt = cs.filter(c => contestRes(s, c).st === 'ok').length;
-    fam = `<div class="panel"><div class="ph"><div><h2>ترتيب الأسر</h2><span class="mut">من نتائج ${arD(String(cnt))} ${cnt > 2 && cnt < 11 ? 'مسابقات' : 'مسابقة'}، ونقاط الأسر منفصلة عن نقاط الطلاب</span></div><button class="btn btn-sm" onclick="motTab='cont';render()">المسابقات</button></div>
+    fam = `<div class="panel"><div class="ph"><div><h2>ترتيب الأسر</h2><span class="mut">${cnt ? `من نتائج ${cntW(cnt, 'مسابقة وحدة', 'مسابقتين', 'مسابقات')}` : 'ما فيه مسابقات محسوبة بعد'}، ونقاط الأسر منفصلة عن نقاط الطلاب</span></div><button class="btn btn-sm" onclick="motTab='cont';render()">المسابقات</button></div>
       <div class="famrank">${ord.map(f => `<div class="fr"><span class="pl">${arD(String(place(f)))}</span>${famChip(f)}<b class="pts">${arD(String(T2[f.id]))}</b></div>`).join('')}</div>
       ${cs.length > cnt ? `<p class="mut" style="margin:10px 0 0">${arD(String(cs.length - cnt))} ${cs.length - cnt > 2 && cs.length - cnt < 11 ? 'مسابقات ما دخلت' : 'مسابقة ما دخلت'} في الحساب (ترتيبها ناقص أو الدوري ما خلص).</p>` : ''}</div>`;
   } else fam = `<div class="panel">${empty('ما فيه أسر في هذا الفصل. وزّع الأسر من صفحة الأسر.')}</div>`;
@@ -4369,7 +4370,7 @@ function recHtml(s, tid){
   };
   const note = t ? `<div class="info-box">كل مشرف يختار للطالب «متميز» أو «شقردي» مرة وحدة في الرحلة. إذا أي مشرف كتبه متميز ينحسب متميز (${arD(String(+(M.items.find(i => i.id === 'm') || {}).pts || 0))})، وإذا كلهم كتبوه شقردي ينحسب شقردي (${arD(String(+(M.items.find(i => i.id === 's') || {}).pts || 0))}).${meOk ? '' : ' <b>حسابك مو مربوط بمشرف، فما تقدر تختار متميز أو شقردي.</b>'}</div>`
     : `<div class="info-box">هنا البنود اللي صارت خارج الرحلات، مثل ختم الأبيات في الحلقة. المتميز والشقردي ينكتبون داخل الرحلة.</div>`;
-  return note + famOrd.map(g => `<div class="panel"><div class="ph"><h2>${g.f ? famChip(g.f) : 'بدون أسرة'}</h2><span class="count">${arD(String(g.L.length))} طلاب</span></div>${g.L.map(row).join('')}</div>`).join('');
+  return note + famOrd.map(g => `<div class="panel"><div class="ph"><h2>${g.f ? famChip(g.f) : 'بدون أسرة'}</h2><span class="count">${cntW(g.L.length, 'طالب واحد', 'طالبين', 'طلاب')}</span></div>${g.L.map(row).join('')}</div>`).join('');
 }
 function mkSet(tid, sid, v){
   const t = db.trips.find(x => x.id === tid); if (!t || !motEdit() || !me) return;
@@ -4403,7 +4404,7 @@ function contHtml(s){
     return `<div class="panel ccard" ${ed ? `onclick="contOpen('${c.id}')"` : ''}><div class="ph" style="margin-bottom:8px"><div><b>${esc(c.name || K.name)}</b> <span class="tag">${esc(K.name)}</span> ${st}<br><small class="mut">${tr ? `رحلة ${wd(tr.date)} ${hTxt(tr.date)}، ${esc(placeOf(tr))}` : c.date ? hTxt(c.date) : ''}</small></div></div>
       <div class="famrank">${F.slice().sort((a, b) => ((z.r || {})[a.id] || 99) - ((z.r || {})[b.id] || 99)).map(f => `<div class="fr"><span class="pl">${z.r ? arD(String(z.r[f.id])) : '-'}</span>${famChip(f)}<small class="mut">${c.by === 'score' && c.res && c.res[f.id] !== undefined && c.res[f.id] !== '' ? 'النتيجة ' + arD(String(c.res[f.id])) : ''}</small><b class="pts">${z.p ? arD(String(z.p[f.id])) : '-'}</b></div>`).join('')}</div></div>`;
   };
-  return `<div class="toolbar"><span class="count">${arD(String(cs.length))} ${cs.length > 2 && cs.length < 11 ? 'مسابقات' : 'مسابقة'}</span>${ed ? '<button class="btn btn-main" onclick="contOpen()">مسابقة جديدة</button>' : ''}</div>
+  return `<div class="toolbar"><span class="count">${cs.length ? cntW(cs.length, 'مسابقة وحدة', 'مسابقتين', 'مسابقات') : ''}</span>${ed ? '<button class="btn btn-main" onclick="contOpen()">مسابقة جديدة</button>' : ''}</div>
     <p class="mut" style="margin-top:-6px">المسابقة اللي ترتيبها ناقص ما تنحسب. والتعادل يشترك في المركز، والمركز اللي بعده يُلغى. ${esc(motCfg().kinds.map(k => `${k.name}: ${(k.pts || []).map(String).join('، ')}`).join('. '))}</p>
     ${cs.map(card).join('') || `<div class="panel">${empty('ما فيه مسابقات مسجلة بعد')}</div>`}`;
 }

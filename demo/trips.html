@@ -397,6 +397,49 @@ fieldset.lock:disabled .btn,fieldset.lock:disabled .x,fieldset.lock:disabled .mv
   .goal-row{grid-template-columns:1fr 1fr}
   .mbox{padding:16px}
 }
+/* التحفيز وصفحة الطلعة */
+.tag.ok{background:rgba(47,192,204,.16);color:var(--te)}
+.tag.near{background:rgba(247,148,29,.16);color:var(--or)}
+.mrow{display:grid;grid-template-columns:minmax(140px,1.4fr) 2fr auto auto;gap:12px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}
+.mrow:hover{background:var(--panel2)}
+.mrow .nm{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bar{height:9px;background:var(--bg);border-radius:9px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;border-radius:9px}
+.mrow .pc{font-weight:600;min-width:42px;text-align:end}
+.mparts{display:grid;gap:4px;max-height:55vh;overflow:auto}
+.chk{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line);cursor:pointer}
+.chk span{flex:1}
+.crow{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.crow.off>span:first-child{color:var(--mut)}
+.crow input:not([type=checkbox]){flex:1}
+fieldset.lock{border:0;padding:0;margin:0;min-width:0}
+.xl td{white-space:nowrap}.xl td small{color:var(--mut)}
+.xl .okc{color:var(--te)}.xl .noc{color:var(--re)}
+.famrank{display:grid;gap:6px}
+.fr{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--bg);border-radius:10px}
+.fr .pl{font:400 20px/1 var(--disp);color:var(--or);min-width:22px;text-align:center}
+.fr .pts{margin-inline-start:auto;font-size:17px}
+.ccard{cursor:pointer}
+.rrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.rrow .nm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:150px}
+.mk{background:var(--panel2);color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:13.5px}
+.mk.on.m{background:var(--te);border-color:var(--te);color:#10292b;font-weight:600}
+.mk.on.s{background:var(--or);border-color:var(--or);color:var(--ink);font-weight:600}
+.mk:disabled,.ctr button:disabled{opacity:.45;cursor:default}
+.ctr{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-size:13px}
+.ctr span{padding:0 8px;color:var(--mut);white-space:nowrap}
+.ctr.on span{color:var(--txt);font-weight:600}
+.ctr button{background:var(--panel2);border:0;color:var(--txt);width:30px;height:30px;cursor:pointer;font-size:16px}
+.pinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.pinfo>div{display:grid;gap:2px}
+.pline{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.pline>span:first-child{min-width:92px;color:var(--mut)}
+.pline .tm{font-weight:600;color:var(--txt)!important}
+.pcars{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.pcar{background:var(--bg);border-radius:10px;padding:10px 12px}
+.pcar ol{margin:6px 0 0;padding-inline-start:20px}
+.pcar ol.dots{list-style:disc}
+@media(max-width:640px){.mrow{grid-template-columns:1fr auto;}.mrow .bar{grid-column:1/-1;order:3}.mrow small{display:none}}
 @media print{
   .top,.tabs,.btn,.x,.toolbar,.no-print,.modal{display:none!important}
   body,body *{background:#fff!important;color:#000!important}
@@ -437,6 +480,7 @@ body.ro main label.me select,body.ro main .btn.keep,body.ro main input[placehold
         <button data-v="plan" onclick="go('plan')">الخطة</button>
         <button data-v="fam" onclick="go('fam')">الأسر</button>
         <button data-v="league" onclick="go('league')">الدوري</button>
+        <button data-v="mot" onclick="go('mot')">التحفيز</button>
         <button data-v="arch" onclick="go('arch')">الأرشيف</button>
         <button data-v="ahd" onclick="go('ahd')">العهد</button>
         <button data-v="students" onclick="go('students')">الطلاب</button>
@@ -960,8 +1004,8 @@ function splitAt(p){
   const [k, , f] = p;
   if (p.length === 1) return MAPS.includes(k) || k === 'stuX';
   if (p.length === 2) return k === 'trips' || k === 'semesters' || k === 'stuX';
-  if (p.length === 3) return (k === 'trips' && (f === 'att' || f === 'lrate')) || (k === 'semesters' && f === 'crates') || (k === 'stuX' && f === 'ratings');
-  if (p.length === 4) return (k === 'trips' && f === 'att') || (k === 'semesters' && f === 'crates');
+  if (p.length === 3) return (k === 'trips' && ['att', 'lrate', 'mk', 'mi'].includes(f)) || (k === 'semesters' && ['crates', 'matn', 'contests', 'xman', 'mx'].includes(f)) || (k === 'stuX' && f === 'ratings');
+  if (p.length === 4) return (k === 'trips' && (f === 'att' || f === 'mk')) || (k === 'semesters' && (f === 'crates' || f === 'xman' || (f === 'matn' && p[3] === 'done')));
   return false;
 }
 function flatTop(o){
@@ -1340,7 +1384,7 @@ function render(){
   if (view === 'trips' && curTrip && T()) h = tripView();
   else {
     if (view === 'trips') curTrip = null;
-    h = ({trips:tripsView, ahd:ahdView, plan:planView, fam:famView, league:leagueView, arch:archView, students:studentsView, sup:supView})[view]();
+    h = ({trips:tripsView, ahd:ahdView, plan:planView, fam:famView, league:leagueView, mot:motView, arch:archView, students:studentsView, sup:supView})[view]();
   }
   navTrack();
   $('#main').innerHTML = navBar() + (FBM() && view !== 'sup' ? (window._linkNote || '') : '') + (RO() ? '<div class="info-box ro-note">عندك صلاحية اطلاع فقط، تقدر تشوف كل شي بدون تعديل. للتعديل يغيّر صلاحيتك المشرف الرئيسي من صفحة المشرفين.</div>' : '') + h;
@@ -1730,8 +1774,8 @@ function routeHtml(t){
 }
 function tripView(){
   const t = T();
-  const tabs = [['prog','البرنامج'],['sched','الجدول'],['cars','السيارات'],['att','كشف الحضور'],['sup','المستلزمات'],['eval','التقييم']];
-  const body = {prog:progHtml, sched:schedHtml, cars:carsHtml, att:attHtml, sup:supplyHtml, eval:evalHtml}[tab](t);
+  const tabs = [['prog','البرنامج'],['page','صفحة الطلعة'],['sched','الجدول'],['cars','السيارات'],['att','كشف الحضور'],['sup','المستلزمات'],['eval','التقييم'],['mot','التحفيز']];
+  const body = ({prog:progHtml, page:tripPageHtml, sched:schedHtml, cars:carsHtml, att:attHtml, sup:supplyHtml, eval:evalHtml, mot:tripMotHtml}[tab] || progHtml)(t);
   return `
   <div class="toolbar">
     <button class="btn" onclick="go('trips')">كل الرحلات</button>
@@ -1825,23 +1869,6 @@ function annMessage(t){
   return L.map(x => /https?:\/\//.test(x) ? x : arD(x)).join('\n');
 }
 function waSend(id){ const v = $('#' + id).value; window.open('https://wa.me/?text=' + encodeURIComponent(v), '_blank', 'noopener'); }
-function excelRank(){
-  const R = (typeof HQ === 'object' && HQ && HQ.att && HQ.att.rates) ? HQ.att.rates() : null, t = T();
-  const exc = t.exExc !== false, th = +t.exH || 80, tt = +t.exT || 70;
-  const pc = x => !x || !x.n ? null : (x.a + (exc ? x.e : 0)) / x.n * 100;
-  const need = (x, th) => { if (!x || !x.n) return null; const a = x.a + (exc ? x.e : 0); if (a / x.n * 100 >= th) return 0; return th >= 100 ? Infinity : Math.ceil((th * x.n - 100 * a) / (100 - th)); };
-  return {has:!!R, th, tt, list:db.students.map(s => {
-    const r = R ? R[s.id] || {} : {}, h = pc(r.hal), u = pc(r.tue);
-    const okH = h != null && h >= th, okT = u != null && u >= tt;
-    const nh = need(r.hal, th), nu = need(r.tue, tt), ok = okH && okT;
-    return {s, h, u, ok, nh, nu, near:!ok && nh != null && nu != null && nh <= 6 && nu <= 6};
-  }).sort((x, y) => (y.ok - x.ok) || (y.near - x.near) || (x.ok ? 0 : ((x.nh || 0) + (x.nu || 0)) - ((y.nh || 0) + (y.nu || 0))) || ((y.h || 0) + (y.u || 0)) - ((x.h || 0) + (x.u || 0)) || x.s.name.localeCompare(y.s.name, 'ar'))};
-}
-function exWhy(r){
-  if (r.h == null && r.u == null) return 'ما فيه حضور مسجل بعد';
-  const nd = [r.nh > 0 ? `${r.nh} حضور في الحلقة` : '', r.nu > 0 ? `${r.nu} في الثلاثاء` : ''].filter(Boolean).join(' و');
-  return arD(`الحلقة ${r.h == null ? '-' : Math.round(r.h)}٪، الثلاثاء ${r.u == null ? '-' : Math.round(r.u)}٪${!r.ok && nd ? '، يحتاج ' + nd + ' ورا بعض' : ''}`);
-}
 function suggestEx(){ if (!canEdit(T())) return; const t = T(); t.excel = excelRank().list.filter(r => r.ok).map(r => r.s.id); save(); }
 function addEx(id){ if (!canEdit(T())) return; const t = T(); t.excel = (t.excel || []).filter(x => x !== id).concat(id); save(); }
 function delEx(id){ if (!canEdit(T())) return; const t = T(); t.excel = (t.excel || []).filter(x => x !== id); save(); }
@@ -1860,15 +1887,11 @@ function annPanels(t){
     </div>
     <div class="panel p-ex">
       <h3>اقتراح المتميزين</h3>
-      <span class="hint">الشرط: حضور الحلقة ${arD(String(RK.th))}٪ فأكثر، وبرامج الثلاثاء ${arD(String(RK.tt))}٪ فأكثر. حضور الرحلات ما يُحسب.</span>
-      <div class="row" style="margin:10px 0;gap:8px;align-items:center">
-        <label class="field" style="flex:1">الحلقة ٪<input type="number" min="0" max="100" value="${RK.th}" onchange="setTF('exH',+this.value||80)"></label>
-        <label class="field" style="flex:1">الثلاثاء ٪<input type="number" min="0" max="100" value="${RK.tt}" onchange="setTF('exT',+this.value||70)"></label>
-      </div>
-      <label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" ${t.exExc !== false ? 'checked' : ''} onchange="setTF('exExc',this.checked)">المعتذر يُحسب حاضر</label>
+      <span class="hint">الشروط: ${esc(RK.crit.map(critTxt).join('، ')) || 'ما فيه شروط'}</span>
+      <div class="row" style="margin:8px 0"><button class="btn btn-sm" onclick="motTab='xl';go('mot')">${RO() ? 'جدول المتميزين' : 'تعديل الشروط'}</button></div>
       ${RK.has ? `<div class="row" style="margin:10px 0"><button class="btn btn-main btn-sm" onclick="suggestEx()">اعتمد كل من تنطبق عليه الشروط (${arD(String(okN))})</button></div>` : '<p class="note">يحتاج بيانات التحضير، افتح الموقع الرئيسي.</p>'}
       ${ex.length ? ex.map(x => { const r = RK.list.find(y => y.s.id === x.id); return `<div class="exrow"><b>${esc(x.name)}</b><small>${r ? exWhy(r) : ''}</small><button class="x" title="إزالة" onclick="delEx('${x.id}')">×</button></div>`; }).join('') : '<p class="mut">ما اخترت متميزين بعد</p>'}
-      ${more.length ? `<h3 style="margin-top:14px">قريبون من الشرط</h3><span class="hint">إذا حضروا بدون غياب، يحققون الشرط بعد العدد المذكور</span>${more.map(r => `<div class="exrow"><span>${esc(r.s.name)}</span><small>${exWhy(r)}</small><button class="btn btn-sm" onclick="addEx('${r.s.id}')">أضف</button></div>`).join('')}` : ''}
+      ${more.length ? `<h3 style="margin-top:14px">قريبون من الشروط</h3>${more.map(r => `<div class="exrow"><span>${esc(r.s.name)}</span><small>${exWhy(r)}</small><button class="btn btn-sm" onclick="addEx('${r.s.id}')">أضف</button></div>`).join('')}` : ''}
     </div>
     <div class="panel p-alb">
       <h3>ألبوم صور الرحلة</h3>
@@ -4036,6 +4059,456 @@ function delSup(id){
 }
 
 /* =========================================================
+   التحفيز: سجل المتن، المتميزون، الماراثون، صفحة الطلعة
+   الإعدادات (البنود والمقاييس) في archive.mot عشان تبقى من فصل لفصل.
+   سجل المتن والمسابقات والبنود اليدوية في الفصل نفسه، والتدوين (متميز وشقردي والبنود) في كل رحلة.
+   ========================================================= */
+const PROGS = [['hal', 'الحلقة'], ['tue', 'برامج الثلاثاء'], ['trip', 'الرحلات']];
+const progNm = k => (PROGS.find(x => x[0] === k) || [, k])[1];
+let motTab = 'rank', recTrip = '', rankFam = '', matnFam = '', xlFam = '';
+function MOT_DEF(){
+  // البنود الأولى حسب آخر إعدادات اقتراح المتميزين في الرحلات
+  const lt = db.trips.filter(t => t.exH || t.exT || t.exExc === false).sort((a, b) => b.date.localeCompare(a.date))[0] || {};
+  const exc = lt.exExc === false ? 'a' : 'p';
+  return {
+    crit:[{id:'hal', type:'att', prog:'hal', min:+lt.exH || 80, exc, every:3, on:true},
+          {id:'tue', type:'att', prog:'tue', min:+lt.exT || 70, exc, every:3, on:true},
+          {id:'matn', type:'matn', min:100, on:true}],
+    items:[{id:'m', name:'المتميز', pts:20, fix:1}, {id:'s', name:'الشقردي', pts:15, fix:1},
+           {id:'khb', name:'ختم الأبيات', pts:20}, {id:'khh', name:'ختم الأحاديث', pts:20}],
+    kinds:[{id:'n', name:'مسابقة', pts:[40, 30, 20, 10]}, {id:'j', name:'الجماهيري', pts:[150, 130, 110, 100]}, {id:'l', name:'الدوري', pts:[100, 90, 80, 70], wait:1}],
+    attPts:true
+  };
+}
+function motCfg(){
+  const A = db.archive;
+  if (!A.mot || typeof A.mot !== 'object') A.mot = MOT_DEF();
+  const m = A.mot, d = MOT_DEF();
+  ['crit', 'items', 'kinds'].forEach(k => { if (!Array.isArray(m[k])) m[k] = d[k]; });
+  ['s', 'm'].forEach(id => { if (!m.items.some(x => x.id === id)) m.items.unshift(d.items.find(x => x.id === id)); });
+  if (!m.kinds.length) m.kinds = d.kinds;
+  if (m.attPts === undefined) m.attPts = true;
+  return m;
+}
+const motSem = () => semOf(semView) || curSem() || db.semesters[db.semesters.length - 1] || null;
+function semMot(s){ if (!s) return s; s.matn = s.matn || {name:'', parts:[], done:{}}; s.matn.parts = s.matn.parts || []; s.matn.done = s.matn.done || {}; s.contests = s.contests || {}; s.xman = s.xman || {}; s.mx = s.mx || {}; return s; }
+// الرحلات اللي في مدة الفصل
+function semRange(s){
+  if (!s) return null;
+  const R = [];
+  if (s.termId && HQ && HQ.terms) { const t = HQ.terms.find(x => x.id === s.termId); if (t && t.start) R.push([t.start, isoOf(new Date(toD(t.start).getTime() + Math.max(+t.weeks || 0, 1) * 7 * 864e5))]); }
+  const ds = ((s.plan || {}).weeks || []).flatMap(w => [w.tue && w.tue.date, w.thu]).filter(Boolean).concat(((s.plan || {}).weeks || []).map(w => w.tripId && (db.trips.find(t => t.id === w.tripId) || {}).date)).filter(Boolean).sort();
+  if (ds.length) R.push([isoOf(new Date(toD(ds[0]).getTime() - 7 * 864e5)), isoOf(new Date(toD(ds[ds.length - 1]).getTime() + 7 * 864e5))]);
+  if (!R.length) return null;
+  return [R.map(r => r[0]).sort()[0], R.map(r => r[1]).sort().pop()];
+}
+function motTrips(s){ const r = semRange(s); return db.trips.filter(t => t.date && (!r || (t.date >= r[0] && t.date < r[1]))).sort((a, b) => a.date.localeCompare(b.date)); }
+const famOfStu = (s, sid) => s ? s.families.find(f => f.members.includes(sid)) : null;
+const motEdit = () => !RO();
+function stuRows(s, famId){
+  const L = db.students.map(x => ({x, f:famOfStu(s, x.id)}));
+  return famId ? L.filter(r => r.f && r.f.id === famId) : L;
+}
+function famFilter(s, cur, setter){
+  if (!s || !s.families.length) return '';
+  return `<label class="me">الأسرة <select onchange="${setter}=this.value;render()"><option value="">كل الطلاب</option>${s.families.map(f => `<option value="${f.id}" ${f.id === cur ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></label>`;
+}
+
+/* ---------- سجل المتن ---------- */
+function matnPct(s, sid){
+  const M = semMot(s).matn, n = M.parts.length; if (!n) return null;
+  const d = M.done[sid] || {};
+  return M.parts.filter(p => d[p.id]).length / n * 100;
+}
+function matnLeft(s, sid){ const M = s.matn, d = M.done[sid] || {}; return M.parts.filter(p => !d[p.id]).length; }
+function matnHtml(s){
+  semMot(s);
+  const M = s.matn, n = M.parts.length, ed = motEdit();
+  const prev = db.semesters.filter(x => x !== s && !x.past && x.matn && x.matn.parts && x.matn.parts.length).slice(-1)[0];
+  const head = `<div class="panel"><div class="ph"><div><h2>${esc(M.name || 'المتن')}</h2><span class="mut">${n ? `مقسوم إلى ${arD(String(n))} ${n > 2 && n < 11 ? 'أجزاء' : 'جزء'}. علّم الأجزاء اللي سمّعها الطالب كاملة، والنسبة تنحسب لحالها وتدخل في شروط المتميزين.` : 'قسّم المتن إلى أجزاء (مثل المجالس أو الأبيات)، وبعدها علّم لكل طالب الأجزاء اللي أنجزها.'}</span></div>
+    ${ed ? `<div class="row"><button class="btn ${n ? '' : 'btn-main'}" onclick="matnSetup()">${n ? 'تعديل الأجزاء' : 'حدد أجزاء المتن'}</button>${!n && prev ? `<button class="btn" onclick="matnCopy('${prev.id}')">نفس أجزاء ${esc(prev.name)}</button>` : ''}</div>` : ''}</div>
+    ${n ? `<div class="task-list">${M.parts.map(p => `<span class="tag" style="font-size:12.5px;padding:3px 10px">${esc(p.t)}</span>`).join('')}</div>` : ''}</div>`;
+  if (!n) return head;
+  const rows = stuRows(s, matnFam);
+  const full = rows.filter(r => matnPct(s, r.x.id) >= 100).length;
+  const list = rows.map(({x, f}) => {
+    const d = M.done[x.id] || {}, k = M.parts.filter(p => d[p.id]).length, pc = Math.round(k / n * 100);
+    return `<div class="mrow" ${ed ? `onclick="matnOpen('${x.id}')"` : ''}>
+      <div class="nm"><b>${esc(x.name)}</b>${f ? famChip(f) : ''}</div>
+      <div class="bar"><i style="width:${pc}%;background:${pc >= 100 ? 'var(--te)' : 'var(--or)'}"></i></div>
+      <span class="pc">${arD(String(pc))}٪</span><small class="mut">${arD(String(k))} من ${arD(String(n))}</small>
+    </div>`;
+  }).join('');
+  return head + `<div class="toolbar">${famFilter(s, matnFam, 'matnFam')}<span class="count">أنجز المتن كامل: ${arD(String(full))} من ${arD(String(rows.length))}</span></div>
+    <div class="panel">${list || empty('ما فيه طلاب')}${ed ? '<p class="mut" style="margin:10px 0 0">اضغط على اسم الطالب عشان تعلّم الأجزاء اللي أنجزها.</p>' : ''}</div>`;
+}
+function matnSetup(){
+  const s = semMot(motSem()); if (!s || !motEdit()) return;
+  const M = s.matn;
+  openModal('أجزاء المتن', `<label class="field">اسم المتن<input id="mnName" value="${esc(M.name || '')}" placeholder="مثال: ما لا يسع أطفال المسلمين جهله"></label>
+    <label class="field" style="margin-top:12px">الأجزاء، كل سطر جزء<textarea id="mnParts" rows="9" placeholder="المجلس الأول&#10;المجلس الثاني&#10;الأبيات ١ إلى ١٠">${esc(M.parts.map(p => p.t).join('\n'))}</textarea></label>
+    <div class="row" style="margin-top:8px"><span class="mut">أو أنشئ</span><input id="mnN" type="number" min="1" max="60" value="5" style="width:70px"><input id="mnW" value="المجلس" style="width:110px"><button class="btn btn-sm" onclick="matnGen()">أجزاء مرقمة</button></div>
+    <p class="note">لو شلت جزء من القائمة ما ينحذف إنجاز الطلاب فيه، بس ما يدخل في النسبة. ولو رجعته بنفس الاسم يرجع إنجازهم.</p>
+    <div class="mfoot"><span></span><button class="btn btn-main" onclick="matnSave()">حفظ</button></div>`);
+}
+const ORD = ['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرون'];
+function matnGen(){
+  const n = Math.min(60, Math.max(1, +$('#mnN').value || 1)), w = $('#mnW').value.trim() || 'الجزء';
+  $('#mnParts').value = Array.from({length:n}, (_, i) => `${w} ${ORD[i] || arD(String(i + 1))}`).join('\n');
+}
+function matnSave(){
+  const s = semMot(motSem()); if (!s) return;
+  const M = s.matn, old = M.parts.concat(M.gone || []);
+  const lines = [...new Set($('#mnParts').value.split('\n').map(norm).filter(Boolean))];
+  M.name = $('#mnName').value.trim();
+  M.parts = lines.map(t => old.find(p => p.t === t) || {id:uid(), t});
+  M.gone = old.filter(p => !M.parts.includes(p) && !(M.gone || []).some(g => g !== p && g.t === p.t)).filter((p, i, a) => a.findIndex(q => q.t === p.t) === i && !M.parts.some(q => q.t === p.t));
+  closeModal(); save();
+}
+function matnCopy(fromId){
+  const s = semMot(motSem()), f = semOf(fromId); if (!s || !f || !motEdit()) return;
+  s.matn.name = f.matn.name || ''; s.matn.parts = f.matn.parts.map(p => ({id:p.id, t:p.t}));
+  save();
+}
+function matnOpen(sid){
+  const s = semMot(motSem()), x = stu(sid); if (!s || !x || !motEdit()) return;
+  const M = s.matn, d = M.done[sid] || {};
+  openModal('المتن: ' + x.name, `<p class="mut" style="margin-top:0">علّم الأجزاء اللي سمّعها كاملة</p>
+    <div class="mparts">${M.parts.map(p => `<label class="chk"><input type="checkbox" ${d[p.id] ? 'checked' : ''} onchange="matnTick('${sid}','${p.id}',this.checked)"><span>${esc(p.t)}</span>${d[p.id] ? `<small class="mut">${hTxt(d[p.id])}</small>` : ''}</label>`).join('')}</div>
+    <div class="mfoot"><button class="btn" onclick="matnAll('${sid}')">أنجز المتن كامل</button><button class="btn btn-main" onclick="closeModal()">تم</button></div>`);
+}
+function matnTick(sid, pid, on){
+  const s = semMot(motSem()); if (!s || !motEdit()) return;
+  const d = Object.assign({}, s.matn.done[sid] || {});
+  if (on) d[pid] = todayIso(); else delete d[pid];
+  s.matn.done[sid] = d; persist();
+  const l = [...document.querySelectorAll('.mparts input')].find(i => (i.getAttribute('onchange') || '').includes(`'${pid}'`));
+  if (l) { const sm = l.parentElement.querySelector('small'); if (on && !sm) l.parentElement.insertAdjacentHTML('beforeend', `<small class="mut">${hTxt(todayIso())}</small>`); if (!on && sm) sm.remove(); }
+}
+function matnAll(sid){
+  const s = semMot(motSem()); if (!s || !motEdit()) return;
+  const d = Object.assign({}, s.matn.done[sid] || {}); s.matn.parts.forEach(p => { if (!d[p.id]) d[p.id] = todayIso(); });
+  s.matn.done[sid] = d; persist(); matnOpen(sid);
+}
+
+/* ---------- المتميزون ---------- */
+const EXC_TXT = c => c.exc === 'a' ? 'المعتذر يُحسب غائب' : c.exc === 'n' ? `كل ${arD(String(c.every || 3))} اعتذارات تُحسب غياب` : 'المعتذر يُحسب حاضر';
+function critTxt(c){
+  if (c.type === 'att') return `حضور ${progNm(c.prog)} ${arD(String(c.min))}٪ فأكثر (${EXC_TXT(c)})`;
+  if (c.type === 'matn') return +c.min >= 100 ? 'إنجاز كامل المتن' : `إنجاز ${arD(String(c.min))}٪ من المتن فأكثر`;
+  if (c.type === 'pts') return `نقاط الماراثون ${arD(String(c.min))} فأكثر`;
+  return c.name || 'بند';
+}
+const critShort = c => c.type === 'att' ? progNm(c.prog) : c.type === 'matn' ? 'المتن' : c.type === 'pts' ? 'الماراثون' : (c.name || 'بند');
+function attEff(x, c){
+  if (!x || !x.n) return null;
+  const e = x.e || 0, ok = c.exc === 'a' ? x.a : c.exc === 'n' ? x.a + e - Math.floor(e / Math.max(1, +c.every || 3)) : x.a + e;
+  return {pc:ok / x.n * 100, ok, n:x.n};
+}
+function xlEval(){
+  const s = motSem(), M = motCfg(), R = (HQ && HQ.att && HQ.att.rates) ? HQ.att.rates() : null;
+  const crit = M.crit.filter(c => c.on !== false), mp = crit.some(c => c.type === 'pts') ? marInd(s) : null;
+  if (s) semMot(s);
+  const list = db.students.map(x => {
+    const r = R ? R[x.id] || {} : {};
+    const res = crit.map(c => {
+      if (c.type === 'att') {
+        const v = attEff(r[c.prog], c), min = +c.min || 0;
+        if (!v) return {c, ok:false, val:null, txt:'ما فيه حضور مسجل', need:null};
+        const ok = v.pc >= min, need = ok ? 0 : min >= 100 ? Infinity : Math.ceil((min * v.n - 100 * v.ok) / (100 - min));
+        return {c, ok, val:v.pc, need, txt:arD(Math.round(v.pc) + '٪') + (!ok && isFinite(need) ? `، يحتاج ${arD(String(need))} حضور ورا بعض` : '')};
+      }
+      if (c.type === 'matn') {
+        const v = s ? matnPct(s, x.id) : null;
+        if (v == null) return {c, ok:false, val:null, txt:'المتن ما تقسّم', need:null};
+        return {c, ok:v >= +c.min, val:v, left:matnLeft(s, x.id), txt:arD(Math.round(v) + '٪')};
+      }
+      if (c.type === 'pts') { const v = mp ? (mp[x.id] || {}).tot || 0 : 0; return {c, ok:v >= +c.min, val:v, txt:arD(String(v)) + ' نقطة'}; }
+      const v = !!(s && (s.xman[c.id] || {})[x.id]);
+      return {c, ok:v, val:v, txt:v ? 'نعم' : 'لا', man:true};
+    });
+    const ok = res.every(z => z.ok);
+    const near = !ok && res.every(z => z.ok || (z.c.type === 'att' && z.need != null && z.need <= 6) || (z.c.type === 'matn' && z.left != null && z.left <= 2));
+    return {s:x, res, ok, near};
+  });
+  return {has:!!R, crit, list};
+}
+function excelRank(){
+  const E = xlEval();
+  E.list.sort((a, b) => (b.ok - a.ok) || (b.near - a.near) || a.s.name.localeCompare(b.s.name, 'ar'));
+  return E;
+}
+function exWhy(r){
+  return r.res.length ? arD(r.res.map(z => `${critShort(z.c)} ${z.txt}`).join('، ')) : '';
+}
+function xlHtml(){
+  const s = motSem(), E = excelRank(), ed = motEdit();
+  const rows = xlFam && s ? E.list.filter(r => { const f = famOfStu(s, r.s.id); return f && f.id === xlFam; }) : E.list;
+  const ok = rows.filter(r => r.ok), crit = E.crit;
+  const critBox = `<div class="panel"><div class="ph"><div><h2>شروط المتميزين</h2><span class="mut">تنطبق على اقتراح المتميزين في كل رحلة. تقدر تعدل أي بند أو توقفه أو تضيف بنود جديدة.</span></div>${ed ? '<button class="btn btn-main" onclick="critOpen()">أضف بند</button>' : ''}</div>
+    ${motCfg().crit.map((c, i) => `<div class="crow ${c.on === false ? 'off' : ''}"><span>${esc(critTxt(c))}${c.on === false ? ' <span class="tag">موقوف</span>' : ''}</span>${ed ? `<span class="row"><button class="btn btn-sm" onclick="critOpen(${i})">تعديل</button><button class="btn btn-sm" onclick="critToggle(${i})">${c.on === false ? 'تشغيل' : 'إيقاف'}</button></span>` : ''}</div>`).join('') || '<p class="mut">ما فيه شروط</p>'}</div>`;
+  if (!E.has) return critBox + '<div class="panel"><p class="note">يحتاج بيانات التحضير، افتح الموقع الرئيسي.</p></div>';
+  const head = `<tr><th>الطالب</th>${crit.map(c => `<th>${esc(critShort(c))}</th>`).join('')}<th>النتيجة</th></tr>`;
+  const body = rows.map(r => `<tr><td><b>${esc(r.s.name)}</b></td>${r.res.map(z => z.man ? `<td>${ed ? `<input type="checkbox" ${z.ok ? 'checked' : ''} onchange="xmanSet('${z.c.id}','${r.s.id}',this.checked)">` : (z.ok ? '✓' : '✗')}</td>` : `<td class="${z.ok ? 'okc' : 'noc'}">${z.ok ? '✓' : '✗'} <small>${esc(z.txt)}</small></td>`).join('')}<td>${r.ok ? '<span class="tag ok">مستحق</span>' : r.near ? '<span class="tag near">قريب</span>' : '<span class="mut">-</span>'}</td></tr>`).join('');
+  const names = ok.map(r => r.s.name).join('\n');
+  return critBox + `<div class="toolbar">${famFilter(s, xlFam, 'xlFam')}<span class="count">المستحقون: ${arD(String(ok.length))} من ${arD(String(rows.length))}</span></div>
+    <div class="tbl"><table class="xl">${head}${body}</table></div>
+    ${ok.length ? `<div class="panel" style="margin-top:16px"><div class="ph"><h2>أسماء المستحقين</h2><button class="btn btn-main keep" id="xlCopy" onclick="copyBox('xlNames','xlCopy')">نسخ الرسالة</button></div><textarea id="xlNames" class="msg" rows="${Math.min(ok.length + 1, 14)}" readonly>${esc(names)}</textarea></div>` : ''}`;
+}
+function xmanSet(cid, sid, on){ const s = semMot(motSem()); if (!s || !motEdit()) return; const m = Object.assign({}, s.xman[cid] || {}); if (on) m[sid] = 1; else delete m[sid]; s.xman[cid] = m; save(); }
+function critToggle(i){ if (!motEdit()) return; const c = motCfg().crit[i]; c.on = c.on === false; save(); }
+function critOpen(i){
+  if (!motEdit()) return;
+  const isNew = i == null, c = isNew ? {type:'att', prog:'hal', min:80, exc:'p', every:3} : motCfg().crit[i];
+  openModal(isNew ? 'بند جديد' : 'تعديل البند', `<div class="form">
+    <label class="field">نوع البند<select id="crT" onchange="critKind()">${[['att','نسبة حضور'],['matn','إنجاز المتن'],['pts','نقاط الماراثون'],['man','بند يحدده المشرف (مثل حسن السلوك)']].map(([k, l]) => `<option value="${k}" ${c.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    <label class="field" data-k="att">البرنامج<select id="crP">${PROGS.map(([k, l]) => `<option value="${k}" ${c.prog === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    <label class="field" data-k="att matn pts"><span id="crML">الحد الأدنى</span><input id="crM" type="number" min="0" value="${esc(c.min ?? '')}"></label>
+    <label class="field" data-k="att">المعتذر<select id="crE" onchange="critKind()"><option value="p" ${c.exc === 'p' ? 'selected' : ''}>يُحسب حاضر</option><option value="a" ${c.exc === 'a' ? 'selected' : ''}>يُحسب غائب</option><option value="n" ${c.exc === 'n' ? 'selected' : ''}>كل عدد من الاعتذارات يُحسب غياب</option></select></label>
+    <label class="field" data-k="attn">كل كم اعتذار يُحسب غياب؟<input id="crN" type="number" min="1" max="20" value="${esc(c.every || 3)}"></label>
+    <label class="field wide" data-k="man">اسم البند<input id="crName" value="${esc(c.name || '')}" placeholder="مثال: حسن السلوك"></label>
+  </div>
+  <p class="mut" id="crHelp"></p>
+  <div class="mfoot">${isNew ? '<span></span>' : `<button class="btn btn-del" onclick="critDel(${i})">حذف البند</button>`}<button class="btn btn-main" onclick="critSave(${isNew ? '' : i})">حفظ</button></div>`);
+  critKind();
+}
+function critKind(){
+  const t = $('#crT').value, e = $('#crE').value;
+  document.querySelectorAll('#modal [data-k]').forEach(el => { const ks = el.dataset.k.split(' '); el.hidden = !(ks.includes(t) || (ks.includes('attn') && t === 'att' && e === 'n')); });
+  $('#crML').textContent = t === 'pts' ? 'أقل عدد نقاط' : 'أقل نسبة ٪';
+  $('#crHelp').textContent = t === 'man' ? 'تعلّم لكل طالب في جدول المتميزين هل يحقق البند أو لا.' : t === 'matn' ? 'النسبة من أجزاء المتن في «سجل المتن». ١٠٠ يعني كامل المتن.' : t === 'att' && e === 'n' ? 'مثال: لو اخترت ٣، الطالب اللي اعتذر ٧ مرات ينحسب عليه غيابين والباقي حضور.' : '';
+}
+function critSave(i){
+  const t = $('#crT').value, c = i == null ? {id:uid(), on:true} : motCfg().crit[i];
+  const min = Math.max(0, +$('#crM').value || 0);
+  if (t === 'man' && !$('#crName').value.trim()) { alert('اكتب اسم البند'); return; }
+  if ((t === 'att' || t === 'matn') && min > 100) { alert('النسبة لازم تكون ١٠٠ أو أقل'); return; }
+  Object.assign(c, {type:t});
+  ['prog', 'min', 'exc', 'every', 'name'].forEach(k => delete c[k]);
+  if (t === 'att') Object.assign(c, {prog:$('#crP').value, min, exc:$('#crE').value, every:Math.max(1, +$('#crN').value || 3)});
+  if (t === 'matn' || t === 'pts') c.min = min;
+  if (t === 'man') c.name = $('#crName').value.trim();
+  if (i == null) motCfg().crit.push(c);
+  closeModal(); save();
+}
+function critDel(i){
+  const c = motCfg().crit[i]; if (!c || !motEdit()) return;
+  if (!confirm(`حذف البند «${critTxt(c)}»؟ تقدر بدل الحذف توقفه مؤقتاً.`)) return;
+  motCfg().crit.splice(i, 1); closeModal(); save();
+}
+
+/* ---------- الماراثون ---------- */
+// المتميز والشقردي: مرة وحدة لكل رحلة. أي مشرف كتبه متميز يصير متميز، وما يصير شقردي إلا إذا كل من كتبه كتبه شقردي
+function tripMark(t, sid){ const v = Object.values((t.mk || {})[sid] || {}); return v.includes('m') ? 'm' : v.includes('s') ? 's' : ''; }
+function marInd(s){
+  const M = motCfg(), ip = Object.fromEntries(M.items.map(i => [i.id, +i.pts || 0])), out = {};
+  const add = (sid, id, n) => { if (!stu(sid) || !(id in ip) || !(n > 0)) return; const o = out[sid] || (out[sid] = {c:{}, rec:0}); o.c[id] = (o.c[id] || 0) + n; o.rec += ip[id] * n; };
+  if (!s) return out;
+  semMot(s);
+  motTrips(s).forEach(t => {
+    Object.keys(t.mk || {}).forEach(sid => { const m = tripMark(t, sid); if (m) add(sid, m, 1); });
+    Object.entries(t.mi || {}).forEach(([sid, it]) => Object.entries(it || {}).forEach(([id, n]) => { if (id !== 'm' && id !== 's') add(sid, id, +n); }));
+  });
+  Object.entries(s.mx || {}).forEach(([sid, it]) => Object.entries(it || {}).forEach(([id, n]) => { if (id !== 'm' && id !== 's') add(sid, id, +n); }));
+  const ap = M.attPts && s.id === db.curSem && HQ && HQ.att && HQ.att.pts ? HQ.att.pts() : null;
+  db.students.forEach(x => { const o = out[x.id] || (out[x.id] = {c:{}, rec:0}); o.att = ap ? Math.round(ap[x.id] || 0) : 0; o.tot = o.rec + o.att; });
+  out._ap = !!ap;
+  return out;
+}
+function kindOf(id){ const K = motCfg().kinds; return K.find(k => k.id === id) || K[0]; }
+function contestRes(s, c){
+  const F = s.families, v = c.res || {};
+  if (F.length < 2 || F.some(f => v[f.id] === undefined || v[f.id] === null || v[f.id] === '' || isNaN(+v[f.id]))) return {st:'inc'};
+  const better = (a, b) => c.by === 'score' ? +v[a.id] > +v[b.id] : +v[a.id] < +v[b.id];
+  // التعادل يشترك في المركز، والمركز اللي بعده يُلغى
+  const r = Object.fromEntries(F.map(f => [f.id, 1 + F.filter(g => better(g, f)).length]));
+  const K = kindOf(c.kind);
+  if (K.wait && !c.ended) return {st:'wait', r};
+  return {st:'ok', r, p:Object.fromEntries(F.map(f => [f.id, +((K.pts || [])[r[f.id] - 1] || 0)]))};
+}
+function famTotals(s){
+  const t = Object.fromEntries(s.families.map(f => [f.id, 0]));
+  Object.values(semMot(s).contests).forEach(c => { const z = contestRes(s, c); if (z.st === 'ok') Object.entries(z.p).forEach(([f, p]) => { if (f in t) t[f] += p; }); });
+  return t;
+}
+const PLACE = n => ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'][n - 1] || arD(String(n));
+function rankHtml(s){
+  const F = s.families, M = motCfg(), I = marInd(s);
+  let fam = '';
+  if (F.length) {
+    const T2 = famTotals(s), ord = F.slice().sort((a, b) => T2[b.id] - T2[a.id]);
+    const place = f => 1 + F.filter(g => T2[g.id] > T2[f.id]).length;
+    const cs = Object.values(s.contests), cnt = cs.filter(c => contestRes(s, c).st === 'ok').length;
+    fam = `<div class="panel"><div class="ph"><div><h2>ترتيب الأسر</h2><span class="mut">من نتائج ${arD(String(cnt))} ${cnt > 2 && cnt < 11 ? 'مسابقات' : 'مسابقة'}، ونقاط الأسر منفصلة عن نقاط الطلاب</span></div><button class="btn btn-sm" onclick="motTab='cont';render()">المسابقات</button></div>
+      <div class="famrank">${ord.map(f => `<div class="fr"><span class="pl">${arD(String(place(f)))}</span>${famChip(f)}<b class="pts">${arD(String(T2[f.id]))}</b></div>`).join('')}</div>
+      ${cs.length > cnt ? `<p class="mut" style="margin:10px 0 0">${arD(String(cs.length - cnt))} ${cs.length - cnt > 2 && cs.length - cnt < 11 ? 'مسابقات ما دخلت' : 'مسابقة ما دخلت'} في الحساب (ترتيبها ناقص أو الدوري ما خلص).</p>` : ''}</div>`;
+  } else fam = `<div class="panel">${empty('ما فيه أسر في هذا الفصل. وزّع الأسر من صفحة الأسر.')}</div>`;
+  const other = M.items.filter(i => i.id !== 'm' && i.id !== 's');
+  const rows = stuRows(s, rankFam).map(r => Object.assign(r, {d:I[r.x.id] || {c:{}, rec:0, att:0, tot:0}})).sort((a, b) => b.d.tot - a.d.tot || a.x.name.localeCompare(b.x.name, 'ar'));
+  const plc = r => 1 + rows.filter(z => z.d.tot > r.d.tot).length;
+  const oth = d => other.filter(i => d.c[i.id]).map(i => `${esc(i.name)}${d.c[i.id] > 1 ? ' ×' + arD(String(d.c[i.id])) : ''}`).join('، ');
+  const stuT = `<h2 class="section-t">ترتيب الطلاب</h2>
+    <div class="toolbar">${famFilter(s, rankFam, 'rankFam')}<span class="count">${I._ap ? 'المجموع = التدوين + نقاط التحضير' : (M.attPts ? 'نقاط التحضير تنضاف للفصل الحالي بس' : 'نقاط التحضير ما تنحسب (من الإعدادات)')}</span></div>
+    <div class="tbl"><table><tr><th>#</th><th>الطالب</th><th>الأسرة</th><th>متميز</th><th>شقردي</th><th>بنود ثانية</th><th>التدوين</th>${I._ap ? '<th>التحضير</th>' : ''}<th>المجموع</th></tr>
+    ${rows.map(r => `<tr><td>${arD(String(plc(r)))}</td><td style="text-align:start"><b>${esc(r.x.name)}</b></td><td>${r.f ? famChip(r.f) : '-'}</td><td>${arD(String(r.d.c.m || 0))}</td><td>${arD(String(r.d.c.s || 0))}</td><td style="text-align:start"><small>${arD(oth(r.d)) || '-'}</small></td><td>${arD(String(r.d.rec))}</td>${I._ap ? `<td>${arD(String(r.d.att))}</td>` : ''}<td><b>${arD(String(r.d.tot))}</b></td></tr>`).join('')}</table></div>`;
+  return fam + stuT;
+}
+// التدوين لرحلة أو خارج الرحلات
+function recHtml(s, tid){
+  const t = tid ? db.trips.find(x => x.id === tid) : null, M = motCfg(), ed = motEdit();
+  const other = M.items.filter(i => i.id !== 'm' && i.id !== 's');
+  const meOk = !!(me && sup(me));
+  const famOrd = s && s.families.length ? s.families.map(f => ({f, L:f.members.map(stu).filter(Boolean)})).concat([{f:null, L:db.students.filter(x => !famOfStu(s, x.id))}]).filter(g => g.L.length) : [{f:null, L:db.students}];
+  const cnt = (sid, id) => t ? +(((t.mi || {})[sid] || {})[id] || 0) : +(((s.mx || {})[sid] || {})[id] || 0);
+  const row = x => {
+    const my = t ? (((t.mk || {})[x.id] || {})[me] || '') : '', fin = t ? tripMark(t, x.id) : '';
+    const others = t ? Object.entries((t.mk || {})[x.id] || {}).filter(([k]) => k !== me).map(([k, v]) => `${esc(supName(k) || 'مشرف')}: ${v === 'm' ? 'متميز' : 'شقردي'}`).join('، ') : '';
+    return `<div class="rrow"><div class="nm"><b>${esc(x.name)}</b>${fin ? `<span class="tag ${fin === 'm' ? 'ok' : 'near'}">${fin === 'm' ? 'متميز' : 'شقردي'}</span>` : ''}${others ? `<small class="mut">${others}</small>` : ''}</div>
+      <div class="row">${t ? `<button class="mk ${my === 'm' ? 'on m' : ''}" ${ed && meOk ? '' : 'disabled'} onclick="mkSet('${t.id}','${x.id}','m')">متميز</button><button class="mk ${my === 's' ? 'on s' : ''}" ${ed && meOk ? '' : 'disabled'} onclick="mkSet('${t.id}','${x.id}','s')">شقردي</button>` : ''}
+      ${other.map(i => { const n = cnt(x.id, i.id); return `<span class="ctr ${n ? 'on' : ''}"><button ${ed ? '' : 'disabled'} onclick="miAdd('${tid || ''}','${x.id}','${i.id}',-1)" aria-label="أنقص">−</button><span>${esc(i.name)}${n ? ' ' + arD(String(n)) : ''}</span><button ${ed ? '' : 'disabled'} onclick="miAdd('${tid || ''}','${x.id}','${i.id}',1)" aria-label="زد">+</button></span>`; }).join('')}</div></div>`;
+  };
+  const note = t ? `<div class="info-box">كل مشرف يختار للطالب «متميز» أو «شقردي» مرة وحدة في الرحلة. إذا أي مشرف كتبه متميز ينحسب متميز (${arD(String(+(M.items.find(i => i.id === 'm') || {}).pts || 0))})، وإذا كلهم كتبوه شقردي ينحسب شقردي (${arD(String(+(M.items.find(i => i.id === 's') || {}).pts || 0))}).${meOk ? '' : ' <b>حسابك مو مربوط بمشرف، فما تقدر تختار متميز أو شقردي.</b>'}</div>`
+    : `<div class="info-box">هنا البنود اللي صارت خارج الرحلات، مثل ختم الأبيات في الحلقة. المتميز والشقردي ينكتبون داخل الرحلة.</div>`;
+  return note + famOrd.map(g => `<div class="panel"><div class="ph"><h2>${g.f ? famChip(g.f) : 'بدون أسرة'}</h2><span class="count">${arD(String(g.L.length))} طلاب</span></div>${g.L.map(row).join('')}</div>`).join('');
+}
+function mkSet(tid, sid, v){
+  const t = db.trips.find(x => x.id === tid); if (!t || !motEdit() || !me) return;
+  t.mk = t.mk || {};
+  const m = Object.assign({}, t.mk[sid] || {});
+  if (m[me] === v) delete m[me]; else m[me] = v;
+  if (Object.keys(m).length) t.mk[sid] = m; else delete t.mk[sid];
+  save();
+}
+function miAdd(tid, sid, id, d){
+  if (!motEdit()) return;
+  const s = semMot(motSem()), t = tid ? db.trips.find(x => x.id === tid) : null;
+  const box = t ? (t.mi = t.mi || {}) : s ? s.mx : null; if (!box) return;
+  const o = Object.assign({}, box[sid] || {}), n = Math.max(0, (+o[id] || 0) + d);
+  if (n) o[id] = n; else delete o[id];
+  if (Object.keys(o).length) box[sid] = o; else delete box[sid];
+  save();
+}
+function recTabHtml(s){
+  const L = motTrips(s), today = todayIso();
+  if (!recTrip || (recTrip !== 'x' && !L.some(t => t.id === recTrip))) { const past = L.filter(t => t.date <= today); recTrip = (past[past.length - 1] || L[0] || {id:'x'}).id; }
+  const pick = `<div class="toolbar"><label class="me">التدوين في <select onchange="recTrip=this.value;render()">${L.slice().reverse().map(t => `<option value="${t.id}" ${t.id === recTrip ? 'selected' : ''}>${wd(t.date)} ${hTxt(t.date)}، ${esc(placeOf(t))}</option>`).join('')}<option value="x" ${recTrip === 'x' ? 'selected' : ''}>خارج الرحلات</option></select></label></div>`;
+  return pick + recHtml(s, recTrip === 'x' ? '' : recTrip);
+}
+function contHtml(s){
+  const F = s.families, ed = motEdit(), cs = Object.values(s.contests).sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.t || 0) - (b.t || 0));
+  if (F.length < 2) return `<div class="panel">${empty('المسابقات تحتاج أسرتين أو أكثر في الفصل. وزّع الأسر من صفحة الأسر.')}</div>`;
+  const card = c => {
+    const z = contestRes(s, c), K = kindOf(c.kind), tr = c.trip ? db.trips.find(x => x.id === c.trip) : null;
+    const st = z.st === 'inc' ? '<span class="tag near">ترتيبها ناقص، ما تنحسب</span>' : z.st === 'wait' ? '<span class="tag near">ما تنحسب لين ينتهي</span>' : '<span class="tag ok">محسوبة</span>';
+    return `<div class="panel ccard" ${ed ? `onclick="contOpen('${c.id}')"` : ''}><div class="ph" style="margin-bottom:8px"><div><b>${esc(c.name || K.name)}</b> <span class="tag">${esc(K.name)}</span> ${st}<br><small class="mut">${tr ? `رحلة ${wd(tr.date)} ${hTxt(tr.date)}، ${esc(placeOf(tr))}` : c.date ? hTxt(c.date) : ''}</small></div></div>
+      <div class="famrank">${F.slice().sort((a, b) => ((z.r || {})[a.id] || 99) - ((z.r || {})[b.id] || 99)).map(f => `<div class="fr"><span class="pl">${z.r ? arD(String(z.r[f.id])) : '-'}</span>${famChip(f)}<small class="mut">${c.by === 'score' && c.res && c.res[f.id] !== undefined && c.res[f.id] !== '' ? 'النتيجة ' + arD(String(c.res[f.id])) : ''}</small><b class="pts">${z.p ? arD(String(z.p[f.id])) : '-'}</b></div>`).join('')}</div></div>`;
+  };
+  return `<div class="toolbar"><span class="count">${arD(String(cs.length))} ${cs.length > 2 && cs.length < 11 ? 'مسابقات' : 'مسابقة'}</span>${ed ? '<button class="btn btn-main" onclick="contOpen()">مسابقة جديدة</button>' : ''}</div>
+    <p class="mut" style="margin-top:-6px">المسابقة اللي ترتيبها ناقص ما تنحسب. والتعادل يشترك في المركز، والمركز اللي بعده يُلغى. ${esc(motCfg().kinds.map(k => `${k.name}: ${(k.pts || []).map(String).join('، ')}`).join('. '))}</p>
+    ${cs.map(card).join('') || `<div class="panel">${empty('ما فيه مسابقات مسجلة بعد')}</div>`}`;
+}
+function contOpen(id){
+  const s = semMot(motSem()); if (!s || !motEdit()) return;
+  const c = id ? s.contests[id] : {kind:'n', by:'place', res:{}}, F = s.families, L = motTrips(s);
+  if (!c) return;
+  const v = c.res || {};
+  openModal(id ? 'تعديل المسابقة' : 'مسابقة جديدة', `<div class="form">
+    <label class="field">اسم المسابقة<input id="ctN" value="${esc(c.name || '')}" placeholder="مثال: مسابقة السيرة"></label>
+    <label class="field">النوع<select id="ctK" onchange="$('#ctEW').hidden=!kindOf(this.value).wait">${motCfg().kinds.map(k => `<option value="${k.id}" ${k.id === c.kind ? 'selected' : ''}>${esc(k.name)} (${(k.pts || []).join('، ')})</option>`).join('')}</select></label>
+    <label class="field">الرحلة<select id="ctTr"><option value="">بدون رحلة</option>${L.slice().reverse().map(t => `<option value="${t.id}" ${t.id === c.trip ? 'selected' : ''}>${wd(t.date)} ${hTxt(t.date)}، ${esc(placeOf(t))}</option>`).join('')}</select></label>
+    <label class="field">أكتب لكل أسرة<select id="ctBy" onchange="contBy()"><option value="place" ${c.by !== 'score' ? 'selected' : ''}>المركز (١ الأول)</option><option value="score" ${c.by === 'score' ? 'selected' : ''}>النتيجة (الأعلى يفوز)</option></select></label>
+  </div>
+  <label class="field" id="ctEW" style="flex-direction:row;align-items:center;gap:8px;margin-top:12px" ${kindOf(c.kind).wait ? '' : 'hidden'}><input type="checkbox" id="ctE" ${c.ended ? 'checked' : ''}>انتهى (يدخل في الحساب)</label>
+  <h3 style="margin:16px 0 8px">النتائج</h3>
+  <div class="form">${F.map(f => `<label class="field">${famChip(f)}<input type="number" step="any" data-f="${f.id}" value="${esc(v[f.id] ?? '')}" placeholder="${c.by === 'score' ? 'النتيجة' : 'المركز'}"></label>`).join('')}</div>
+  <p class="mut" id="ctHelp">${c.by === 'score' ? 'الأسرة الأعلى نتيجة تاخذ المركز الأول.' : 'إذا تعادلت أسرتين اكتب لهم نفس المركز.'} اترك الخانة فاضية إذا ما تعرف النتيجة، وتبقى المسابقة ما تنحسب لين تكملها.</p>
+  <div class="mfoot">${id ? `<button class="btn btn-del" onclick="contDel('${id}')">حذف المسابقة</button>` : '<span></span>'}<button class="btn btn-main" onclick="contSave('${id || ''}')">حفظ</button></div>`);
+}
+function contBy(){ const sc = $('#ctBy').value === 'score'; document.querySelectorAll('#modal [data-f]').forEach(i => i.placeholder = sc ? 'النتيجة' : 'المركز'); $('#ctHelp').textContent = (sc ? 'الأسرة الأعلى نتيجة تاخذ المركز الأول.' : 'إذا تعادلت أسرتين اكتب لهم نفس المركز.') + ' اترك الخانة فاضية إذا ما تعرف النتيجة، وتبقى المسابقة ما تنحسب لين تكملها.'; }
+function contSave(id){
+  const s = semMot(motSem()); if (!s) return;
+  const c = id ? s.contests[id] : {id:uid(), t:Date.now()};
+  const res = {};
+  document.querySelectorAll('#modal [data-f]').forEach(i => { const x = i.value.trim(); if (x !== '' && !isNaN(+x)) res[i.dataset.f] = +x; });
+  const tr = $('#ctTr').value, trip = tr ? db.trips.find(x => x.id === tr) : null;
+  Object.assign(c, {name:$('#ctN').value.trim(), kind:$('#ctK').value, by:$('#ctBy').value, res, trip:tr, date:trip ? trip.date : (c.date || todayIso()), ended:!!($('#ctE') && $('#ctE').checked)});
+  s.contests[c.id] = c; closeModal(); save();
+}
+function contDel(id){
+  const s = semMot(motSem()); if (!s || !s.contests[id] || !motEdit()) return;
+  if (!confirm('حذف هذه المسابقة ونتائجها؟')) return;
+  delete s.contests[id]; closeModal(); save();
+}
+function setHtml(){
+  const M = motCfg(), ed = motEdit(), dis = ed ? '' : 'disabled';
+  return `<fieldset class="lock" ${dis}><div class="panel"><div class="ph"><div><h2>بنود نقاط الطلاب</h2><span class="mut">النقاط لكل مرة. المتميز والشقردي ثابتين وتقدر تغير نقاطهم بس.</span></div>${ed ? '<button class="btn btn-main" onclick="itemAdd()">أضف بند</button>' : ''}</div>
+    ${M.items.map((it, i) => `<div class="crow"><input value="${esc(it.name)}" ${it.fix ? 'disabled' : ''} onchange="itemSet(${i},'name',this.value)" aria-label="اسم البند"><input type="number" min="0" value="${esc(it.pts)}" style="width:90px" onchange="itemSet(${i},'pts',this.value)" aria-label="النقاط">${it.fix ? '<span style="width:34px"></span>' : `<button class="x" title="حذف البند" onclick="itemDel(${i})">×</button>`}</div>`).join('')}
+    <label class="field" style="flex-direction:row;align-items:center;gap:8px;margin-top:14px"><input type="checkbox" ${M.attPts ? 'checked' : ''} onchange="motCfg().attPts=this.checked;save()">أضف نقاط التحضير من الموقع لمجموع الطالب</label>
+    <p class="mut">نقاط التحضير فيها الحضور والنقاط الإضافية اللي تنكتب في التحضير (مثل الكلمة والأذان)، فلا تضيفها هنا مرة ثانية.</p></div>
+    <div class="panel"><div class="ph"><div><h2>أنواع مسابقات الأسر</h2><span class="mut">نقاط المراكز مفصولة بفاصلة: الأول، الثاني، الثالث... الأسرة اللي مركزها بعد آخر رقم تاخذ صفر.</span></div>${ed ? '<button class="btn" onclick="kindAdd()">أضف نوع</button>' : ''}</div>
+    ${M.kinds.map((k, i) => `<div class="crow"><input value="${esc(k.name)}" onchange="kindSet(${i},'name',this.value)" aria-label="اسم النوع"><input value="${esc((k.pts || []).join('، '))}" onchange="kindSet(${i},'pts',this.value)" aria-label="نقاط المراكز" style="width:170px"><label class="mut" style="display:flex;gap:6px;align-items:center;white-space:nowrap"><input type="checkbox" ${k.wait ? 'checked' : ''} onchange="kindSet(${i},'wait',this.checked)">ما ينحسب لين ينتهي</label>${M.kinds.length > 1 && !Object.values(motSem() ? semMot(motSem()).contests : {}).some(c => c.kind === k.id) ? `<button class="x" title="حذف النوع" onclick="kindDel(${i})">×</button>` : '<span style="width:34px"></span>'}</div>`).join('')}
+    ${(motSem() || {families:[]}).families.length > Math.min(...M.kinds.map(k => (k.pts || []).length)) ? '<p class="note">عدد الأسر أكثر من عدد المراكز في بعض الأنواع، فالأسر الأخيرة تاخذ صفر. أضف أرقام لو تبي.</p>' : ''}</div></fieldset>`;
+}
+const numsOf = v => String(v).replace(/[٠-٩]/g, d => AR_D.indexOf(d)).split(/[,،\s]+/).filter(Boolean).map(Number).filter(n => !isNaN(n));
+function itemSet(i, k, v){ const it = motCfg().items[i]; if (!it || !motEdit()) return; if (k === 'name') { v = v.trim(); if (!v || it.fix) return; } if (k === 'pts') v = Math.max(0, +v || 0); it[k] = v; save(); }
+function itemAdd(){ if (!motEdit()) return; const n = prompt('اسم البند (مثال: الارتجال)'); if (!n || !n.trim()) return; const p = +String(prompt('كم نقطة لكل مرة؟', '5') || '').replace(/[٠-٩]/g, d => AR_D.indexOf(d)) || 0; motCfg().items.push({id:uid(), name:n.trim(), pts:p}); save(); }
+function itemDel(i){ const it = motCfg().items[i]; if (!it || it.fix || !motEdit()) return; if (!confirm(`حذف البند «${it.name}»؟ اللي انكتب فيه يبقى محفوظ بس ما ينحسب.`)) return; motCfg().items.splice(i, 1); save(); }
+function kindSet(i, k, v){ const K = motCfg().kinds[i]; if (!K || !motEdit()) return; if (k === 'name') { v = v.trim(); if (!v) return; } if (k === 'pts') { v = numsOf(v); if (!v.length) { alert('اكتب نقاط المراكز مثل: ٤٠، ٣٠، ٢٠، ١٠'); render(); return; } } if (k === 'wait') v = v ? 1 : 0; K[k] = v; save(); }
+function kindAdd(){ if (!motEdit()) return; const n = prompt('اسم النوع'); if (!n || !n.trim()) return; const p = numsOf(prompt('نقاط المراكز مفصولة بفاصلة', '40، 30، 20، 10') || ''); motCfg().kinds.push({id:uid(), name:n.trim(), pts:p.length ? p : [40, 30, 20, 10]}); save(); }
+function kindDel(i){ if (!motEdit()) return; const K = motCfg().kinds[i]; if (!K || !confirm(`حذف نوع «${K.name}»؟`)) return; motCfg().kinds.splice(i, 1); save(); }
+
+function motView(){
+  motCfg();
+  const sems = db.semesters.filter(x => !x.past), s = motSem();
+  if (s && !s.past) semView = s.id;
+  const tabs = [['rank', 'الترتيب'], ['rec', 'التدوين'], ['cont', 'مسابقات الأسر'], ['matn', 'سجل المتن'], ['xl', 'المتميزون'], ['set', 'البنود والنقاط']];
+  const pick = sems.length > 1 ? `<label class="me">الفصل <select onchange="semView=this.value;render()">${sems.slice().reverse().map(x => `<option value="${x.id}" ${s && x.id === s.id ? 'selected' : ''}>${esc(x.name)}${x.id === db.curSem ? ' (الحالي)' : ''}</option>`).join('')}</select></label>` : '';
+  let body;
+  if (!s || s.past) body = `<div class="panel">${empty('ما فيه فصل حالي. ابدأ الفصل من الإعدادات أو الأسر.')}</div>`;
+  else body = ({rank:rankHtml, rec:recTabHtml, cont:contHtml, matn:matnHtml, xl:xlHtml, set:setHtml})[motTab](semMot(s));
+  return `<nav class="tabs inner" style="margin-top:0">${tabs.map(([k, l]) => `<button class="${motTab === k ? 'on' : ''}" onclick="motTab='${k}';render()">${l}</button>`).join('')}</nav>${pick ? `<div class="toolbar">${pick}<span></span></div>` : ''}${body}`;
+}
+// تبويب التحفيز داخل الرحلة
+function tripMotHtml(t){
+  const s = db.semesters.find(x => !x.past && motTrips(x).includes(t)) || curSem();
+  if (s && s.id !== semView && !s.past) semView = s.id;
+  return recHtml(s ? semMot(s) : null, t.id);
+}
+
+/* ---------- صفحة الطلعة: كل شي يحتاجه المشرف في الطلعة بصفحة وحدة ---------- */
+function tripPageHtml(t){
+  const sc = t.sched || {}, loc = tripLoc(t);
+  let rows = []; try { rows = schedCalc(t).rows.filter(r => r.from != null); } catch (e) {}
+  const ic = it => it.kind === 'pray' ? '🕌' : it.kind === 'lesson' ? '📖' : it.kind === 'comp' ? '🏆' : '▫️';
+  const info = [['التاريخ', `${wd(t.date)} ${hTxt(t.date)} هـ`], ['المكان', esc(placeOf(t))], ['أمير الطلعة', esc(supName(t.amir) || '-')],
+    ['التجمع', esc([t.meetTxt || (t.meet ? fmtTime(t.meet) : ''), t.meetAt ? 'في ' + t.meetAt : ''].filter(Boolean).join(' ') || '-')],
+    ['المشية', sc.depart ? fmtTime(sc.depart) : '-'], ['العودة', sc.ret ? fmtTime(sc.ret) : '-']];
+  const lesson = `${esc(t.lesson.title || 'لم يُحدد')}${lesWho(t) ? ` <span class="mut">(${esc(lesWho(t))})</span>` : ''}`;
+  const idea = ideaOf(t.comp.idea);
+  const carsBox = mode => {
+    const p = t.cars && t.cars[mode];
+    if (!p) return `<p class="mut">${mode === 'back' ? 'توزيع الرجعة ينسوى وقت الرجعة من تبويب السيارات.' : 'ما انحفظ توزيع الروحة.'}</p>`;
+    const cars = activeCars(t), o = tripLoc(t);
+    const cards = cars.map(c => { const ids = (p.map[c.id] || []).filter(x => stu(x)); if (!ids.length) return ''; const list = mode === 'back' ? dropOrder(ids, o) : ids.map(stu);
+      return `<div class="pcar"><b>${esc(c.name)}</b>${c.car ? ` <small class="mut">${esc(c.car)}</small>` : ''}<ol${mode === 'back' ? '' : ' class="dots"'}>${list.map(x => `<li>${esc(x.name)}</li>`).join('')}</ol></div>`; }).join('');
+    return cards ? `<div class="pcars">${cards}</div>` : '<p class="mut">ما فيه طلاب في السيارات</p>';
+  };
+  const msg = [schedMessage(t), carsMessage(t, 'go'), carsMessage(t, 'back')].filter(Boolean).join('\n\n');
+  return `<div class="tpage">
+    <div class="panel"><div class="ph"><div><h2>${esc(showKind(t) || 'رحلة')}: ${esc(placeOf(t))}</h2><span class="mut">صفحة للمشرفين فيها البرنامج والسيارات. ما تظهر لأحد غير المشرفين.</span></div><div class="row no-print"><button class="btn" onclick="window.print()">طباعة</button>${loc ? `<a class="btn" href="${gmap(loc)}" target="_blank" rel="noopener">الموقع</a>` : ''}</div></div>
+      <div class="pinfo">${info.map(([k, v]) => `<div><small class="mut">${k}</small><b>${v}</b></div>`).join('')}</div></div>
+    <div class="panel"><h3>البرنامج</h3>
+      <div class="pline"><span>📖 الدرس</span><span>${lesson}</span></div>
+      <div class="pline"><span>🏆 المسابقة</span><span>${esc(idea ? idea.title : 'لم تُحدد')}${t.comp.by ? ` <span class="mut">(${esc(supName(t.comp.by))})</span>` : ''}</span></div>
+      ${rows.length ? `<div class="psched">${rows.map(r => { const inf = itemInfo(t, r.it); return `<div class="pline"><span class="tm">${fmtM(r.from)}</span><span>${ic(r.it)} ${esc(inf.name)}${inf.byName ? ` <span class="mut">(${esc(inf.byName)})</span>` : ''}</span></div>`; }).join('')}</div>` : '<p class="mut">الجدول ما تجهز. جهّزه من تبويب الجدول.</p>'}</div>
+    <div class="panel"><h3>سيارات الرجعة</h3>${carsBox('back')}</div>
+    <div class="panel"><h3>سيارات الروحة</h3>${carsBox('go')}</div>
+    <div class="panel no-print"><div class="ph"><div><h2>رسالة الصفحة كاملة</h2><span class="mut">للمشرفين بس، لا ترسلها في قروب الأهالي</span></div><div class="row"><button class="btn btn-main keep" id="tpCopy" onclick="copyBox('tpMsg','tpCopy')">نسخ الرسالة</button><a class="btn keep" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">إرسال بالواتس</a></div></div>
+      <textarea id="tpMsg" class="msg" rows="10" readonly>${esc(msg)}</textarea></div>
+  </div>`;
+}
+
+/* =========================================================
    النسخة الاحتياطية
    ========================================================= */
 function openBackup(){
@@ -4082,7 +4555,7 @@ function importData(file){
 if (HQ) {
   document.body.classList.add('embedded');
   const h0 = location.hash.slice(1);
-  view = h0 === 'students' || h0 === 'tstudents' ? 'students' : (['trips','plan','fam','league','arch','ahd','sup'].includes(h0) ? h0 : 'trips');
+  view = h0 === 'students' || h0 === 'tstudents' ? 'students' : (['trips','plan','fam','league','mot','arch','ahd','sup'].includes(h0) ? h0 : 'trips');
 }
 // ننتظر موقع التحضير يجهز (الحساب والطلاب) قبل ما نبدأ
 (function waitParent(n){

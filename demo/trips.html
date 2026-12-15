@@ -4180,7 +4180,7 @@ function oldMatn(s){
 }
 function matnLeft(s, sid){ const M = s.matn, d = M.done[sid] || {}; return M.parts.filter(p => !d[p.id]).length; }
 // أي ختم يتبعه الجزء: من اختيار المشرف، وإذا ما اختار من اسم الجزء
-function partG(p){ if (p && typeof p.g === 'string') return p.g; const t = (p && p.t) || ''; return /بيت|أبيات|ابيات/.test(t) ? 'khb' : /حديث|أحاديث|احاديث/.test(t) ? 'khh' : ''; }
+function partG(p){ const g = p && p.g; if (g === '-') return ''; if (typeof g === 'string' && g) return g; const t = (p && p.t) || ''; return /بيت|أبيات|ابيات/.test(t) ? 'khb' : /حديث|أحاديث|احاديث|مجلس|مجالس/.test(t) ? 'khh' : ''; }
 function khParts(s, kid){ return semMot(s).matn.parts.filter(p => partG(p) === kid); }
 // الختمة الأولى من الصفحات نفسها، والختمات بعدها من «ختمة جديدة» (بدون نقاط صفحات)
 function khRn(s, sid, kid){ const M = semMot(s).matn; M.rn = M.rn || {}; const r = (M.rn[sid] || {})[kid] || {}; return {fin:r.fin || [], cur:r.cur || {}}; }
@@ -4227,7 +4227,7 @@ function matnSetup(){
     <div class="row" style="margin-top:8px"><span class="mut">أو أنشئ</span><input id="mnN" type="number" min="1" max="200" value="5" style="width:70px"><input id="mnW" value="الصفحة" style="width:110px"><button class="btn btn-sm" onclick="matnGen()">أجزاء مرقمة</button></div>
     <p class="note">لو شلت جزء من القائمة ما ينحذف إنجاز الطلاب فيه، بس ما يدخل في النسبة. ولو رجعته بنفس الاسم يرجع إنجازهم.</p>
     ${M.parts.length && motCfg().matnKh.length ? `<p class="mut" style="margin:12px 0 4px">كل جزء يتبع أي ختم؟ الطالب ياخذ الختم لما يكمّل كل أجزاءه. (الأجزاء الجديدة تنحدد من اسمها، وتقدر تغيرها بعد الحفظ)</p>
-    <div class="mparts">${M.parts.map(p => `<label class="chk" style="justify-content:space-between"><span>${esc(p.t)}</span><select data-pid="${p.id}" class="mnG">${[['', 'بدون']].concat(motCfg().matnKh.map(q => [q.id, q.name])).map(([v, l]) => `<option value="${v}" ${partG(p) === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`).join('')}</div>` : ''}
+    <div class="mparts">${M.parts.map(p => `<label class="chk" style="justify-content:space-between"><span>${esc(p.t)}</span><select data-pid="${p.id}" class="mnG">${[['-', 'بدون']].concat(motCfg().matnKh.map(q => [q.id, q.name])).map(([v, l]) => `<option value="${v}" ${(partG(p) || '-') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`).join('')}</div>` : ''}
     <div class="mfoot"><span></span><button class="btn btn-main" onclick="matnSave()">حفظ</button></div>`);
 }
 const ORD = ['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرون'];

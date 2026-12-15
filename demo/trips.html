@@ -4149,8 +4149,11 @@ function matnHtml(s){
   const head = `<div class="panel"><div class="ph"><div><h2>${esc(M.name || 'المتن')}</h2><span class="mut">${n ? `مقسوم إلى ${arD(String(n))} ${n > 2 && n < 11 ? 'أجزاء' : 'جزء'}. علّم الأجزاء اللي سمّعها الطالب كاملة، والنسبة تنحسب لحالها وتدخل في شروط المتميزين.` : 'قسّم المتن إلى أجزاء (مثل المجالس أو الأبيات)، وبعدها علّم لكل طالب الأجزاء اللي أنجزها.'}</span></div>
     ${ed ? `<div class="row"><button class="btn ${n ? '' : 'btn-main'}" onclick="matnSetup()">${n ? 'تعديل الأجزاء' : 'حدد أجزاء المتن'}</button>${!n && prev ? `<button class="btn" onclick="matnCopy('${prev.id}')">نفس أجزاء ${esc(prev.name)}</button>` : ''}</div>` : ''}</div>
     ${n ? `<div class="task-list">${M.parts.map(p => `<span class="tag" style="font-size:12.5px;padding:3px 10px">${esc(p.t)}</span>`).join('')}</div>` : ''}</div>`;
-  if (!n) return head;
   const rows = stuRows(s, matnFam);
+  const om = oldMatn(s), onm = id => (motCfg().oldMatn.find(i => i.id === id) || {}).name || '';
+  const olds = rows.filter(r => om[r.x.id] && om[r.x.id].pts > matnPtsOf(s, r.x.id));
+  const oldBox = olds.length ? `<div class="info-box">${olds.length === 1 ? 'طالب واحد مكتوب له' : `${arD(String(olds.length))} طلاب مكتوب لهم`} في التدوين من قبل شي من المتن، ونقاطه محفوظة في الترتيب. ${n ? 'علّم أجزاءه هنا' : 'حدد أجزاء المتن وعلّمها'} عشان يصير السجل كامل:<br>${olds.map(r => `<b>${esc(r.x.name)}</b>: ${Object.entries(om[r.x.id].c).map(([id, k]) => esc(onm(id)) + (k > 1 ? ' ×' + arD(String(k)) : '')).join('، ')}`).join('<br>')}</div>` : '';
+  if (!n) return head + oldBox;
   const full = rows.filter(r => matnPct(s, r.x.id) >= 100).length;
   const list = rows.map(({x, f}) => {
     const d = M.done[x.id] || {}, k = M.parts.filter(p => d[p.id]).length, pc = Math.round(k / n * 100);
@@ -4160,9 +4163,6 @@ function matnHtml(s){
       <span class="pc">${arD(String(pc))}٪</span><small class="mut">${arD(String(k))} من ${arD(String(n))}${k < n ? `، باقي ${arD(String(n - k))}` : ''}</small>
     </div>`;
   }).join('');
-  const om = oldMatn(s), onm = id => (motCfg().oldMatn.find(i => i.id === id) || {}).name || '';
-  const olds = rows.filter(r => om[r.x.id] && om[r.x.id].pts > matnPtsOf(s, r.x.id));
-  const oldBox = olds.length ? `<div class="info-box">${olds.length === 1 ? 'طالب واحد مكتوب له' : `${arD(String(olds.length))} طلاب مكتوب لهم`} في التدوين من قبل شي من المتن، ونقاطه محفوظة في الترتيب. علّم أجزاءه هنا عشان يصير السجل كامل:<br>${olds.map(r => `<b>${esc(r.x.name)}</b>: ${Object.entries(om[r.x.id].c).map(([id, n]) => esc(onm(id)) + (n > 1 ? ' ×' + arD(String(n)) : '')).join('، ')}`).join('<br>')}</div>` : '';
   return head + oldBox + `<div class="toolbar">${famFilter(s, matnFam, 'matnFam')}<span class="count">أنجز المتن كامل: ${arD(String(full))} من ${arD(String(rows.length))}</span></div>
     <div class="panel">${list || empty('ما فيه طلاب')}${ed ? '<p class="mut" style="margin:10px 0 0">اضغط على اسم الطالب عشان تعلّم الأجزاء اللي أنجزها.</p>' : ''}</div>`;
 }
@@ -4394,7 +4394,7 @@ function recHtml(s, tid){
       ${other.map(i => { const n = cnt(x.id, i.id); return `<span class="ctr ${n ? 'on' : ''}"><button ${ed ? '' : 'disabled'} onclick="miAdd('${tid || ''}','${x.id}','${i.id}',-1)" aria-label="أنقص">−</button><span>${esc(i.name)}${n ? ' ' + arD(String(n)) : ''}</span><button ${ed ? '' : 'disabled'} onclick="miAdd('${tid || ''}','${x.id}','${i.id}',1)" aria-label="زد">+</button></span>`; }).join('')}</div></div>`;
   };
   const note = t ? `<div class="info-box">كل مشرف يختار للطالب «متميز» أو «شقردي» مرة وحدة في الرحلة. إذا أي مشرف كتبه متميز ينحسب متميز (${arD(String(+(M.items.find(i => i.id === 'm') || {}).pts || 0))})، وإذا كلهم كتبوه شقردي ينحسب شقردي (${arD(String(+(M.items.find(i => i.id === 's') || {}).pts || 0))}).${meOk ? '' : ' <b>حسابك مو مربوط بمشرف، فما تقدر تختار متميز أو شقردي.</b>'}</div>`
-    : `<div class="info-box">هنا البنود اللي صارت خارج الرحلات، مثل ختم الأبيات في الحلقة. المتميز والشقردي ينكتبون داخل الرحلة.</div>`;
+    : `<div class="info-box">هنا البنود اللي صارت خارج الرحلات. المتميز والشقردي ينكتبون داخل الرحلة، والمتن ينكتب في «سجل المتن».${other.length ? '' : ' وما فيه بنود ثانية الحين، تقدر تضيفها من «البنود والنقاط».'}</div>`;
   return note + famOrd.map(g => `<div class="panel"><div class="ph"><h2>${g.f ? famChip(g.f) : 'بدون أسرة'}</h2><span class="count">${cntW(g.L.length, 'طالب واحد', 'طالبين', 'طلاب')}</span></div>${g.L.map(row).join('')}</div>`).join('');
 }
 function mkSet(tid, sid, v){

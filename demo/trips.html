@@ -4258,7 +4258,7 @@ function matnOpen(sid){
     return `<span class="tag ${c ? 'ok' : ''}">${esc(q.name)}: ${c ? (c === 1 ? 'ختمة وحدة' : arD(String(c)) + ' ختمات') : 'ما ختم'}</span>${lg > a ? ` <small class="mut">منها ${arD(String(lg - a))} من العداد القديم <button class="btn btn-sm" onclick="matnKhOld('${sid}','${q.id}')">شيلها</button></small>` : ''}`; };
   const again = KH.map(q => { const P = khParts(s, q.id); if (!P.length || !P.every(p => d[p.id])) return '';
     const r = khRn(s, sid, q.id), no = r.fin.length + 2;
-    return `<p class="mut">${esc(q.name)}، الختمة رقم ${arD(String(no))}: علّم الأجزاء لما يسمّعها من جديد. ما لها نقاط صفحات، وإذا كمّلها ينحسب له ختم.</p>
+    return `<p class="mut">${esc(q.name)}، الختمة رقم ${arD(String(no))}: علّم الأجزاء لما يسمّعها من جديد. ما لها نقاط صفحات، وإذا كمّلها ينحسب له ختم.${r.fin.length ? ` <button class="btn btn-sm" onclick="matnRnUndo('${sid}','${q.id}')">تراجع عن آخر ختمة</button>` : ''}</p>
     <div class="mparts">${P.map(p => `<label class="chk"><input type="checkbox" ${r.cur[p.id] ? 'checked' : ''} onchange="matnRnTick('${sid}','${q.id}','${p.id}',this.checked)"><span>${esc(p.t)}</span></label>`).join('')}</div>`; }).join('');
   openModal('المتن: ' + x.name, `${KH.length ? `<div class="row" style="margin:0 0 6px;flex-wrap:wrap;gap:6px">${KH.map(khLine).join('')}</div><p class="mut" style="margin-top:0">الختم ينحسب لحاله لما يكمّل أجزاءه.</p>` : ''}
     ${M.parts.length ? `<p class="mut">علّم الأجزاء اللي سمّعها كاملة${again ? ' (الختمة الأولى)' : ''}</p>
@@ -4281,6 +4281,13 @@ function matnRnTick(sid, kid, pid, on){
   if (on) cur[pid] = todayIso(); else delete cur[pid];
   const P = khParts(s, kid), done = P.length && P.every(p => cur[p.id]);
   all[kid] = done ? {fin:fin.concat(todayIso()), cur:{}} : {fin, cur};
+  M.rn[sid] = all; persist(); matnOpen(sid);
+}
+function matnRnUndo(sid, kid){
+  const s = semMot(motSem()); if (!s || !motEdit()) return;
+  const M = s.matn; M.rn = M.rn || {};
+  const all = Object.assign({}, M.rn[sid] || {}), r = khRn(s, sid, kid);
+  all[kid] = {fin:r.fin.slice(0, -1), cur:r.cur};
   M.rn[sid] = all; persist(); matnOpen(sid);
 }
 // يشيل اللي انكتب بالعداد القديم (قبل ما يصير الختم من الصفحات)

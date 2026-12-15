@@ -4260,10 +4260,10 @@ function matnOpen(sid){
   const khLine = q => { const c = khCount(s, sid, q.id), a = khAuto(s, sid, q.id), lg = KHN(kd[q.id]);
     return `<span class="kh-adj" style="display:inline-flex;align-items:center;gap:4px"><button class="btn btn-sm" ${c ? '' : 'disabled'} onclick="matnKhAdj('${sid}','${q.id}',-1)" title="نقّص ختمة">−</button><span class="tag ${c ? 'ok' : ''}">${esc(q.name)}: ${c ? (c === 1 ? 'ختمة وحدة' : arD(String(c)) + ' ختمات') : 'ما ختم'}</span><button class="btn btn-sm" onclick="matnKhAdj('${sid}','${q.id}',1)" title="زد ختمة">+</button></span>${lg > a ? ` <small class="mut">منها ${arD(String(lg - a))} من العداد القديم <button class="btn btn-sm" onclick="matnKhOld('${sid}','${q.id}')">شيلها</button></small>` : ''}`; };
   const again = KH.map(q => { const P = khParts(s, q.id); if (!P.length || !P.every(p => d[p.id])) return '';
-    const r = khRn(s, sid, q.id), no = r.fin.length + 2;
+    const r = khRn(s, sid, q.id), no = khCount(s, sid, q.id) + 1;
     return `<p class="mut">${esc(q.name)}، الختمة رقم ${arD(String(no))}: علّم الأجزاء لما يسمّعها من جديد. ما لها نقاط صفحات، وإذا كمّلها ينحسب له ختم.${r.fin.length ? ` <button class="btn btn-sm" onclick="matnRnUndo('${sid}','${q.id}')">تراجع عن آخر ختمة</button>` : ''}</p>
     <div class="mparts">${P.map(p => `<label class="chk"><input type="checkbox" ${r.cur[p.id] ? 'checked' : ''} onchange="matnRnTick('${sid}','${q.id}','${p.id}',this.checked)"><span>${esc(p.t)}</span></label>`).join('')}</div>`; }).join('');
-  openModal('المتن: ' + x.name, `${KH.length ? `<div class="row" style="margin:0 0 6px;flex-wrap:wrap;gap:6px">${KH.map(khLine).join('')}</div><p class="mut" style="margin-top:0">الختم ينحسب لحاله لما يكمّل أجزاءه، وتقدر تزيد أو تنقص العدد بيدك من + و −.</p>` : ''}
+  openModal('المتن: ' + x.name, `${KH.length ? `<div class="row" style="margin:0 0 6px;flex-wrap:wrap;gap:8px 22px">${KH.map(khLine).join('')}</div><p class="mut" style="margin-top:0">الختم ينحسب لحاله لما يكمّل أجزاءه، وتقدر تزيد أو تنقص العدد بيدك من + و −.</p>` : ''}
     ${M.parts.length ? `<p class="mut">علّم الأجزاء اللي سمّعها كاملة${again ? ' (الختمة الأولى)' : ''}</p>
     <div class="mparts">${M.parts.map(p => ck(p, d[p.id], 'matnTick')).join('')}</div>` : ''}
     ${again}

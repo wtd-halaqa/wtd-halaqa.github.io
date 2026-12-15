@@ -4189,7 +4189,10 @@ function khAuto(s, sid, kid){
   return (P.every(p => d[p.id]) ? 1 : 0) + khRn(s, sid, kid).fin.length;
 }
 // عدد الختمات: من الصفحات، ولو انكتب قبل بالعداد القديم ينحسب الأكثر عشان ما يضيع
-function khCount(s, sid, kid){ return Math.max(khAuto(s, sid, kid), KHN((semMot(s).matn.kh[sid] || {})[kid])); }
+function khAdj(s, sid, kid){ const M = semMot(s).matn; return +((M.adj || {})[sid] || {})[kid] || 0; }
+function khCount(s, sid, kid){ return Math.max(0, Math.max(khAuto(s, sid, kid), KHN((semMot(s).matn.kh[sid] || {})[kid])) + khAdj(s, sid, kid)); }
+// ترتيب الختمات حسب مكان أجزائها في المتن (اللي أجزاءه قبل يطلع فوق)
+function khOrd(s){ const P = semMot(s).matn.parts, at = q => { const i = P.findIndex(p => partG(p) === q.id); return i < 0 ? 1e9 : i; }; return motCfg().matnKh.slice().sort((a, b) => at(a) - at(b)); }
 function matnHtml(s){
   semMot(s);
   const M = s.matn, n = M.parts.length, ed = motEdit();
@@ -4197,10 +4200,10 @@ function matnHtml(s){
   const head = `<div class="panel"><div class="ph"><div><h2>${esc(M.name || 'المتن')}</h2><span class="mut">${n ? `مقسوم إلى ${arD(String(n))} ${n > 2 && n < 11 ? 'أجزاء' : 'جزء'}. علّم الأجزاء اللي سمّعها الطالب كاملة. كل جزء له ${arD(String(+motCfg().matnPts || 0))} نقاط في الترتيب، والنسبة تدخل في شروط المتميزين.` : 'قسّم المتن إلى صفحات، وبعدها علّم لكل طالب الصفحات اللي سمّعها. كل صفحة لها نقاط في الترتيب.'}</span></div>
     ${ed ? `<div class="row"><button class="btn ${n ? '' : 'btn-main'}" onclick="matnSetup()">${n ? 'تعديل الأجزاء' : 'حدد أجزاء المتن'}</button>${!n && prev ? `<button class="btn" onclick="matnCopy('${prev.id}')">نفس أجزاء ${esc(prev.name)}</button>` : ''}</div>` : ''}</div>
     ${n ? `<div class="task-list">${M.parts.map(p => `<span class="tag" style="font-size:12.5px;padding:3px 10px">${esc(p.t)}</span>`).join('')}</div>` : ''}
-    ${n ? motCfg().matnKh.map(q => { const c = khParts(s, q.id).length; return `<p class="mut" style="margin:6px 0 0">${esc(q.name)}: ${c ? `ينحسب لما يكمّل ${c === 1 ? 'جزء واحد' : arD(String(c)) + ' أجزاء'} (${khParts(s, q.id).map(p => esc(p.t)).join('، ')})` : `ما فيه أجزاء تتبعه${ed ? '، حددها من «تعديل الأجزاء»' : ''}`}</p>`; }).join('') : ''}</div>`;
+    ${n ? khOrd(s).map(q => { const c = khParts(s, q.id).length; return `<p class="mut" style="margin:6px 0 0">${esc(q.name)}: ${c ? `ينحسب لما يكمّل ${c === 1 ? 'جزء واحد' : arD(String(c)) + ' أجزاء'} (${khParts(s, q.id).map(p => esc(p.t)).join('، ')})` : `ما فيه أجزاء تتبعه${ed ? '، حددها من «تعديل الأجزاء»' : ''}`}</p>`; }).join('') : ''}</div>`;
   const rows = stuRows(s, matnFam);
   const om = oldMatn(s), onm = id => (motCfg().oldMatn.find(i => i.id === id) || {}).name || '';
-  const KH = motCfg().matnKh;
+  const KH = khOrd(s);
   const olds = rows.map(r => ({r, m:matnTot(s, r.x.id, om).miss})).filter(o => o.m.length);
   const oldBox = olds.length ? `<div class="info-box">${olds.length === 1 ? 'طالب واحد مكتوب له' : `${arD(String(olds.length))} طلاب مكتوب لهم`} في التدوين من قبل شي من المتن، ونقاطه محفوظة في الترتيب. ${ed ? 'اضغط على اسمه تحت وعلّمه' : 'علّمه في السجل'} عشان يصير السجل كامل:<br>${olds.map(o => `<b>${esc(o.r.x.name)}</b>: ${o.m.map(([id, k]) => esc(onm(id)) + (k > 1 ? ' ×' + arD(String(k)) : '')).join('، ')}`).join('<br>')}</div>` : '';
   if (!n && !KH.length) return head + oldBox;
@@ -4251,19 +4254,19 @@ function matnCopy(fromId){
 }
 function matnOpen(sid){
   const s = semMot(motSem()), x = stu(sid); if (!s || !x || !motEdit()) return;
-  const M = s.matn, d = M.done[sid] || {}, kd = M.kh[sid] || {}, KH = motCfg().matnKh;
+  const M = s.matn, d = M.done[sid] || {}, kd = M.kh[sid] || {}, KH = khOrd(s);
   const ck = (p, on, fn) => `<label class="chk"><input type="checkbox" ${on ? 'checked' : ''} onchange="${fn}('${sid}','${p.id}',this.checked)"><span>${esc(p.t || p.name)}${p.pts !== undefined ? ` <small class="mut">(${arD(String(+p.pts || 0))} نقطة)</small>` : ''}</span>${on ? `<small class="mut">${hTxt(on)}</small>` : ''}</label>`;
   const khLine = q => { const c = khCount(s, sid, q.id), a = khAuto(s, sid, q.id), lg = KHN(kd[q.id]);
-    return `<span class="tag ${c ? 'ok' : ''}">${esc(q.name)}: ${c ? (c === 1 ? 'ختمة وحدة' : arD(String(c)) + ' ختمات') : 'ما ختم'}</span>${lg > a ? ` <small class="mut">منها ${arD(String(lg - a))} من العداد القديم <button class="btn btn-sm" onclick="matnKhOld('${sid}','${q.id}')">شيلها</button></small>` : ''}`; };
+    return `<span class="kh-adj" style="display:inline-flex;align-items:center;gap:4px"><button class="btn btn-sm" ${c ? '' : 'disabled'} onclick="matnKhAdj('${sid}','${q.id}',-1)" title="نقّص ختمة">−</button><span class="tag ${c ? 'ok' : ''}">${esc(q.name)}: ${c ? (c === 1 ? 'ختمة وحدة' : arD(String(c)) + ' ختمات') : 'ما ختم'}</span><button class="btn btn-sm" onclick="matnKhAdj('${sid}','${q.id}',1)" title="زد ختمة">+</button></span>${lg > a ? ` <small class="mut">منها ${arD(String(lg - a))} من العداد القديم <button class="btn btn-sm" onclick="matnKhOld('${sid}','${q.id}')">شيلها</button></small>` : ''}`; };
   const again = KH.map(q => { const P = khParts(s, q.id); if (!P.length || !P.every(p => d[p.id])) return '';
-    const r = khRn(s, sid, q.id), no = r.fin.length + 2;
+    const r = khRn(s, sid, q.id), no = khCount(s, sid, q.id) + 1;
     return `<p class="mut">${esc(q.name)}، الختمة رقم ${arD(String(no))}: علّم الأجزاء لما يسمّعها من جديد. ما لها نقاط صفحات، وإذا كمّلها ينحسب له ختم.${r.fin.length ? ` <button class="btn btn-sm" onclick="matnRnUndo('${sid}','${q.id}')">تراجع عن آخر ختمة</button>` : ''}</p>
     <div class="mparts">${P.map(p => `<label class="chk"><input type="checkbox" ${r.cur[p.id] ? 'checked' : ''} onchange="matnRnTick('${sid}','${q.id}','${p.id}',this.checked)"><span>${esc(p.t)}</span></label>`).join('')}</div>`; }).join('');
-  openModal('المتن: ' + x.name, `${KH.length ? `<div class="row" style="margin:0 0 6px;flex-wrap:wrap;gap:6px">${KH.map(khLine).join('')}</div><p class="mut" style="margin-top:0">الختم ينحسب لحاله لما يكمّل أجزاءه.</p>` : ''}
+  openModal('المتن: ' + x.name, `${KH.length ? `<div class="row" style="margin:0 0 6px;flex-wrap:wrap;gap:8px 22px">${KH.map(khLine).join('')}</div><p class="mut" style="margin-top:0">الختم ينحسب لحاله لما يكمّل أجزاءه، وتقدر تزيد أو تنقص العدد بيدك من + و −.</p>` : ''}
     ${M.parts.length ? `<p class="mut">علّم الأجزاء اللي سمّعها كاملة${again ? ' (الختمة الأولى)' : ''}</p>
     <div class="mparts">${M.parts.map(p => ck(p, d[p.id], 'matnTick')).join('')}</div>` : ''}
     ${again}
-    <div class="mfoot">${M.parts.length ? `<button class="btn" onclick="matnAll('${sid}')">أنجز المتن كامل</button>` : '<span></span>'}<button class="btn btn-main" onclick="closeModal()">تم</button></div>`);
+    <div class="mfoot">${M.parts.length ? `<button class="btn" onclick="matnAll('${sid}')">${matnLeft(s, sid) ? 'أنجز المتن كامل' : 'أنجز المتن كامل مرة ثانية'}</button>` : '<span></span>'}<button class="btn btn-main" onclick="closeModal()">تم</button></div>`);
 }
 function matnTick(sid, pid, on){
   const s = semMot(motSem()); if (!s || !motEdit()) return;
@@ -4300,10 +4303,25 @@ function matnMarkDate(pid, on){
   const l = [...document.querySelectorAll('.mparts input')].find(i => (i.getAttribute('onchange') || '').includes(`'${pid}'`));
   if (l) { const sm = l.parentElement.querySelector('small'); if (on && !sm) l.parentElement.insertAdjacentHTML('beforeend', `<small class="mut">${hTxt(todayIso())}</small>`); if (!on && sm) sm.remove(); }
 }
+// أول مرة يعلّم كل الأجزاء، وبعدها كل ضغطة تحسب ختمة كاملة جديدة لكل ختم (بدون نقاط صفحات)
 function matnAll(sid){
   const s = semMot(motSem()); if (!s || !motEdit()) return;
-  const d = Object.assign({}, s.matn.done[sid] || {}); s.matn.parts.forEach(p => { if (!d[p.id]) d[p.id] = todayIso(); });
-  s.matn.done[sid] = d; persist(); matnOpen(sid);
+  const M = s.matn;
+  if (matnLeft(s, sid)) { const d = Object.assign({}, M.done[sid] || {}); M.parts.forEach(p => { if (!d[p.id]) d[p.id] = todayIso(); }); M.done[sid] = d; }
+  else { M.rn = M.rn || {}; const all = Object.assign({}, M.rn[sid] || {});
+    motCfg().matnKh.forEach(q => { if (!khParts(s, q.id).length) return; const r = khRn(s, sid, q.id); all[q.id] = {fin:r.fin.concat(todayIso()), cur:{}}; });
+    M.rn[sid] = all; }
+  persist(); matnOpen(sid);
+}
+// تعديل عدد الختمات بيد المشرف
+function matnKhAdj(sid, kid, dlt){
+  const s = semMot(motSem()); if (!s || !motEdit()) return;
+  if (dlt < 0 && !khCount(s, sid, kid)) return;
+  const M = s.matn; M.adj = M.adj || {};
+  const a = Object.assign({}, M.adj[sid] || {}), v = (+a[kid] || 0) + dlt;
+  if (v) a[kid] = v; else delete a[kid];
+  if (Object.keys(a).length) M.adj[sid] = a; else delete M.adj[sid];
+  persist(); matnOpen(sid);
 }
 
 /* ---------- المتميزون ---------- */

@@ -4203,7 +4203,7 @@ function matnHtml(s){
     </div>`;
   }).join('');
   const khN = q => rows.filter(r => KHN((M.kh[r.x.id] || {})[q.id])).length;
-  return head + oldBox + `<div class="toolbar">${famFilter(s, matnFam, 'matnFam')}<span class="count">${n ? `أنجز المتن كامل: ${arD(String(full))} من ${arD(String(rows.length))}` : ''}${KH.map(q => `${n ? '، ' : ''}${esc(q.name)}: ${arD(String(khN(q)))}`).join(n ? '' : '، ').replace(/^، /, '')}</span></div>
+  return head + oldBox + `<div class="toolbar">${famFilter(s, matnFam, 'matnFam')}<span class="count">${[n ? `أنجز المتن كامل: ${arD(String(full))} من ${arD(String(rows.length))}` : ''].concat(KH.map(q => `${esc(q.name)}: ${arD(String(khN(q)))}`)).filter(Boolean).join('، ')}</span></div>
     <div class="panel">${list || empty('ما فيه طلاب')}${ed ? `<p class="mut" style="margin:10px 0 0">اضغط على اسم الطالب عشان تعلّم ${n ? 'الأجزاء اللي أنجزها و' : ''}${KH.map(q => q.name).join(' و')}.</p>` : ''}</div>`;
 }
 function matnSetup(){

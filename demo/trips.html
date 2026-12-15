@@ -4075,8 +4075,9 @@ function MOT_DEF(){
     crit:[{id:'hal', type:'att', prog:'hal', min:+lt.exH || 80, exc, every:3, on:true},
           {id:'tue', type:'att', prog:'tue', min:+lt.exT || 70, exc, every:3, on:true},
           {id:'matn', type:'matn', min:100, on:true}],
-    items:[{id:'m', name:'المتميز', pts:20, fix:1}, {id:'s', name:'الشقردي', pts:15, fix:1}],
-    matnPts:40, oldMatn:[],
+    items:[{id:'m', name:'المتميز', pts:20, fix:1}, {id:'s', name:'الشقردي', pts:15, fix:1},
+           {id:'khb', name:'ختم الأبيات', pts:20}, {id:'khh', name:'ختم الأحاديث', pts:20}],
+    matnPts:6, matnV:2, oldMatn:[],
     kinds:[{id:'n', name:'مسابقة', pts:[40, 30, 20, 10]}, {id:'j', name:'الجماهيري', pts:[150, 130, 110, 100]}, {id:'l', name:'الدوري', pts:[100, 90, 80, 70], wait:1}],
     attPts:true
   };
@@ -4089,15 +4090,19 @@ function motCfg(){
   ['s', 'm'].forEach(id => { if (!m.items.some(x => x.id === id)) m.items.unshift(d.items.find(x => x.id === id)); });
   if (!m.kinds.length) m.kinds = d.kinds;
   if (m.attPts === undefined) m.attPts = true;
-  if (m.matnPts === undefined) {
-    // المتن صار ينحسب من سجل المتن: بنود المتن القديمة تطلع من التدوين، واللي انكتب فيها يبقى محفوظ وينحسب (oldMatnPts)
-    const isM = i => !i.fix && (i.id === 'khb' || i.id === 'khh' || /متن/.test(i.name || ''));
-    const mv = m.items.filter(isM);
-    m.oldMatn = (Array.isArray(m.oldMatn) ? m.oldMatn : []).concat(mv);
-    m.items = m.items.filter(i => !isM(i));
-    m.matnPts = mv.reduce((a, i) => a + (+i.pts || 0), 0) || 40;
-  }
   if (!Array.isArray(m.oldMatn)) m.oldMatn = [];
+  if (m.matnV !== 2) {
+    // المتن صار ينحسب من سجل المتن (نقاط لكل صفحة): خانة المتن تطلع من التدوين، واللي انكتب فيها يبقى محفوظ وينحسب (oldMatn)
+    // ختم الأبيات وختم الأحاديث بنود منفصلة وتبقى في التدوين
+    m.oldMatn.filter(i => i.id === 'khb' || i.id === 'khh').forEach(i => { if (!m.items.some(x => x.id === i.id)) m.items.push(i); });
+    m.oldMatn = m.oldMatn.filter(i => i.id !== 'khb' && i.id !== 'khh');
+    const isM = i => !i.fix && i.id !== 'khb' && i.id !== 'khh' && /متن/.test(i.name || '');
+    const mv = m.items.filter(isM);
+    m.oldMatn = m.oldMatn.concat(mv);
+    m.items = m.items.filter(i => !isM(i));
+    m.matnPts = (mv.length === 1 && +mv[0].pts) || 6;
+    m.matnV = 2;
+  }
   return m;
 }
 const motSem = () => semOf(semView) || curSem() || db.semesters[db.semesters.length - 1] || null;
@@ -4130,8 +4135,8 @@ function matnPct(s, sid){
   const d = M.done[sid] || {};
   return M.parts.filter(p => d[p.id]).length / n * 100;
 }
-// نقاط المتن في الترتيب: نقاط المتن كامل تنقسم على الأجزاء بالتساوي
-function matnPtsOf(s, sid){ const pc = matnPct(s, sid); return pc == null ? 0 : Math.round(pc / 100 * (+motCfg().matnPts || 0)); }
+// نقاط المتن في الترتيب: لكل جزء (صفحة) أنجزه الطالب في سجل المتن
+function matnPtsOf(s, sid){ const M = semMot(s).matn, d = M.done[sid] || {}; return M.parts.filter(p => d[p.id]).length * (+motCfg().matnPts || 0); }
 // اللي انكتب قبل في بنود المتن القديمة بالتدوين (مثل ختم الأبيات)، عشان ما تضيع نقاطه
 function oldMatn(s){
   const M = motCfg(), ip = Object.fromEntries(M.oldMatn.map(i => [i.id, +i.pts || 0])), out = {};
@@ -4146,7 +4151,7 @@ function matnHtml(s){
   semMot(s);
   const M = s.matn, n = M.parts.length, ed = motEdit();
   const prev = db.semesters.filter(x => x !== s && !x.past && x.matn && x.matn.parts && x.matn.parts.length).slice(-1)[0];
-  const head = `<div class="panel"><div class="ph"><div><h2>${esc(M.name || 'المتن')}</h2><span class="mut">${n ? `مقسوم إلى ${arD(String(n))} ${n > 2 && n < 11 ? 'أجزاء' : 'جزء'}. علّم الأجزاء اللي سمّعها الطالب كاملة، والنسبة تنحسب لحالها وتدخل في شروط المتميزين.` : 'قسّم المتن إلى أجزاء (مثل المجالس أو الأبيات)، وبعدها علّم لكل طالب الأجزاء اللي أنجزها.'}</span></div>
+  const head = `<div class="panel"><div class="ph"><div><h2>${esc(M.name || 'المتن')}</h2><span class="mut">${n ? `مقسوم إلى ${arD(String(n))} ${n > 2 && n < 11 ? 'أجزاء' : 'جزء'}. علّم الأجزاء اللي سمّعها الطالب كاملة. كل جزء له ${arD(String(+motCfg().matnPts || 0))} نقاط في الترتيب، والنسبة تدخل في شروط المتميزين.` : 'قسّم المتن إلى صفحات، وبعدها علّم لكل طالب الصفحات اللي سمّعها. كل صفحة لها نقاط في الترتيب.'}</span></div>
     ${ed ? `<div class="row"><button class="btn ${n ? '' : 'btn-main'}" onclick="matnSetup()">${n ? 'تعديل الأجزاء' : 'حدد أجزاء المتن'}</button>${!n && prev ? `<button class="btn" onclick="matnCopy('${prev.id}')">نفس أجزاء ${esc(prev.name)}</button>` : ''}</div>` : ''}</div>
     ${n ? `<div class="task-list">${M.parts.map(p => `<span class="tag" style="font-size:12.5px;padding:3px 10px">${esc(p.t)}</span>`).join('')}</div>` : ''}</div>`;
   const rows = stuRows(s, matnFam);
@@ -4171,14 +4176,14 @@ function matnSetup(){
   const M = s.matn;
   openModal('أجزاء المتن', `<label class="field">اسم المتن<input id="mnName" value="${esc(M.name || '')}" placeholder="مثال: ما لا يسع أطفال المسلمين جهله"></label>
     <label class="field" style="margin-top:12px">الأجزاء، كل سطر جزء<textarea id="mnParts" rows="9" placeholder="المجلس الأول&#10;المجلس الثاني&#10;الأبيات ١ إلى ١٠">${esc(M.parts.map(p => p.t).join('\n'))}</textarea></label>
-    <div class="row" style="margin-top:8px"><span class="mut">أو أنشئ</span><input id="mnN" type="number" min="1" max="60" value="5" style="width:70px"><input id="mnW" value="المجلس" style="width:110px"><button class="btn btn-sm" onclick="matnGen()">أجزاء مرقمة</button></div>
+    <div class="row" style="margin-top:8px"><span class="mut">أو أنشئ</span><input id="mnN" type="number" min="1" max="200" value="5" style="width:70px"><input id="mnW" value="الصفحة" style="width:110px"><button class="btn btn-sm" onclick="matnGen()">أجزاء مرقمة</button></div>
     <p class="note">لو شلت جزء من القائمة ما ينحذف إنجاز الطلاب فيه، بس ما يدخل في النسبة. ولو رجعته بنفس الاسم يرجع إنجازهم.</p>
     <div class="mfoot"><span></span><button class="btn btn-main" onclick="matnSave()">حفظ</button></div>`);
 }
 const ORD = ['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرون'];
 function matnGen(){
-  const n = Math.min(60, Math.max(1, +$('#mnN').value || 1)), w = $('#mnW').value.trim() || 'الجزء';
-  $('#mnParts').value = Array.from({length:n}, (_, i) => `${w} ${ORD[i] || arD(String(i + 1))}`).join('\n');
+  const n = Math.min(200, Math.max(1, +$('#mnN').value || 1)), w = $('#mnW').value.trim() || 'الجزء', fem = /ة$/.test(w);
+  $('#mnParts').value = Array.from({length:n}, (_, i) => `${w} ${fem ? arD(String(i + 1)) : (ORD[i] || arD(String(i + 1)))}`).join('\n');
 }
 function matnSave(){
   const s = semMot(motSem()); if (!s) return;
@@ -4394,7 +4399,7 @@ function recHtml(s, tid){
       ${other.map(i => { const n = cnt(x.id, i.id); return `<span class="ctr ${n ? 'on' : ''}"><button ${ed ? '' : 'disabled'} onclick="miAdd('${tid || ''}','${x.id}','${i.id}',-1)" aria-label="أنقص">−</button><span>${esc(i.name)}${n ? ' ' + arD(String(n)) : ''}</span><button ${ed ? '' : 'disabled'} onclick="miAdd('${tid || ''}','${x.id}','${i.id}',1)" aria-label="زد">+</button></span>`; }).join('')}</div></div>`;
   };
   const note = t ? `<div class="info-box">كل مشرف يختار للطالب «متميز» أو «شقردي» مرة وحدة في الرحلة. إذا أي مشرف كتبه متميز ينحسب متميز (${arD(String(+(M.items.find(i => i.id === 'm') || {}).pts || 0))})، وإذا كلهم كتبوه شقردي ينحسب شقردي (${arD(String(+(M.items.find(i => i.id === 's') || {}).pts || 0))}).${meOk ? '' : ' <b>حسابك مو مربوط بمشرف، فما تقدر تختار متميز أو شقردي.</b>'}</div>`
-    : `<div class="info-box">هنا البنود اللي صارت خارج الرحلات. المتميز والشقردي ينكتبون داخل الرحلة، والمتن ينكتب في «سجل المتن».${other.length ? '' : ' وما فيه بنود ثانية الحين، تقدر تضيفها من «البنود والنقاط».'}</div>`;
+    : `<div class="info-box">هنا البنود اللي صارت خارج الرحلات، مثل ختم الأبيات في الحلقة. المتميز والشقردي ينكتبون داخل الرحلة، والمتن ينكتب في «سجل المتن».${other.length ? '' : ' وما فيه بنود ثانية الحين، تقدر تضيفها من «البنود والنقاط».'}</div>`;
   return note + famOrd.map(g => `<div class="panel"><div class="ph"><h2>${g.f ? famChip(g.f) : 'بدون أسرة'}</h2><span class="count">${cntW(g.L.length, 'طالب واحد', 'طالبين', 'طلاب')}</span></div>${g.L.map(row).join('')}</div>`).join('');
 }
 function mkSet(tid, sid, v){
@@ -4469,8 +4474,8 @@ function setHtml(){
   const M = motCfg(), ed = motEdit(), dis = ed ? '' : 'disabled';
   return `<fieldset class="lock" ${dis}><div class="panel"><div class="ph"><div><h2>بنود نقاط الطلاب</h2><span class="mut">النقاط لكل مرة. المتميز والشقردي ثابتين وتقدر تغير نقاطهم بس.</span></div>${ed ? '<button class="btn btn-main" onclick="itemAdd()">أضف بند</button>' : ''}</div>
     ${M.items.map((it, i) => `<div class="crow"><input value="${esc(it.name)}" ${it.fix ? 'disabled' : ''} onchange="itemSet(${i},'name',this.value)" aria-label="اسم البند"><input type="number" min="0" value="${esc(it.pts)}" style="width:90px" onchange="itemSet(${i},'pts',this.value)" aria-label="النقاط">${it.fix ? '<span style="width:34px"></span>' : `<button class="x" title="حذف البند" onclick="itemDel(${i})">×</button>`}</div>`).join('')}
-    <div class="crow"><input value="المتن (من سجل المتن)" disabled aria-label="اسم البند"><input type="number" min="0" value="${esc(M.matnPts)}" style="width:90px" onchange="motCfg().matnPts=Math.max(0,+this.value||0);save()" aria-label="نقاط المتن كامل"><span style="width:34px"></span></div>
-    <p class="mut" style="margin:4px 0 0">رقم المتن هو نقاط المتن كامل، وتنقسم على أجزائه بالتساوي. الطالب ياخذ حسب الأجزاء اللي تعلّمت له في «سجل المتن».</p>
+    <div class="crow"><input value="المتن، لكل صفحة (من سجل المتن)" disabled aria-label="اسم البند"><input type="number" min="0" value="${esc(M.matnPts)}" style="width:90px" onchange="motCfg().matnPts=Math.max(0,+this.value||0);save()" aria-label="نقاط كل صفحة من المتن"><span style="width:34px"></span></div>
+    <p class="mut" style="margin:4px 0 0">الطالب ياخذ هالنقاط عن كل صفحة (جزء) تعلّمت له في «سجل المتن». ختم الأبيات وختم الأحاديث نقاطهم لحال وينكتبون في التدوين.</p>
     <label class="field" style="flex-direction:row;align-items:center;gap:8px;margin-top:14px"><input type="checkbox" ${M.attPts ? 'checked' : ''} onchange="motCfg().attPts=this.checked;save()">أضف نقاط التحضير من الموقع لمجموع الطالب</label>
     <p class="mut">نقاط التحضير فيها الحضور والنقاط الإضافية اللي تنكتب في التحضير (مثل الكلمة والأذان)، فلا تضيفها هنا مرة ثانية.</p></div>
     <div class="panel"><div class="ph"><div><h2>أنواع مسابقات الأسر</h2><span class="mut">نقاط المراكز مفصولة بفاصلة: الأول، الثاني، الثالث... الأسرة اللي مركزها بعد آخر رقم تاخذ صفر.</span></div>${ed ? '<button class="btn" onclick="kindAdd()">أضف نوع</button>' : ''}</div>

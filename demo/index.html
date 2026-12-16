@@ -1039,7 +1039,7 @@ function drawProfile(force){const st=stu(ui.prof);if(!st){closeProfile();return}
  bl.forEach(b=>{h+=`<div class="al"><span class="bon">${sgn(b.pts)}</span><span>${esc(b.reason||'بدون سبب')}</span><span class="mut">الأسبوع ${b.week||'—'} · ${esc(b.date?hfull(parse(b.date)):'')}</span>${readOnly?'':`<button class="xb" data-bx="${esc(b.id)}">حذف</button>`}</div>`});
  profEl.innerHTML=h+'</div>';if(keepMsg)profEl.querySelector('#msgBox').replaceWith(keepMsg.parentElement);profEl.firstElementChild.scrollTop=sc}
 function tripsWin(){try{const f=document.getElementById('tripsF'),w=f&&f.contentWindow;return w&&w.WTD_stuTrips?w:null}catch(e){return null}}
-function ensureTrips(){if(document.getElementById('tripsF'))return;const f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.hidden=true;f.src='trips.html?v=1797451139#trips';document.body.appendChild(f)}
+function ensureTrips(){if(document.getElementById('tripsF'))return;const f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.hidden=true;f.src='trips.html?v=1797451309#trips';document.body.appendChild(f)}
 function termRange(){const t=TERM();if(!t)return ['',''];const a=parse(t.start);return [iso(a),iso(addD(a,7*t.weeks-1))]}
 function tripInfo(id){const w=tripsWin();if(!w)return null;const [a,b]=termRange();try{return w.WTD_stuTrips(id,a,b)}catch(e){return null}}
 let profTry=0;
@@ -1352,7 +1352,7 @@ function navOf(v){return ['take','stats','cases'].includes(v)?'take':v==='tstude
 function subTabs(){const L=['take','stats','cases'].includes(ui.view)?[['take','التحضير'],['stats','الإحصائيات'],['cases','المتابعة']]:null;
  return L?'<nav class="subtabs">'+L.map(([k,l])=>`<a href="#${k}" class="${k===ui.view?'on':''}">${l}</a>`).join('')+'</nav>':''}
 function tripsSync(){const tv=TV(ui.view),on=!!tv&&!PORTALV&&!AUTHV&&(ready||stale);let f=document.getElementById('tripsF');
- if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.src='trips.html?v=1797451139#'+tv;document.body.appendChild(f)}
+ if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.src='trips.html?v=1797451309#'+tv;document.body.appendChild(f)}
   f.hidden=false;main.hidden=true;document.body.classList.add('tripsOn');tripsFit();
   document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('on',x.dataset.v===navOf(ui.view)));
   try{const w=f.contentWindow;if(w.WTD_go)w.WTD_go(tv);w.WTD_onChange&&w.WTD_onChange()}catch(e){}return true}
@@ -1625,7 +1625,7 @@ async function authAct(a){const em=($('#aEm')||{}).value,pw=($('#aPw')||{}).valu
   else if(a==='reset'){if(!em)return aMsg('اكتب إيميلك فوق، ثم اضغط «نسيت كلمة المرور» مرة ثانية');await FBA.sendPasswordResetEmail(em.trim());aMsg('أرسلنا رابط تغيير كلمة المرور لإيميلك',1)}
   else if(a==='resend'){await authUser.sendEmailVerification();aMsg('أرسلنا الرابط مرة ثانية',1)}
   else if(a==='checked'){await authUser.reload();authUser=FBA.currentUser;if(!authUser.emailVerified)return aMsg('للحين ما تفعّل، افتح الرابط اللي في الإيميل');fbRoute()}
-  else if(a==='claim'){const e=authUser.email.toLowerCase(),nm=(($('#aNm')||{}).value||'').trim();aMsg('جاري التجهيز…',1);try{await tmo(FBS.doc(HP('meta/access')).set({admins:[e],editors:[],viewers:[],names:nm?{[e]:nm}:{}}),20000,'timeout')}catch(x){return aMsg(x&&x.code==='permission-denied'?'قاعدة البيانات رفضت: تأكد إن قواعد الحماية انلصقت في Rules واضغطت Publish.':x&&x.code==='timeout'?'ما قدرت أوصل لقاعدة البيانات، تأكد إنك أنشأتها.':'صار خطأ: '+((x&&x.code)||''))}fbRoute()}
+  else if(a==='claim'){const e=authUser.email.toLowerCase(),nm=(($('#aNm')||{}).value||'').trim();aMsg('جاري التجهيز…',1);try{await tmo(FBS.doc(HP('meta/access')).set({admins:[e],editors:[],viewers:[],names:nm?{[e]:nm}:{}}),20000,'timeout')}catch(x){return aMsg(x&&x.code==='permission-denied'?'قاعدة البيانات رفضت: تأكد أن قواعد الحماية انلصقت في Rules واضغطت Publish.':x&&x.code==='timeout'?'ما قدرت أوصل لقاعدة البيانات، تأكد أنك أنشأتها.':'صار خطأ: '+((x&&x.code)||''))}fbRoute()}
   else if(a==='req'){const nm=(($('#aNm')||{}).value||'').trim();if(!nm)return aMsg('اكتب اسمك');aMsg('جاري الإرسال…',1);const e=authUser.email.toLowerCase();
    try{await tmo(FBS.doc(HP('requests/'+e)).set({email:e,name:nm,t:Date.now()}),20000,'timeout')}catch(x){return aMsg(x&&x.code==='permission-denied'?'قاعدة البيانات رفضت الطلب: قواعد الحماية تحتاج تحديث.':'تعذّر الإرسال، حاول مرة ثانية')}authView('waiting')}
   else if(a==='recheck'){authView('loading');fbRoute()}
@@ -1647,7 +1647,7 @@ async function fbRoute(){const u=authUser;
  if(fbStarted){if(!u)location.reload();return}
  if(!u)return authView('login');
  if(!u.emailVerified)return authView('verify');
- authView('loading','جاري التحقق من صلاحيتك…');try{await tmo(u.getIdToken(true),15000,'timeout')}catch(e){}let a;try{a=await tmo(FBS.doc(HP('meta/access')).get(),20000,'timeout')}catch(e){if(e&&e.code==='permission-denied'){try{await tmo(FBS.doc(HP('requests/'+u.email.toLowerCase())).get(),15000,'timeout');a={exists:true,data:()=>({admins:[],editors:[],viewers:[]})}}catch(x){}}if(!a){FBDBG=(e&&(e.code||e.message))||'';if(e&&e.code==='timeout')return authView('error','ما قدرت أوصل لقاعدة البيانات. تأكد إنك أنشأت Firestore Database من رابط الخطوة الخامسة، وإن الإنترنت شغال، وبعدها حدّث الصفحة.');return authView('error',e&&e.code==='permission-denied'?'قاعدة البيانات مقفلة: تأكد إن «قواعد الحماية» انلصقت في Firestore ثم Rules واضغطت Publish، وبعدها حدّث الصفحة.':'تأكد من الإنترنت وحدّث الصفحة.')}}
+ authView('loading','جاري التحقق من صلاحيتك…');try{await tmo(u.getIdToken(true),15000,'timeout')}catch(e){}let a;try{a=await tmo(FBS.doc(HP('meta/access')).get(),20000,'timeout')}catch(e){if(e&&e.code==='permission-denied'){try{await tmo(FBS.doc(HP('requests/'+u.email.toLowerCase())).get(),15000,'timeout');a={exists:true,data:()=>({admins:[],editors:[],viewers:[]})}}catch(x){}}if(!a){FBDBG=(e&&(e.code||e.message))||'';if(e&&e.code==='timeout')return authView('error','ما قدرت أوصل لقاعدة البيانات. تأكد أنك أنشأت Firestore Database من رابط الخطوة الخامسة، وإن الإنترنت شغال، وبعدها حدّث الصفحة.');return authView('error',e&&e.code==='permission-denied'?'قاعدة البيانات مقفلة: تأكد أن «قواعد الحماية» انلصقت في Firestore ثم Rules واضغطت Publish، وبعدها حدّث الصفحة.':'تأكد من الإنترنت وحدّث الصفحة.')}}
  const em=u.email.toLowerCase();if(NEWH)return authView('newh');if(!a.exists)return authView(HIDV==='wtd'?'first':'nohalaqa');
  ACC=a.data();ROLE=(ACC.admins||[]).includes(em)?'admin':(ACC.editors||[]).includes(em)?'editor':(ACC.viewers||[]).includes(em)?'viewer':null;
  if(!ROLE){const e=em;if(!fbRoute.w){fbRoute.w=FBS.doc(HP('meta/access')).onSnapshot(x=>{const d=x.exists?x.data():{};if([...(d.admins||[]),...(d.editors||[]),...(d.viewers||[])].includes(e))location.reload()},()=>{});let had=false;FBS.doc(HP('requests/'+e)).onSnapshot(x=>{if(x.exists)had=true;else if(had)location.reload()},()=>{})}

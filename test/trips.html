@@ -1502,7 +1502,7 @@ function hudGo(ev, lat, lng){
 const hudA = (p, txt = 'هدهد') => `<a class="keep" href="${hudHref(p)}" onclick="return hudGo(event,${p.lat},${p.lng})">${txt}</a>`;
 function locMine(){
   if (!navigator.geolocation) return alert('المتصفح ما يدعم تحديد الموقع');
-  navigator.geolocation.getCurrentPosition(pos => locApply({lat:+pos.coords.latitude.toFixed(6), lng:+pos.coords.longitude.toFixed(6)}), () => alert('ما قدرنا نحدد موقعك، تأكد إنك سمحت للمتصفح'));
+  navigator.geolocation.getCurrentPosition(pos => locApply({lat:+pos.coords.latitude.toFixed(6), lng:+pos.coords.longitude.toFixed(6)}), () => alert('ما قدرنا نحدد موقعك، تأكد أنك سمحت للمتصفح'));
 }
 function locClear(){ locCtx.set(null); persist(); locStat(); if (mk && map) { map.removeLayer(mk); mk = null; } }
 function locStat(){
@@ -2390,7 +2390,7 @@ function planBackSweep(t){
       }
       lost.push(x.id);
     });
-    // سيارة فاضية والباقي مليانة؟ ننقل لها من أقرب السيارات في الترتيب (اللي تملا أكثر)
+    // سيارة فاضية والباقي مليانة؟ ننقل لها من أقرب السيارات في الترتيب (اللي تملأ أكثر)
     for (let guard = 0; guard < 60; guard++) {
       const fill = c => load[c.id] / c.seats;
       const X = cars.slice().sort((a2, b2) => fill(a2) - fill(b2))[0];
@@ -2772,7 +2772,7 @@ function carsHtml(t){
   if (!cars.length) return top + `<div class="panel">${empty('ما فيه سيارات متاحة. حدد سعة سيارات المشرفين الحاضرين')}</div>`;
   const help = carMode === 'go'
     ? 'الروحة: توزيع عشوائي يراعي سعة كل سيارة (الكبير بمقعد ونص)، ويخلط الدفعات، وما يجمع الطلاب الممنوعين مع بعض. اضغط إعادة التوزيع لتوزيع ثاني.'
-    : (o ? 'الرجعة: حسب وقت الطريق الفعلي بالسيارة، والهدف إن آخر طالب يوصل بيته بأقل وقت ممكن، حتى لو صار عدد الطلاب مختلف بين السيارات. وطلاب المنطقة الوحدة مع بعض. الطلاب الممنوعين ممكن يجتمعون في الرجعة إذا احتاج.' : 'حدد موقع الرحلة من تبويب البرنامج عشان يشتغل توزيع الرجعة.');
+    : (o ? 'الرجعة: حسب وقت الطريق الفعلي بالسيارة، والهدف أن آخر طالب يوصل بيته بأقل وقت ممكن، حتى لو صار عدد الطلاب مختلف بين السيارات. وطلاب المنطقة الوحدة مع بعض. الطلاب الممنوعين ممكن يجتمعون في الرجعة إذا احتاج.' : 'حدد موقع الرحلة من تبويب البرنامج عشان يشتغل توزيع الرجعة.');
   const p = t.cars[carMode];
   if (!p) return top + zoneBox(t) + `<div class="panel">${empty(help)}</div>`;
   const present = new Set(studs.map(s => s.id));
@@ -4671,7 +4671,7 @@ function contOpen(id){
     <label class="field">اسم المسابقة<input id="ctN" value="${esc(c.name || '')}" placeholder="مثال: مسابقة السيرة"></label>
     <label class="field">النوع<select id="ctK" onchange="$('#ctEW').hidden=!kindOf(this.value).wait">${motCfg().kinds.map(k => `<option value="${k.id}" ${k.id === c.kind ? 'selected' : ''}>${esc(k.name)} (${(k.pts || []).join('، ')})</option>`).join('')}</select></label>
     <label class="field">الرحلة<select id="ctTr"><option value="">بدون رحلة</option>${L.slice().reverse().map(t => `<option value="${t.id}" ${t.id === c.trip ? 'selected' : ''}>${wd(t.date)} ${hTxt(t.date)}، ${esc(placeOf(t))}${t.nc ? ' (غير محسوبة)' : ''}</option>`).join('')}</select></label>
-    <label class="field">أكتب لكل أسرة<select id="ctBy" onchange="contBy()"><option value="place" ${c.by !== 'score' ? 'selected' : ''}>المركز (١ الأول)</option><option value="score" ${c.by === 'score' ? 'selected' : ''}>النتيجة (الأعلى يفوز)</option></select></label>
+    <label class="field">اكتب لكل أسرة<select id="ctBy" onchange="contBy()"><option value="place" ${c.by !== 'score' ? 'selected' : ''}>المركز (١ الأول)</option><option value="score" ${c.by === 'score' ? 'selected' : ''}>النتيجة (الأعلى يفوز)</option></select></label>
   </div>
   <label class="field" id="ctEW" style="flex-direction:row;align-items:center;gap:8px;margin-top:12px" ${kindOf(c.kind).wait ? '' : 'hidden'}><input type="checkbox" id="ctE" ${c.ended ? 'checked' : ''}>انتهى (يدخل في الحساب)</label>
   <h3 style="margin:16px 0 8px">النتائج</h3>

@@ -401,7 +401,7 @@ fieldset.lock:disabled .btn,fieldset.lock:disabled .x,fieldset.lock:disabled .mv
   .goal-row{grid-template-columns:1fr 1fr}
   .mbox{padding:16px}
 }
-/* التحفيز وصفحة الطلعة */
+/* التحفيزي وصفحة الطلعة */
 .tag.ok{background:rgba(47,192,204,.16);color:var(--te)}
 .tag.near{background:rgba(247,148,29,.16);color:var(--or)}
 .mrow{display:grid;grid-template-columns:minmax(140px,1.4fr) 2fr auto auto;gap:12px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}
@@ -485,7 +485,7 @@ body.ro main label.me select,body.ro main .btn.keep,body.ro main input[placehold
         <button data-v="plan" onclick="go('plan')">الخطة</button>
         <button data-v="fam" onclick="go('fam')">الأسر</button>
         <button data-v="league" onclick="go('league')">الدوري</button>
-        <button data-v="mot" onclick="go('mot')">التحفيز</button>
+        <button data-v="mot" onclick="go('mot')">التحفيزي</button>
         <button data-v="arch" onclick="go('arch')">الأرشيف</button>
         <button data-v="ahd" onclick="go('ahd')">العهد</button>
         <button data-v="students" onclick="go('students')">الطلاب</button>
@@ -1784,7 +1784,7 @@ function routeHtml(t){
 function tripView(){
   const t = T();
   if (hasCat(t)) setTimeout(() => syncMeta(t), 0);
-  const tabs = [['prog','البرنامج'],['page','صفحة الطلعة'],['sched','الجدول'],['cars','السيارات'],['att','كشف الحضور'],['sup','المستلزمات'],['eval','التقييم'],['mot','التحفيز']];
+  const tabs = [['prog','البرنامج'],['page','صفحة الطلعة'],['sched','الجدول'],['cars','السيارات'],['att','كشف الحضور'],['sup','المستلزمات'],['eval','التقييم'],['mot','التحفيزي']];
   const body = ({prog:progHtml, page:tripPageHtml, sched:schedHtml, cars:carsHtml, att:attHtml, sup:supplyHtml, eval:evalHtml, mot:tripMotHtml}[tab] || progHtml)(t);
   return `
   <div class="toolbar">
@@ -1799,7 +1799,7 @@ function tripView(){
 }
 
 /* ---------- تصانيف الرحلات ---------- */
-// التصنيف يحدد من يحضر الرحلة وهل تنحسب في التحفيز. ينحفظ نسخة منه في الرحلة وقت الاختيار، فتعديل التصنيف بعدين ما يغيّر الرحلات اللي قبل
+// التصنيف يحدد من يحضر الرحلة وهل تنحسب في التحفيزي. ينحفظ نسخة منه في الرحلة وقت الاختيار، فتعديل التصنيف بعدين ما يغيّر الرحلات اللي قبل
 const WHO = {all:'كل الطلاب', ex:'المتميزين (من «اقتراح المتميزين» في الرحلة)', b:'طلاب دفعة معينة', pick:'طلاب يختارهم أمير الطلعة'};
 function defCats(){
   const b6 = ((HQ && HQ.S.cfg.batches) || []).find(b => /سادس/.test(b.name));
@@ -1848,7 +1848,7 @@ function catField(t){
   else if (t.wt === 'b' || t.wt === 'pick') who = `<span class="hint">${n ? `يحضرها ${cntW(n, 'طالب واحد', 'طالبين', 'طلاب')} بس، والباقين ما ينحسب عليهم غياب.` : 'ما اخترت الطلاب بعد، فالحين تظهر لكل الطلاب.'}</span><button class="btn btn-sm" style="align-self:flex-start" onclick="whoOpen()">${n ? 'تعديل من يحضر' : 'اختر الطلاب'}</button>`;
   return `<label class="field">تصنيف الرحلة${sel}</label>
       ${who ? `<div class="field">${who}</div>` : ''}
-      <label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" ${t.nc ? 'checked' : ''} onchange="setNc(this.checked)">غير محسوبة في التحفيز</label>
+      <label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" ${t.nc ? 'checked' : ''} onchange="setNc(this.checked)">غير محسوبة في التحفيزي</label>
       ${t.nc ? '<div class="hint">ما فيها متميز ولا شقردي، ولا نقاط للأذان والكلمة، ولا تدخل في الحضور والإحصائيات.</div>' : ''}
       ${RO() ? '' : '<button class="btn btn-sm" style="align-self:flex-start" onclick="catsOpen()">إدارة التصانيف</button>'}`;
 }
@@ -1869,7 +1869,7 @@ function whoSave(){
   if (t.wt !== 'b' && t.wt !== 'pick') t.wt = 'pick';
   closeModal(); save(); syncMeta(t);
 }
-// إدارة التصانيف: الاسم، من يحضر، وهل تنحسب في التحفيز
+// إدارة التصانيف: الاسم، من يحضر، وهل تنحسب في التحفيزي
 let catDraft = null;
 function catsOpen(add){
   if (RO()) return;
@@ -1879,12 +1879,12 @@ function catsOpen(add){
 }
 function catsDraw(focusLast){
   const B = (HQ && HQ.S.cfg.batches) || [];
-  openModal('تصانيف الرحلات', `<p class="mut" style="margin-top:0">التصنيف يحدد من يحضر الرحلة، وهل تنحسب في التحفيز. تعديل التصنيف هنا ما يغيّر الرحلات اللي قبل، يتطبق على الرحلة لما تختاره لها.</p>
+  openModal('تصانيف الرحلات', `<p class="mut" style="margin-top:0">التصنيف يحدد من يحضر الرحلة، وهل تنحسب في التحفيزي. تعديل التصنيف هنا ما يغيّر الرحلات اللي قبل، يتطبق على الرحلة لما تختاره لها.</p>
     ${catDraft.map((c, i) => `<div class="panel catrow"><div class="form">
       <label class="field">اسم التصنيف<input data-cn="${i}" value="${esc(c.name)}" placeholder="مثال: رحلة الحفاظ" oninput="catDraft[${i}].name=this.value"></label>
       <label class="field">من يحضرها<select onchange="catDraft[${i}].who=this.value;catsDraw()">${Object.entries(WHO).map(([k, l]) => `<option value="${k}" ${c.who === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label></div>
       ${c.who === 'b' ? `<div class="field" style="margin-bottom:10px">الدفعة<div class="chips who">${B.map(b => `<label><input type="checkbox" ${(c.b || []).includes(b.id) ? 'checked' : ''} onchange="catB(${i},'${b.id}',this.checked)"> ${esc(b.name)}</label>`).join('') || '<span class="mut">ما فيه دفعات</span>'}</div></div>` : ''}
-      <div class="row" style="justify-content:space-between"><label style="display:inline-flex;align-items:center;gap:8px"><input type="checkbox" ${c.nc ? 'checked' : ''} onchange="catDraft[${i}].nc=this.checked">غير محسوبة في التحفيز</label><button class="btn btn-sm btn-del" onclick="catDraft.splice(${i},1);catsDraw()">حذف التصنيف</button></div></div>`).join('') || '<p class="mut">ما فيه تصانيف.</p>'}
+      <div class="row" style="justify-content:space-between"><label style="display:inline-flex;align-items:center;gap:8px"><input type="checkbox" ${c.nc ? 'checked' : ''} onchange="catDraft[${i}].nc=this.checked">غير محسوبة في التحفيزي</label><button class="btn btn-sm btn-del" onclick="catDraft.splice(${i},1);catsDraw()">حذف التصنيف</button></div></div>`).join('') || '<p class="mut">ما فيه تصانيف.</p>'}
     <div class="row" style="margin-top:14px"><button class="btn" onclick="catDraft.push({id:uid(),name:'',who:'all',b:[],nc:false});catsDraw(true)">+ تصنيف جديد</button><button class="btn btn-main" onclick="catsSave()">حفظ</button></div>`);
   if (focusLast) setTimeout(() => { const L = document.querySelectorAll('#modal [data-cn]'); if (L.length) L[L.length - 1].focus(); }, 50);
 }
@@ -4173,7 +4173,7 @@ function delSup(id){
 }
 
 /* =========================================================
-   التحفيز: سجل المتن، المتميزون، الماراثون، صفحة الطلعة
+   التحفيزي: سجل المتن، المتميزون، الماراثون، صفحة الطلعة
    الإعدادات (البنود والمقاييس) في archive.mot عشان تبقى من فصل لفصل.
    سجل المتن والمسابقات والبنود اليدوية في الفصل نفسه، والتدوين (متميز وشقردي والبنود) في كل رحلة.
    ========================================================= */
@@ -4197,7 +4197,7 @@ function MOT_DEF(){
 const MATN_KH = () => [{id:'khb', name:'ختم الأبيات', pts:20}, {id:'khh', name:'ختم الأحاديث', pts:20}];
 // الختم يتكرر: كل ختمة لها نقاطها، والصفحات تنحسب مرة وحدة بس (الختمة الأولى)
 const KHN = v => Array.isArray(v) ? v.length : v ? 1 : 0;
-// الأذان والكلمة في الطلعة (من قائمة مشايخ الطلعة) لهم نقاط في التحفيز
+// الأذان والكلمة في الطلعة (من قائمة مشايخ الطلعة) لهم نقاط في التحفيزي
 const DUTY_IT = [{id:'da', d:'a', name:'الأذان في الطلعة'}, {id:'dk', d:'k', name:'الكلمة في الطلعة'}];
 function motCfg(){
   const A = db.archive;
@@ -4609,7 +4609,7 @@ function rankHtml(s){
 // التدوين لرحلة أو خارج الرحلات
 function recHtml(s, tid){
   const t = tid ? db.trips.find(x => x.id === tid) : null, M = motCfg(), ed = motEdit();
-  if (t && t.nc) return `<div class="info-box">هذي الرحلة غير محسوبة في التحفيز${showKind(t) ? ` (${esc(showKind(t))})` : ''}، فما فيها متميز ولا شقردي، ولا نقاط للأذان والكلمة. تقدر تغيّرها من «البرنامج» في الرحلة.</div>`;
+  if (t && t.nc) return `<div class="info-box">هذي الرحلة غير محسوبة في التحفيزي${showKind(t) ? ` (${esc(showKind(t))})` : ''}، فما فيها متميز ولا شقردي، ولا نقاط للأذان والكلمة. تقدر تغيّرها من «البرنامج» في الرحلة.</div>`;
   const inv = t && tripWho(t) ? new Set(tripWho(t)) : null;
   const other = M.items.filter(i => i.id !== 'm' && i.id !== 's');
   const meOk = !!(me && sup(me));
@@ -4730,7 +4730,7 @@ function motView(){
   else body = ({rank:rankHtml, rec:recTabHtml, cont:contHtml, matn:matnHtml, xl:xlHtml, set:setHtml})[motTab](semMot(s));
   return `<nav class="tabs inner" style="margin-top:0">${tabs.map(([k, l]) => `<button class="${motTab === k ? 'on' : ''}" onclick="motTab='${k}';render()">${l}</button>`).join('')}</nav>${pick ? `<div class="toolbar">${pick}<span></span></div>` : ''}${body}`;
 }
-// تبويب التحفيز داخل الرحلة
+// تبويب التحفيزي داخل الرحلة
 function tripMotHtml(t){
   const s = db.semesters.find(x => !x.past && motTrips(x).includes(t)) || curSem();
   if (s && s.id !== semView && !s.past) semView = s.id;
@@ -4771,7 +4771,7 @@ function dutyHtml(t){
     const o = x => { const n = (cnt[x.id] || {})[d] || 0; return `<option value="${x.id}" ${x.id === sel ? 'selected' : ''}>${esc(x.name)}${n ? ` (${cntW(n, 'مرة', 'مرتين', 'مرات')})` : ''}</option>`; };
     return `<option value="">اختر طالب</option>` + (here.length ? `<optgroup label="الحاضرين">${here.map(o).join('')}</optgroup>${rest.length ? `<optgroup label="الباقين">${rest.map(o).join('')}</optgroup>` : ''}` : E.map(o).join(''));
   };
-  return `<div class="panel"><h3>الأذان والكلمة والإمامة</h3><p class="mut" style="margin-top:0">الرقم جنب اسم الطالب: كم مرة أذّن أو ألقى كلمة في طلعات هالفصل. ${t.nc ? 'وهذي الرحلة غير محسوبة، فالأذان والكلمة فيها ما لها نقاط في التحفيز.' : `وكل أذان له ${arD(String(+(motCfg().duty || {}).a || 0))} نقاط وكل كلمة ${arD(String(+(motCfg().duty || {}).k || 0))} نقاط في التحفيز.`}</p>
+  return `<div class="panel"><h3>الأذان والكلمة والإمامة</h3><p class="mut" style="margin-top:0">الرقم جنب اسم الطالب: كم مرة أذّن أو ألقى كلمة في طلعات هالفصل. ${t.nc ? 'وهذي الرحلة غير محسوبة، فالأذان والكلمة فيها ما لها نقاط في التحفيزي.' : `وكل أذان له ${arD(String(+(motCfg().duty || {}).a || 0))} نقاط وكل كلمة ${arD(String(+(motCfg().duty || {}).k || 0))} نقاط في التحفيزي.`}</p>
     <div class="duty">${prays.map(([k, n]) => { const p = pr[k] || {}; return `<div class="drow"><b>🕌 ${n}</b>
       <label class="field">المؤذن<select onchange="setDuty('${k}','a',this.value)">${sOpt('a', p.a)}</select></label>
       <label class="field">الكلمة<select onchange="setDuty('${k}','k',this.value)">${sOpt('k', p.k)}</select></label>

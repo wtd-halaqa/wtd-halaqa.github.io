@@ -207,6 +207,10 @@ details.more[open] > summary{margin-bottom:10px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chips label{display:inline-flex;gap:8px;align-items:center;padding:6px 12px;border-radius:999px;border:1px solid var(--line);cursor:pointer;font-size:13.5px}
 .chips.absent label:has(input:checked){border-color:var(--re);color:var(--re)}
+.chips.who label:has(input:checked){border-color:var(--te);color:var(--te);font-weight:600}
+.catrow{padding:14px;margin-bottom:12px}
+.catrow .form{margin-bottom:10px}
+.tag.nc{background:var(--panel2);color:var(--mut);border:1px dashed var(--line)}
 
 /* بطاقات المجموعات (سيارات، أسر، فرق) */
 .groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
@@ -1315,7 +1319,7 @@ function hHint(){
 }
 function hChange(){
   const iso = readH();
-  if (view === 'trips' && curTrip && iso) { T().date = iso; linkTripWeek(T()); save(); return; }
+  if (view === 'trips' && curTrip && iso) { const old = T().date; T().date = iso; linkTripWeek(T()); save(); syncMeta(T(), old); return; }
   hHint();
 }
 
@@ -1334,7 +1338,7 @@ function go(v){
 window.WTD_stuTrips = (id, from, to) => {
   if (!db) return null;
   const now = todayIso(), L = db.trips.filter(t => t.date && t.date <= now && (!from || t.date >= from) && (!to || t.date <= to)).sort((a, b) => a.date.localeCompare(b.date));
-  const marked = L.filter(t => Object.values(gAtt(t)).some(Boolean)), went = marked.filter(t => gAtt(t)[id]);
+  const marked = L.filter(t => !t.nc && (!tripWho(t) || tripWho(t).includes(id)) && Object.values(gAtt(t)).some(Boolean)), went = marked.filter(t => gAtt(t)[id]);
   const sem = curSem(), f = sem ? sem.families.find(x => x.members.includes(id)) : null, st = stu(id);
   return {n:went.length, tot:marked.length, list:went.map(t => ({d:t.date, p:placeOf(t)})), fam:f ? f.name : '',
     rate:st ? SK.map(([k, l]) => [l, avgR(st, k)]).filter(x => x[1]) : []};
@@ -1631,7 +1635,7 @@ function tripsCol(){
     const bits = [t.lesson.title ? 'الدرس: ' + esc(t.lesson.title) : '', supName(t.amir) ? 'الأمير: ' + esc(supName(t.amir)) : ''].filter(Boolean).join('، ');
     return `<div class="trow ${isPast ? 'past' : ''}" onclick="openTrip('${t.id}')">
       <div class="dblock"><b>${h.d}</b><span>${HM[h.m-1]}</span></div>
-      <div class="info"><b>${esc(placeOf(t))}</b>${showKind(t) ? `<span class="tag">${esc(showKind(t))}</span>` : ''}<small>${wd(t.date)} ${gTxt(t.date)} م${bits ? '، ' + bits : ''}</small></div>
+      <div class="info"><b>${esc(placeOf(t))}</b>${showKind(t) ? `<span class="tag">${esc(showKind(t))}</span>` : ''}${t.nc ? '<span class="tag nc">غير محسوبة</span>' : ''}<small>${wd(t.date)} ${gTxt(t.date)} م${bits ? '، ' + bits : ''}</small></div>
       ${t.album ? `<a class="tag" href="${esc(t.album)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">الصور</a>` : ''}
       ${isPast ? `<span class="stars-s">${t.rating ? '★'.repeat(t.rating) : '<span class="mut">بدون تقييم</span>'}</span>` : ''}
     </div>`;
@@ -1667,6 +1671,7 @@ function newTripForm(){
       <div class="field wide">التاريخ الهجري${hPicker(nextThursday())}</div>
       <label class="field">الاستراحة<select id="fRest" onchange="$('#fPlaceW').hidden=!!this.value">${restOptions('')}</select></label>
       <label class="field" id="fPlaceW">اسم المكان<input id="fPlace" placeholder="اسم المكان"></label>
+      <label class="field">تصنيف الرحلة<select id="fCat"><option value="">رحلة عادية (كل الطلاب)</option>${tcats().map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>
       <label class="field">وقت التجمع<input type="time" id="fMeet"></label>
       <label class="field">أمير الطلعة<select id="fAmir">${supOptions('')}</select></label>
       <label class="field">عنوان الدرس<input id="fLes" placeholder="مثال: بر الوالدين"></label>
@@ -1683,10 +1688,12 @@ function addTrip(){
   if (!restId && !place) { alert('اختر الاستراحة أو اكتب اسم المكان'); return; }
   const t = {id:uid(), date, restId, place: restId ? '' : place, meet:$('#fMeet').value, amir:$('#fAmir').value,
     lesson:{title:$('#fLes').value.trim(), by:$('#fLesBy').value}, comp:{by:$('#fComp').value, idea:$('#fIdea').value}};
-  db.trips.push(normalize({trips:[t]}).trips[0]);
-  linkTripWeek(t);
-  showForm = false; curTrip = t.id; tab = 'prog';
-  save(); window.scrollTo(0,0);
+  const nt = normalize({trips:[t]}).trips[0], cat = tcats().find(c => c.id === $('#fCat').value);
+  if (cat) applyCat(nt, cat);
+  db.trips.push(nt);
+  linkTripWeek(nt);
+  showForm = false; curTrip = nt.id; tab = 'prog';
+  save(); syncMeta(nt); window.scrollTo(0,0);
 }
 // يربط الرحلة بأسبوعها في خطة الفصل عشان تطلع في الخطة الزمنية
 function linkTripWeek(t){
@@ -1698,6 +1705,7 @@ function linkTripWeek(t){
 function delTrip(){
   if (!canEdit(T())) return;
   if (!confirm('حذف هذه الرحلة نهائياً؟')) return;
+  const dt = T(); if (hasCat(dt) && attOn() && !RO()) HQ.att.meta(dt.date, 'wkend', {});
   db.trips = db.trips.filter(t => t.id !== curTrip);
   db.semesters.forEach(sm => ((sm.plan || {}).weeks || []).forEach(w => { if (w.tripId === curTrip) w.tripId = ''; }));
   curTrip = null; save();
@@ -1764,9 +1772,9 @@ function syncTerms(){
   if (db.curSem !== sm.id) { db.curSem = sm.id; ch = true; }
   return ch;
 }
-const stageCount = (t, s) => { const m = s === 'التجمع' ? gAtt(t) : (t.att[s] || {}); return db.students.filter(st => m[st.id]).length; };
+const stageCount = (t, s) => { const m = s === 'التجمع' ? gAtt(t) : (t.att[s] || {}); return elig(t).filter(st => m[st.id]).length; };
 function routeHtml(t){
-  const tot = db.students.length;
+  const tot = elig(t).length;
   return `<div class="panel"><div class="ph"><h2>مسار الرحلة</h2><span class="count">عدد الطلاب في كل مرحلة</span></div>
     <div class="route">${STAGES.map(s => {
       const c = stageCount(t, s), cls = tot && c === tot ? 'full' : c ? 'part' : '';
@@ -1775,6 +1783,7 @@ function routeHtml(t){
 }
 function tripView(){
   const t = T();
+  if (hasCat(t)) setTimeout(() => syncMeta(t), 0);
   const tabs = [['prog','البرنامج'],['page','صفحة الطلعة'],['sched','الجدول'],['cars','السيارات'],['att','كشف الحضور'],['sup','المستلزمات'],['eval','التقييم'],['mot','التحفيز']];
   const body = ({prog:progHtml, page:tripPageHtml, sched:schedHtml, cars:carsHtml, att:attHtml, sup:supplyHtml, eval:evalHtml, mot:tripMotHtml}[tab] || progHtml)(t);
   return `
@@ -1787,6 +1796,110 @@ function tripView(){
   ${routeHtml(t)}
   <nav class="tabs inner">${tabs.map(([k,l]) => `<button class="${tab === k ? 'on' : ''}" onclick="setTab('${k}')">${l}</button>`).join('')}</nav>
   ${body}`;
+}
+
+/* ---------- تصانيف الرحلات ---------- */
+// التصنيف يحدد من يحضر الرحلة وهل تنحسب في التحفيز. ينحفظ نسخة منه في الرحلة وقت الاختيار، فتعديل التصنيف بعدين ما يغيّر الرحلات اللي قبل
+const WHO = {all:'كل الطلاب', ex:'المتميزين (من «اقتراح المتميزين» في الرحلة)', b:'طلاب دفعة معينة', pick:'طلاب يختارهم أمير الطلعة'};
+function defCats(){
+  const b6 = ((HQ && HQ.S.cfg.batches) || []).find(b => /سادس/.test(b.name));
+  return [{id:'ex', name:'رحلة المتميزين', who:'ex', b:[], nc:false}, {id:'bt', name:'رحلة الدفعة', who:'b', b:b6 ? [b6.id] : [], nc:false},
+    {id:'pub', name:'برنامج جماهيري', who:'all', b:[], nc:false}, {id:'fin', name:'الرحلة الختامية', who:'all', b:[], nc:false}];
+}
+const tcats = () => Array.isArray(db.archive.tcat) ? db.archive.tcat : defCats();
+const hasCat = t => !!t && ('wt' in t || !!t.nc);
+// المدعوين للرحلة، و null = كل الطلاب
+function tripWho(t){
+  if (!t) return null;
+  if (t.wt === 'ex') return (t.excel || []).length ? t.excel.slice() : null;
+  if (t.wt === 'b' || t.wt === 'pick') return (t.who || []).length ? t.who.slice() : null;
+  return null;
+}
+function elig(t){ const w = tripWho(t); return w ? db.students.filter(s => w.includes(s.id)) : db.students; }
+// يكتب التصنيف في تحضير «برنامج نهاية الأسبوع» يوم الرحلة، عشان الغياب والإحصائيات تنحسب صح
+function syncMeta(t, old){
+  if (!t || !t.date || !attOn() || RO() || !HQ.att.meta) return;
+  if (old && old !== t.date && hasCat(t)) HQ.att.meta(old, 'wkend', {});
+  if (hasCat(t)) HQ.att.meta(t.date, 'wkend', {only:tripWho(t), nc:!!t.nc, tag:showKind(t)});
+}
+function applyCat(t, c){
+  t.kind = c.name; t.wt = c.who; t.nc = !!c.nc;
+  if (c.who === 'b') t.who = db.students.filter(s => (c.b || []).includes(s.b)).map(s => s.id);
+  else if (c.who === 'pick') t.who = (t.who || []).slice();
+  else delete t.who;
+}
+function setCat(v){
+  const t = T(); if (!canEdit(t)) return;
+  if (v === '+') { catsOpen(true); render(); return; }
+  if (v === 'k:') return;
+  const c = tcats().find(x => x.id === v);
+  if (c) applyCat(t, c); else { t.kind = ''; t.wt = ''; delete t.who; }
+  save(); syncMeta(t);
+}
+function setNc(v){ const t = T(); if (!canEdit(t)) return; t.nc = !!v; if (!('wt' in t)) t.wt = ''; save(); syncMeta(t); }
+function catField(t){
+  const C = tcats(), cur = C.find(c => c.name === t.kind), plain = !t.kind || t.kind === 'رحلة';
+  const legacy = !plain && !cur ? `<option value="k:" selected>${esc(t.kind)}</option>` : '';
+  const sel = `<select onchange="setCat(this.value)"><option value="" ${plain ? 'selected' : ''}>رحلة عادية (كل الطلاب)</option>${C.map(c => `<option value="${c.id}" ${cur && cur.id === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}${legacy}${RO() ? '' : '<option value="+">+ تصنيف جديد</option>'}</select>`;
+  const w = tripWho(t), n = w ? elig(t).length : 0;
+  let who = '';
+  if (cur && !('wt' in t) && cur.who !== 'all') who = `<span class="note">هذي الرحلة انسجلت قبل التصانيف، فيحضرها كل الطلاب.</span><button class="btn btn-sm" style="align-self:flex-start" onclick="setCat('${cur.id}')">طبّق «${esc(cur.name)}»</button>`;
+  else if (t.wt === 'ex') who = `<span class="hint">${n ? `يحضرها ${cntW(n, 'طالب واحد', 'طالبين', 'طلاب')}: المتميزين اللي في «اقتراح المتميزين» تحت، والباقين ما ينحسب عليهم غياب.` : 'ما اخترت المتميزين بعد من «اقتراح المتميزين» تحت، فالحين تظهر لكل الطلاب.'}</span>`;
+  else if (t.wt === 'b' || t.wt === 'pick') who = `<span class="hint">${n ? `يحضرها ${cntW(n, 'طالب واحد', 'طالبين', 'طلاب')} بس، والباقين ما ينحسب عليهم غياب.` : 'ما اخترت الطلاب بعد، فالحين تظهر لكل الطلاب.'}</span><button class="btn btn-sm" style="align-self:flex-start" onclick="whoOpen()">${n ? 'تعديل من يحضر' : 'اختر الطلاب'}</button>`;
+  return `<label class="field">تصنيف الرحلة${sel}</label>
+      ${who ? `<div class="field">${who}</div>` : ''}
+      <label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" ${t.nc ? 'checked' : ''} onchange="setNc(this.checked)">غير محسوبة في التحفيز</label>
+      ${t.nc ? '<span class="hint">ما فيها متميز ولا شقردي، ولا نقاط للأذان والكلمة، ولا تدخل في الحضور والإحصائيات.</span>' : ''}
+      ${RO() ? '' : '<button class="btn btn-sm" style="align-self:flex-start" onclick="catsOpen()">إدارة التصانيف</button>'}`;
+}
+// اختيار الطلاب المدعوين، مقسمين على الدفعات
+function whoOpen(){
+  const t = T(); if (!canEdit(t)) return;
+  const on = new Set(t.who || []), B = [];
+  db.students.forEach(s => { let g = B.find(x => x.b === s.b); if (!g) B.push(g = {b:s.b, L:[]}); g.L.push(s); });
+  openModal('من يحضر الرحلة', `<p class="mut" style="margin-top:0">علّم الطلاب اللي يحضرون هذي الرحلة. الباقين ما ينحسب عليهم غياب فيها.</p>
+    ${B.map((g, i) => `<div class="panel catrow"><div class="ph" style="margin-bottom:8px"><h3 style="margin:0">${esc(HQ ? HQ.batchName(g.b) : 'الطلاب')}</h3><div class="row"><button class="btn btn-sm" onclick="whoAll(${i},true)">الكل</button><button class="btn btn-sm" onclick="whoAll(${i},false)">ولا أحد</button></div></div>
+      <div class="chips who">${g.L.map(s => `<label><input type="checkbox" data-w="${s.id}" data-g="${i}" ${on.has(s.id) ? 'checked' : ''}> ${esc(s.name)}</label>`).join('')}</div></div>`).join('')}
+    <div class="row" style="margin-top:14px"><button class="btn btn-main" onclick="whoSave()">حفظ</button><button class="btn" onclick="closeModal()">إلغاء</button></div>`);
+}
+function whoAll(i, v){ document.querySelectorAll(`#modal [data-g="${i}"]`).forEach(x => { x.checked = v; }); }
+function whoSave(){
+  const t = T(); if (!canEdit(t)) return;
+  t.who = [...document.querySelectorAll('#modal [data-w]')].filter(x => x.checked).map(x => x.dataset.w);
+  if (t.wt !== 'b' && t.wt !== 'pick') t.wt = 'pick';
+  closeModal(); save(); syncMeta(t);
+}
+// إدارة التصانيف: الاسم، من يحضر، وهل تنحسب في التحفيز
+let catDraft = null;
+function catsOpen(add){
+  if (RO()) return;
+  catDraft = JSON.parse(JSON.stringify(tcats())).map(c => Object.assign({b:[], nc:false, who:'all'}, c, {_n:c.name}));
+  if (add) catDraft.push({id:uid(), name:'', who:'all', b:[], nc:false});
+  catsDraw(add);
+}
+function catsDraw(focusLast){
+  const B = (HQ && HQ.S.cfg.batches) || [];
+  openModal('تصانيف الرحلات', `<p class="mut" style="margin-top:0">التصنيف يحدد من يحضر الرحلة، وهل تنحسب في التحفيز. تعديل التصنيف هنا ما يغيّر الرحلات اللي قبل، يتطبق على الرحلة لما تختاره لها.</p>
+    ${catDraft.map((c, i) => `<div class="panel catrow"><div class="form">
+      <label class="field">اسم التصنيف<input data-cn="${i}" value="${esc(c.name)}" placeholder="مثال: رحلة الحفاظ" oninput="catDraft[${i}].name=this.value"></label>
+      <label class="field">من يحضرها<select onchange="catDraft[${i}].who=this.value;catsDraw()">${Object.entries(WHO).map(([k, l]) => `<option value="${k}" ${c.who === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label></div>
+      ${c.who === 'b' ? `<div class="field" style="margin-bottom:10px">الدفعة<div class="chips who">${B.map(b => `<label><input type="checkbox" ${(c.b || []).includes(b.id) ? 'checked' : ''} onchange="catB(${i},'${b.id}',this.checked)"> ${esc(b.name)}</label>`).join('') || '<span class="mut">ما فيه دفعات</span>'}</div></div>` : ''}
+      <div class="row" style="justify-content:space-between"><label style="display:inline-flex;align-items:center;gap:8px"><input type="checkbox" ${c.nc ? 'checked' : ''} onchange="catDraft[${i}].nc=this.checked">غير محسوبة في التحفيز</label><button class="btn btn-sm btn-del" onclick="catDraft.splice(${i},1);catsDraw()">حذف التصنيف</button></div></div>`).join('') || '<p class="mut">ما فيه تصانيف.</p>'}
+    <div class="row" style="margin-top:14px"><button class="btn" onclick="catDraft.push({id:uid(),name:'',who:'all',b:[],nc:false});catsDraw(true)">+ تصنيف جديد</button><button class="btn btn-main" onclick="catsSave()">حفظ</button></div>`);
+  if (focusLast) setTimeout(() => { const L = document.querySelectorAll('#modal [data-cn]'); if (L.length) L[L.length - 1].focus(); }, 50);
+}
+function catB(i, b, v){ const c = catDraft[i]; c.b = (c.b || []).filter(x => x !== b); if (v) c.b.push(b); }
+function catsSave(){
+  if (RO()) return;
+  const L = catDraft.map(c => Object.assign({}, c, {name:(c.name || '').trim()}));
+  if (L.some(c => !c.name)) { alert('اكتب اسم لكل تصنيف'); return; }
+  if (new Set(L.map(c => c.name)).size < L.length) { alert('فيه تصنيفين بنفس الاسم'); return; }
+  if (L.some(c => c.who === 'b' && !(c.b || []).length)) { alert('اختر الدفعة للتصنيف اللي يحضره طلاب دفعة'); return; }
+  const ren = [];
+  L.forEach(c => { if (c._n && c._n !== c.name) db.trips.forEach(t => { if (t.kind === c._n) { t.kind = c.name; ren.push(t); } }); });
+  db.archive.tcat = L.map(c => ({id:c.id, name:c.name, who:c.who, b:c.who === 'b' ? (c.b || []).slice() : [], nc:!!c.nc}));
+  closeModal(); save();
+  ren.forEach(t => syncMeta(t));
 }
 
 /* ---------- صلاحية الأمير ---------- */
@@ -1823,7 +1936,7 @@ function progBody(t){
     <div class="panel p-amir">
       <h3>الرحلة</h3>
       <div class="field">التاريخ الهجري${hPicker(t.date)}</div>
-      <label class="field">نوع الرحلة<input list="kindList" value="${esc(t.kind)}" placeholder="رحلة" onchange="setF('kind',this.value.trim())"><datalist id="kindList"><option value="رحلة"><option value="رحلة المتميزين"><option value="رحلة الدفعة"><option value="برنامج جماهيري"><option value="الرحلة الختامية"></datalist></label>
+      ${catField(t)}
       <label class="field">الاستراحة<select onchange="setF('restId',this.value)">${restOptions(t.restId)}</select></label>
       ${t.restId ? '' : `<label class="field">اسم المكان<input value="${esc(t.place)}" onchange="setF('place',this.value.trim())"></label>`}
       <div class="field">موقع الرحلة${locLine}<button class="btn btn-sm" style="align-self:flex-start" onclick="openTripLoc()">${t.loc ? 'تعديل الموقع' : 'حدد على الخريطة'}</button></div>
@@ -1870,9 +1983,9 @@ function annMessage(t){
   return L.map(x => /https?:\/\//.test(x) ? x : arD(x)).join('\n');
 }
 function waSend(id){ const v = $('#' + id).value; window.open('https://wa.me/?text=' + encodeURIComponent(v), '_blank', 'noopener'); }
-function suggestEx(){ if (!canEdit(T())) return; const t = T(); t.excel = excelRank().list.filter(r => r.ok).map(r => r.s.id); save(); }
-function addEx(id){ if (!canEdit(T())) return; const t = T(); t.excel = (t.excel || []).filter(x => x !== id).concat(id); save(); }
-function delEx(id){ if (!canEdit(T())) return; const t = T(); t.excel = (t.excel || []).filter(x => x !== id); save(); }
+function suggestEx(){ if (!canEdit(T())) return; const t = T(); t.excel = excelRank().list.filter(r => r.ok).map(r => r.s.id); save(); syncMeta(t); }
+function addEx(id){ if (!canEdit(T())) return; const t = T(); t.excel = (t.excel || []).filter(x => x !== id).concat(id); save(); syncMeta(t); }
+function delEx(id){ if (!canEdit(T())) return; const t = T(); t.excel = (t.excel || []).filter(x => x !== id); save(); syncMeta(t); }
 function annPanels(t){
   const ex = (t.excel || []).map(stu).filter(Boolean), RK = excelRank(), chosen = new Set(t.excel || []);
   const okN = RK.list.filter(r => r.ok).length, more = RK.list.filter(r => !chosen.has(r.s.id) && (r.near || r.ok)).slice(0, 10);
@@ -2180,9 +2293,9 @@ function schedHtml(t){
    ========================================================= */
 const weight = s => s.size === 'l' ? BIG : 1;
 function presentStudents(t){
-  const g = gAtt(t);
-  const marked = db.students.filter(s => g[s.id]);
-  return marked.length ? marked : db.students.slice();
+  const g = gAtt(t), L = elig(t);
+  const marked = L.filter(s => g[s.id]);
+  return marked.length ? marked : L.slice();
 }
 const activeCars = t => db.supervisors.filter(s => !t.absent.includes(s.id) && s.seats > 0);
 const conflict = (a, b) => a.noWith.includes(b.id) || b.noWith.includes(a.id);
@@ -2698,17 +2811,17 @@ function carsHtml(t){
 /* ---------- الحضور والمستلزمات والتقييم ---------- */
 function attHtml(t){
   if (!db.students.length) return `<div class="panel">${empty('أضف الطلاب من صفحة الطلاب أولاً')}</div>`;
-  const tot = db.students.length, g0 = gAtt(t);
+  const E = elig(t), tot = E.length, g0 = gAtt(t);
   const head = STAGES.map(s => { const c = stageCount(t, s); return `<th>${s}<span class="cnt ${c === tot ? 'ok' : 'no'}">${c}/${tot}</span></th>`; }).join('');
-  const rows = db.students.map((st, i) => `${HQ && (i === 0 || db.students[i - 1].b !== st.b) ? `<tr class="grp-row"><td colspan="${STAGES.length + 1}">${esc(HQ.batchName(st.b))}</td></tr>` : ''}<tr><td><div class="name">${av(st.name, st.id)}<span>${esc(st.name)}</span></div></td>${
+  const rows = E.map((st, i) => `${HQ && (i === 0 || E[i - 1].b !== st.b) ? `<tr class="grp-row"><td colspan="${STAGES.length + 1}">${esc(HQ.batchName(st.b))}</td></tr>` : ''}<tr><td><div class="name">${av(st.name, st.id)}<span>${esc(st.name)}</span></div></td>${
     STAGES.map(s => `<td><input type="checkbox" aria-label="${esc(st.name)}، ${s}" ${(s === 'التجمع' ? g0 : (t.att[s] || {}))[st.id] ? 'checked' : ''} onchange="setAtt('${s}','${st.id}',this.checked)">${s === 'التجمع' && attSt(t, st.id) ? `<small class="mut" style="display:block;font-size:11px">${attSt(t, st.id)}</small>` : ''}</td>`).join('')}</tr>`).join('');
   return `<div class="panel">
-    <div class="ph"><div><h2>كشف الحضور</h2><span class="mut">حضور التجمع هو اللي يحدد من يدخل في توزيع السيارات${attOn() && HQ.att.slot(t.date, 'wkend') ? '، وهو نفسه تحضير «برنامج نهاية الأسبوع» في صفحة التحضير' : ''}</span></div><div class="row">${attOn() && HQ.att.slot(t.date, 'wkend') ? `<button class="btn keep" onclick="HQ.att.open(T().date,'wkend')">افتح في التحضير</button>` : ''}<button class="btn" onclick="allStage()">الكل حاضر في التجمع</button><button class="btn" onclick="resetAtt()">تصفير الكشف</button></div></div>
+    <div class="ph"><div><h2>كشف الحضور</h2>${tripWho(t) ? `<span class="mut">يحضرها ${cntW(tot, 'طالب واحد', 'طالبين', 'طلاب')} حسب تصنيف الرحلة، والباقين ما ينحسب عليهم شي. </span>` : ''}<span class="mut">حضور التجمع هو اللي يحدد من يدخل في توزيع السيارات${attOn() && HQ.att.slot(t.date, 'wkend') ? '، وهو نفسه تحضير «برنامج نهاية الأسبوع» في صفحة التحضير' : ''}</span></div><div class="row">${attOn() && HQ.att.slot(t.date, 'wkend') ? `<button class="btn keep" onclick="HQ.att.open(T().date,'wkend')">افتح في التحضير</button>` : ''}<button class="btn" onclick="allStage()">الكل حاضر في التجمع</button><button class="btn" onclick="resetAtt()">تصفير الكشف</button></div></div>
     <div class="tbl att"><table><thead><tr><th>الطالب</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>
   </div>`;
 }
 function setAtt(s, sid, v){ const t = T(); if (s === 'التجمع' && attOn() && HQ.att.slot(t.date, 'wkend')) { attWrite(t.date, 'wkend', {[sid]: v ? 'p' : null}); return; } t.att[s] = t.att[s] || {}; t.att[s][sid] = v; save(); }
-function allStage(){ const t = T(); if (attOn() && HQ.att.slot(t.date, 'wkend')) { const r = HQ.att.get(t.date, 'wkend') || {}, ch = {}; db.students.forEach(x => { if (!HQ.att.PRES.includes(r[x.id])) ch[x.id] = 'p'; }); attWrite(t.date, 'wkend', ch); return; } t.att['التجمع'] = Object.fromEntries(db.students.map(s => [s.id, true])); save(); }
+function allStage(){ const t = T(); if (attOn() && HQ.att.slot(t.date, 'wkend')) { const r = HQ.att.get(t.date, 'wkend') || {}, ch = {}; elig(t).forEach(x => { if (!HQ.att.PRES.includes(r[x.id])) ch[x.id] = 'p'; }); attWrite(t.date, 'wkend', ch); return; } t.att['التجمع'] = Object.fromEntries(elig(t).map(s => [s.id, true])); save(); }
 function resetAtt(){ const lk = attOn() && HQ.att.slot(T().date, 'wkend'); if (!confirm(lk ? 'تصفير الركوب والوصول والعودة والنزول؟ تحضير التجمع ما يتصفّر لأنه نفسه تحضير برنامج نهاية الأسبوع، وتمسحه من صفحة التحضير إذا تبي.' : 'تصفير كشف الحضور لهذه الرحلة؟')) return; T().att = {}; save(); }
 function supplyHtml(t){
   const done = t.supplies.filter(x => x.done).length, tot = t.supplies.length;
@@ -4441,12 +4554,13 @@ function marInd(s){
   if (!s) return out;
   semMot(s);
   motTrips(s).forEach(t => {
+    if (t.nc) return;
     Object.keys(t.mk || {}).forEach(sid => { const m = tripMark(t, sid); if (m) add(sid, m, 1); });
     Object.entries(t.mi || {}).forEach(([sid, it]) => Object.entries(it || {}).forEach(([id, n]) => { if (id !== 'm' && id !== 's') add(sid, id, +n); }));
   });
   Object.entries(s.mx || {}).forEach(([sid, it]) => Object.entries(it || {}).forEach(([id, n]) => { if (id !== 'm' && id !== 's') add(sid, id, +n); }));
   DUTY_IT.forEach(q => { ip[q.id] = +(M.duty || {})[q.d] || 0; });
-  motTrips(s).forEach(t => Object.values(t.pr || {}).forEach(p => DUTY_IT.forEach(q => { if (p && p[q.d]) add(p[q.d], q.id, 1); })));
+  motTrips(s).filter(t => !t.nc).forEach(t => Object.values(t.pr || {}).forEach(p => DUTY_IT.forEach(q => { if (p && p[q.d]) add(p[q.d], q.id, 1); })));
   const ap = M.attPts && s.id === db.curSem && HQ && HQ.att && HQ.att.pts ? HQ.att.pts() : null;
   const om = oldMatn(s);
   db.students.forEach(x => { const o = out[x.id] || (out[x.id] = {c:{}, rec:0}); o.att = ap ? Math.round(ap[x.id] || 0) : 0; o.matn = matnTot(s, x.id, om).tot; o.tot = o.rec + o.matn + o.att; });
@@ -4460,7 +4574,8 @@ function contestRes(s, c){
   const better = (a, b) => c.by === 'score' ? +v[a.id] > +v[b.id] : +v[a.id] < +v[b.id];
   // التعادل يشترك في المركز، والمركز اللي بعده يُلغى
   const r = Object.fromEntries(F.map(f => [f.id, 1 + F.filter(g => better(g, f)).length]));
-  const K = kindOf(c.kind);
+  const K = kindOf(c.kind), tr = c.trip ? db.trips.find(x => x.id === c.trip) : null;
+  if (tr && tr.nc) return {st:'nc', r};
   if (K.wait && !c.ended) return {st:'wait', r};
   return {st:'ok', r, p:Object.fromEntries(F.map(f => [f.id, +((K.pts || [])[r[f.id] - 1] || 0)]))};
 }
@@ -4479,7 +4594,7 @@ function rankHtml(s){
     const cs = Object.values(s.contests), cnt = cs.filter(c => contestRes(s, c).st === 'ok').length;
     fam = `<div class="panel"><div class="ph"><div><h2>ترتيب الأسر</h2><span class="mut">${cnt ? `من نتائج ${cntW(cnt, 'مسابقة وحدة', 'مسابقتين', 'مسابقات')}` : 'ما فيه مسابقات محسوبة بعد'}، ونقاط الأسر منفصلة عن نقاط الطلاب</span></div><button class="btn btn-sm" onclick="motTab='cont';render()">المسابقات</button></div>
       <div class="famrank">${ord.map(f => `<div class="fr"><span class="pl">${arD(String(place(f)))}</span>${famChip(f)}<b class="pts">${arD(String(T2[f.id]))}</b></div>`).join('')}</div>
-      ${cs.length > cnt ? `<p class="mut" style="margin:10px 0 0">${arD(String(cs.length - cnt))} ${cs.length - cnt > 2 && cs.length - cnt < 11 ? 'مسابقات ما دخلت' : 'مسابقة ما دخلت'} في الحساب (ترتيبها ناقص أو الدوري ما خلص).</p>` : ''}</div>`;
+      ${cs.length > cnt ? `<p class="mut" style="margin:10px 0 0">${arD(String(cs.length - cnt))} ${cs.length - cnt > 2 && cs.length - cnt < 11 ? 'مسابقات ما دخلت' : 'مسابقة ما دخلت'} في الحساب (ترتيبها ناقص، أو الدوري ما خلص، أو رحلتها غير محسوبة).</p>` : ''}</div>`;
   } else fam = `<div class="panel">${empty('ما فيه أسر في هذا الفصل. وزّع الأسر من صفحة الأسر.')}</div>`;
   const other = M.items.filter(i => i.id !== 'm' && i.id !== 's').concat(DUTY_IT);
   const rows = stuRows(s, rankFam).map(r => Object.assign(r, {d:I[r.x.id] || {c:{}, rec:0, matn:0, att:0, tot:0}})).sort((a, b) => b.d.tot - a.d.tot || a.x.name.localeCompare(b.x.name, 'ar'));
@@ -4494,9 +4609,12 @@ function rankHtml(s){
 // التدوين لرحلة أو خارج الرحلات
 function recHtml(s, tid){
   const t = tid ? db.trips.find(x => x.id === tid) : null, M = motCfg(), ed = motEdit();
+  if (t && t.nc) return `<div class="info-box">هذي الرحلة غير محسوبة في التحفيز${showKind(t) ? ` (${esc(showKind(t))})` : ''}، فما فيها متميز ولا شقردي، ولا نقاط للأذان والكلمة. تقدر تغيّرها من «البرنامج» في الرحلة.</div>`;
+  const inv = t && tripWho(t) ? new Set(tripWho(t)) : null;
   const other = M.items.filter(i => i.id !== 'm' && i.id !== 's');
   const meOk = !!(me && sup(me));
-  const famOrd = s && s.families.length ? s.families.map(f => ({f, L:f.members.map(stu).filter(Boolean)})).concat([{f:null, L:db.students.filter(x => !famOfStu(s, x.id))}]).filter(g => g.L.length) : [{f:null, L:db.students}];
+  const okS = x => !inv || inv.has(x.id);
+  const famOrd = s && s.families.length ? s.families.map(f => ({f, L:f.members.map(stu).filter(Boolean).filter(okS)})).concat([{f:null, L:db.students.filter(x => !famOfStu(s, x.id) && okS(x))}]).filter(g => g.L.length) : [{f:null, L:db.students.filter(okS)}];
   const cnt = (sid, id) => t ? +(((t.mi || {})[sid] || {})[id] || 0) : +(((s.mx || {})[sid] || {})[id] || 0);
   const row = x => {
     const my = t ? (((t.mk || {})[x.id] || {})[me] || '') : '', fin = t ? tripMark(t, x.id) : '';
@@ -4529,7 +4647,7 @@ function miAdd(tid, sid, id, d){
 function recTabHtml(s){
   const L = motTrips(s), today = todayIso();
   if (!recTrip || (recTrip !== 'x' && !L.some(t => t.id === recTrip))) { const past = L.filter(t => t.date <= today); recTrip = (past[past.length - 1] || L[0] || {id:'x'}).id; }
-  const pick = `<div class="toolbar"><label class="me">التدوين في <select onchange="recTrip=this.value;render()">${L.slice().reverse().map(t => `<option value="${t.id}" ${t.id === recTrip ? 'selected' : ''}>${wd(t.date)} ${hTxt(t.date)}، ${esc(placeOf(t))}</option>`).join('')}<option value="x" ${recTrip === 'x' ? 'selected' : ''}>خارج الرحلات</option></select></label></div>`;
+  const pick = `<div class="toolbar"><label class="me">التدوين في <select onchange="recTrip=this.value;render()">${L.slice().reverse().map(t => `<option value="${t.id}" ${t.id === recTrip ? 'selected' : ''}>${wd(t.date)} ${hTxt(t.date)}، ${esc(placeOf(t))}${t.nc ? ' (غير محسوبة)' : ''}</option>`).join('')}<option value="x" ${recTrip === 'x' ? 'selected' : ''}>خارج الرحلات</option></select></label></div>`;
   return pick + recHtml(s, recTrip === 'x' ? '' : recTrip);
 }
 function contHtml(s){
@@ -4537,8 +4655,8 @@ function contHtml(s){
   if (F.length < 2) return `<div class="panel">${empty('المسابقات تحتاج أسرتين أو أكثر في الفصل. وزّع الأسر من صفحة الأسر.')}</div>`;
   const card = c => {
     const z = contestRes(s, c), K = kindOf(c.kind), tr = c.trip ? db.trips.find(x => x.id === c.trip) : null;
-    const st = z.st === 'inc' ? '<span class="tag near">ترتيبها ناقص، ما تنحسب</span>' : z.st === 'wait' ? '<span class="tag near">ما تنحسب لين ينتهي</span>' : '<span class="tag ok">محسوبة</span>';
-    return `<div class="panel ccard" ${ed ? `onclick="contOpen('${c.id}')"` : ''}><div class="ph" style="margin-bottom:8px"><div><b>${esc(c.name || K.name)}</b> <span class="tag">${esc(K.name)}</span> ${st}<br><small class="mut">${tr ? `رحلة ${wd(tr.date)} ${hTxt(tr.date)}، ${esc(placeOf(tr))}` : c.date ? hTxt(c.date) : ''}</small></div></div>
+    const st = z.st === 'inc' ? '<span class="tag near">ترتيبها ناقص، ما تنحسب</span>' : z.st === 'nc' ? '<span class="tag near">رحلتها غير محسوبة</span>' : z.st === 'wait' ? '<span class="tag near">ما تنحسب لين ينتهي</span>' : '<span class="tag ok">محسوبة</span>';
+    return `<div class="panel ccard" ${ed ? `onclick="contOpen('${c.id}')"` : ''}><div class="ph" style="margin-bottom:8px"><div><b>${esc(c.name || K.name)}</b> <span class="tag">${esc(K.name)}</span> ${st}<br><small class="mut">${tr ? `رحلة ${wd(tr.date)} ${hTxt(tr.date)}، ${esc(placeOf(tr))}${tr.nc ? ' (غير محسوبة)' : ''}` : c.date ? hTxt(c.date) : ''}</small></div></div>
       <div class="famrank">${F.slice().sort((a, b) => ((z.r || {})[a.id] || 99) - ((z.r || {})[b.id] || 99)).map(f => `<div class="fr"><span class="pl">${z.r ? arD(String(z.r[f.id])) : '-'}</span>${famChip(f)}<small class="mut">${c.by === 'score' && c.res && c.res[f.id] !== undefined && c.res[f.id] !== '' ? 'النتيجة ' + arD(String(c.res[f.id])) : ''}</small><b class="pts">${z.p ? arD(String(z.p[f.id])) : '-'}</b></div>`).join('')}</div></div>`;
   };
   return `<div class="toolbar"><span class="count">${cs.length ? cntW(cs.length, 'مسابقة وحدة', 'مسابقتين', 'مسابقات') : ''}</span>${ed ? '<button class="btn btn-main" onclick="contOpen()">مسابقة جديدة</button>' : ''}</div>
@@ -4553,7 +4671,7 @@ function contOpen(id){
   openModal(id ? 'تعديل المسابقة' : 'مسابقة جديدة', `<div class="form">
     <label class="field">اسم المسابقة<input id="ctN" value="${esc(c.name || '')}" placeholder="مثال: مسابقة السيرة"></label>
     <label class="field">النوع<select id="ctK" onchange="$('#ctEW').hidden=!kindOf(this.value).wait">${motCfg().kinds.map(k => `<option value="${k.id}" ${k.id === c.kind ? 'selected' : ''}>${esc(k.name)} (${(k.pts || []).join('، ')})</option>`).join('')}</select></label>
-    <label class="field">الرحلة<select id="ctTr"><option value="">بدون رحلة</option>${L.slice().reverse().map(t => `<option value="${t.id}" ${t.id === c.trip ? 'selected' : ''}>${wd(t.date)} ${hTxt(t.date)}، ${esc(placeOf(t))}</option>`).join('')}</select></label>
+    <label class="field">الرحلة<select id="ctTr"><option value="">بدون رحلة</option>${L.slice().reverse().map(t => `<option value="${t.id}" ${t.id === c.trip ? 'selected' : ''}>${wd(t.date)} ${hTxt(t.date)}، ${esc(placeOf(t))}${t.nc ? ' (غير محسوبة)' : ''}</option>`).join('')}</select></label>
     <label class="field">أكتب لكل أسرة<select id="ctBy" onchange="contBy()"><option value="place" ${c.by !== 'score' ? 'selected' : ''}>المركز (١ الأول)</option><option value="score" ${c.by === 'score' ? 'selected' : ''}>النتيجة (الأعلى يفوز)</option></select></label>
   </div>
   <label class="field" id="ctEW" style="flex-direction:row;align-items:center;gap:8px;margin-top:12px" ${kindOf(c.kind).wait ? '' : 'hidden'}><input type="checkbox" id="ctE" ${c.ended ? 'checked' : ''}>انتهى (يدخل في الحساب)</label>
@@ -4648,12 +4766,12 @@ function dutyMsg(t){
 function dutyHtml(t){
   const ed = canEdit(t), pr = t.pr || {}, prays = tripPrays(t);
   if (!ed) return `<div class="panel"><h3>الأذان والكلمة والإمامة</h3>${prays.map(([k, n]) => `<div class="pline"><span>🕌 ${n}</span><span>${esc(dutyTxt(t, k)) || '<span class="mut">ما تحدد</span>'}</span></div>`).join('')}</div>`;
-  const cnt = dutyCount(t), g = gAtt(t), here = db.students.filter(x => g[x.id]), rest = db.students.filter(x => !g[x.id]);
+  const cnt = dutyCount(t), g = gAtt(t), E = elig(t), here = E.filter(x => g[x.id]), rest = E.filter(x => !g[x.id]);
   const sOpt = (d, sel) => {
     const o = x => { const n = (cnt[x.id] || {})[d] || 0; return `<option value="${x.id}" ${x.id === sel ? 'selected' : ''}>${esc(x.name)}${n ? ` (${cntW(n, 'مرة', 'مرتين', 'مرات')})` : ''}</option>`; };
-    return `<option value="">اختر طالب</option>` + (here.length ? `<optgroup label="الحاضرين">${here.map(o).join('')}</optgroup>${rest.length ? `<optgroup label="الباقين">${rest.map(o).join('')}</optgroup>` : ''}` : db.students.map(o).join(''));
+    return `<option value="">اختر طالب</option>` + (here.length ? `<optgroup label="الحاضرين">${here.map(o).join('')}</optgroup>${rest.length ? `<optgroup label="الباقين">${rest.map(o).join('')}</optgroup>` : ''}` : E.map(o).join(''));
   };
-  return `<div class="panel"><h3>الأذان والكلمة والإمامة</h3><p class="mut" style="margin-top:0">الرقم جنب اسم الطالب: كم مرة أذّن أو ألقى كلمة في طلعات هالفصل. وكل أذان له ${arD(String(+(motCfg().duty || {}).a || 0))} نقاط وكل كلمة ${arD(String(+(motCfg().duty || {}).k || 0))} نقاط في التحفيز.</p>
+  return `<div class="panel"><h3>الأذان والكلمة والإمامة</h3><p class="mut" style="margin-top:0">الرقم جنب اسم الطالب: كم مرة أذّن أو ألقى كلمة في طلعات هالفصل. ${t.nc ? 'وهذي الرحلة غير محسوبة، فالأذان والكلمة فيها ما لها نقاط في التحفيز.' : `وكل أذان له ${arD(String(+(motCfg().duty || {}).a || 0))} نقاط وكل كلمة ${arD(String(+(motCfg().duty || {}).k || 0))} نقاط في التحفيز.`}</p>
     <div class="duty">${prays.map(([k, n]) => { const p = pr[k] || {}; return `<div class="drow"><b>🕌 ${n}</b>
       <label class="field">المؤذن<select onchange="setDuty('${k}','a',this.value)">${sOpt('a', p.a)}</select></label>
       <label class="field">الكلمة<select onchange="setDuty('${k}','k',this.value)">${sOpt('k', p.k)}</select></label>

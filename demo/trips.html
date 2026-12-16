@@ -1849,7 +1849,7 @@ function catField(t){
   return `<label class="field">تصنيف الرحلة${sel}</label>
       ${who ? `<div class="field">${who}</div>` : ''}
       <label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" ${t.nc ? 'checked' : ''} onchange="setNc(this.checked)">غير محسوبة في التحفيز</label>
-      ${t.nc ? '<span class="hint">ما فيها متميز ولا شقردي، ولا نقاط للأذان والكلمة، ولا تدخل في الحضور والإحصائيات.</span>' : ''}
+      ${t.nc ? '<div class="hint">ما فيها متميز ولا شقردي، ولا نقاط للأذان والكلمة، ولا تدخل في الحضور والإحصائيات.</div>' : ''}
       ${RO() ? '' : '<button class="btn btn-sm" style="align-self:flex-start" onclick="catsOpen()">إدارة التصانيف</button>'}`;
 }
 // اختيار الطلاب المدعوين، مقسمين على الدفعات
@@ -4439,7 +4439,7 @@ function matnKhAdj(sid, kid, dlt){
 }
 
 /* ---------- المتميزون ---------- */
-const cntW = (n, one, few, many) => n === 0 ? '' : n === 1 ? one : n === 2 ? few : `${arD(String(n))} ${n < 11 ? many : one}`;
+const cntW = (n, one, few, many) => n === 0 ? '' : n === 1 ? one : n === 2 ? few : `${arD(String(n))} ${n < 11 ? many : one.replace(/ واحدة?$/, '')}`;
 const EXC_TXT = c => c.exc === 'a' ? 'المعتذر يُحسب غائب' : c.exc === 'n' ? `كل ${arD(String(c.every || 3))} اعتذارات تُحسب غياب` : 'المعتذر يُحسب حاضر';
 function critTxt(c){
   if (c.type === 'att') return `حضور ${progNm(c.prog)} ${arD(String(c.min))}٪ فأكثر (${EXC_TXT(c)})`;

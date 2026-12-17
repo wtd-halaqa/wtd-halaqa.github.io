@@ -659,7 +659,7 @@ const PLAN = {
     {title:'إجازة عيد الأضحى', from:[1448,12,1], to:[1448,12,16]},
     {title:'بداية إجازة نهاية العام الدراسي', from:[1449,1,19]}
   ],
-  // كل أسبوع: الثلاثاء (الدرس الأسبوعي في المصلى) والخميس (الرحلة، وإذا كانت السبت تنزاح يومين)
+  // كل أسبوع: الثلاثاء (الدرس الأسبوعي في المصلى) والخميس (الرحلة، وإذا كانت السبت تتأخر يومين)
   weeks: (() => {
     const T = (m, d, topic) => ({d:[1448, m, d], topic, by:topic ? ['أبو دباس','أبو ريان'] : [], place:topic ? 'المصلى' : ''});
     const R = (day, amir, lesson, by, place, comp, kind = 'رحلة', guest = '') => ({day, amir, lesson, by, place, comp, kind, guest});
@@ -942,7 +942,7 @@ let me = (() => { try { return localStorage.getItem('watad_me') || ''; } catch(e
    التخزين
    داخل موقع التحضير: مستند واحد app/trips في قاعدة بيانات الحلقة، والصور مستندات app/tph-<id>.
    الحفظ يرسل الأجزاء اللي تغيرت بس (كل رحلة وفصل ودوري ومشرف وطالب لحاله) عشان ما يمسح مشرف تعديل مشرف ثاني.
-   لو انفتحت الصفحة لحالها (بدون موقع التحضير) تحفظ في الجهاز مثل قبل.
+   لو فُتحت الصفحة لحالها (بدون موقع التحضير) تحفظ في الجهاز مثل قبل.
    ========================================================= */
 const HQ = (() => { try { return window.parent !== window && window.parent.WTD ? window.parent.WTD : null; } catch(e) { return null; } })();
 const FBM = () => !!(HQ && HQ.isFB() && HQ.FBS);
@@ -1033,7 +1033,7 @@ function unflatTop(f){
   });
   return o;
 }
-// التغييرات بين نسختين: اللي تغيّر ينرسل، واللي انحذف ينحذف من أعلى مستوى ما بقى فيه شي
+// التغييرات بين نسختين: اللي تغيّر يُرسل، واللي حُذف يُحذف من أعلى مستوى ما بقى فيه شي
 function diffArgs(cur, prev){
   const args = [], gone = [], sets = [];
   const changed = [...new Set([...Object.keys(cur), ...Object.keys(prev)])].filter(k => cur[k] !== prev[k]);
@@ -1194,7 +1194,7 @@ async function boot(){
       }
       const f = flatTop(snap.data());
       if (lastSent && stable(f) === stable(lastSent)) return;
-      // التعديلات اللي ما انرسلت تنضاف فوق نسخة القاعدة
+      // التعديلات اللي ما أُرسلت تُضاف فوق نسخة القاعدة
       let merged = f, pending = false;
       if (db && lastSent) {
         const mine = flatTop(serialize(db));
@@ -1799,7 +1799,7 @@ function tripView(){
 }
 
 /* ---------- تصانيف الرحلات ---------- */
-// التصنيف يحدد من يحضر الرحلة وهل تنحسب في التحفيزي. ينحفظ نسخة منه في الرحلة وقت الاختيار، فتعديل التصنيف بعدين ما يغيّر الرحلات اللي قبل
+// التصنيف يحدد من يحضر الرحلة وهل تُحسب في التحفيزي. تُحفظ نسخة منه في الرحلة وقت الاختيار، فتعديل التصنيف بعدين ما يغيّر الرحلات اللي قبل
 const WHO = {all:'كل الطلاب', ex:'المتميزين (من «اقتراح المتميزين» في الرحلة)', b:'طلاب دفعة معينة', pick:'طلاب يختارهم أمير الطلعة'};
 function defCats(){
   const b6 = ((HQ && HQ.S.cfg.batches) || []).find(b => /سادس/.test(b.name));
@@ -1816,7 +1816,7 @@ function tripWho(t){
   return null;
 }
 function elig(t){ const w = tripWho(t); return w ? db.students.filter(s => w.includes(s.id)) : db.students; }
-// يكتب التصنيف في تحضير «برنامج نهاية الأسبوع» يوم الرحلة، عشان الغياب والإحصائيات تنحسب صح
+// يكتب التصنيف في تحضير «برنامج نهاية الأسبوع» يوم الرحلة، عشان الغياب والإحصائيات تُحسب صح
 function syncMeta(t, old){
   if (!t || !t.date || !attOn() || RO() || !HQ.att.meta) return;
   if (old && old !== t.date && hasCat(t)) HQ.att.meta(old, 'wkend', {});
@@ -1843,9 +1843,9 @@ function catField(t){
   const sel = `<select onchange="setCat(this.value)"><option value="" ${plain ? 'selected' : ''}>رحلة عادية (كل الطلاب)</option>${C.map(c => `<option value="${c.id}" ${cur && cur.id === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}${legacy}${RO() ? '' : '<option value="+">+ تصنيف جديد</option>'}</select>`;
   const w = tripWho(t), n = w ? elig(t).length : 0;
   let who = '';
-  if (cur && !('wt' in t) && cur.who !== 'all') who = `<span class="note">هذي الرحلة انسجلت قبل التصانيف، فيحضرها كل الطلاب.</span><button class="btn btn-sm" style="align-self:flex-start" onclick="setCat('${cur.id}')">طبّق «${esc(cur.name)}»</button>`;
-  else if (t.wt === 'ex') who = `<span class="hint">${n ? `يحضرها ${cntW(n, 'طالب واحد', 'طالبين', 'طلاب')}: المتميزين اللي في «اقتراح المتميزين» تحت، والباقين ما ينحسب عليهم غياب.` : 'ما اخترت المتميزين بعد من «اقتراح المتميزين» تحت، فالحين تظهر لكل الطلاب.'}</span>`;
-  else if (t.wt === 'b' || t.wt === 'pick') who = `<span class="hint">${n ? `يحضرها ${cntW(n, 'طالب واحد', 'طالبين', 'طلاب')} بس، والباقين ما ينحسب عليهم غياب.` : 'ما اخترت الطلاب بعد، فالحين تظهر لكل الطلاب.'}</span><button class="btn btn-sm" style="align-self:flex-start" onclick="whoOpen()">${n ? 'تعديل من يحضر' : 'اختر الطلاب'}</button>`;
+  if (cur && !('wt' in t) && cur.who !== 'all') who = `<span class="note">هذي الرحلة سُجّلت قبل التصانيف، فيحضرها كل الطلاب.</span><button class="btn btn-sm" style="align-self:flex-start" onclick="setCat('${cur.id}')">طبّق «${esc(cur.name)}»</button>`;
+  else if (t.wt === 'ex') who = `<span class="hint">${n ? `يحضرها ${cntW(n, 'طالب واحد', 'طالبين', 'طلاب')}: المتميزين اللي في «اقتراح المتميزين» تحت، والباقين ما يُحسب عليهم غياب.` : 'ما اخترت المتميزين بعد من «اقتراح المتميزين» تحت، فالحين تظهر لكل الطلاب.'}</span>`;
+  else if (t.wt === 'b' || t.wt === 'pick') who = `<span class="hint">${n ? `يحضرها ${cntW(n, 'طالب واحد', 'طالبين', 'طلاب')} بس، والباقين ما يُحسب عليهم غياب.` : 'ما اخترت الطلاب بعد، فالحين تظهر لكل الطلاب.'}</span><button class="btn btn-sm" style="align-self:flex-start" onclick="whoOpen()">${n ? 'تعديل من يحضر' : 'اختر الطلاب'}</button>`;
   return `<label class="field">تصنيف الرحلة${sel}</label>
       ${who ? `<div class="field">${who}</div>` : ''}
       <label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" ${t.nc ? 'checked' : ''} onchange="setNc(this.checked)">غير محسوبة في التحفيزي</label>
@@ -1857,7 +1857,7 @@ function whoOpen(){
   const t = T(); if (!canEdit(t)) return;
   const on = new Set(t.who || []), B = [];
   db.students.forEach(s => { let g = B.find(x => x.b === s.b); if (!g) B.push(g = {b:s.b, L:[]}); g.L.push(s); });
-  openModal('من يحضر الرحلة', `<p class="mut" style="margin-top:0">علّم الطلاب اللي يحضرون هذي الرحلة. الباقين ما ينحسب عليهم غياب فيها.</p>
+  openModal('من يحضر الرحلة', `<p class="mut" style="margin-top:0">علّم الطلاب اللي يحضرون هذي الرحلة. الباقين ما يُحسب عليهم غياب فيها.</p>
     ${B.map((g, i) => `<div class="panel catrow"><div class="ph" style="margin-bottom:8px"><h3 style="margin:0">${esc(HQ ? HQ.batchName(g.b) : 'الطلاب')}</h3><div class="row"><button class="btn btn-sm" onclick="whoAll(${i},true)">الكل</button><button class="btn btn-sm" onclick="whoAll(${i},false)">ولا أحد</button></div></div>
       <div class="chips who">${g.L.map(s => `<label><input type="checkbox" data-w="${s.id}" data-g="${i}" ${on.has(s.id) ? 'checked' : ''}> ${esc(s.name)}</label>`).join('')}</div></div>`).join('')}
     <div class="row" style="margin-top:14px"><button class="btn btn-main" onclick="whoSave()">حفظ</button><button class="btn" onclick="closeModal()">إلغاء</button></div>`);
@@ -1869,7 +1869,7 @@ function whoSave(){
   if (t.wt !== 'b' && t.wt !== 'pick') t.wt = 'pick';
   closeModal(); save(); syncMeta(t);
 }
-// إدارة التصانيف: الاسم، من يحضر، وهل تنحسب في التحفيزي
+// إدارة التصانيف: الاسم، من يحضر، وهل تُحسب في التحفيزي
 let catDraft = null;
 function catsOpen(add){
   if (RO()) return;
@@ -1879,7 +1879,7 @@ function catsOpen(add){
 }
 function catsDraw(focusLast){
   const B = (HQ && HQ.S.cfg.batches) || [];
-  openModal('تصانيف الرحلات', `<p class="mut" style="margin-top:0">التصنيف يحدد من يحضر الرحلة، وهل تنحسب في التحفيزي. تعديل التصنيف هنا ما يغيّر الرحلات اللي قبل، يتطبق على الرحلة لما تختاره لها.</p>
+  openModal('تصانيف الرحلات', `<p class="mut" style="margin-top:0">التصنيف يحدد من يحضر الرحلة، وهل تُحسب في التحفيزي. تعديل التصنيف هنا ما يغيّر الرحلات اللي قبل، يتطبق على الرحلة لما تختاره لها.</p>
     ${catDraft.map((c, i) => `<div class="panel catrow"><div class="form">
       <label class="field">اسم التصنيف<input data-cn="${i}" value="${esc(c.name)}" placeholder="مثال: رحلة الحفاظ" oninput="catDraft[${i}].name=this.value"></label>
       <label class="field">من يحضرها<select onchange="catDraft[${i}].who=this.value;catsDraw()">${Object.entries(WHO).map(([k, l]) => `<option value="${k}" ${c.who === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label></div>
@@ -2025,7 +2025,7 @@ function eveCard(){
   const {t, days} = e, left = t.supplies.filter(x => !x.done).length, miss = [];
   if (!t.amir) miss.push('ما تحدد أمير الطلعة');
   if (!t.meet && !t.meetTxt) miss.push('ما تحدد وقت التجمع');
-  if (!(t.cars && t.cars.go)) miss.push('توزيع السيارات ما انحفظ');
+  if (!(t.cars && t.cars.go)) miss.push('توزيع السيارات ما حُفظ');
   const when = days === 0 ? 'اليوم رحلة' : days === 1 ? 'بكرة رحلة' : 'بعد يومين رحلة';
   const meet = [t.meetTxt || (t.meet ? fmtTime(t.meet) : ''), t.meetAt ? 'في ' + t.meetAt : ''].filter(Boolean).join(' ');
   return `<div class="panel eve">
@@ -2116,7 +2116,7 @@ function schedCalc(t){
     const c5 = n => Math.ceil(n / 5) * 5;
     let cur = st == null ? null : c5(st); rows = [];
     const pend = prays.slice();
-    // الصلاة تنحط بوقتها: المغرب بالضبط، والعشاء تتأخر لين الحد المسموح لو فيه فقرة قبلها ما خلصت
+    // الصلاة تُوضع بوقتها: المغرب بالضبط، والعشاء تتأخر لين الحد المسموح لو فيه فقرة قبلها ما خلصت
     const place = p => { const from = c5(Math.max(cur, p.time)); rows.push({it:p.it, from, to:from + p.dur, pt:p.time, gap:from - cur, late:from > p.time + p.flex}); cur = c5(from + p.dur); };
     items.forEach(it => {
       const dur = +it.dur || 0;
@@ -2141,7 +2141,7 @@ function schedCalc(t){
   });
   const last = rows.filter(r => r.to != null).map(r => r.to);
   const end = last.length ? Math.max(...last) : null;
-  if (!sc.start && sc.mode === 'auto' && rows.length) warn.push('حدد وقت بداية البرنامج عشان ينحسب الجدول');
+  if (!sc.start && sc.mode === 'auto' && rows.length) warn.push('حدد وقت بداية البرنامج عشان يُحسب الجدول');
   if (end != null && ret != null) {
     if (end > ret) warn.push(`الجدول يتجاوز وقت العودة بـ ${end - ret} دقيقة`);
   }
@@ -2760,7 +2760,7 @@ function carsHtml(t){
   const need = studs.reduce((a, s) => a + weight(s), 0), cap = cars.reduce((a, c) => a + c.seats, 0);
   const o = tripLoc(t);
   const top = `<div class="panel">
-    <div class="ph"><div><h2>المشرفون الحاضرون</h2><span class="mut">علّم المشرف الغائب عشان ما تنحسب سيارته</span></div></div>
+    <div class="ph"><div><h2>المشرفون الحاضرون</h2><span class="mut">علّم المشرف الغائب عشان ما تُحسب سيارته</span></div></div>
     <div class="chips absent">${db.supervisors.map(s => `<label><input type="checkbox" ${t.absent.includes(s.id) ? 'checked' : ''} onchange="toggleAbsent('${s.id}')"> ${esc(s.name)} غائب</label>`).join('')}</div>
   </div>
   <div class="info-box">${marked ? `التوزيع على <b>${studs.length}</b> طالب حاضر حسب كشف التجمع.` : `ما سجلت حضور التجمع بعد، فالتوزيع على كل الطلاب (${studs.length}). سجّل حضور التجمع أولاً عشان يتوزع الحاضرون فقط.`}
@@ -2815,7 +2815,7 @@ function attHtml(t){
   const rows = E.map((st, i) => `${HQ && (i === 0 || E[i - 1].b !== st.b) ? `<tr class="grp-row"><td colspan="${STAGES.length + 1}">${esc(HQ.batchName(st.b))}</td></tr>` : ''}<tr><td><div class="name">${av(st.name, st.id)}<span>${esc(st.name)}</span></div></td>${
     STAGES.map(s => `<td><input type="checkbox" aria-label="${esc(st.name)}، ${s}" ${(s === 'التجمع' ? g0 : (t.att[s] || {}))[st.id] ? 'checked' : ''} onchange="setAtt('${s}','${st.id}',this.checked)">${s === 'التجمع' && attSt(t, st.id) ? `<small class="mut" style="display:block;font-size:11px">${attSt(t, st.id)}</small>` : ''}</td>`).join('')}</tr>`).join('');
   return `<div class="panel">
-    <div class="ph"><div><h2>كشف الحضور</h2>${tripWho(t) ? `<span class="mut">يحضرها ${cntW(tot, 'طالب واحد', 'طالبين', 'طلاب')} حسب تصنيف الرحلة، والباقين ما ينحسب عليهم شي. </span>` : ''}<span class="mut">حضور التجمع هو اللي يحدد من يدخل في توزيع السيارات${attOn() && HQ.att.slot(t.date, 'wkend') ? '، وهو نفسه تحضير «برنامج نهاية الأسبوع» في صفحة التحضير' : ''}</span></div><div class="row">${attOn() && HQ.att.slot(t.date, 'wkend') ? `<button class="btn keep" onclick="HQ.att.open(T().date,'wkend')">افتح في التحضير</button>` : ''}<button class="btn" onclick="allStage()">الكل حاضر في التجمع</button><button class="btn" onclick="resetAtt()">تصفير الكشف</button></div></div>
+    <div class="ph"><div><h2>كشف الحضور</h2>${tripWho(t) ? `<span class="mut">يحضرها ${cntW(tot, 'طالب واحد', 'طالبين', 'طلاب')} حسب تصنيف الرحلة، والباقين ما يُحسب عليهم شي. </span>` : ''}<span class="mut">حضور التجمع هو اللي يحدد من يدخل في توزيع السيارات${attOn() && HQ.att.slot(t.date, 'wkend') ? '، وهو نفسه تحضير «برنامج نهاية الأسبوع» في صفحة التحضير' : ''}</span></div><div class="row">${attOn() && HQ.att.slot(t.date, 'wkend') ? `<button class="btn keep" onclick="HQ.att.open(T().date,'wkend')">افتح في التحضير</button>` : ''}<button class="btn" onclick="allStage()">الكل حاضر في التجمع</button><button class="btn" onclick="resetAtt()">تصفير الكشف</button></div></div>
     <div class="tbl att"><table><thead><tr><th>الطالب</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>
   </div>`;
 }
@@ -3010,7 +3010,7 @@ function newSemester(){
 }
 function redistribute(sid){
   const s = semOf(sid);
-  if (!confirm('إعادة توزيع الطلاب على الأسر؟ الأسماء والمشرفون يبقون، والرئيس والنائب ينحذفون إذا انتقلوا.')) return;
+  if (!confirm('إعادة توزيع الطلاب على الأسر؟ الأسماء والمشرفون يبقون، والرئيس والنائب يُحذفون إذا انتقلوا.')) return;
   const groups = balance(db.students, s.families.length, {skills:SK.map(x => x[0]), pairs:pastPairs(sid), grade:true, abs:absMap()});
   s.families.forEach((f, i) => { f.members = (groups[i] || []).map(x => x.id); if (!f.members.includes(f.head)) f.head = ''; if (!f.members.includes(f.deputy)) f.deputy = ''; });
   save();
@@ -3127,7 +3127,7 @@ function drawFixtures(L){
 function setPer(v){ const L = lg(leagueId); L.times = Math.max(1, Math.min(10, +v || 1)); save(); }
 function doDraw(){
   const L = lg(leagueId);
-  if ((L.fixtures || []).some(f => !f.done) && !confirm('القرعة الحالية بتنمسح وتنعمل قرعة جديدة (المباريات اللي انلعبت تبقى). متأكد؟')) return;
+  if ((L.fixtures || []).some(f => !f.done) && !confirm('القرعة الحالية ستُمسح وتُعمل قرعة جديدة (المباريات اللي لُعبت تبقى). متأكد؟')) return;
   L.fixtures = (L.fixtures || []).filter(f => f.done).concat(drawFixtures(L));
   if (!L.fixtures.some(f => !f.done)) alert('كل فريق لعب العدد المطلوب من المباريات');
   save();
@@ -3195,14 +3195,14 @@ function leagueMatches(L){
   const fxs = (L.fixtures || []).slice().sort((a, b) => a.round - b.round);
   const rounds = [...new Set(fxs.map(f => f.round))];
   const curRound = (rounds.find(r => fxs.some(f => f.round === r && !f.done)) || 0);
-  const fxRow = f => `<div class="fx ${f.done ? 'done' : ''}"><span class="t">${esc(tn(f.a))}</span><span class="vs">ضد</span><span class="t b">${esc(tn(f.b))}</span>${f.done ? '<span class="mut">انلعبت</span>' : `<span class="row"><button class="btn btn-sm btn-main" onclick="pickFx('${f.id}')">سجّل النتيجة</button><button class="x" aria-label="حذف المباراة من الجدول" onclick="delFx('${f.id}')">×</button></span>`}</div>`;
+  const fxRow = f => `<div class="fx ${f.done ? 'done' : ''}"><span class="t">${esc(tn(f.a))}</span><span class="vs">ضد</span><span class="t b">${esc(tn(f.b))}</span>${f.done ? '<span class="mut">لُعبت</span>' : `<span class="row"><button class="btn btn-sm btn-main" onclick="pickFx('${f.id}')">سجّل النتيجة</button><button class="x" aria-label="حذف المباراة من الجدول" onclick="delFx('${f.id}')">×</button></span>`}</div>`;
   const roundBlock = r => { const list = fxs.filter(f => f.round === r), played = list.filter(f => f.done).length, busy = new Set(list.flatMap(f => [f.a, f.b])), rest = teams.filter(t => !busy.has(t.id));
-    return `<div class="rnd ${r === curRound ? 'cur' : ''}"><div class="rh"><b>الجولة ${r}</b><span class="mut">${played} من ${list.length} انلعبت${r === curRound ? '، الجولة الحالية' : played === list.length ? '، انتهت' : ''}</span></div>${list.map(fxRow).join('')}${rest.length && list.length ? `<div class="mut" style="padding:6px 4px;font-size:13px">يرتاح في هذي الجولة: ${rest.map(t => esc(t.name)).join('، ')}</div>` : ''}</div>`; };
+    return `<div class="rnd ${r === curRound ? 'cur' : ''}"><div class="rh"><b>الجولة ${r}</b><span class="mut">${played} من ${list.length} لُعبت${r === curRound ? '، الجولة الحالية' : played === list.length ? '، انتهت' : ''}</span></div>${list.map(fxRow).join('')}${rest.length && list.length ? `<div class="mut" style="padding:6px 4px;font-size:13px">يرتاح في هذي الجولة: ${rest.map(t => esc(t.name)).join('، ')}</div>` : ''}</div>`; };
   const fxPanel = `<div class="panel"><div class="ph"><div><h2>جدول المباريات</h2><span class="mut">${fxs.filter(f => !f.done).length} مباراة باقية من ${fxs.length}</span></div>
       <div class="row"><label class="me">كم مرة يلاعب الفريق كل فريق <input type="number" min="1" max="10" value="${+L.times || 1}" style="width:70px" onchange="setPer(this.value)"></label><button class="btn btn-main" onclick="doDraw()">${fxs.length ? 'أعد القرعة' : 'سوّ القرعة'}</button></div></div>
       ${fxs.length ? rounds.map(roundBlock).join('')
       : empty('ما فيه جدول. اضغط "سوّ القرعة" وأنا أرتب لك المباريات')}
-      <p class="mut" style="margin:10px 0 0">المباريات مقسمة جولات، وكل فريق يلعب مرة وحدة في الجولة. تقدر تغيّر عدد المباريات وتعيد القرعة، والمباريات اللي انلعبت ما تنمسح.</p></div>`;
+      <p class="mut" style="margin:10px 0 0">المباريات مقسمة جولات، وكل فريق يلعب مرة وحدة في الجولة. تقدر تغيّر عدد المباريات وتعيد القرعة، والمباريات اللي لُعبت ما تُمسح.</p></div>`;
   const form = `<div class="panel"><div class="ph"><h2>تسجيل مباراة</h2></div>
     <div class="form">
       <div class="field wide">التاريخ الهجري${hPicker(todayIso())}</div>
@@ -3380,7 +3380,7 @@ function setupWeeks(){
     addWeekTrip(w); made++;
   });
   save();
-  alert(made ? `انضافت ${arD(String(made))} رحلة، رحلة لكل أسبوع. الأسابيع اللي فيها إجازة مكتوبة تحت.` : 'كل الأسابيع فيها رحلات من قبل.');
+  alert(made ? `أُضيفت ${arD(String(made))} رحلة، رحلة لكل أسبوع. الأسابيع اللي فيها إجازة مكتوبة تحت.` : 'كل الأسابيع فيها رحلات من قبل.');
 }
 function addWeekTrip(w){
   const t = normalize({trips:[{id:uid(), date:w.thu, restId:'', place:'', meet:'', amir:'', lesson:{title:'', by:''}, comp:{by:'', idea:''}}]}).trips[0];
@@ -3589,7 +3589,7 @@ function planTasks(P){
       ${pool.map(t => `<div class="add" style="margin:0 0 8px"><input value="${esc(t.name)}" aria-label="اسم المهمة" onchange="renameTask('${t.id}',this.value)"><button class="btn btn-del btn-sm" onclick="delTask('${t.id}')">حذف</button></div>`).join('')}
       <div class="add" style="margin-top:14px"><input id="newTask" placeholder="مهمة جديدة" onkeydown="if(event.key==='Enter')addTask()"><button class="btn btn-main" onclick="addTask()">إضافة</button></div></div>` : '';
   return `<div class="panel">
-      <div class="ph"><div><h2>مهام غير موزعة</h2><span class="mut">اختر لكل مهمة المشرف المسؤول، والمهمة تنشال من هنا بعد ما تتوزع</span></div>
+      <div class="ph"><div><h2>مهام غير موزعة</h2><span class="mut">اختر لكل مهمة المشرف المسؤول، والمهمة تُزال من هنا بعد ما تتوزع</span></div>
         <div class="row"><button class="btn btn-sm" onclick="taskEdit=!taskEdit;render()">${taskEdit ? 'تم' : 'إضافة وتعديل المهام'}</button>${pool.some(t => t.sup) ? '<button class="btn btn-sm" onclick="resetTasks()">رجّع كل المهام للتوزيع</button>' : ''}</div></div>
       ${editHtml || freeHtml}
     </div>
@@ -3638,7 +3638,7 @@ function planCal(P){
 /* =========================================================
    الفصول السابقة
    ========================================================= */
-// يكمّل أسماء الأسر اللي انحفظت قبل "بدون اسم" وصار اسمها معروف
+// يكمّل أسماء الأسر اللي حُفظت قبل "بدون اسم" وصار اسمها معروف
 function fillHistFamilyNames(){
   let changed = false;
   HIST.semesters.forEach(h => {
@@ -3731,7 +3731,7 @@ function openAhd(id, isNew){
     <label class="btn btn-sm" style="display:inline-block;margin-top:10px">صوّرها أو أضف صورة<input type="file" accept="image/*" capture="environment" multiple hidden onchange="addAhdPhotos('${id}',this.files)"></label>
     <h3>عند مين</h3><div id="aHolder">${ahdHolderHtml(id)}</div>
     <h3>ملاحظات</h3><textarea rows="3" placeholder="حالتها، وين محفوظة، أي شي ناقص..." onchange="ahd('${id}').notes=this.value;persist()">${esc(c.notes)}</textarea>
-    <p class="mut" style="margin:10px 0 0">انضافت ${hTxt(c.added || todayIso())} هـ${c.addedBy && sup(c.addedBy) ? '، أضافها ' + esc(supName(c.addedBy)) : ''}</p>
+    <p class="mut" style="margin:10px 0 0">أُضيفت ${hTxt(c.added || todayIso())} هـ${c.addedBy && sup(c.addedBy) ? '، أضافها ' + esc(supName(c.addedBy)) : ''}</p>
     <div class="mfoot"><button class="btn btn-del" onclick="delAhd('${id}')">حذف العهدة</button><button class="btn btn-main keep" onclick="closeModal()">تم</button></div>`);
 }
 function moveAhd(id){
@@ -3773,7 +3773,7 @@ function archLessons(){
     return `<div class="lrow"><div class="info"><b>${esc(r.title)}</b>${r.planned ? '<span class="tag">في الخطة وما تسجل تقديمه</span>' : n > 1 ? `<span class="tag big">تقدم ${n} مرات</span>` : ''}
       <small class="mut" style="display:block">${[r.by ? 'قدمه ' + esc(r.by) : '', r.date ? hTxt(r.date) + ' هـ' : '', esc(r.where || ''), r.rate && isAdmin() ? 'نجاحه ★ ' + r.rate : ''].filter(Boolean).join('، ')}</small>${r.notes ? `<p>${esc(r.notes)}</p>` : ''}</div>
       ${r.id ? `<button class="x" title="حذف" onclick="delArch('lessons','${r.id}')">×</button>` : ''}</div>`; };
-  return `<div class="panel"><div class="ph"><div><h2>الدروس</h2><span class="mut">دروس الرحلات ودروس الثلاثاء تنضاف تلقائياً بعد ما تتقدم، ومعها دروس الفصول السابقة من الخطط القديمة</span></div><span class="count">${list.filter(r => !r.planned).length} درس</span></div>
+  return `<div class="panel"><div class="ph"><div><h2>الدروس</h2><span class="mut">دروس الرحلات ودروس الثلاثاء تُضاف تلقائياً بعد ما تُقدَّم، ومعها دروس الفصول السابقة من الخطط القديمة</span></div><span class="count">${list.filter(r => !r.planned).length} درس</span></div>
       <div class="add" style="grid-template-columns:1fr 220px;margin:0"><input placeholder="بحث بعنوان الدرس" value="${esc(archQ)}" oninput="archQ=this.value;clearTimeout(window._aq);window._aq=setTimeout(()=>{render();const i=document.querySelector('[placeholder=\'بحث بعنوان الدرس\']');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)"><select onchange="archSem=this.value;render()">${semOpts}</select></div></div>
     ${order.length ? order.map(k => { const sm = semOf(k), rs = groups.get(k).sort((x, y) => (y.date || '').localeCompare(x.date || '') || (x.planned ? 1 : 0) - (y.planned ? 1 : 0));
       return `<div class="panel"><div class="ph"><h2>${sm ? esc(sm.name) : 'بدون فصل'}</h2><span class="count">${rs.filter(r => !r.planned).length} درس</span></div>${rs.map(row).join('')}</div>`; }).join('') : `<div class="panel">${empty('ما فيه دروس مطابقة')}</div>`}
@@ -4043,7 +4043,7 @@ function rateHtml(id){
   const mine = s.ratings[me] || {};
   return `<div class="rate">${SK.map(([k, l]) => { const v = avgR(s, k), n = Object.values(s.ratings).filter(r => r && r[k]).length;
     return `<span>${l}</span><div class="dots">${[1,2,3,4,5].map(x => `<button class="${(mine[k] || 0) >= x ? 'on' : ''}" aria-label="${l} ${x}" onclick="rate('${id}','${k}',${x})">${x}</button>`).join('')}</div>
-    <span class="mut">${v ? `المتوسط ${v.toFixed(1)} من ${n} ${n === 1 ? 'مشرف' : 'مشرفين'}` : 'ما انقيّم'}</span>`; }).join('')}</div>
+    <span class="mut">${v ? `المتوسط ${v.toFixed(1)} من ${n} ${n === 1 ? 'مشرف' : 'مشرفين'}` : 'ما قُيّم'}</span>`; }).join('')}</div>
     <p class="mut" style="margin:8px 0 0">تقييمك أنت (${esc(supName(me))}). اضغط نفس الرقم مرة ثانية لمسحه.</p>`;
 }
 function rate(id, k, n){
@@ -4151,7 +4151,7 @@ function openSup(id){
       <label class="field">مقاعد الطلاب (بدون السواق)<input type="number" min="0" max="20" value="${s.seats}" onchange="setSup('${id}','seats',Math.max(0,+this.value||0))"></label>
       <label class="field">العمر (الأمارة تمشي من الأكبر للأصغر)<input type="number" min="10" max="99" value="${s.age || ''}" onchange="setSup('${id}','age',Math.max(0,+this.value||0))"></label>
     </div>
-    <p class="mut">الطالب الكبير ينحسب بمقعد ونص.</p>
+    <p class="mut">الطالب الكبير يُحسب بمقعد ونص.</p>
     ${FBM() && isAdmin() && !s.email ? `<div class="rbx"><h3>إضافة حساب له</h3><p class="mut" style="margin:0 0 8px">اكتب إيميله، ويسوي هو حساب بنفس الإيميل من صفحة الدخول.</p>
       <div class="add"><input id="newAcc" type="email" dir="ltr" placeholder="الإيميل"><select id="newAccR">${roleOpts('editor')}</select><button class="btn btn-main" onclick="addAccFor('${id}')">إضافة</button></div></div>` : ''}
     <div class="mfoot"><button class="btn btn-del" onclick="delSup('${id}')">حذف المشرف</button><button class="btn btn-main" onclick="closeModal()">تم</button></div>`);
@@ -4194,7 +4194,7 @@ function MOT_DEF(){
   };
 }
 const MATN_KH = () => [{id:'khb', name:'ختم الأبيات', pts:20}, {id:'khh', name:'ختم الأحاديث', pts:20}];
-// الختم يتكرر: كل ختمة لها نقاطها، والصفحات تنحسب مرة وحدة بس (الختمة الأولى)
+// الختم يتكرر: كل ختمة لها نقاطها، والصفحات تُحسب مرة وحدة بس (الختمة الأولى)
 const KHN = v => Array.isArray(v) ? v.length : v ? 1 : 0;
 // الأذان والكلمة في الطلعة (من قائمة مشايخ الطلعة) لهم نقاط في التحفيزي
 const DUTY_IT = [{id:'da', d:'a', name:'الأذان في الطلعة'}, {id:'dk', d:'k', name:'الكلمة في الطلعة'}];
@@ -4208,7 +4208,7 @@ function motCfg(){
   if (m.attPts === undefined) m.attPts = true;
   if (!Array.isArray(m.oldMatn)) m.oldMatn = [];
   if (!(m.matnV >= 2)) {
-    // المتن صار ينحسب من سجل المتن (نقاط لكل صفحة): خانة المتن تطلع من التدوين، واللي انكتب فيها يبقى محفوظ وينحسب (oldMatn)
+    // المتن صار يُحسب من سجل المتن (نقاط لكل صفحة): خانة المتن تطلع من التدوين، واللي كُتب فيها يبقى محفوظ ويُحسب (oldMatn)
     // ختم الأبيات وختم الأحاديث بنود منفصلة وتبقى في التدوين
     m.oldMatn.filter(i => i.id === 'khb' || i.id === 'khh').forEach(i => { if (!m.items.some(x => x.id === i.id)) m.items.push(i); });
     m.oldMatn = m.oldMatn.filter(i => i.id !== 'khb' && i.id !== 'khh');
@@ -4220,7 +4220,7 @@ function motCfg(){
     m.matnV = 2;
   }
   if (!(m.matnV >= 3)) {
-    // ختم الأبيات وختم الأحاديث صاروا في «سجل المتن» بعد: يطلعون من التدوين، واللي انكتب لهم قبل يبقى محفوظ وينحسب
+    // ختم الأبيات وختم الأحاديث صاروا في «سجل المتن» بعد: يطلعون من التدوين، واللي كُتب لهم قبل يبقى محفوظ ويُحسب
     const isK = i => i.id === 'khb' || i.id === 'khh';
     const kh = m.items.filter(isK);
     kh.forEach(i => { if (!m.oldMatn.some(x => x.id === i.id)) m.oldMatn.push(i); });
@@ -4264,8 +4264,8 @@ function matnPct(s, sid){
 }
 // نقاط المتن في الترتيب: لكل جزء (صفحة) أنجزه الطالب في سجل المتن
 function matnPtsOf(s, sid){ const M = semMot(s).matn, d = M.done[sid] || {}; return M.parts.filter(p => d[p.id]).length * (+motCfg().matnPts || 0); }
-// مجموع المتن في الترتيب: الصفحات + الختم من سجل المتن. واللي انكتب قبل في التدوين ينحسب لو أكثر، عشان ما يضيع ولا ينحسب مرتين
-// يرجع كمان البنود القديمة اللي ما انعلّمت في السجل
+// مجموع المتن في الترتيب: الصفحات + الختم من سجل المتن. واللي كُتب قبل في التدوين يُحسب لو أكثر، عشان ما يضيع ولا يُحسب مرتين
+// يرجع كمان البنود القديمة اللي ما عُلّمت في السجل
 function matnTot(s, sid, om){
   const C = motCfg(), M = semMot(s).matn, kd = M.kh[sid] || {}, o = ((om || oldMatn(s))[sid] || {c:{}}).c;
   const ip = Object.fromEntries(C.oldMatn.map(i => [i.id, +i.pts || 0])), kids = C.matnKh.map(k => k.id);
@@ -4281,7 +4281,7 @@ function matnTot(s, sid, om){
   });
   return {tot, miss};
 }
-// اللي انكتب قبل في بنود المتن القديمة بالتدوين (مثل ختم الأبيات)، عشان ما تضيع نقاطه
+// اللي كُتب قبل في بنود المتن القديمة بالتدوين (مثل ختم الأبيات)، عشان ما تضيع نقاطه
 function oldMatn(s){
   const M = motCfg(), ip = Object.fromEntries(M.oldMatn.map(i => [i.id, +i.pts || 0])), out = {};
   if (!s || !M.oldMatn.length) return out;
@@ -4301,7 +4301,7 @@ function khAuto(s, sid, kid){
   const d = semMot(s).matn.done[sid] || {};
   return (P.every(p => d[p.id]) ? 1 : 0) + khRn(s, sid, kid).fin.length;
 }
-// عدد الختمات: من الصفحات، ولو انكتب قبل بالعداد القديم ينحسب الأكثر عشان ما يضيع
+// عدد الختمات: من الصفحات، ولو كُتب قبل بالعداد القديم يُحسب الأكثر عشان ما يضيع
 function khAdj(s, sid, kid){ const M = semMot(s).matn; return +((M.adj || {})[sid] || {})[kid] || 0; }
 function khCount(s, sid, kid){ return Math.max(0, Math.max(khAuto(s, sid, kid), KHN((semMot(s).matn.kh[sid] || {})[kid])) + khAdj(s, sid, kid)); }
 // ترتيب الختمات حسب مكان أجزائها في المتن (اللي أجزاءه قبل يطلع فوق)
@@ -4313,7 +4313,7 @@ function matnHtml(s){
   const head = `<div class="panel"><div class="ph"><div><h2>${esc(M.name || 'المتن')}</h2><span class="mut">${n ? `مقسوم إلى ${arD(String(n))} ${n > 2 && n < 11 ? 'أجزاء' : 'جزء'}. علّم الأجزاء اللي سمّعها الطالب كاملة. كل جزء له ${arD(String(+motCfg().matnPts || 0))} نقاط في الترتيب، والنسبة تدخل في شروط المتميزين.` : 'قسّم المتن إلى صفحات، وبعدها علّم لكل طالب الصفحات اللي سمّعها. كل صفحة لها نقاط في الترتيب.'}</span></div>
     ${ed ? `<div class="row"><button class="btn ${n ? '' : 'btn-main'}" onclick="matnSetup()">${n ? 'تعديل الأجزاء' : 'حدد أجزاء المتن'}</button>${!n && prev ? `<button class="btn" onclick="matnCopy('${prev.id}')">نفس أجزاء ${esc(prev.name)}</button>` : ''}</div>` : ''}</div>
     ${n ? `<div class="task-list">${M.parts.map(p => `<span class="tag" style="font-size:12.5px;padding:3px 10px">${esc(p.t)}</span>`).join('')}</div>` : ''}
-    ${n ? khOrd(s).map(q => { const c = khParts(s, q.id).length; return `<p class="mut" style="margin:6px 0 0">${esc(q.name)}: ${c ? `ينحسب لما يكمّل ${c === 1 ? 'جزء واحد' : arD(String(c)) + ' أجزاء'} (${khParts(s, q.id).map(p => esc(p.t)).join('، ')})` : `ما فيه أجزاء تتبعه${ed ? '، حددها من «تعديل الأجزاء»' : ''}`}</p>`; }).join('') : ''}</div>`;
+    ${n ? khOrd(s).map(q => { const c = khParts(s, q.id).length; return `<p class="mut" style="margin:6px 0 0">${esc(q.name)}: ${c ? `يُحسب لما يكمّل ${c === 1 ? 'جزء واحد' : arD(String(c)) + ' أجزاء'} (${khParts(s, q.id).map(p => esc(p.t)).join('، ')})` : `ما فيه أجزاء تتبعه${ed ? '، حددها من «تعديل الأجزاء»' : ''}`}</p>`; }).join('') : ''}</div>`;
   const rows = stuRows(s, matnFam);
   const om = oldMatn(s), onm = id => (motCfg().oldMatn.find(i => i.id === id) || {}).name || '';
   const KH = khOrd(s);
@@ -4332,7 +4332,7 @@ function matnHtml(s){
   }).join('');
   const khN = q => rows.filter(r => khCount(s, r.x.id, q.id)).length;
   return head + oldBox + `<div class="toolbar">${famFilter(s, matnFam, 'matnFam')}<span class="count">${[n ? `أنجز المتن كامل: ${arD(String(full))} من ${arD(String(rows.length))}` : ''].concat(KH.map(q => `${esc(q.name)}: ${arD(String(khN(q)))}`)).filter(Boolean).join('، ')}</span></div>
-    <div class="panel">${list || empty('ما فيه طلاب')}${ed ? `<p class="mut" style="margin:10px 0 0">اضغط على اسم الطالب عشان تعلّم الأجزاء اللي أنجزها.${KH.length ? ` و${KH.map(q => q.name).join(' و')} ينحسب لحاله لما يكمّل أجزاءه.` : ''}</p>` : ''}</div>`;
+    <div class="panel">${list || empty('ما فيه طلاب')}${ed ? `<p class="mut" style="margin:10px 0 0">اضغط على اسم الطالب عشان تعلّم الأجزاء اللي أنجزها.${KH.length ? ` و${KH.map(q => q.name).join(' و')} يُحسب لحاله لما يكمّل أجزاءه.` : ''}</p>` : ''}</div>`;
 }
 function matnSetup(){
   const s = semMot(motSem()); if (!s || !motEdit()) return;
@@ -4340,8 +4340,8 @@ function matnSetup(){
   openModal('أجزاء المتن', `<label class="field">اسم المتن<input id="mnName" value="${esc(M.name || '')}" placeholder="مثال: ما لا يسع أطفال المسلمين جهله"></label>
     <label class="field" style="margin-top:12px">الأجزاء، كل سطر جزء<textarea id="mnParts" rows="9" placeholder="المجلس الأول&#10;المجلس الثاني&#10;الأبيات ١ إلى ١٠">${esc(M.parts.map(p => p.t).join('\n'))}</textarea></label>
     <div class="row" style="margin-top:8px"><span class="mut">أو أنشئ</span><input id="mnN" type="number" min="1" max="200" value="5" style="width:70px"><input id="mnW" value="الصفحة" style="width:110px"><button class="btn btn-sm" onclick="matnGen()">أجزاء مرقمة</button></div>
-    <p class="note">لو شلت جزء من القائمة ما ينحذف إنجاز الطلاب فيه، بس ما يدخل في النسبة. ولو رجعته بنفس الاسم يرجع إنجازهم.</p>
-    ${M.parts.length && motCfg().matnKh.length ? `<p class="mut" style="margin:12px 0 4px">كل جزء يتبع أي ختم؟ الطالب ياخذ الختم لما يكمّل كل أجزاءه. (الأجزاء الجديدة تنحدد من اسمها، وتقدر تغيرها بعد الحفظ)</p>
+    <p class="note">لو شلت جزء من القائمة ما يُحذف إنجاز الطلاب فيه، بس ما يدخل في النسبة. ولو رجعته بنفس الاسم يرجع إنجازهم.</p>
+    ${M.parts.length && motCfg().matnKh.length ? `<p class="mut" style="margin:12px 0 4px">كل جزء يتبع أي ختم؟ الطالب ياخذ الختم لما يكمّل كل أجزاءه. (الأجزاء الجديدة تُحدَّد من اسمها، وتقدر تغيرها بعد الحفظ)</p>
     <div class="mparts">${M.parts.map(p => `<label class="chk" style="justify-content:space-between"><span>${esc(p.t)}</span><select data-pid="${p.id}" class="mnG">${[['-', 'بدون']].concat(motCfg().matnKh.map(q => [q.id, q.name])).map(([v, l]) => `<option value="${v}" ${(partG(p) || '-') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`).join('')}</div>` : ''}
     <div class="mfoot"><span></span><button class="btn btn-main" onclick="matnSave()">حفظ</button></div>`);
 }
@@ -4373,9 +4373,9 @@ function matnOpen(sid){
     return `<span class="kh-adj" style="display:inline-flex;align-items:center;gap:4px"><button class="btn btn-sm" ${c ? '' : 'disabled'} onclick="matnKhAdj('${sid}','${q.id}',-1)" title="نقّص ختمة">−</button><span class="tag ${c ? 'ok' : ''}">${esc(q.name)}: ${c ? (c === 1 ? 'ختمة وحدة' : arD(String(c)) + ' ختمات') : 'ما ختم'}</span><button class="btn btn-sm" onclick="matnKhAdj('${sid}','${q.id}',1)" title="زد ختمة">+</button></span>${lg > a ? ` <small class="mut">منها ${arD(String(lg - a))} من العداد القديم <button class="btn btn-sm" onclick="matnKhOld('${sid}','${q.id}')">شيلها</button></small>` : ''}`; };
   const again = KH.map(q => { const P = khParts(s, q.id); if (!P.length || !P.every(p => d[p.id])) return '';
     const r = khRn(s, sid, q.id), no = khCount(s, sid, q.id) + 1;
-    return `<p class="mut">${esc(q.name)}، الختمة رقم ${arD(String(no))}: علّم الأجزاء لما يسمّعها من جديد. ما لها نقاط صفحات، وإذا كمّلها ينحسب له ختم.${r.fin.length ? ` <button class="btn btn-sm" onclick="matnRnUndo('${sid}','${q.id}')">تراجع عن آخر ختمة</button>` : ''}</p>
+    return `<p class="mut">${esc(q.name)}، الختمة رقم ${arD(String(no))}: علّم الأجزاء لما يسمّعها من جديد. ما لها نقاط صفحات، وإذا كمّلها يُحسب له ختم.${r.fin.length ? ` <button class="btn btn-sm" onclick="matnRnUndo('${sid}','${q.id}')">تراجع عن آخر ختمة</button>` : ''}</p>
     <div class="mparts">${P.map(p => `<label class="chk"><input type="checkbox" ${r.cur[p.id] ? 'checked' : ''} onchange="matnRnTick('${sid}','${q.id}','${p.id}',this.checked)"><span>${esc(p.t)}</span></label>`).join('')}</div>`; }).join('');
-  openModal('المتن: ' + x.name, `${KH.length ? `<div class="row" style="margin:0 0 6px;flex-wrap:wrap;gap:8px 22px">${KH.map(khLine).join('')}</div><p class="mut" style="margin-top:0">الختم ينحسب لحاله لما يكمّل أجزاءه، وتقدر تزيد أو تنقص العدد بيدك من + و −.</p>` : ''}
+  openModal('المتن: ' + x.name, `${KH.length ? `<div class="row" style="margin:0 0 6px;flex-wrap:wrap;gap:8px 22px">${KH.map(khLine).join('')}</div><p class="mut" style="margin-top:0">الختم يُحسب لحاله لما يكمّل أجزاءه، وتقدر تزيد أو تنقص العدد بيدك من + و −.</p>` : ''}
     ${M.parts.length ? `<p class="mut">علّم الأجزاء اللي سمّعها كاملة${again ? ' (الختمة الأولى)' : ''}</p>
     <div class="mparts">${M.parts.map(p => ck(p, d[p.id], 'matnTick')).join('')}</div>` : ''}
     ${again}
@@ -4405,7 +4405,7 @@ function matnRnUndo(sid, kid){
   all[kid] = {fin:r.fin.slice(0, -1), cur:r.cur};
   M.rn[sid] = all; persist(); matnOpen(sid);
 }
-// يشيل اللي انكتب بالعداد القديم (قبل ما يصير الختم من الصفحات)
+// يشيل اللي كُتب بالعداد القديم (قبل ما يصير الختم من الصفحات)
 function matnKhOld(sid, kid){
   const s = semMot(motSem()); if (!s || !motEdit()) return;
   const d = Object.assign({}, s.matn.kh[sid] || {}); delete d[kid];
@@ -4523,7 +4523,7 @@ function critKind(){
   const t = $('#crT').value, e = $('#crE').value;
   document.querySelectorAll('#modal [data-k]').forEach(el => { const ks = el.dataset.k.split(' '); el.hidden = !(ks.includes(t) || (ks.includes('attn') && t === 'att' && e === 'n')); });
   $('#crML').textContent = t === 'pts' ? 'أقل عدد نقاط' : 'أقل نسبة ٪';
-  $('#crHelp').textContent = t === 'man' ? 'تعلّم لكل طالب في جدول المتميزين هل يحقق البند أو لا.' : t === 'matn' ? 'النسبة من أجزاء المتن في «سجل المتن». ١٠٠ يعني كامل المتن.' : t === 'att' && e === 'n' ? 'مثال: لو اخترت ٣، الطالب اللي اعتذر ٧ مرات ينحسب عليه غيابين والباقي حضور.' : '';
+  $('#crHelp').textContent = t === 'man' ? 'تعلّم لكل طالب في جدول المتميزين هل يحقق البند أو لا.' : t === 'matn' ? 'النسبة من أجزاء المتن في «سجل المتن». ١٠٠ يعني كامل المتن.' : t === 'att' && e === 'n' ? 'مثال: لو اخترت ٣، الطالب اللي اعتذر ٧ مرات يُحسب عليه غيابين والباقي حضور.' : '';
 }
 function critSave(i){
   const t = $('#crT').value, c = i == null ? {id:uid(), on:true} : motCfg().crit[i];
@@ -4600,7 +4600,7 @@ function rankHtml(s){
   const plc = r => 1 + rows.filter(z => z.d.tot > r.d.tot).length;
   const oth = d => other.filter(i => d.c[i.id]).map(i => `${esc(i.name)}${d.c[i.id] > 1 ? ' ×' + arD(String(d.c[i.id])) : ''}`).join('، ');
   const stuT = `<h2 class="section-t">ترتيب الطلاب</h2>
-    <div class="toolbar">${famFilter(s, rankFam, 'rankFam')}<span class="count">${I._ap ? 'المجموع = التدوين + المتن + نقاط التحضير' : (M.attPts ? 'المجموع = التدوين + المتن، ونقاط التحضير تنضاف للفصل الحالي بس' : 'المجموع = التدوين + المتن')}</span></div>
+    <div class="toolbar">${famFilter(s, rankFam, 'rankFam')}<span class="count">${I._ap ? 'المجموع = التدوين + المتن + نقاط التحضير' : (M.attPts ? 'المجموع = التدوين + المتن، ونقاط التحضير تُضاف للفصل الحالي بس' : 'المجموع = التدوين + المتن')}</span></div>
     <div class="tbl"><table><tr><th>#</th><th>الطالب</th><th>الأسرة</th><th>متميز</th><th>شقردي</th><th>بنود ثانية</th><th>التدوين</th><th>المتن</th>${I._ap ? '<th>التحضير</th>' : ''}<th>المجموع</th></tr>
     ${rows.map(r => `<tr><td>${arD(String(plc(r)))}</td><td style="text-align:start"><b>${esc(r.x.name)}</b></td><td>${r.f ? famChip(r.f) : '-'}</td><td>${arD(String(r.d.c.m || 0))}</td><td>${arD(String(r.d.c.s || 0))}</td><td style="text-align:start"><small>${arD(oth(r.d)) || '-'}</small></td><td>${arD(String(r.d.rec))}</td><td>${arD(String(r.d.matn || 0))}</td>${I._ap ? `<td>${arD(String(r.d.att))}</td>` : ''}<td><b>${arD(String(r.d.tot))}</b></td></tr>`).join('')}</table></div>`;
   return fam + stuT;
@@ -4622,8 +4622,8 @@ function recHtml(s, tid){
       <div class="row">${t ? `<button class="mk ${my === 'm' ? 'on m' : ''}" ${ed && meOk ? '' : 'disabled'} onclick="mkSet('${t.id}','${x.id}','m')">متميز</button><button class="mk ${my === 's' ? 'on s' : ''}" ${ed && meOk ? '' : 'disabled'} onclick="mkSet('${t.id}','${x.id}','s')">شقردي</button>` : ''}
       ${other.map(i => { const n = cnt(x.id, i.id); return `<span class="ctr ${n ? 'on' : ''}"><button ${ed ? '' : 'disabled'} onclick="miAdd('${tid || ''}','${x.id}','${i.id}',-1)" aria-label="أنقص">−</button><span>${esc(i.name)}${n ? ' ' + arD(String(n)) : ''}</span><button ${ed ? '' : 'disabled'} onclick="miAdd('${tid || ''}','${x.id}','${i.id}',1)" aria-label="زد">+</button></span>`; }).join('')}</div></div>`;
   };
-  const note = t ? `<div class="info-box">كل مشرف يختار للطالب «متميز» أو «شقردي» مرة وحدة في الرحلة. إذا أي مشرف كتبه متميز ينحسب متميز (${arD(String(+(M.items.find(i => i.id === 'm') || {}).pts || 0))})، وإذا كلهم كتبوه شقردي ينحسب شقردي (${arD(String(+(M.items.find(i => i.id === 's') || {}).pts || 0))}).${meOk ? '' : ' <b>حسابك مو مربوط بمشرف، فما تقدر تختار متميز أو شقردي.</b>'}</div>`
-    : `<div class="info-box">هنا البنود اللي صارت خارج الرحلات. المتميز والشقردي ينكتبون داخل الرحلة، والمتن وختمه ينكتبون في «سجل المتن».${other.length ? '' : ' وما فيه بنود ثانية الحين، تقدر تضيفها من «البنود والنقاط».'}</div>`;
+  const note = t ? `<div class="info-box">كل مشرف يختار للطالب «متميز» أو «شقردي» مرة وحدة في الرحلة. إذا أي مشرف كتبه متميز يُحسب متميز (${arD(String(+(M.items.find(i => i.id === 'm') || {}).pts || 0))})، وإذا كلهم كتبوه شقردي يُحسب شقردي (${arD(String(+(M.items.find(i => i.id === 's') || {}).pts || 0))}).${meOk ? '' : ' <b>حسابك مو مربوط بمشرف، فما تقدر تختار متميز أو شقردي.</b>'}</div>`
+    : `<div class="info-box">هنا البنود اللي صارت خارج الرحلات. المتميز والشقردي يُكتبون داخل الرحلة، والمتن وختمه يُكتبون في «سجل المتن».${other.length ? '' : ' وما فيه بنود ثانية الحين، تقدر تضيفها من «البنود والنقاط».'}</div>`;
   return note + famOrd.map(g => `<div class="panel"><div class="ph"><h2>${g.f ? famChip(g.f) : 'بدون أسرة'}</h2><span class="count">${cntW(g.L.length, 'طالب واحد', 'طالبين', 'طلاب')}</span></div>${g.L.map(row).join('')}</div>`).join('');
 }
 function mkSet(tid, sid, v){
@@ -4654,12 +4654,12 @@ function contHtml(s){
   if (F.length < 2) return `<div class="panel">${empty('المسابقات تحتاج أسرتين أو أكثر في الفصل. وزّع الأسر من صفحة الأسر.')}</div>`;
   const card = c => {
     const z = contestRes(s, c), K = kindOf(c.kind), tr = c.trip ? db.trips.find(x => x.id === c.trip) : null;
-    const st = z.st === 'inc' ? '<span class="tag near">ترتيبها ناقص، ما تنحسب</span>' : z.st === 'nc' ? '<span class="tag near">رحلتها غير محسوبة</span>' : z.st === 'wait' ? '<span class="tag near">ما تنحسب لين ينتهي</span>' : '<span class="tag ok">محسوبة</span>';
+    const st = z.st === 'inc' ? '<span class="tag near">ترتيبها ناقص، ما تُحسب</span>' : z.st === 'nc' ? '<span class="tag near">رحلتها غير محسوبة</span>' : z.st === 'wait' ? '<span class="tag near">ما تُحسب لين ينتهي</span>' : '<span class="tag ok">محسوبة</span>';
     return `<div class="panel ccard" ${ed ? `onclick="contOpen('${c.id}')"` : ''}><div class="ph" style="margin-bottom:8px"><div><b>${esc(c.name || K.name)}</b> <span class="tag">${esc(K.name)}</span> ${st}<br><small class="mut">${tr ? `رحلة ${wd(tr.date)} ${hTxt(tr.date)}، ${esc(placeOf(tr))}${tr.nc ? ' (غير محسوبة)' : ''}` : c.date ? hTxt(c.date) : ''}</small></div></div>
       <div class="famrank">${F.slice().sort((a, b) => ((z.r || {})[a.id] || 99) - ((z.r || {})[b.id] || 99)).map(f => `<div class="fr"><span class="pl">${z.r ? arD(String(z.r[f.id])) : '-'}</span>${famChip(f)}<small class="mut">${c.by === 'score' && c.res && c.res[f.id] !== undefined && c.res[f.id] !== '' ? 'النتيجة ' + arD(String(c.res[f.id])) : ''}</small><b class="pts">${z.p ? arD(String(z.p[f.id])) : '-'}</b></div>`).join('')}</div></div>`;
   };
   return `<div class="toolbar"><span class="count">${cs.length ? cntW(cs.length, 'مسابقة وحدة', 'مسابقتين', 'مسابقات') : ''}</span>${ed ? '<button class="btn btn-main" onclick="contOpen()">مسابقة جديدة</button>' : ''}</div>
-    <p class="mut" style="margin-top:-6px">المسابقة اللي ترتيبها ناقص ما تنحسب. والتعادل يشترك في المركز، والمركز اللي بعده يُلغى. ${esc(motCfg().kinds.map(k => `${k.name}: ${(k.pts || []).map(String).join('، ')}`).join('. '))}</p>
+    <p class="mut" style="margin-top:-6px">المسابقة اللي ترتيبها ناقص ما تُحسب. والتعادل يشترك في المركز، والمركز اللي بعده يُلغى. ${esc(motCfg().kinds.map(k => `${k.name}: ${(k.pts || []).map(String).join('، ')}`).join('. '))}</p>
     ${cs.map(card).join('') || `<div class="panel">${empty('ما فيه مسابقات مسجلة بعد')}</div>`}`;
 }
 function contOpen(id){
@@ -4676,10 +4676,10 @@ function contOpen(id){
   <label class="field" id="ctEW" style="flex-direction:row;align-items:center;gap:8px;margin-top:12px" ${kindOf(c.kind).wait ? '' : 'hidden'}><input type="checkbox" id="ctE" ${c.ended ? 'checked' : ''}>انتهى (يدخل في الحساب)</label>
   <h3 style="margin:16px 0 8px">النتائج</h3>
   <div class="form">${F.map(f => `<label class="field">${famChip(f)}<input type="number" step="any" data-f="${f.id}" value="${esc(v[f.id] ?? '')}" placeholder="${c.by === 'score' ? 'النتيجة' : 'المركز'}"></label>`).join('')}</div>
-  <p class="mut" id="ctHelp">${c.by === 'score' ? 'الأسرة الأعلى نتيجة تاخذ المركز الأول.' : 'إذا تعادلت أسرتين اكتب لهم نفس المركز.'} اترك الخانة فاضية إذا ما تعرف النتيجة، وتبقى المسابقة ما تنحسب لين تكملها.</p>
+  <p class="mut" id="ctHelp">${c.by === 'score' ? 'الأسرة الأعلى نتيجة تاخذ المركز الأول.' : 'إذا تعادلت أسرتين اكتب لهم نفس المركز.'} اترك الخانة فاضية إذا ما تعرف النتيجة، وتبقى المسابقة ما تُحسب لين تكملها.</p>
   <div class="mfoot">${id ? `<button class="btn btn-del" onclick="contDel('${id}')">حذف المسابقة</button>` : '<span></span>'}<button class="btn btn-main" onclick="contSave('${id || ''}')">حفظ</button></div>`);
 }
-function contBy(){ const sc = $('#ctBy').value === 'score'; document.querySelectorAll('#modal [data-f]').forEach(i => i.placeholder = sc ? 'النتيجة' : 'المركز'); $('#ctHelp').textContent = (sc ? 'الأسرة الأعلى نتيجة تاخذ المركز الأول.' : 'إذا تعادلت أسرتين اكتب لهم نفس المركز.') + ' اترك الخانة فاضية إذا ما تعرف النتيجة، وتبقى المسابقة ما تنحسب لين تكملها.'; }
+function contBy(){ const sc = $('#ctBy').value === 'score'; document.querySelectorAll('#modal [data-f]').forEach(i => i.placeholder = sc ? 'النتيجة' : 'المركز'); $('#ctHelp').textContent = (sc ? 'الأسرة الأعلى نتيجة تاخذ المركز الأول.' : 'إذا تعادلت أسرتين اكتب لهم نفس المركز.') + ' اترك الخانة فاضية إذا ما تعرف النتيجة، وتبقى المسابقة ما تُحسب لين تكملها.'; }
 function contSave(id){
   const s = semMot(motSem()); if (!s) return;
   const c = id ? s.contests[id] : {id:uid(), t:Date.now()};
@@ -4701,19 +4701,19 @@ function setHtml(){
     ${M.items.map((it, i) => `<div class="crow"><input value="${esc(it.name)}" ${it.fix ? 'disabled' : ''} onchange="itemSet(${i},'name',this.value)" aria-label="اسم البند"><input type="number" min="0" value="${esc(it.pts)}" style="width:90px" onchange="itemSet(${i},'pts',this.value)" aria-label="النقاط">${it.fix ? '<span style="width:34px"></span>' : `<button class="x" title="حذف البند" onclick="itemDel(${i})">×</button>`}</div>`).join('')}
     <div class="crow"><input value="المتن، لكل صفحة (من سجل المتن)" disabled aria-label="اسم البند"><input type="number" min="0" value="${esc(M.matnPts)}" style="width:90px" onchange="motCfg().matnPts=Math.max(0,+this.value||0);save()" aria-label="نقاط كل صفحة من المتن"><span style="width:34px"></span></div>
     ${M.matnKh.map((k, i) => `<div class="crow"><input value="${esc(k.name)}" onchange="khSet(${i},'name',this.value)" aria-label="اسم الختم"><input type="number" min="0" value="${esc(k.pts)}" style="width:90px" onchange="khSet(${i},'pts',this.value)" aria-label="نقاط الختم"><span style="width:34px"></span></div>`).join('')}
-    <p class="mut" style="margin:4px 0 0">المتن كله ينكتب في «سجل المتن»: الطالب ياخذ نقاط كل صفحة مرة وحدة (الختمة الأولى)، و${M.matnKh.map(k => esc(k.name)).join(' و')} ينحسب لحاله لما يكمّل أجزاءه في السجل، وله نقاطه في كل ختمة.</p>
+    <p class="mut" style="margin:4px 0 0">المتن كله يُكتب في «سجل المتن»: الطالب ياخذ نقاط كل صفحة مرة وحدة (الختمة الأولى)، و${M.matnKh.map(k => esc(k.name)).join(' و')} يُحسب لحاله لما يكمّل أجزاءه في السجل، وله نقاطه في كل ختمة.</p>
     ${DUTY_IT.map(q => `<div class="crow"><input value="${esc(q.name)} (من قائمة مشايخ الطلعة)" disabled aria-label="اسم البند"><input type="number" min="0" value="${esc(+(M.duty || {})[q.d] || 0)}" style="width:90px" onchange="motCfg().duty['${q.d}']=Math.max(0,+this.value||0);save()" aria-label="نقاط ${esc(q.name)}"><span style="width:34px"></span></div>`).join('')}
-    <p class="mut" style="margin:4px 0 0">الطالب ياخذ هالنقاط كل مرة ينكتب مؤذن أو صاحب الكلمة في «قائمة مشايخ الطلعة».</p>
+    <p class="mut" style="margin:4px 0 0">الطالب ياخذ هالنقاط كل مرة يُكتب مؤذن أو صاحب الكلمة في «قائمة مشايخ الطلعة».</p>
     <label class="field" style="flex-direction:row;align-items:center;gap:8px;margin-top:14px"><input type="checkbox" ${M.attPts ? 'checked' : ''} onchange="motCfg().attPts=this.checked;save()">أضف نقاط التحضير من الموقع لمجموع الطالب</label>
-    <p class="mut">نقاط التحضير فيها الحضور والنقاط الإضافية اللي تنكتب في التحضير (مثل الكلمة والأذان في الحلقة)، فلا تضيفها هنا مرة ثانية.</p></div>
+    <p class="mut">نقاط التحضير فيها الحضور والنقاط الإضافية اللي تُكتب في التحضير (مثل الكلمة والأذان في الحلقة)، فلا تضيفها هنا مرة ثانية.</p></div>
     <div class="panel"><div class="ph"><div><h2>أنواع مسابقات الأسر</h2><span class="mut">نقاط المراكز مفصولة بفاصلة: الأول، الثاني، الثالث... الأسرة اللي مركزها بعد آخر رقم تاخذ صفر.</span></div>${ed ? '<button class="btn" onclick="kindAdd()">أضف نوع</button>' : ''}</div>
-    ${M.kinds.map((k, i) => `<div class="crow"><input value="${esc(k.name)}" onchange="kindSet(${i},'name',this.value)" aria-label="اسم النوع"><input value="${esc((k.pts || []).join('، '))}" onchange="kindSet(${i},'pts',this.value)" aria-label="نقاط المراكز" style="width:170px"><label class="mut" style="display:flex;gap:6px;align-items:center;white-space:nowrap"><input type="checkbox" ${k.wait ? 'checked' : ''} onchange="kindSet(${i},'wait',this.checked)">ما ينحسب لين ينتهي</label>${M.kinds.length > 1 && !Object.values(motSem() ? semMot(motSem()).contests : {}).some(c => c.kind === k.id) ? `<button class="x" title="حذف النوع" onclick="kindDel(${i})">×</button>` : '<span style="width:34px"></span>'}</div>`).join('')}
+    ${M.kinds.map((k, i) => `<div class="crow"><input value="${esc(k.name)}" onchange="kindSet(${i},'name',this.value)" aria-label="اسم النوع"><input value="${esc((k.pts || []).join('، '))}" onchange="kindSet(${i},'pts',this.value)" aria-label="نقاط المراكز" style="width:170px"><label class="mut" style="display:flex;gap:6px;align-items:center;white-space:nowrap"><input type="checkbox" ${k.wait ? 'checked' : ''} onchange="kindSet(${i},'wait',this.checked)">ما يُحسب لين ينتهي</label>${M.kinds.length > 1 && !Object.values(motSem() ? semMot(motSem()).contests : {}).some(c => c.kind === k.id) ? `<button class="x" title="حذف النوع" onclick="kindDel(${i})">×</button>` : '<span style="width:34px"></span>'}</div>`).join('')}
     ${(motSem() || {families:[]}).families.length > Math.min(...M.kinds.map(k => (k.pts || []).length)) ? '<p class="note">عدد الأسر أكثر من عدد المراكز في بعض الأنواع، فالأسر الأخيرة تاخذ صفر. أضف أرقام لو تبي.</p>' : ''}</div></fieldset>`;
 }
 const numsOf = v => String(v).replace(/[٠-٩]/g, d => AR_D.indexOf(d)).split(/[,،\s]+/).filter(Boolean).map(Number).filter(n => !isNaN(n));
 function itemSet(i, k, v){ const it = motCfg().items[i]; if (!it || !motEdit()) return; if (k === 'name') { v = v.trim(); if (!v || it.fix) return; } if (k === 'pts') v = Math.max(0, +v || 0); it[k] = v; save(); }
 function itemAdd(){ if (!motEdit()) return; const n = prompt('اسم البند (مثال: الارتجال)'); if (!n || !n.trim()) return; const p = +String(prompt('كم نقطة لكل مرة؟', '5') || '').replace(/[٠-٩]/g, d => AR_D.indexOf(d)) || 0; motCfg().items.push({id:uid(), name:n.trim(), pts:p}); save(); }
-function itemDel(i){ const it = motCfg().items[i]; if (!it || it.fix || !motEdit()) return; if (!confirm(`حذف البند «${it.name}»؟ اللي انكتب فيه يبقى محفوظ بس ما ينحسب.`)) return; motCfg().items.splice(i, 1); save(); }
+function itemDel(i){ const it = motCfg().items[i]; if (!it || it.fix || !motEdit()) return; if (!confirm(`حذف البند «${it.name}»؟ اللي كُتب فيه يبقى محفوظ بس ما يُحسب.`)) return; motCfg().items.splice(i, 1); save(); }
 function kindSet(i, k, v){ const K = motCfg().kinds[i]; if (!K || !motEdit()) return; if (k === 'name') { v = v.trim(); if (!v) return; } if (k === 'pts') { v = numsOf(v); if (!v.length) { alert('اكتب نقاط المراكز مثل: ٤٠، ٣٠، ٢٠، ١٠'); render(); return; } } if (k === 'wait') v = v ? 1 : 0; K[k] = v; save(); }
 function kindAdd(){ if (!motEdit()) return; const n = prompt('اسم النوع'); if (!n || !n.trim()) return; const p = numsOf(prompt('نقاط المراكز مفصولة بفاصلة', '40، 30، 20، 10') || ''); motCfg().kinds.push({id:uid(), name:n.trim(), pts:p.length ? p : [40, 30, 20, 10]}); save(); }
 function kindDel(i){ if (!motEdit()) return; const K = motCfg().kinds[i]; if (!K || !confirm(`حذف نوع «${K.name}»؟`)) return; motCfg().kinds.splice(i, 1); save(); }
@@ -4789,7 +4789,7 @@ function tripPageHtml(t){
   const idea = ideaOf(t.comp.idea);
   const carsBox = mode => {
     const p = t.cars && t.cars[mode];
-    if (!p) return `<p class="mut">${mode === 'back' ? 'توزيع الرجعة ينسوى وقت الرجعة من تبويب السيارات.' : 'ما انحفظ توزيع الروحة.'}</p>`;
+    if (!p) return `<p class="mut">${mode === 'back' ? 'توزيع الرجعة يُسوّى وقت الرجعة من تبويب السيارات.' : 'ما حُفظ توزيع الروحة.'}</p>`;
     const cars = activeCars(t), o = tripLoc(t);
     const cards = cars.map(c => { const ids = (p.map[c.id] || []).filter(x => stu(x)); if (!ids.length) return ''; const list = mode === 'back' ? dropOrder(ids, o) : ids.map(stu);
       return `<div class="pcar"><b>${esc(c.name)}</b>${c.car ? ` <small class="mut">${esc(c.car)}</small>` : ''}<ol${mode === 'back' ? '' : ' class="dots"'}>${list.map(x => `<li>${esc(x.name)}</li>`).join('')}</ol></div>`; }).join('');
@@ -4843,7 +4843,7 @@ function importData(file){
         stuXCache = {};
         (d.students || []).forEach(x => { if (db.students.some(y => y.id === x.id)) stuXCache[x.id] = {size:x.size || 'n', loc:x.loc || null, zone:x.zone || '', ratings:x.ratings || {}, noWith:x.noWith || []}; });
         d.students = [];
-        if (miss.length) alert('هؤلاء الطلاب ما لقيتهم في قائمة الطلاب، فما انضافت بياناتهم: ' + miss.join('، '));
+        if (miss.length) alert('هؤلاء الطلاب ما لقيتهم في قائمة الطلاب، فما أُضيفت بياناتهم: ' + miss.join('، '));
       }
       Object.keys(photos).forEach(photoDel);
       Object.entries(j.photos || {}).forEach(([k, v]) => photoPut(k, v));

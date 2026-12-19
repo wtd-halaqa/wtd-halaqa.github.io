@@ -444,7 +444,7 @@ function render(){if(tripsSync())return;if(PORTALV){main.innerHTML=PORTALV;retur
  let h='';
  h+=tipBox();if(isFB()&&ROLE==='admin'&&REQS.length&&ui.view==='take')h+=`<div class="note tip"><span>فيه ${REQS.length} طلب انضمام ينتظر موافقتك.</span><a class="btn s" href="#settings" style="text-decoration:none;display:inline-flex;align-items:center">عرض الطلبات</a></div>`;
  if(readOnly)h+='<div class="note">وضع القراءة فقط: لا تملك صلاحية التعديل.</div>';
- if(stale)h+='<div class="note">تعذّر الوصول للبيانات حالياً، قد تكون غير محدّثة.</div>';
+ if(stale)h+=navigator.onLine?'<div class="note">تعذّر الوصول للبيانات حالياً، قد تكون غير محدّثة.</div>':'<div class="note">ما فيه نت الحين. تقدر تحضّر عادي، والتحضير ينحفظ في الجوال ويوصل لحاله أول ما يرجع النت.</div>';
  h+=subTabs();h+=({take:vTake,stats:vStats,cases:vCases,students:vStudents,settings:vSettings,help:vHelp,platform:vPlatform}[ui.view])();
  main.innerHTML=h;main.classList.toggle('locked',ui.view==='take'&&!!ui.week&&isLocked(ui.week));showUndo();applySearch();if(ui.view==='take')main.querySelectorAll('.strip .chip.on').forEach(c=>{const st=c.parentElement;st.scrollLeft+=c.getBoundingClientRect().left-st.getBoundingClientRect().left-(st.clientWidth-c.clientWidth)/2});if(ui.prof)drawProfile();if(ui.view==='settings')resolveNames(allLogs().slice(0,300).map(x=>x.u));portalSoon();regSync();if(!bkTried&&ready&&isFB()&&ROLE==='admin'){bkTried=true;setTimeout(()=>cloudBackup(false),15000)}}
 
@@ -1582,6 +1582,10 @@ const HP=p=>HIDV==='wtd'?p:'halaqat/'+HIDV+'/'+p;
 let REQS=[];let FBA=null,FBS=null,ACC=null,ROLE=null,AUTHV=null,authUser,fbStarted=false,CFGX=true;
 const isFB=()=>!!FB&&fbStarted;let FBDBG='';
 const tmo=(p,ms,code)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>{const e=new Error(code);e.code=code;j(e)},ms))]);
+/* قراءة تشتغل بدون نت: إذا ما فيه نت أو النت بطيء تاخذ آخر نسخة محفوظة في الجهاز */
+async function fsGet(ref,ms){if(!navigator.onLine){try{return await ref.get({source:'cache'})}catch(e){}}
+ const p=ref.get();try{return await tmo(p,Math.min(ms,7000),'timeout')}catch(e){const c=e&&e.code;if(c!=='timeout'&&c!=='unavailable')throw e;
+  try{return await ref.get({source:'cache'})}catch(x){}if(c==='timeout'&&ms>7000)return await tmo(p,ms-7000,'timeout');throw e}}
 const AUTHERR={'auth/invalid-email':'الإيميل غير صحيح','auth/user-not-found':'ما فيه حساب بهذا الإيميل','auth/wrong-password':'كلمة المرور غلط','auth/invalid-credential':'الإيميل أو كلمة المرور غلط','auth/invalid-login-credentials':'الإيميل أو كلمة المرور غلط','auth/email-already-in-use':'فيه حساب بهذا الإيميل، سجّل دخول','auth/weak-password':'كلمة المرور لازم تكون ٦ خانات أو أكثر','auth/too-many-requests':'محاولات كثيرة، انتظر شوي وجرب','auth/network-request-failed':'ما فيه اتصال بالإنترنت','auth/missing-password':'اكتب كلمة المرور'};
 const aErr=e=>AUTHERR[e&&e.code]||'صار خطأ، حاول مرة ثانية';
 function loadFirebase(){const b='./';return ['backend.js'].reduce((p,f)=>p.then(()=>loadLib(b+f,()=>false)),Promise.resolve())}
@@ -1647,13 +1651,13 @@ async function fbRoute(){const u=authUser;
  if(fbStarted){if(!u)location.reload();return}
  if(!u)return authView('login');
  if(!u.emailVerified)return authView('verify');
- authView('loading','جاري التحقق من صلاحيتك…');try{await tmo(u.getIdToken(true),15000,'timeout')}catch(e){}let a;try{a=await tmo(FBS.doc(HP('meta/access')).get(),20000,'timeout')}catch(e){if(e&&e.code==='permission-denied'){try{await tmo(FBS.doc(HP('requests/'+u.email.toLowerCase())).get(),15000,'timeout');a={exists:true,data:()=>({admins:[],editors:[],viewers:[]})}}catch(x){}}if(!a){FBDBG=(e&&(e.code||e.message))||'';if(e&&e.code==='timeout')return authView('error','ما قدرت أوصل لقاعدة البيانات. تأكد أنك أنشأت Firestore Database من رابط الخطوة الخامسة، وإن الإنترنت شغال، وبعدها حدّث الصفحة.');return authView('error',e&&e.code==='permission-denied'?'قاعدة البيانات مقفلة: تأكد أن «قواعد الحماية» لُصقت في Firestore ثم Rules واضغطت Publish، وبعدها حدّث الصفحة.':'تأكد من الإنترنت وحدّث الصفحة.')}}
+ authView('loading','جاري التحقق من صلاحيتك…');if(navigator.onLine){try{await tmo(u.getIdToken(true),8000,'timeout')}catch(e){}}let a;try{a=await fsGet(FBS.doc(HP('meta/access')),20000)}catch(e){if(e&&e.code==='permission-denied'){try{await tmo(FBS.doc(HP('requests/'+u.email.toLowerCase())).get(),15000,'timeout');a={exists:true,data:()=>({admins:[],editors:[],viewers:[]})}}catch(x){}}if(!a){FBDBG=(e&&(e.code||e.message))||'';if(e&&e.code==='timeout')return authView('error','ما قدرت أوصل لقاعدة البيانات. تأكد أنك أنشأت Firestore Database من رابط الخطوة الخامسة، وإن الإنترنت شغال، وبعدها حدّث الصفحة.');return authView('error',e&&e.code==='permission-denied'?'قاعدة البيانات مقفلة: تأكد أن «قواعد الحماية» لُصقت في Firestore ثم Rules واضغطت Publish، وبعدها حدّث الصفحة.':'تأكد من الإنترنت وحدّث الصفحة.')}}
  const em=u.email.toLowerCase();if(NEWH)return authView('newh');if(!a.exists)return authView(HIDV==='wtd'?'first':'nohalaqa');
  ACC=a.data();ROLE=(ACC.admins||[]).includes(em)?'admin':(ACC.editors||[]).includes(em)?'editor':(ACC.viewers||[]).includes(em)?'viewer':null;
  if(!ROLE){const e=em;if(!fbRoute.w){fbRoute.w=FBS.doc(HP('meta/access')).onSnapshot(x=>{const d=x.exists?x.data():{};if([...(d.admins||[]),...(d.editors||[]),...(d.viewers||[])].includes(e))location.reload()},()=>{});let had=false;FBS.doc(HP('requests/'+e)).onSnapshot(x=>{if(x.exists)had=true;else if(had)location.reload()},()=>{})}
   if(INV){try{const iv=await tmo(FBS.doc(HP('invites/'+INV)).get(),15000,'timeout');if(iv.exists){INVD=iv.data();return authView('invite')}}catch(x){}}
   let r=null;try{r=await tmo(FBS.doc(HP('requests/'+e)).get(),15000,'timeout')}catch(x){}return authView(r&&r.exists?'waiting':'denied',INV?'رابط الدعوة منتهي أو موقوف، اطلب رابط جديد أو أرسل طلب انضمام.':'')}
- await Promise.all([tmo(FBS.doc('platform/info').get(),8000,'timeout').then(x=>{PINFO=x.exists?(x.data()||{}):{}}).catch(()=>{}),tmo(FBS.doc('platform/news').get(),8000,'timeout').then(x=>{NEWS=x.exists?(x.data()||{}):{}}).catch(()=>{})]);
+ await Promise.all([fsGet(FBS.doc('platform/info'),8000).then(x=>{PINFO=x.exists?(x.data()||{}):{}}).catch(()=>{}),fsGet(FBS.doc('platform/news'),8000).then(x=>{NEWS=x.exists?(x.data()||{}):{}}).catch(()=>{})]);
  if(HIDV!=='wtd'){try{const g=await tmo(FBS.doc('registry/'+HIDV).get(),10000,'timeout');
    if(!g.exists){if(ROLE==='admin'){try{await FBS.doc('registry/'+HIDV).set({title:ACC.title||'',admin:em,created:Date.now(),last:Date.now(),students:0,sups:1,off:false,pending:true})}catch(x){}}return authView('pending')}
    const R0=g.data()||{};if(R0.off)return authView('off');if(R0.pending)return authView('pending')}catch(x){}}
@@ -1745,6 +1749,8 @@ function demoReset(){['WTD_DEMO_FS','WTD_DEMO_AUTH'].forEach(k=>{try{localStorag
  location.href=location.pathname}
 
 /* ---------- start ---------- */
+/* التخزين اللي يخلي الموقع يفتح بدون نت: يتسجل دايماً، مع الحسابات أو بدونها */
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/\/(test|demo)\//.test(location.pathname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 function afterLoad(){if(ready)return;if(loaded.cfg&&loaded.st&&loaded.wk&&loaded.bn){ready=true;autoWeeks();render();if(isFB()&&!CFGX&&ROLE==='admin')fbInit()}}
 route();
 (async()=>{const C=window.claude;const safe=p=>p.catch(()=>null);
@@ -1754,7 +1760,7 @@ route();
  if(!db){window.__wtdOK=true;local=true;saInit();ready=true;autoWeeks();if(PTOK){portalLocal();return}render();return}
  try{if(U){ME=await U.id();const w=await U.can('data.write');if(w===false)readOnly=true}}catch(e){}
  subscribe()})();
-function subscribe(){const timer=setTimeout(()=>{if(!ready){stale=true;render()}},10000);
+function subscribe(){const timer=setTimeout(()=>{if(!ready){stale=true;render()}},navigator.onLine?10000:1500);
  const err=()=>{clearTimeout(timer);stale=true;render()};
  const rer=()=>{if(ready){clearTimeout(timer);stale=false}render()};
  db.doc('app/config').onSnapshot(s=>{if(!s.metadata.fromCache)CFGX=s.exists;if(!pending('app/config'))S.cfg=norm(s.exists?s.data():null);if(!s.metadata.fromCache){loaded.cfg=true;afterLoad()}rer()},err);

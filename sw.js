@@ -1,9 +1,29 @@
-/* تحضير وتد: يفتح بدون إنترنت، ويجيب أحدث نسخة إذا توفر الإنترنت */
-var C="watad-tahdeer-v45";
+/* موقع وتد: يفتح بدون إنترنت، ويجيب أحدث نسخة إذا توفر الإنترنت
+ - C: صفحات الموقع. النسخة الجديدة ما تنفعّل إلا إذا نزلت كاملة، فلو النت ضعيف تبقى القديمة شغالة.
+ - L: مكتبات الحسابات والخطوط: ثابتة، تنحفظ مرة وحدة وتبقى بين التحديثات. */
+var C="watad-tahdeer-v46";
+var L="watad-tahdeer-libs";
 var CORE=["./","./index.html","./trips.html","./manifest.json","./logo.png","./icon-192.png","./icon-512.png"];
-self.addEventListener("install",function(e){e.waitUntil(caches.open(C).then(function(c){return Promise.all(CORE.map(function(u){return c.add(u).catch(function(){});}));}).then(function(){return self.skipWaiting();}));});
-self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("watad-tahdeer")===0&&k!==C;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
+var FBV="https://www.gstatic.com/firebasejs/10.14.1/";
+var LIBS=[FBV+"firebase-app-compat.js",FBV+"firebase-auth-compat.js",FBV+"firebase-firestore-compat.js"];
+var FONT="https://fonts.googleapis.com/css2?family=Lalezar&family=Rubik:wght@400;500;600;700&display=swap";
+function abs(u){return new URL(u,self.registration.scope).href;}
+self.addEventListener("install",function(e){e.waitUntil(caches.open(C).then(function(c){
+  return Promise.all(CORE.map(function(u){return fetch(new Request(abs(u),{cache:"reload"})).then(function(res){if(!res.ok)throw new Error(u);return c.put(abs(u),res);});}));})
+ .then(function(){return caches.open(L).then(function(l){return Promise.all(LIBS.map(function(u){return l.match(u).then(function(m){if(m)return;
+   return fetch(u,{mode:"cors"}).then(function(res){if(!res.ok)throw new Error(u);return l.put(u,res);});});}))
+  .then(function(){return fetch(FONT).then(function(res){if(!res.ok)return;return res.clone().text().then(function(t){var fs=t.match(/url\((https:[^)]+)\)/g)||[];
+   return l.put(FONT,res).then(function(){return Promise.all(fs.map(function(x){var fu=x.slice(4,-1);return l.match(fu).then(function(m){if(m)return;return fetch(fu,{mode:"cors"}).then(function(r){if(r.ok)return l.put(fu,r);});}).catch(function(){});}));});});}).catch(function(){});});});})
+ .then(function(){return self.skipWaiting();}));});
+self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("watad-tahdeer")===0&&k!==C&&k!==L;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
 self.addEventListener("fetch",function(e){var r=e.request;if(r.method!=="GET")return;var u=new URL(r.url);
  if(u.origin===location.origin&&u.pathname.indexOf("/demo/")===0)return;
- var ok=u.origin===location.origin||/(cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|www\.gstatic\.com)$/.test(u.hostname);if(!ok)return;
- e.respondWith(fetch(r).then(function(res){if(res&&(res.ok||res.type==="opaque")){var cp=res.clone();caches.open(C).then(function(c){c.put(r,cp);});}return res;}).catch(function(){return caches.match(r,{ignoreSearch:true}).then(function(m){return m||caches.match("./index.html");});}));});
+ /* مكتبات بأرقام نسخ ثابتة: من الجهاز أول، وإذا ما كانت محفوظة تنجاب من النت وتنحفظ */
+ if(/^(www\.gstatic\.com|cdnjs\.cloudflare\.com|fonts\.gstatic\.com)$/.test(u.hostname)){e.respondWith(caches.open(L).then(function(l){return l.match(r).then(function(m){if(m)return m;
+   return fetch(r).then(function(res){if(res&&(res.ok||res.type==="opaque"))l.put(r,res.clone());return res;});});}));return;}
+ var same=u.origin===location.origin;if(!same&&u.hostname!=="fonts.googleapis.com")return;
+ /* الصفحات: من النت إذا رد بسرعة، وإلا من الجهاز */
+ var cached=function(){return caches.match(r,{ignoreSearch:true}).then(function(m){return m||(r.mode==="navigate"?caches.match(abs("./index.html")):undefined);});};
+ var net=fetch(r).then(function(res){if(res&&(res.ok||res.type==="opaque")){var cp=res.clone();caches.open(same?C:L).then(function(c){c.put(r,cp);});}return res;});
+ e.respondWith(new Promise(function(ok){var done=false;var t=setTimeout(function(){cached().then(function(m){if(m&&!done){done=true;ok(m);}});},3500);
+  net.then(function(res){if(!done){done=true;clearTimeout(t);ok(res);}},function(){clearTimeout(t);cached().then(function(m){if(!done){done=true;ok(m||Response.error());}});});}));});

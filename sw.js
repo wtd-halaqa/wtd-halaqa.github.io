@@ -1,7 +1,7 @@
 /* موقع وتد: يفتح بدون إنترنت، ويجيب أحدث نسخة إذا توفر الإنترنت
  - C: صفحات الموقع. النسخة الجديدة ما تنفعّل إلا إذا نزلت كاملة، فلو النت ضعيف تبقى القديمة شغالة.
  - L: مكتبات الحسابات والخطوط: ثابتة، تنحفظ مرة وحدة وتبقى بين التحديثات. */
-var C="watad-tahdeer-v46";
+var C="watad-tahdeer-v47";
 var L="watad-tahdeer-libs";
 var CORE=["./","./index.html","./trips.html","./manifest.json","./logo.png","./icon-192.png","./icon-512.png"];
 var FBV="https://www.gstatic.com/firebasejs/10.14.1/";
@@ -19,11 +19,11 @@ self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(func
 self.addEventListener("fetch",function(e){var r=e.request;if(r.method!=="GET")return;var u=new URL(r.url);
  if(u.origin===location.origin&&u.pathname.indexOf("/demo/")===0)return;
  /* مكتبات بأرقام نسخ ثابتة: من الجهاز أول، وإذا ما كانت محفوظة تنجاب من النت وتنحفظ */
- if(/^(www\.gstatic\.com|cdnjs\.cloudflare\.com|fonts\.gstatic\.com)$/.test(u.hostname)){e.respondWith(caches.open(L).then(function(l){return l.match(r).then(function(m){if(m)return m;
+ if(/^(www\.gstatic\.com|cdnjs\.cloudflare\.com|fonts\.gstatic\.com|fonts\.googleapis\.com)$/.test(u.hostname)){e.respondWith(caches.open(L).then(function(l){return l.match(r).then(function(m){if(m)return m;
    return fetch(r).then(function(res){if(res&&(res.ok||res.type==="opaque"))l.put(r,res.clone());return res;});});}));return;}
- var same=u.origin===location.origin;if(!same&&u.hostname!=="fonts.googleapis.com")return;
+ var same=u.origin===location.origin;if(!same)return;
  /* الصفحات: من النت إذا رد بسرعة، وإلا من الجهاز */
  var cached=function(){return caches.match(r,{ignoreSearch:true}).then(function(m){return m||(r.mode==="navigate"?caches.match(abs("./index.html")):undefined);});};
- var net=fetch(r).then(function(res){if(res&&(res.ok||res.type==="opaque")){var cp=res.clone();caches.open(same?C:L).then(function(c){c.put(r,cp);});}return res;});
+ var net=fetch(r).then(function(res){if(res&&(res.ok||res.type==="opaque")){var cp=res.clone();caches.open(C).then(function(c){c.put(r,cp);});}return res;});
  e.respondWith(new Promise(function(ok){var done=false;var t=setTimeout(function(){cached().then(function(m){if(m&&!done){done=true;ok(m);}});},3500);
   net.then(function(res){if(!done){done=true;clearTimeout(t);ok(res);}},function(){clearTimeout(t);cached().then(function(m){if(!done){done=true;ok(m||Response.error());}});});}));});

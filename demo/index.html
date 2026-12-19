@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>موقع وتد · نسخة تجريبية</title>
+<title>موقع التحضير · نسخة تجريبية</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#383735">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="موقع وتد">
+<meta name="apple-mobile-web-app-title" content="موقع التحضير">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -17,7 +17,7 @@
 /* VOICE: لوحة تحضير عملية ودودة لحلقة شبابية، سريعة في اليد
    IDEA: كشف الحضور الورقي للمعلّم، بأزرار ملوّنة بدل العلامات
    PICTURE: قائمة الطلاب نفسها بأزرار الحالة، في أعلى الصفحة
-   COLOUR and TYPE: ألوان شعار وتد: فحمي، برتقالي، أصفر، فيروزي؛ Lalezar للعناوين وIBM Plex Arabic للنص
+   COLOUR and TYPE: ألوان الشعار: فحمي، برتقالي، أصفر، فيروزي؛ Lalezar للعناوين وIBM Plex Arabic للنص
    LAYOUT: شريط علوي فحمي، أسابيع ثم جلسات ثم الدفعات؛ عمود واحد على الجوال */
 :root{color-scheme:light;
 --bg:#ffffff;--ink:#2a2927;--mut:#6f6b66;
@@ -247,7 +247,7 @@ main th{color:#b5ada3;font-weight:500}
 <body>
 <header class="top">
   <div class="top-row">
-    <div class="brand"><img src="logo.png" alt="شعار وتد"><div><b>برنامج وتد</b><small>لوحة المشرفين</small></div></div>
+    <div class="brand"><img src="logo.png" alt="الشعار"><div><b>برنامج الأثر</b><small>لوحة المشرفين</small></div></div>
     <div class="tools"><button id="inst" hidden>تثبيت كتطبيق</button><span id="sst" hidden></span></div>
   </div>
   <nav id="nav">
@@ -264,7 +264,7 @@ main th{color:#b5ada3;font-weight:500}
     <a href="#settings" data-v="settings">الإعدادات</a>
   </nav>
 </header>
-<div class="demobar">نسخة تجريبية بأسماء وهمية، جرّب كل شي بحرية. <button type="button" onclick="window.__demoReset&&window.__demoReset()">إرجاع البيانات التجريبية</button><a href="https://wtd-halaqa.github.io/?new">أنشئ حلقتك الحين</a></div>
+<div class="demobar">نسخة تجريبية بأسماء وهمية، جرّب كل شي بحرية. <button type="button" onclick="window.__demoReset&&window.__demoReset()">إرجاع البيانات التجريبية</button></div>
 <main id="main"><div class="empty">جاري التحميل…</div></main>
 <script>
 window.__wtdErr=[];window.addEventListener('error',function(e){window.__wtdErr.push((e.message||'error')+' @'+(e.lineno||0)+':'+(e.colno||0))});
@@ -681,7 +681,7 @@ main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-
 /* ---------- parent portal ---------- */
 let PORTALV=null,pT=0;const PTOK=location.hash.startsWith('#p-')?decodeURIComponent(location.hash.slice(3)):null;
 const HIDN=()=>(typeof HIDV!=='undefined'&&HIDV)||'wtd';
-const hTitle=()=>((S.cfg.title||'').trim()||'وتد');
+const hTitle=()=>((S.cfg.title||'').trim()||'الأثر');
 let PH=null;const phLoad=()=>PH||(PH=(()=>{try{return JSON.parse(localStorage.getItem('watad-demo-ph-'+HIDN())||'{}')}catch(e){return {}}})());
 const ptok=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
 function portalURL(st){if(!st)return '';if(isFB())return st.portal?location.origin+location.pathname+'#p-'+st.portal:'';return location.origin+location.pathname+'#p-'+encodeURIComponent(st.id)}
@@ -707,7 +707,7 @@ function portalLocal(){const st=S.students.find(x=>x.id===PTOK||x.portal===PTOK)
 async function portalFB(){window.__wtdOK=true;pView('<div class="empty">جاري التحميل…</div>');
  try{await tmo(loadFirebase(),25000,'timeout');firebase.initializeApp(FB);const sn=await tmo(firebase.firestore().doc('portal/'+PTOK).get(),20000,'timeout');
   if(!sn.exists)return pView('<div class="empty"><h2>الرابط غير صالح</h2><p class="mut">يمكن أن المشرف أوقف هذا الرابط. تواصل معه للحصول على رابط جديد.</p></div>');
-  const d=sn.data();applyBrand(d.title||'وتد',d.logo||(d.hid==='wtd'?'logo.png':''));pView(portalHTML(d))}catch(e){pView('<div class="empty"><h2>تعذّر التحميل</h2><p class="mut">تأكد من الإنترنت وحدّث الصفحة.</p></div>')}}
+  const d=sn.data();applyBrand(d.title||'الأثر',d.logo||(d.hid==='wtd'?'logo.png':''));pView(portalHTML(d))}catch(e){pView('<div class="empty"><h2>تعذّر التحميل</h2><p class="mut">تأكد من الإنترنت وحدّث الصفحة.</p></div>')}}
 function portalSoon(){if(!isFB()||readOnly||!ready||!S.students.some(x=>x.portal))return;clearTimeout(pT);pT=setTimeout(portalSync,4000)}
 async function portalSync(){if(!isFB()||readOnly)return;phLoad();const list=S.students.filter(x=>x.portal),data=pDataAll(list),jobs=[];
  list.forEach((st,i)=>{const h=JSON.stringify(data[i]);if(PH[st.portal]!==h)jobs.push([st.portal,data[i],h])});
@@ -742,7 +742,7 @@ function portalBox(st){const u=portalURL(st),num=waNum(st.phone||'');
 
 /* ---------- halaqa branding & settings ---------- */
 function applyBrand(t,lg){const b=document.querySelector('.brand');if(!b)return;const title=t||hTitle(),logo=lg!==undefined?lg:(S.cfg.logo||(HIDN()==='wtd'?'logo.png':''));
- const k=title+'|'+logo;if(b.dataset.k===k)return;b.dataset.k=k;if(isFB()&&ready)try{localStorage.setItem('watad-demo-brand-'+HIDN(),JSON.stringify({t:title,l:logo}))}catch(e){}const bt=HIDN()==='wtd'?'برنامج وتد':title;b.innerHTML=(logo?`<img src="${esc(logo)}" alt="">`:'')+'<div><b>'+esc(bt)+'</b><small>لوحة المشرفين</small></div>';document.title=bt;logoImg=null;brandManifest(title)}
+ const k=title+'|'+logo;if(b.dataset.k===k)return;b.dataset.k=k;if(isFB()&&ready)try{localStorage.setItem('watad-demo-brand-'+HIDN(),JSON.stringify({t:title,l:logo}))}catch(e){}const bt=HIDN()==='wtd'?'برنامج الأثر':title;b.innerHTML=(logo?`<img src="${esc(logo)}" alt="">`:'')+'<div><b>'+esc(bt)+'</b><small>لوحة المشرفين</small></div>';document.title=bt;logoImg=null;brandManifest(title)}
 let BRAND={},BRK='';
 function sqIcon(src,size){return new Promise(res=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,size,size);
  const k=Math.min(size*.8/i.width,size*.8/i.height),w=i.width*k,h=i.height*k;x.imageSmoothingQuality='high';x.drawImage(i,(size-w)/2,(size-h)/2,w,h);let u=c.toDataURL('image/png');if(u.length>350000)u=c.toDataURL('image/jpeg',.9);res(u)};i.onerror=()=>res('');i.src=src})}
@@ -755,7 +755,7 @@ async function brandManifest(title){if(HIDN()==='wtd')return;const base=location
  const t=document.querySelector('meta[name=apple-mobile-web-app-title]');if(t)t.content=nm;const a=document.querySelector('link[rel=apple-touch-icon]');if(a)a.href=apple;
  let fv=document.querySelector('link[rel=icon]');if(!fv){fv=document.createElement('link');fv.rel='icon';document.head.appendChild(fv)}fv.href=icons[0].src}
 function vHalaqa(){if(!isFB()||HIDN()==='wtd')return '';const d=readOnly?' disabled':'',u=location.origin+location.pathname+'?h='+HIDN();
- let h=`<h2>الحلقة</h2><div class="form" style="grid-template-columns:minmax(0,1fr)"><label class="af">اسم الحلقة: يظهر في الأعلى والتقارير ورسائل أولياء الأمور<input type="text" id="hTitle" value="${esc(S.cfg.title||'')}" placeholder="${esc(HIDN()==='wtd'?'وتد':'مثلاً: حلقة الفرقان')}"${d}></label></div>
+ let h=`<h2>الحلقة</h2><div class="form" style="grid-template-columns:minmax(0,1fr)"><label class="af">اسم الحلقة: يظهر في الأعلى والتقارير ورسائل أولياء الأمور<input type="text" id="hTitle" value="${esc(S.cfg.title||'')}" placeholder="${esc(HIDN()==='wtd'?'الأثر':'مثلاً: حلقة الفرقان')}"${d}></label></div>
  <div class="acts" style="margin-top:8px;align-items:center">${S.cfg.logo?`<img src="${esc(S.cfg.logo)}" alt="الشعار" style="height:52px;border-radius:8px;background:#fff;padding:3px">`:''}${readOnly?'':`<label class="btn g s" style="display:inline-flex;align-items:center;cursor:pointer">${S.cfg.logo?'تغيير الشعار':'رفع شعار الحلقة'}<input type="file" id="hLogo" accept="image/*" hidden></label>${S.cfg.logo?'<button class="btn g s" data-hlogo="x">حذف الشعار</button>':''}`}</div>`;
  if(HIDN()!=='wtd')h+=`<p style="margin:12px 0 4px">رابط حلقتك، أرسله للمشرفين عشان يدخلون ويرسلون طلب انضمام:</p><div class="plink lat" dir="ltr">${esc(u)}</div><div class="acts" style="margin-top:6px"><button class="btn g s" data-hcopy="1">نسخ الرابط</button></div>`;
  return h+`<p class="mut" style="margin-top:10px">مشرف حلقة ثانية يبي يستخدم الموقع؟ يقدر <a href="${esc(location.pathname)}?new">ينشئ مساحة لحلقته</a> منفصلة تماماً.</p>`}
@@ -790,7 +790,7 @@ function missBox(){if(readOnly||!AS().length||TERM().id!==S.cfg.cur)return '';co
  if(past.length)h+=`<div>جلسات فاتت بدون تحضير: ${past.map(x=>`<button class="lnk" data-gos="${x.n}|${esc(x.s.key)}">${esc(x.s.pname)} ${DAYS[x.s.day]} ${fmt(x.d)}</button>`).join('، ')}</div>`;
  return h+'</div>'}
 function contactBtns(){const w=waNum(PINFO.wa||''),e=(PINFO.email||'').trim();if(!w&&!e)return '';
- return `<div class="acts">${w?`<a class="btn g s" style="display:inline-flex;align-items:center;text-decoration:none" href="https://wa.me/${w}?text=${encodeURIComponent('السلام عليكم، أنا من '+hTitle()+' في منصة موقع وتد:\n')}" target="_blank" rel="noopener">واتساب صاحب المنصة</a>`:''}${e?`<a class="btn g s" style="display:inline-flex;align-items:center;text-decoration:none" href="mailto:${esc(e)}?subject=${encodeURIComponent('تحضير '+hTitle())}">إيميل صاحب المنصة</a>`:''}</div>`}
+ return `<div class="acts">${w?`<a class="btn g s" style="display:inline-flex;align-items:center;text-decoration:none" href="https://wa.me/${w}?text=${encodeURIComponent('السلام عليكم، أنا من '+hTitle()+' في منصة التحضير:\n')}" target="_blank" rel="noopener">واتساب صاحب المنصة</a>`:''}${e?`<a class="btn g s" style="display:inline-flex;align-items:center;text-decoration:none" href="mailto:${esc(e)}?subject=${encodeURIComponent('تحضير '+hTitle())}">إيميل صاحب المنصة</a>`:''}</div>`}
 function contactBox(){if(!isFB()||isOwner())return '';const c=contactBtns();return c?`<h2>تواصل مع صاحب المنصة</h2><p class="mut">لأي مشكلة أو اقتراح.</p>${c}`:''}
 const HELP=[
  ['الرحلات وبرامج الثلاثاء','الصفحة الأولى مقسومة: يمين برامج الثلاثاء، ويسار الرحلات. اضغط على أي برنامج أو رحلة تفتح تفاصيلها. أمير الطلعة يرتب جدول الرحلة والسيارات والمستلزمات.'],
@@ -831,7 +831,7 @@ function vPlatform(){if(!isOwner())return '<div class="empty">هذي الصفح�
  L.forEach(x=>{const u=location.origin+location.pathname+'?h='+x.id;h+=`<tr${x.off?' class="offr"':''}><td class="n"><b>${esc(x.title||x.id)}</b><div class="mut lat" dir="ltr" style="font-size:12px">${esc(x.id)} · ${esc(x.admin||'')}</div></td><td>${x.students||0}</td><td>${x.sups||0}</td><td>${x.created?fmt(new Date(x.created)):'—'}</td><td>${x.last?fmt(new Date(x.last)):'—'}</td><td>${x.id==='wtd'?'<span class="mut">حلقتك</span>':`<button class="xb" data-plat="off" data-id="${esc(x.id)}">${x.off?'تفعيل':'إيقاف'}</button> <button class="xb" data-pa="del" data-id="${esc(x.id)}">حذف</button>`}${x.off?' <span class="tag warn">موقوفة</span>':x.pending?' <span class="tag">تنتظر</span>':''}</td></tr>`});
  h+='</tbody></table></div>';
  h+=`<h2>بيانات التواصل</h2><p class="mut">تظهر للحلقات الثانية في الإعدادات ودليل الاستخدام، وفي صفحة الحلقة الموقوفة.</p><div class="form" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto"><input type="text" id="pWa" dir="ltr" inputmode="tel" placeholder="رقم الواتساب 9665…" value="${esc(PINFO.wa||'')}"><input type="email" id="pEm" dir="ltr" placeholder="الإيميل" value="${esc(PINFO.email||'')}"><button class="btn" data-plat="info">حفظ</button></div>`;
- h+=`<h2>استهلاك Firebase</h2><p>الخطة المجانية تسمح بحوالي ٥٠ ألف قراءة و٢٠ ألف كتابة باليوم. إذا قربت منها انتقل لخطة Blaze، وغالباً تكلفتها بسيطة.</p><div class="acts"><a class="btn g" style="display:inline-flex;align-items:center;text-decoration:none" href="https://console.firebase.google.com/project/wtd-halaqa/firestore/usage" target="_blank" rel="noopener">فتح صفحة الاستهلاك</a></div>`;
+ h+=`<h2>استهلاك Firebase</h2><p>الخطة المجانية تسمح بحوالي ٥٠ ألف قراءة و٢٠ ألف كتابة باليوم. إذا قربت منها انتقل لخطة Blaze، وغالباً تكلفتها بسيطة.</p><div class="acts"><a class="btn g" style="display:inline-flex;align-items:center;text-decoration:none" href="#" target="_blank" rel="noopener">فتح صفحة الاستهلاك</a></div>`;
  return h}
 async function regSync(){if(!isFB()||readOnly||!ready||regSync.busy)return;const k='watad-demo-reg-'+HIDN(),A=(typeof ACC!=='undefined'&&ACC)||{};
  const d={title:hTitle(),students:AS().length,sups:(A.admins||[]).length+(A.editors||[]).length+(A.viewers||[]).length,admin:(A.admins||[])[0]||''},sig=JSON.stringify(d);
@@ -929,7 +929,7 @@ function applyRestore(v){if(v.trips&&typeof v.trips==='object'&&isFB()&&!readOnl
 const TPL={daily:{n:'حلقة تحفيظ يومية',programs:[{id:'halaqa',name:'الحلقة',days:[0,1,2,3,4],tasmee:true}],batches:[{id:'b1',name:'المجموعة الأولى'}]},
  youth:{n:'برنامج شباب أسبوعي',programs:[{id:'prog',name:'البرنامج الأسبوعي',days:[2]}],batches:[{id:'b1',name:'المجموعة الأولى'}]},
  summer:{n:'دورة صيفية',programs:[{id:'course',name:'الدورة',days:[0,1,2,3,4],tasmee:true}],batches:[{id:'b1',name:'المستوى الأول'},{id:'b2',name:'المستوى الثاني'}]},
- wtd:{n:'مثل وتد: حلقة وبرنامج الثلاثاء ونهاية الأسبوع',programs:DEF.programs,batches:DEF.batches}};
+ wtd:{n:'مثل برنامج الأثر: حلقة وبرنامج الثلاثاء ونهاية الأسبوع',programs:DEF.programs,batches:DEF.batches}};
 const RN={editors:'مشرف',viewers:'اطلاع فقط'};
 function invURL(c){return location.origin+location.pathname+'?'+(HIDN()==='wtd'?'':'h='+HIDN()+'&')+'inv='+c}
 function fbExtraBox(){if(ROLE!=='admin')return '';let h='';
@@ -1039,7 +1039,7 @@ function drawProfile(force){const st=stu(ui.prof);if(!st){closeProfile();return}
  bl.forEach(b=>{h+=`<div class="al"><span class="bon">${sgn(b.pts)}</span><span>${esc(b.reason||'بدون سبب')}</span><span class="mut">الأسبوع ${b.week||'—'} · ${esc(b.date?hfull(parse(b.date)):'')}</span>${readOnly?'':`<button class="xb" data-bx="${esc(b.id)}">حذف</button>`}</div>`});
  profEl.innerHTML=h+'</div>';if(keepMsg)profEl.querySelector('#msgBox').replaceWith(keepMsg.parentElement);profEl.firstElementChild.scrollTop=sc}
 function tripsWin(){try{const f=document.getElementById('tripsF'),w=f&&f.contentWindow;return w&&w.WTD_stuTrips?w:null}catch(e){return null}}
-function ensureTrips(){if(document.getElementById('tripsF'))return;const f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.hidden=true;f.src='trips.html?v=1797504996#trips';document.body.appendChild(f)}
+function ensureTrips(){if(document.getElementById('tripsF'))return;const f=document.createElement('iframe');f.id='tripsF';f.title='الرحلات';f.hidden=true;f.src='trips.html?v=1797707914#trips';document.body.appendChild(f)}
 function termRange(){const t=TERM();if(!t)return ['',''];const a=parse(t.start);return [iso(a),iso(addD(a,7*t.weeks-1))]}
 function tripInfo(id){const w=tripsWin();if(!w)return null;const [a,b]=termRange();try{return w.WTD_stuTrips(id,a,b)}catch(e){return null}}
 let profTry=0;
@@ -1352,7 +1352,7 @@ function navOf(v){return ['take','stats','cases'].includes(v)?'take':v==='tstude
 function subTabs(){const L=['take','stats','cases'].includes(ui.view)?[['take','التحضير'],['stats','الإحصائيات'],['cases','المتابعة']]:null;
  return L?'<nav class="subtabs">'+L.map(([k,l])=>`<a href="#${k}" class="${k===ui.view?'on':''}">${l}</a>`).join('')+'</nav>':''}
 function tripsSync(){const tv=TV(ui.view),on=!!tv&&!PORTALV&&!AUTHV&&(ready||stale);let f=document.getElementById('tripsF');
- if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.src='trips.html?v=1797504996#'+tv;document.body.appendChild(f)}
+ if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='الرحلات';f.src='trips.html?v=1797707914#'+tv;document.body.appendChild(f)}
   f.hidden=false;main.hidden=true;document.body.classList.add('tripsOn');tripsFit();
   document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('on',x.dataset.v===navOf(ui.view)));
   try{const w=f.contentWindow;if(w.WTD_go)w.WTD_go(tv);w.WTD_onChange&&w.WTD_onChange()}catch(e){}return true}
@@ -1544,7 +1544,7 @@ function vSync(){const d=readOnly?' disabled':'';
  else h+=`<div class="acts"><button class="btn" data-act="mksync"${d}>إنشاء رمز مزامنة (من الجهاز اللي فيه بياناتك)</button></div>
   <div class="form" style="grid-template-columns:minmax(0,1fr) auto;margin-top:8px"><input type="text" id="syncIn" placeholder="عندك رمز؟ اكتبه هنا (١٢ رقماً)" autocomplete="off" style="direction:ltr"><button class="btn g" data-act="joinsync">ربط</button></div>
   <p class="mut">عند الربط برمز موجود، تُستبدل بيانات هذا الجهاز ببيانات الرمز.</p>`;
- h+=`<label style="display:grid;gap:4px;margin-top:12px;font-weight:500">اسمك (يظهر في سجل التعديلات)<input type="text" id="meName" value="${esc(ME||'')}" placeholder="مثلاً: أبو سعود"></label>`;
+ h+=`<label style="display:grid;gap:4px;margin-top:12px;font-weight:500">اسمك (يظهر في سجل التعديلات)<input type="text" id="meName" value="${esc(ME||'')}" placeholder="مثلاً: أبو محمد"></label>`;
  return h}
 async function saSettingsClick(D){
  if(D.act==='mksync'){if(!await ask('سيتم إنشاء رمز مزامنة ورفع بيانات هذا الجهاز (مشفّرة). استخدمه من الجهاز اللي فيه بياناتك الصحيحة.','إنشاء'))return true;await startSync(newCode(),true);render();return true}
@@ -1574,7 +1574,7 @@ function saInit(){ME=(()=>{try{return localStorage.getItem(SN)||''}catch(e){retu
  main.addEventListener('change',e=>{if(e.target.id==='meName'){ME=e.target.value.trim();try{localStorage.setItem(SN,ME)}catch(x){}toast('تم')}})}
 
 /* ---------- accounts and cloud storage (Firebase) ---------- */
-const FB={"apiKey":"AIzaSyDzZSLrVR0t7PKnFdQgZV4wilall_jy1A0","authDomain":"wtd-halaqa.firebaseapp.com","projectId":"wtd-halaqa","storageBucket":"wtd-halaqa.firebasestorage.app","messagingSenderId":"947638973998","appId":"1:947638973998:web:b6f1892738e96e037e11bf"};
+const FB={"apiKey":"demo","authDomain":"demo.local","projectId":"demo","storageBucket":"demo","messagingSenderId":"0","appId":"demo"};
 const HIDV=(()=>{const ok=x=>!!x&&/^[a-z0-9][a-z0-9-]{2,29}$/.test(x),q=new URLSearchParams(location.search).get('h');
  if(ok(q)){try{localStorage.setItem('watad-demo-hid',q)}catch(e){}return q}try{const v=localStorage.getItem('watad-demo-hid');if(ok(v))return v}catch(e){}return 'wtd'})();
 const NEWH=new URLSearchParams(location.search).has('new');const INV=(new URLSearchParams(location.search).get('inv')||'').replace(/[^a-z0-9]/gi,'').slice(0,40);let INVD=null;
@@ -1592,33 +1592,33 @@ function loadFirebase(){const b='./';return ['backend.js'].reduce((p,f)=>p.then(
 function authView(kind,extra){const u=authUser,em=u&&u.email?esc(u.email):'';let b='';
  if(kind==='loading')b=`<p class="mut">${esc(extra||'جاري التحميل…')}</p>`;
  else if(kind==='login')b=`<h1>${NEWH?'حلقة جديدة':'تسجيل الدخول'}</h1><p class="mut">${NEWH?'سجّل دخول أو سوّ حساب جديد، وبعدها تنشئ مساحة حلقتك.':'كل مشرف يدخل بإيميله.'}</p>
-  <label class="af">الإيميل<input type="email" id="aEm" autocomplete="username" inputmode="email" dir="ltr" value="demo@wtd.demo"></label>
+  <label class="af">الإيميل<input type="email" id="aEm" autocomplete="username" inputmode="email" dir="ltr" value="demo@example.com"></label>
   <label class="af">كلمة المرور<input type="password" id="aPw" autocomplete="current-password" dir="ltr" value="demo-demo"></label>
   <div class="aerr" id="aErr" role="alert"></div>
   <div class="acts"><button class="btn" data-au="in">دخول</button><button class="btn g" data-au="up">حساب جديد</button></div>
   <p style="margin:14px 0 0"><button class="lnk" data-au="reset">نسيت كلمة المرور؟</button></p>${NEWH||HIDN()==='wtd'?'':`<p class="mut" style="margin:18px 0 0">مشرف حلقة ثانية؟ <a href="${esc(location.pathname)}?new">أنشئ مساحة لحلقتك</a></p>`}`;
  else if(kind==='verify')b=`<h1>فعّل إيميلك</h1><p>أرسلنا رابط تفعيل إلى <b dir="ltr">${em}</b>. افتح الإيميل واضغط الرابط، وإذا ما لقيته شوف مجلد البريد غير المرغوب.</p>
   <div class="aerr" id="aErr" role="alert"></div><div class="acts"><button class="btn" data-au="checked">فعّلته</button><button class="btn g" data-au="resend">أرسل الرابط مرة ثانية</button><button class="btn g" data-au="out">خروج</button></div>`;
- else if(kind==='first')b=`<h1>أهلاً بك</h1><p>أنت أول من يدخل الموقع، فبتصير <b>المشرف الرئيسي</b>: تضيف المشرفين وتحدد صلاحياتهم من الإعدادات.</p><p class="mut" dir="ltr">${em}</p><label class="af">اسمك<input type="text" id="aNm" autocomplete="name" placeholder="مثلاً: أبو خالد"></label>
+ else if(kind==='first')b=`<h1>أهلاً بك</h1><p>أنت أول من يدخل الموقع، فبتصير <b>المشرف الرئيسي</b>: تضيف المشرفين وتحدد صلاحياتهم من الإعدادات.</p><p class="mut" dir="ltr">${em}</p><label class="af">اسمك<input type="text" id="aNm" autocomplete="name" placeholder="مثلاً: أبو محمد"></label>
   <div class="aerr" id="aErr" role="alert"></div><div class="acts"><button class="btn" data-au="claim">ابدأ</button><button class="btn g" data-au="out">خروج</button></div>`;
  else if(kind==='denied')b=`<h1>طلب انضمام</h1><p>حسابك <b dir="ltr">${em}</b> جاهز. اكتب اسمك وأرسل طلب انضمام، ويوافق عليه المشرف الرئيسي.</p>
-  <label class="af">اسمك<input type="text" id="aNm" autocomplete="name" placeholder="مثلاً: أبو خالد"></label>
+  <label class="af">اسمك<input type="text" id="aNm" autocomplete="name" placeholder="مثلاً: أبو محمد"></label>
   <div class="aerr" id="aErr" role="alert"></div><div class="acts"><button class="btn" data-au="req">أرسل الطلب</button><button class="btn g" data-au="out">خروج</button></div>`;
  else if(kind==='newh')b=`<h1>حلقة جديدة</h1><p>سوّ مساحة خاصة لحلقتك، طلابها وتحضيرها منفصلين تماماً، وتكون أنت مشرفها الرئيسي.</p>
   <label class="af">اسم الحلقة<input type="text" id="nT" placeholder="مثلاً: حلقة الفرقان" autocomplete="off"></label>
   <label class="af">نوع الحلقة: يضبط البرامج والأيام مبدئياً، وتقدر تعدلها بعدين<select id="nTpl">${Object.keys(TPL).map(k=>`<option value="${k}">${TPL[k].n}</option>`).join('')}</select></label>
   <label class="af">رابط الحلقة: حروف إنجليزية صغيرة وأرقام<input type="text" id="nS" dir="ltr" placeholder="alfurqan" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
   <p class="mut lat" dir="ltr" id="nU" style="margin:0 0 10px;word-break:break-all">${esc(location.origin+location.pathname)}?h=…</p>
-  <label class="af">اسمك<input type="text" id="aNm" autocomplete="name" placeholder="مثلاً: أبو خالد"></label>
+  <label class="af">اسمك<input type="text" id="aNm" autocomplete="name" placeholder="مثلاً: أبو محمد"></label>
   <div class="aerr" id="aErr" role="alert"></div><div class="acts"><button class="btn" data-au="mkh">إنشاء الحلقة</button>${HIDV!=='wtd'||true?`<a class="btn g" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(location.pathname)}">رجوع</a>`:''}<button class="btn g" data-au="out">خروج</button></div>`;
  else if(kind==='pending'){b=`<h1>بانتظار موافقة المنصة</h1><p>حلقتك جاهزة، وستُفتح لك أول ما يوافق عليها صاحب المنصة. الصفحة تتحدث لحالها.</p>${contactBtns()}<div class="acts" style="margin-top:8px"><button class="btn g" data-au="out">خروج</button></div>`;if(!authView.pw){authView.pw=1;FBS.doc('registry/'+HIDV).onSnapshot(x=>{const d=x.exists?x.data():null;if(d&&!d.pending&&!d.off)location.reload()},()=>{})}}
- else if(kind==='invite')b=`<h1>دعوة للانضمام</h1><p>تمت دعوتك لـ«${esc((ACC&&ACC.title)||(HIDV==='wtd'?'وتد':HIDV))}» بصلاحية <b>${INVD&&INVD.role==='viewers'?'اطلاع فقط':'مشرف'}</b>.</p><label class="af">اسمك<input type="text" id="aNm" autocomplete="name" placeholder="مثلاً: أبو خالد"></label><div class="aerr" id="aErr" role="alert"></div><div class="acts"><button class="btn" data-au="join">انضمام</button><button class="btn g" data-au="out">خروج</button></div>`;
+ else if(kind==='invite')b=`<h1>دعوة للانضمام</h1><p>تمت دعوتك لـ«${esc((ACC&&ACC.title)||(HIDV==='wtd'?'الأثر':HIDV))}» بصلاحية <b>${INVD&&INVD.role==='viewers'?'اطلاع فقط':'مشرف'}</b>.</p><label class="af">اسمك<input type="text" id="aNm" autocomplete="name" placeholder="مثلاً: أبو محمد"></label><div class="aerr" id="aErr" role="alert"></div><div class="acts"><button class="btn" data-au="join">انضمام</button><button class="btn g" data-au="out">خروج</button></div>`;
  else if(kind==='off')b=`<h1>الحلقة موقوفة</h1><p>هذي الحلقة موقوفة حالياً من إدارة المنصة. للاستفسار تواصل مع صاحب المنصة.</p>${contactBtns()}<div class="acts" style="margin-top:8px"><button class="btn g" data-au="out">خروج</button></div>`;
  else if(kind==='nohalaqa')b=`<h1>الحلقة غير موجودة</h1><p>ما فيه حلقة بهذا الرابط. تأكد من الرابط من مشرف حلقتك، أو أنشئ حلقة جديدة.</p><div class="acts"><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(location.pathname)}?new">أنشئ حلقة جديدة</a><button class="btn g" data-au="out">خروج</button></div>`;
  else if(kind==='waiting')b=`<h1>طلبك وصل</h1><p>أرسلنا طلبك للمشرف الرئيسي. أول ما يوافق تدخل الموقع تلقائياً، وتقدر تسكّر الصفحة وترجع لها بعدين.</p><p class="mut" dir="ltr">${em}</p>
   <div class="acts"><button class="btn g" data-au="recheck">تحقق الحين</button><button class="btn g" data-au="out">خروج</button></div>`;
  else b=`<h1>تعذّر الاتصال</h1><p>${esc(extra||'تأكد من الإنترنت وحدّث الصفحة.')}</p>${FBDBG?`<p class="mut" dir="ltr" style="font-size:12px">${esc(FBDBG)}</p>`:''}<div class="acts"><button class="btn" data-au="reload">تحديث</button></div>`;
- const cb=HIDV==='wtd'?{t:'وتد',l:'logo.png'}:(()=>{try{return JSON.parse(localStorage.getItem('watad-demo-brand-'+HIDV)||'null')}catch(e){return null}})()||{t:'',l:''};if(cb.t)applyBrand(cb.t,cb.l);
+ const cb=HIDV==='wtd'?{t:'الأثر',l:'logo.png'}:(()=>{try{return JSON.parse(localStorage.getItem('watad-demo-brand-'+HIDV)||'null')}catch(e){return null}})()||{t:'',l:''};if(cb.t)applyBrand(cb.t,cb.l);
  AUTHV=`<section class="authc">${cb.l?`<img src="${esc(cb.l)}" alt="" class="alogo">`:''}${b}</section>`;document.body.classList.add('authm');main.innerHTML=AUTHV;
  const f=$('#aEm');if(f)setTimeout(()=>f.focus(),0)}
 function aMsg(m,ok){const e=$('#aErr');if(e){e.textContent=m;e.classList.toggle('ok',!!ok)}}
@@ -1728,23 +1728,23 @@ async function fbInit(){if(HIDV!=='wtd'){const tp=TPL[(ACC&&ACC.tpl)||'daily']||
 
 
 /* ---------- demo boot ---------- */
-const DEMO_ME='demo@wtd.demo',DEMO_PW='demo-demo';
-function demoBoot(){let fs={};try{fs=JSON.parse(localStorage.getItem('WTD_DEMO_FS')||'{}')}catch(e){}
+const DEMO_ME='demo@example.com',DEMO_PW='demo-demo';
+function demoBoot(){let fs={};try{fs=JSON.parse(localStorage.getItem('ATHAR_DEMO_FS')||'{}')}catch(e){}
  if(!fs['meta/access']){fs={};const now=Date.now(),D=864e5;
-  fs['meta/access']={admins:[DEMO_ME],editors:['abu.khalid@wtd.demo','abu.fahad@wtd.demo'],viewers:['idara@wtd.demo'],names:{[DEMO_ME]:'المشرف التجريبي','abu.khalid@wtd.demo':'أبو خالد','abu.fahad@wtd.demo':'أبو فهد','idara@wtd.demo':'إدارة المسجد'}};
+  fs['meta/access']={admins:[DEMO_ME],editors:['abu.yousef@example.com','abu.hamza@example.com'],viewers:['idara@example.com'],names:{[DEMO_ME]:'المشرف التجريبي','abu.yousef@example.com':'أبو يوسف','abu.hamza@example.com':'أبو حمزة','idara@example.com':'إدارة المسجد'}};
   fs['app/config']=norm(clone(SEED_CFG));fs['app/students']={list:clone(SEED)};fs['app/bonus']={list:clone(typeof SEED_BONUS!=='undefined'?SEED_BONUS:[])};
   Object.keys(SEED_ALL).forEach(id=>fs['weeks/'+id]=clone(SEED_ALL[id]));
-  fs['registry/wtd']={title:'وتد',admin:DEMO_ME,created:now-90*D,last:now,students:SEED.length,sups:4,off:false,pending:false};
+  fs['registry/wtd']={title:'برنامج الأثر',admin:DEMO_ME,created:now-90*D,last:now,students:SEED.length,sups:4,off:false,pending:false};
   fs['registry/alfurqan']={title:'حلقة الفرقان',admin:'abu.ali@example.com',created:now-40*D,last:now-D,students:24,sups:3,off:false,pending:false};
   fs['registry/alnoor']={title:'حلقة النور',admin:'abu.nasser@example.com',created:now-20*D,last:now-2*D,students:17,sups:2,off:false,pending:false};
   fs['registry/shabab-alhay']={title:'برنامج شباب الحي',admin:'abu.saleh@example.com',created:now-D,last:now-D,students:0,sups:1,off:false,pending:true};
   fs['halaqat/shabab-alhay/meta/access']={admins:['abu.saleh@example.com'],editors:[],viewers:[],names:{'abu.saleh@example.com':'أبو صالح'},title:'برنامج شباب الحي',tpl:'youth',t:now-D};
-  try{localStorage.setItem('WTD_DEMO_FS',JSON.stringify(fs))}catch(e){}}
+  try{localStorage.setItem('ATHAR_DEMO_FS',JSON.stringify(fs))}catch(e){}}
  let a={};try{a=JSON.parse(localStorage.getItem('WTD_DEMO_AUTH')||'{}')}catch(e){}
  if(!a[DEMO_ME]){a[DEMO_ME]={pw:DEMO_PW,verified:true};try{localStorage.setItem('WTD_DEMO_AUTH',JSON.stringify(a))}catch(e){}}
  try{if(!sessionStorage.getItem('WTD_DEMO_OUT'))sessionStorage.setItem('WTD_DEMO_CUR',DEMO_ME)}catch(e){}}
 window.__demoReset=()=>{if(confirm('إرجاع كل البيانات التجريبية لوضعها الأصلي؟'))demoReset()};
-function demoReset(){['WTD_DEMO_FS','WTD_DEMO_AUTH'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+function demoReset(){['ATHAR_DEMO_FS','WTD_DEMO_AUTH'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
  try{Object.keys(localStorage).filter(k=>k.startsWith('watad-demo-')&&k!=='watad-demo-theme').forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('WTD_DEMO_OUT');sessionStorage.removeItem('WTD_DEMO_CUR')}catch(e){}
  location.href=location.pathname}
 
@@ -1848,8 +1848,8 @@ function guide(){var ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(n
  edge=/Edg\//.test(ua),chrome=/Chrome\//.test(ua)&&!edge&&!/OPR\//.test(ua),ff=/Firefox\//.test(ua),saf=/Safari\//.test(ua)&&!/Chrome\/|Chromium\//.test(ua),hd='',st;
  if(ios){hd=' على الآيفون';st=['افتح الموقع من سفاري.','اضغط زر المشاركة تحت (المربع اللي فيه سهم).','اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».']}
  else if(mob)st=['افتح قائمة المتصفح (النقاط الثلاث فوق).','اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».'];
- else if(edge){hd=' على اللابتوب';st=['اضغط النقاط الثلاث (…) فوق يمين المتصفح.','اختر «التطبيقات» ثم «تثبيت هذا الموقع كتطبيق».','اضغط «تثبيت».','إذا ما لقيت الخيار، فالتطبيق مثبّت من قبل: تلقاه في قائمة البرامج باسم «موقع وتد».']}
- else if(chrome){hd=' على اللابتوب';st=['اضغط النقاط الثلاث (⋮) فوق يمين كروم.','اختر «حفظ ومشاركة» ثم «تثبيت الصفحة كتطبيق». أو اضغط أيقونة الشاشة اللي فيها سهم آخر شريط الرابط.','اضغط «تثبيت».','إذا ما لقيت الخيار، فالتطبيق مثبّت من قبل: تلقاه في قائمة البرامج باسم «موقع وتد».']}
+ else if(edge){hd=' على اللابتوب';st=['اضغط النقاط الثلاث (…) فوق يمين المتصفح.','اختر «التطبيقات» ثم «تثبيت هذا الموقع كتطبيق».','اضغط «تثبيت».','إذا ما لقيت الخيار، فالتطبيق مثبّت من قبل: تلقاه في قائمة البرامج باسم «موقع التحضير».']}
+ else if(chrome){hd=' على اللابتوب';st=['اضغط النقاط الثلاث (⋮) فوق يمين كروم.','اختر «حفظ ومشاركة» ثم «تثبيت الصفحة كتطبيق». أو اضغط أيقونة الشاشة اللي فيها سهم آخر شريط الرابط.','اضغط «تثبيت».','إذا ما لقيت الخيار، فالتطبيق مثبّت من قبل: تلقاه في قائمة البرامج باسم «موقع التحضير».']}
  else if(saf){hd=' على الماك';st=['من القائمة فوق اختر «ملف».','اختر «إضافة إلى Dock» ثم «إضافة».']}
  else if(ff){hd=' على اللابتوب';st=['فايرفوكس ما يدعم تثبيت المواقع كتطبيق.','افتح الموقع من كروم أو إيدج، واضغط زر «ثبّت التطبيق» من هناك.']}
  else st=['افتح الموقع من كروم أو إيدج.','اضغط زر «ثبّت التطبيق» من هناك.'];

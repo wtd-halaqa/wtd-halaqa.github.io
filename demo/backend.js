@@ -1,5 +1,5 @@
 (function(){if(window.firebase&&window.firebase.__mock)return;
-const LSK='WTD_DEMO_FS',bc=new BroadcastChannel('wtd-demo-fs');
+const LSK='ATHAR_DEMO_FS',bc=new BroadcastChannel('wtd-demo-fs');
 const load=()=>JSON.parse(localStorage.getItem(LSK)||'{}');const listeners=new Set();const notify=()=>listeners.forEach(f=>f());
 const saveDB=d=>{localStorage.setItem(LSK,JSON.stringify(d));bc.postMessage(1);setTimeout(notify,30)};bc.onmessage=()=>setTimeout(notify,60);window.addEventListener('storage',e=>{if(e.key===LSK)notify()});
 class FieldPath{constructor(...p){this.p=p}}const DEL={__del:1};const clone=o=>o===undefined?undefined:JSON.parse(JSON.stringify(o));

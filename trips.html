@@ -1498,7 +1498,7 @@ function normalize(d){
   d.halaqaUrl = d.halaqaUrl || HALAQA_URL;
   d.semesters.forEach(s => ((s.plan || {}).lessons || []).forEach(l => { l.planned = false; }));
   d.students.forEach(s => { s.grade = s.grade || ''; s.size = s.size || 'n'; s.phone = s.phone || ''; s.loc = s.loc || null; s.zone = s.zone || ''; s.ratings = s.ratings || {}; s.noWith = s.noWith || []; });
-  d.supervisors.forEach(s => { s.age = +s.age || 0; s.car = s.car || ''; s.seats = +s.seats || 0; s.phone = s.phone || ''; s.full = s.full || ''; s.title = s.title || ''; });
+  d.supervisors.forEach(s => { if ('age' in s) s.age = +s.age || 0; s.car = s.car || ''; s.seats = +s.seats || 0; s.phone = s.phone || ''; s.full = s.full || ''; s.title = s.title || ''; });
   d.trips.forEach(t => {
     t.amir = t.amir || ''; t.lesson = t.lesson || {title:'', by:''}; t.lesson.guest = t.lesson.guest || ''; t.kind = t.kind || ''; t.comp = t.comp || {by:''}; t.comp.idea = t.comp.idea || '';
     t.absent = t.absent || []; t.att = t.att || {}; t.restId = t.restId || ''; t.loc = t.loc || null;
@@ -3748,7 +3748,7 @@ function addLes(){
 function setLes(id, k, v){ const l = (curSem().plan.les || []).find(x => x.id === id); if (!l) return; l[k] = v; if (k === 'by' && v !== 'guest') l.guest = ''; save(); }
 function delLes(id){ const P = curSem().plan; P.les = (P.les || []).filter(x => x.id !== id); save(); }
 const amirOrder = () => db.supervisors.slice().sort((a, b) => (a.rank || 999) - (b.rank || 999) || (b.age || 0) - (a.age || 0) || a.name.localeCompare(b.name, 'ar'));
-function moveRank(id, dir){ const o = amirOrder(), i = o.findIndex(x => x.id === id), j = i + dir; if (i < 0 || j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; o.forEach((x, k) => { x.rank = k + 1; delete x.age; }); persist(); render(); }
+function moveRank(id, dir){ const o = amirOrder(), i = o.findIndex(x => x.id === id), j = i + dir; if (i < 0 || j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; o.forEach((x, k) => { x.rank = k + 1; }); persist(); render(); }
 function autoRoles(){
   const P = curSem().plan, today = todayIso(), all = semTrips(P), fut = all.filter(t => t.date >= today), sups = db.supervisors;
   if (sups.length < 3) { alert('تحتاج ٣ مشرفين على الأقل عشان ما يصير عند أحد مهمتين بنفس الرحلة.'); return; }

@@ -645,6 +645,66 @@ td.pts{font-size:17px}
 @media(max-width:640px){.lgt th:nth-child(6),.lgt td:nth-child(6),.lgt th:nth-child(7),.lgt td:nth-child(7){display:none}.lgt th,.lgt td{padding:9px 5px!important;font-size:13px}.lgt td:first-child{white-space:nowrap}}
 @media(max-width:640px){.rkt th:nth-child(n+3):nth-child(-n+6),.rkt td:nth-child(n+3):nth-child(-n+6){display:none}.rkt th,.rkt td{padding:9px 5px!important;font-size:13px}.rkt td:nth-child(2){white-space:nowrap}}
 
+/* ===== الخطة ===== */
+.plan-hero{position:relative;overflow:hidden;border-radius:22px;background:linear-gradient(135deg,color-mix(in srgb,var(--or) 16%,var(--panel)),var(--panel) 55%,color-mix(in srgb,var(--te) 10%,var(--panel)));border-color:color-mix(in srgb,var(--or) 30%,var(--line))}
+.plan-hero::after{content:"";position:absolute;inset-inline-end:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--ye) 22%,transparent),transparent 70%);pointer-events:none}
+.plan-hero h2{font-size:22px;line-height:1.5}
+.quote{font-size:26px;position:relative;padding-inline-start:18px}
+.quote::before{content:"";position:absolute;inset-inline-start:0;top:6px;bottom:6px;width:4px;border-radius:4px;background:var(--ye)}
+.weeks{position:relative}
+.weeks::before{content:"";position:absolute;top:10px;bottom:10px;inset-inline-start:31px;width:2px;background:linear-gradient(var(--line),var(--line)) ;opacity:.9}
+.week{position:relative;animation:wtdIn .4s var(--ease) both}
+.week .wn{position:relative;z-index:1;border-radius:16px;transition:transform .25s var(--spring)}
+.week.now .wn{box-shadow:0 0 0 4px color-mix(in srgb,var(--or) 25%,transparent);animation:wtdPulse 2.4s ease-in-out infinite}
+.week.now .wbox{border-color:color-mix(in srgb,var(--or) 45%,var(--line))}
+.week.past{opacity:.55}
+.wbox{border-radius:16px;transition:transform .25s var(--spring),border-color .2s,box-shadow .25s}
+.wbox.click:hover{transform:translateY(-2px);border-color:var(--mut);box-shadow:0 12px 28px -20px rgba(0,0,0,.9)}
+.wbox.tue{background:linear-gradient(to left,color-mix(in srgb,var(--te) 9%,var(--panel)),var(--panel) 60%)}
+.wbox.trip{background:linear-gradient(to left,color-mix(in srgb,var(--ye) 9%,var(--panel)),var(--panel) 60%)}
+.wbox b{font-size:15px}
+.spec{border-radius:16px;transition:transform .25s var(--spring),border-color .2s}
+.spec:hover{transform:translateY(-2px);border-color:var(--or)}
+@media (max-width:760px){.weeks::before{inset-inline-start:23px}}
+
+/* ===== المشرفون ===== */
+.sup-people{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.sup-card{align-items:flex-start;gap:12px;padding:16px;border-radius:18px;border:1px solid var(--line);background:var(--bg);transition:transform .25s var(--spring),border-color .2s,box-shadow .25s;animation:wtdIn .4s var(--ease) both}
+.sup-card:hover{transform:translateY(-3px);border-color:var(--or);box-shadow:0 16px 34px -24px rgba(246,148,31,.6)}
+.sup-card .av{width:48px;height:48px;font-size:17px;flex:none}
+.sup-card .sn{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sup-card .sn b{font-size:16.5px;font-weight:700}
+.stk{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 2px}
+.stk span{font-size:11.5px;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--te) 14%,transparent);color:var(--te)}
+.sst{display:flex;gap:6px;margin-top:10px}
+.sst span{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border-radius:12px;background:var(--panel);font-size:11.5px;color:var(--mut)}
+.sst b{font:400 20px/1 var(--disp);color:var(--ye)}
+.smeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.smeta span{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.smeta .warn{border-color:color-mix(in srgb,var(--or) 40%,var(--line));color:var(--or)}
+.addsup summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.addsup summary::-webkit-details-marker{display:none}
+.addsup summary h2{margin:0;display:flex;align-items:center;gap:10px}
+.addsup summary h2::before{content:"+";display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--or);color:#1B1A19;font:700 20px/1 sans-serif;transition:transform .3s var(--spring)}
+.addsup[open] summary h2::before{transform:rotate(45deg)}
+.addsup[open] summary{margin-bottom:14px}
+
+/* ===== الأرشيف والعهد والقوائم ===== */
+.panel > .lrow{border-radius:12px;padding:12px 10px;transition:background .2s}
+.panel > .lrow:hover{background:var(--bg)}
+.panel > .lrow + .lrow{border-top-color:color-mix(in srgb,var(--line) 70%,transparent)}
+.lrow .info b{font-size:15.5px}
+.tag.big{background:color-mix(in srgb,var(--or) 16%,transparent);color:var(--or)}
+input[placeholder^="بحث"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A8A198' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:18px;background-position:right 14px center;padding-right:42px!important}
+.rests{gap:16px}
+.rest{border-radius:18px;transition:transform .3s var(--spring),border-color .2s,box-shadow .3s;animation:wtdIn .4s var(--ease) both}
+.rest:hover{transform:translateY(-4px);box-shadow:0 18px 36px -24px rgba(246,148,31,.55)}
+.rest .ph-img{transition:transform .5s var(--ease)}
+.rest:hover .ph-img{transform:scale(1.05)}
+.rest .rb b{font-size:17px}
+.empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:34px 16px;border-radius:18px;border-width:1.5px}
+.empty::before{content:"";width:46px;height:46px;border-radius:50%;background:color-mix(in srgb,var(--or) 14%,transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F6941F' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13h5l1.5 3h5L16 13h5'/%3E%3Cpath d='M5.5 6h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z'/%3E%3C/svg%3E") center/24px no-repeat}
+
 </style>
 </head>
 <body>
@@ -3271,7 +3331,7 @@ function planView(){
   if (!tabs.some(([k]) => k === planTab)) planTab = tabs[0][0] === 'setup' && P.weeks.some(w => w.tripId) ? 'weeks' : tabs[0][0];
   const body = {setup:planSetup, weeks:planWeeks, hist:planHist, goals:planGoals, specs:planSpecs, sups:planSups, tasks:planTasks, crate:planCRate, rules:planRules, cal:planCal}[planTab](P);
   const pick = `<label class="me" style="margin-bottom:14px">الفصل <select onchange="planSemId=this.value;render()">${db.semesters.slice().reverse().filter(x => x.plan).map(x => `<option value="${x.id}" ${x.id === (planSem() || {}).id ? 'selected' : ''}>${esc(x.name)}${x.id === db.curSem ? ' (الحالي)' : ''}</option>`).join('')}</select></label>`;
-  return imp + pick + `<div class="panel">
+  return imp + pick + `<div class="panel plan-hero">
       <h2>${esc(P.title)}</h2>${P.note ? `<p class="mut" style="margin:6px 0 0">${esc(P.note)}</p>` : ''}
       ${P.quote ? `<p class="quote">${esc(P.quote)}</p>` : ''}
       ${!P.past && nextTrip && nextTrip.amir ? `<p class="mut" style="margin:10px 0 0">مسؤول اجتماع المشرفين هذا الأسبوع هو أمير الرحلة القادمة: <b style="color:var(--txt)">${esc(supName(nextTrip.amir))}</b></p>` : ''}
@@ -4055,9 +4115,13 @@ function supView(){
     return free.length ? `<div class="panel"><div class="ph"><div><h2>حسابات ما ارتبطت بمشرف</h2><span class="mut">كل مشرف يرتبط بحسابه في الموقع، عشان يعرف الموقع مين أمير الطلعة ومين يقيّم. افتح المشرف واختر حسابه، أو أضف الحساب كمشرف جديد.</span></div></div>
       ${free.map(a => `<div class="lrow"><div class="info"><b>${esc(a.name || a.email)}</b><small class="mut" style="display:block" dir="ltr">${esc(a.email)}</small></div>${adm ? `<select onchange="setRole('${esc(a.email)}',this.value)">${roleOpts(roleOf(a.email))}</select><button class="btn btn-sm btn-del" onclick="rmAcc('${esc(a.email)}')">إزالة</button>` : ''}<button class="btn btn-sm" onclick="addSupFromAcc('${esc(a.email)}')">أضفه كمشرف</button></div>`).join('')}</div>` : '';
   })() : '';
+  const stN = id => [db.trips.filter(t => t.amir === id).length, db.trips.filter(t => t.lesson.by === id).length, db.trips.filter(t => t.comp.by === id).length, db.custody.filter(c => c.holder === id).length];
   const stats = id => `أمير ${db.trips.filter(t => t.amir === id).length}، درس ${db.trips.filter(t => t.lesson.by === id).length}، مسابقة ${db.trips.filter(t => t.comp.by === id).length}`;
   return `<div class="panel">
-    <div class="ph"><h2>إضافة مشرف</h2></div>
+    <div class="ph"><div><h2>المشرفون</h2><span class="mut">اضغط على المشرف لتعديل بياناته وسيارته${FBM() ? ' وحسابه' : ''}</span></div><span class="count">${db.supervisors.length} مشرف</span></div>
+    ${db.supervisors.length ? `<div class="people sup-people">${db.supervisors.map(s => { const n = stN(s.id), tk = supTasks(s.id); return `<div class="person sup-card" onclick="openSup('${s.id}')">${av(s.name, s.id)}<div class="info"><div class="sn"><b>${esc(s.name)}</b>${s.title ? `<span class="tag">${esc(s.title)}</span>` : ''}${FBM() && s.email && roleOf(s.email) && roleOf(s.email) !== 'editor' ? `<span class="role-tag">${ROLES[roleOf(s.email)]}</span>` : ''}</div>${s.full ? `<small>${esc(s.full)}</small>` : ''}${tk.length ? `<div class="stk">${tk.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}<div class="sst"><span><b>${n[0]}</b>أمير</span><span><b>${n[1]}</b>درس</span><span><b>${n[2]}</b>مسابقة</span>${n[3] ? `<span><b>${n[3]}</b>عهد</span>` : ''}</div><div class="smeta"><span class="${s.seats ? 'ok' : 'warn'}">${s.seats ? `${esc(s.car || 'سيارة')}، ${s.seats} مقاعد` : 'ما حددت السيارة'}</span>${FBM() ? (s.email ? `<span class="ok" dir="ltr">${esc(s.email)}</span>` : '<span class="warn">بدون حساب</span>') : ''}</div></div></div>`; }).join('')}</div>` : empty('لا يوجد مشرفون بعد')}
+  </div>
+  <details class="panel addsup"><summary><h2>إضافة مشرف</h2><span class="mut">اضغط هنا لإضافة مشرف جديد</span></summary>
     <div class="form">
       <label class="field">الاسم<input id="supName" placeholder="اسم المشرف"></label>
       <label class="field">الجوال<input id="supPhone" inputmode="tel" placeholder="05xxxxxxxx"></label>
@@ -4065,11 +4129,8 @@ function supView(){
       <label class="field">مقاعد الطلاب<input id="supSeats" type="number" min="0" max="20" placeholder="بدون السواق"></label>
     </div>
     <div style="margin-top:14px"><button class="btn btn-main" onclick="addSup()">إضافة المشرف</button></div>
-  </div>
-  <div class="panel">
-    <div class="ph"><div><h2>المشرفون</h2><span class="mut">اضغط على المشرف لتعديل بياناته وسيارته${FBM() ? ' وحسابه' : ''}</span></div><span class="count">${db.supervisors.length} مشرف</span></div>
-    ${db.supervisors.length ? `<div class="people">${db.supervisors.map(s => `<div class="person" onclick="openSup('${s.id}')">${av(s.name, s.id)}<div class="info">${esc(s.name)}${s.title ? `<span class="tag">${esc(s.title)}</span>` : ''}${FBM() && s.email && roleOf(s.email) && roleOf(s.email) !== 'editor' ? `<span class="role-tag">${ROLES[roleOf(s.email)]}</span>` : ''}${s.full ? `<small>${esc(s.full)}</small>` : ''}${(tk => tk.length ? `<small class="tasks">${tk.map(esc).join('، ')}</small>` : '')(supTasks(s.id))}<small>${s.seats ? `${esc(s.car || 'سيارة')}، ${s.seats} مقاعد` : '<span class="note">ما حددت السيارة</span>'}</small><small>${stats(s.id)}${(n => n ? '، عهد ' + n : '')(db.custody.filter(c => c.holder === s.id).length)}</small>${FBM() ? (s.email ? `<small class="tasks" dir="ltr" style="text-align:start">${esc(s.email)}</small>` : '<small class="note">بدون حساب</small>') : ''}</div></div>`).join('')}</div>` : empty('لا يوجد مشرفون بعد')}
-  </div>${reqPanel()}${linkPanel}
+  </details>
+${reqPanel()}${linkPanel}
   <div class="panel"><div class="ph"><div><h2>نسخة احتياطية</h2><span class="mut">${FBM() ? 'بيانات الرحلات محفوظة في قاعدة بيانات الحلقة ومشتركة بين المشرفين. تقدر تنزل نسخة، أو ترجع بيانات موقع الرحلات القديم من ملف نسخته.' : 'نزّل نسخة احتياطية بشكل دوري.'}</span></div><button class="btn" onclick="openBackup()">النسخة الاحتياطية</button></div></div>`;
 }
 function supTasks(id){

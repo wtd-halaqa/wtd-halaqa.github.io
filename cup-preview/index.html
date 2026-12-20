@@ -516,6 +516,71 @@ body.pmode .wtd-ink,body.authm .wtd-ink{display:none}
 @media(max-width:640px){.wtd-sec{padding:14px;border-radius:16px}}
 @media(prefers-reduced-motion:reduce){.wtd-sec{animation:none}}
 .wtd-sec.still{animation:none}
+/* ===== النوافذ ===== */
+.ov.wtd-seen,.ov.wtd-seen .dlg{animation:none}
+.dlg h2,.dlg h3{display:flex;align-items:center;gap:9px}
+.dlg h2::before{content:"";width:5px;height:20px;border-radius:4px;background:var(--or);flex:none}
+.dlg .phead h2::before{display:none}
+.dlg .acts .btn{min-width:96px}
+.dlg.wide{padding:0 22px 22px}
+.dlg.wide .phead{position:sticky;top:0;z-index:3;margin:0 -22px 14px;padding:20px 22px 16px;background:linear-gradient(180deg,color-mix(in srgb,var(--or) 12%,var(--card)),var(--card));border-bottom:1px solid var(--line);border-radius:22px 22px 0 0}
+.dlg.wide .phead h1{font-family:Lalezar,sans-serif;font-weight:400;line-height:1.15}
+.dlg .kpis{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.dlg .kpi{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:14px;color:var(--mut)}
+.dlg .kpi b{color:var(--ink);font-size:clamp(26px,4vw,34px);margin-bottom:4px}
+.dlg .kpi:nth-child(1) b{color:var(--te)}.dlg .kpi:nth-child(4) b{color:var(--or)}
+.dlg .pill{background:var(--card2)!important;border:1px solid var(--line)}
+.dlg .wk{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}
+.dlg .wk .sc{background:var(--card)}
+.dlg .note{border-radius:14px}
+@media(max-width:640px){.dlg.wide{padding:0 14px 16px}.dlg.wide .phead{margin:0 -14px 12px;padding:16px 14px 12px}}
+
+/* ===== التقارير ===== */
+main .kpis .kpi{position:relative;overflow:hidden;--k:var(--or)}
+main .kpis .kpi::before{content:"";position:absolute;inset-inline:0;top:0;height:4px;background:var(--k);opacity:.9}
+main .kpis .kpi:nth-child(2){--k:var(--te)}main .kpis .kpi:nth-child(3){--k:var(--ye)}main .kpis .kpi:nth-child(4){--k:#E8E2D8}
+main .kpis .kpi b{color:var(--k)}
+main .kpis .kpi:nth-child(4) b{color:var(--ink)}
+main .cmp .kpi::before{display:none}main .cmp .kpi b{color:var(--ink)}
+main .ins{background:linear-gradient(135deg,color-mix(in srgb,var(--te) 10%,var(--card)),var(--card));border-radius:20px}
+main .ins > b{display:flex;align-items:center;gap:8px;font-size:17px}
+main .ins > b::before{content:"";width:22px;height:22px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232FBFCB' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z'/%3E%3C/svg%3E") center/contain no-repeat}
+main .two > div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 18px 14px}
+main .two > div > h2,main .two > div > h3{display:flex;align-items:center;gap:9px}
+main .two > div > h2::before,main .two > div > h3::before{content:"";width:5px;height:20px;border-radius:4px;background:var(--or);flex:none}
+main .two .hb .tr{background:var(--bg)}
+main .hb .tr i{transform-origin:right;animation:wtdGrow .7s cubic-bezier(.2,.8,.2,1) both}
+main .hb.ab .tr{background:var(--card)}
+main .calm{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+main .calm .cd{transition:transform .15s}
+main .calm button.cd:hover{transform:translateY(-2px) scale(1.05)}
+main .heat{border-radius:14px;overflow:hidden}
+body[data-wtdv="stats"] main .scroll > table:not(.heat) > tbody > tr:nth-child(-n+3) > td:first-child{font-weight:800}
+body[data-wtdv="stats"] main .scroll > table:not(.heat) > tbody > tr:nth-child(-n+3) > td:first-child{background:radial-gradient(circle at center,var(--md) 13px,transparent 14px)}
+body[data-wtdv="stats"] main .scroll > table:not(.heat) > tbody > tr:nth-child(1){--md:color-mix(in srgb,var(--ye) 35%,transparent)}
+body[data-wtdv="stats"] main .scroll > table:not(.heat) > tbody > tr:nth-child(2){--md:color-mix(in srgb,#C9CDD2 30%,transparent)}
+body[data-wtdv="stats"] main .scroll > table:not(.heat) > tbody > tr:nth-child(3){--md:color-mix(in srgb,#D08A4E 35%,transparent)}
+body[data-wtdv="stats"] main .scroll > table:not(.heat) > tbody > tr > td:last-child{color:var(--or)}
+@media(prefers-reduced-motion:reduce){main .hb .tr i{animation:none}}
+
+/* ===== شاشة الدخول ===== */
+body.authm{background:radial-gradient(60vmax 50vmax at 100% 0%,color-mix(in srgb,var(--or) 16%,transparent),transparent 60%),radial-gradient(50vmax 45vmax at 0% 100%,color-mix(in srgb,var(--te) 13%,transparent),transparent 60%),var(--bg);background-attachment:fixed;min-height:100vh}
+body.authm main{min-height:calc(100vh - 140px);display:flex;align-items:center;justify-content:center}
+.authc{position:relative;overflow:hidden;width:100%;max-width:440px;margin:4vh auto;padding:34px 28px 28px;border:1px solid var(--line);border-radius:26px;box-shadow:0 30px 70px -30px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.02) inset;animation:wtdUp .5s cubic-bezier(.2,.8,.2,1) both}
+.authc::before{content:"";position:absolute;inset-inline:0;top:0;height:5px;background:linear-gradient(90deg,var(--or),var(--ye),var(--te))}
+.authc .alogo{height:88px;margin:0 auto 14px;filter:drop-shadow(0 10px 18px rgba(246,148,31,.25));animation:wtdFloat 4s ease-in-out infinite}
+@keyframes wtdFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.authc h1{font-family:Lalezar,sans-serif;font-weight:400;font-size:36px;text-align:center;margin-bottom:4px}
+.authc > h1 + p{text-align:center;margin-bottom:18px}
+.authc label.af{display:block;font-size:14px;color:var(--mut);margin:12px 0 0}
+.authc label.af input{display:block;width:100%;margin-top:6px;min-height:50px;font-size:16px;border-radius:14px;padding:10px 14px}
+.authc .aerr{text-align:center}
+.authc .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.authc .acts .btn{min-height:50px;font-size:16px;width:100%}
+.authc .acts .btn:only-child{grid-column:1/-1}
+.authc > p:last-child,.authc > p:nth-last-child(2){text-align:center}
+@media(max-width:640px){.authc{padding:28px 18px 22px;border-radius:22px;margin:2vh auto}.authc .alogo{height:74px}.authc h1{font-size:30px}}
+@media(prefers-reduced-motion:reduce){.authc,.authc .alogo{animation:none}}
 
 .demobar{background:var(--te);color:#10292b}</style>
 </head>
@@ -1314,7 +1379,7 @@ function drawProfile(force){const st=stu(ui.prof);if(!st){closeProfile();return}
  bl.forEach(b=>{h+=`<div class="al"><span class="bon">${sgn(b.pts)}</span><span>${esc(b.reason||'بدون سبب')}</span><span class="mut">الأسبوع ${b.week||'—'} · ${esc(b.date?hfull(parse(b.date)):'')}</span>${readOnly?'':`<button class="xb" data-bx="${esc(b.id)}">حذف</button>`}</div>`});
  profEl.innerHTML=h+'</div>';if(keepMsg)profEl.querySelector('#msgBox').replaceWith(keepMsg.parentElement);profEl.firstElementChild.scrollTop=sc}
 function tripsWin(){try{const f=document.getElementById('tripsF'),w=f&&f.contentWindow;return w&&w.WTD_stuTrips?w:null}catch(e){return null}}
-function ensureTrips(){if(document.getElementById('tripsF'))return;const f=document.createElement('iframe');f.id='tripsF';f.title='الرحلات';f.hidden=true;f.src='trips.html?v=7003#trips';document.body.appendChild(f)}
+function ensureTrips(){if(document.getElementById('tripsF'))return;const f=document.createElement('iframe');f.id='tripsF';f.title='الرحلات';f.hidden=true;f.src='trips.html?v=7004#trips';document.body.appendChild(f)}
 function termRange(){const t=TERM();if(!t)return ['',''];const a=parse(t.start);return [iso(a),iso(addD(a,7*t.weeks-1))]}
 function tripInfo(id){const w=tripsWin();if(!w)return null;const [a,b]=termRange();try{return w.WTD_stuTrips(id,a,b)}catch(e){return null}}
 let profTry=0;
@@ -1627,7 +1692,7 @@ function navOf(v){return ['take','stats','cases'].includes(v)?'take':v==='tstude
 function subTabs(){const L=['take','stats','cases'].includes(ui.view)?[['take','التحضير'],['stats','الإحصائيات'],['cases','المتابعة']]:null;
  return L?'<nav class="subtabs">'+L.map(([k,l])=>`<a href="#${k}" class="${k===ui.view?'on':''}">${l}</a>`).join('')+'</nav>':''}
 function tripsSync(){const tv=TV(ui.view),on=!!tv&&!PORTALV&&!AUTHV&&(ready||stale);let f=document.getElementById('tripsF');
- if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='الرحلات';f.src='trips.html?v=7003#'+tv;document.body.appendChild(f)}
+ if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='الرحلات';f.src='trips.html?v=7004#'+tv;document.body.appendChild(f)}
   f.hidden=false;main.hidden=true;document.body.classList.add('tripsOn');tripsFit();
   document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('on',x.dataset.v===navOf(ui.view)));
   try{const w=f.contentWindow;if(w.WTD_go)w.WTD_go(tv);w.WTD_onChange&&w.WTD_onChange()}catch(e){}return true}
@@ -1863,7 +1928,7 @@ async function fsGet(ref,ms){if(!navigator.onLine){try{return await ref.get({sou
   try{return await ref.get({source:'cache'})}catch(x){}if(c==='timeout'&&ms>7000)return await tmo(p,ms-7000,'timeout');throw e}}
 const AUTHERR={'auth/invalid-email':'الإيميل غير صحيح','auth/user-not-found':'ما فيه حساب بهذا الإيميل','auth/wrong-password':'كلمة المرور غلط','auth/invalid-credential':'الإيميل أو كلمة المرور غلط','auth/invalid-login-credentials':'الإيميل أو كلمة المرور غلط','auth/email-already-in-use':'فيه حساب بهذا الإيميل، سجّل دخول','auth/weak-password':'كلمة المرور لازم تكون ٦ خانات أو أكثر','auth/too-many-requests':'محاولات كثيرة، انتظر شوي وجرب','auth/network-request-failed':'ما فيه اتصال بالإنترنت','auth/missing-password':'اكتب كلمة المرور'};
 const aErr=e=>AUTHERR[e&&e.code]||'صار خطأ، حاول مرة ثانية';
-function loadFirebase(){const b='./';return ['backend.js?v=c3'].reduce((p,f)=>p.then(()=>loadLib(b+f,()=>false)),Promise.resolve())}
+function loadFirebase(){const b='./';return ['backend.js?v=c4'].reduce((p,f)=>p.then(()=>loadLib(b+f,()=>false)),Promise.resolve())}
 function authView(kind,extra){const u=authUser,em=u&&u.email?esc(u.email):'';let b='';
  if(kind==='loading')b=`<p class="mut">${esc(extra||'جاري التحميل…')}</p>`;
  else if(kind==='login')b=`<h1>${NEWH?'حلقة جديدة':'تسجيل الدخول'}</h1><p class="mut">${NEWH?'سجّل دخول أو سوّ حساب جديد، وبعدها تنشئ مساحة حلقتك.':'كل مشرف يدخل بإيميله.'}</p>
@@ -2305,6 +2370,13 @@ addEventListener('scroll',topH,{passive:true});addEventListener('resize',topH);s
   new MutationObserver(wrap).observe(document.body, {childList:true, subtree:true});
   addEventListener('hashchange', () => { shown = false; setTimeout(wrap, 0); }); wrap();
 })();
+(function(){
+  function v(){document.body.dataset.wtdv=(location.hash.slice(1)||'take').split(/[?&]/)[0]}
+  addEventListener('hashchange',v);v();
+  new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1&&n.classList.contains('ov')&&!n.classList.contains('wtd-seen'))setTimeout(function(){n.classList.add('wtd-seen')},450)})})}).observe(document.body,{childList:true});
+})();
+
+;if(/[?&]login=1/.test(location.search))setTimeout(function(){var m=document.querySelector('main');if(!m)return;document.body.classList.add('authm');var im=document.querySelector('header img'),lg=im?im.getAttribute('src'):'';m.innerHTML='<section class="authc">'+(lg?'<img src="'+lg+'" alt="" class="alogo">':'')+'<h1>تسجيل الدخول</h1><p class="mut">كل مشرف يدخل بإيميله.</p><label class="af">الإيميل<input type="email" dir="ltr" value="demo@example.com"></label><label class="af">كلمة المرور<input type="password" dir="ltr" value="demo-demo"></label><div class="aerr" role="alert"></div><div class="acts"><button class="btn" type="button">دخول</button><button class="btn g" type="button">حساب جديد</button></div><p style="margin:14px 0 0"><button class="lnk" type="button">نسيت كلمة المرور؟</button></p><p class="mut" style="margin:18px 0 0">مشرف حلقة ثانية؟ <a href="#take">أنشئ مساحة لحلقتك</a></p></section>'},900);
 
 </script>
 </body>

@@ -2023,7 +2023,7 @@ function countUp(){if(RM)return;M.querySelectorAll('.kpi b').forEach(function(b)
   b.textContent=t.replace(/[0-9٠-٩][0-9٠-٩٬,.]*/,String(v).replace(/[0-9]/g,function(x){return '٠١٢٣٤٥٦٧٨٩'[x]}));if(p<1)requestAnimationFrame(f);else b.textContent=t}requestAnimationFrame(f)})}
 function sessionDone(){var h=M.querySelector('.panel .phead h1'),m=h&&h.parentElement.querySelector('.mut');if(!m)return;
  var r=/سُجّل\s*([٠-٩0-9]+)\s*من\s*([٠-٩0-9]+)/.exec(m.textContent);if(!r)return;var k=h.textContent,a=num(r[1]),t=num(r[2]);
- if(lastDone[k]!==undefined&&lastDone[k]<t&&a>=t&&t>0)cheer();lastDone[k]=a}
+ lastDone[k]=a}
 function after(){var k=viewKey();if(k!==lastKey){var first=lastKey===null;lastKey=k;enter();if(first){sessionDone();return}}
  if(pend){var b=M.querySelector('[data-'+(pend.t?'tsid':'sid')+'="'+pend.sid+'"][data-'+pend.a+'="'+pend.v+'"]');if(b&&b.classList.contains('on')&&!RM){b.classList.add('wtd-pop');var row=b.closest('.row');if(row){row.style.setProperty('--c',getComputedStyle(b).getPropertyValue('--c'));row.classList.add('wtd-flash');setTimeout(function(){row.classList.remove('wtd-flash')},850)}}pend=null}
  sessionDone()}

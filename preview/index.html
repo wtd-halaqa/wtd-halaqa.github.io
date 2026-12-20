@@ -257,6 +257,11 @@ main th{color:#b5ada3;font-weight:500}
  --ink:#1F1E1C;--mut:#6B665F;--dk:#2A2826;
  --or:#EE8A12;--orh:#F6941F;--ye:#E8AE00;--te:#169FAB;--rd:#D2412F;--gr:#8A8580;
  --sel:#EE8A12;--selink:#FFFFFF}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;
+ --bg:#1B1A19;--bg2:#141312;--card:#262423;--card2:#302D2B;--line:#3B3835;--line2:#4A4643;
+ --ink:#F7F3EC;--mut:#A8A198;--dk:#141312;
+ --or:#F6941F;--orh:#FFA638;--ye:#FCBE14;--te:#2FBFCB;--rd:#E04F3F;--gr:#8A8580;
+ --sel:#F6941F;--selink:#1B1A19}}
 :root{--r:12px;--rl:18px;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1)}
 body{font-family:'Readex Pro',Rubik,Tahoma,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font-family:inherit}
@@ -585,6 +590,7 @@ body.authm main{min-height:calc(100vh - 140px);display:flex;align-items:center;j
 .authc a:hover{text-decoration:underline}
 body:has(.ov) .wtd-bar,body.wtd-modal .wtd-bar{transform:translateY(120%);pointer-events:none}
 .wtd-bar{transition:transform .25s ease}
+main :where(p,li,td,small,.mut,.note,label) > a:not(.btn){color:var(--te)}
 
 .demobar{background:var(--te);color:#10292b}</style>
 </head>
@@ -1383,7 +1389,7 @@ function drawProfile(force){const st=stu(ui.prof);if(!st){closeProfile();return}
  bl.forEach(b=>{h+=`<div class="al"><span class="bon">${sgn(b.pts)}</span><span>${esc(b.reason||'بدون سبب')}</span><span class="mut">الأسبوع ${b.week||'—'} · ${esc(b.date?hfull(parse(b.date)):'')}</span>${readOnly?'':`<button class="xb" data-bx="${esc(b.id)}">حذف</button>`}</div>`});
  profEl.innerHTML=h+'</div>';if(keepMsg)profEl.querySelector('#msgBox').replaceWith(keepMsg.parentElement);profEl.firstElementChild.scrollTop=sc}
 function tripsWin(){try{const f=document.getElementById('tripsF'),w=f&&f.contentWindow;return w&&w.WTD_stuTrips?w:null}catch(e){return null}}
-function ensureTrips(){if(document.getElementById('tripsF'))return;const f=document.createElement('iframe');f.id='tripsF';f.title='الرحلات';f.hidden=true;f.src='trips.html?v=9023#trips';document.body.appendChild(f)}
+function ensureTrips(){if(document.getElementById('tripsF'))return;const f=document.createElement('iframe');f.id='tripsF';f.title='الرحلات';f.hidden=true;f.src='trips.html?v=9024#trips';document.body.appendChild(f)}
 function termRange(){const t=TERM();if(!t)return ['',''];const a=parse(t.start);return [iso(a),iso(addD(a,7*t.weeks-1))]}
 function tripInfo(id){const w=tripsWin();if(!w)return null;const [a,b]=termRange();try{return w.WTD_stuTrips(id,a,b)}catch(e){return null}}
 let profTry=0;
@@ -1696,7 +1702,7 @@ function navOf(v){return ['take','stats','cases'].includes(v)?'take':v==='tstude
 function subTabs(){const L=['take','stats','cases'].includes(ui.view)?[['take','التحضير'],['stats','الإحصائيات'],['cases','المتابعة']]:null;
  return L?'<nav class="subtabs">'+L.map(([k,l])=>`<a href="#${k}" class="${k===ui.view?'on':''}">${l}</a>`).join('')+'</nav>':''}
 function tripsSync(){const tv=TV(ui.view),on=!!tv&&!PORTALV&&!AUTHV&&(ready||stale);let f=document.getElementById('tripsF');
- if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='الرحلات';f.src='trips.html?v=9023#'+tv;document.body.appendChild(f)}
+ if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='الرحلات';f.src='trips.html?v=9024#'+tv;document.body.appendChild(f)}
   f.hidden=false;main.hidden=true;document.body.classList.add('tripsOn');tripsFit();
   document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('on',x.dataset.v===navOf(ui.view)));
   try{const w=f.contentWindow;if(w.WTD_go)w.WTD_go(tv);w.WTD_onChange&&w.WTD_onChange()}catch(e){}return true}

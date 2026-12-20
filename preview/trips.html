@@ -712,6 +712,8 @@ input[placeholder^="بحث"]{background-image:url("data:image/svg+xml,%3Csvg xml
 .mhead .x:hover{transform:rotate(90deg);background:color-mix(in srgb,var(--rd) 18%,transparent)}
 .mfoot{position:sticky;bottom:0;z-index:2;background:var(--panel);margin:22px -22px -22px;padding:14px 22px 18px;border-radius:0 0 22px 22px;box-shadow:0 -12px 24px -18px rgba(0,0,0,.6)}
 @media(max-width:640px){.mhead{margin:-16px -16px 14px;padding:14px 16px 12px}.mfoot{margin:18px -16px -16px;padding:12px 16px 14px}}
+/* أسرة لونها أسود: نفتّح لونها شوي عشان يبان على الخلفية الداكنة */
+[style*="--fc:#111111"],[style*="--fc:#111;"],[style*="--fc:#000000"],[style*="--fc:#000;"]{--fc:#8A8580!important}
 
 </style>
 </head>

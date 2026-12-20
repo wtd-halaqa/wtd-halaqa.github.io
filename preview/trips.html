@@ -642,6 +642,7 @@ td.pts{font-size:17px}
 .fx .t.b,.match .t.b{text-align:start}
 .fx .vs{justify-self:center}
 .match .score{justify-self:center}
+@media(max-width:640px){.lgt th:nth-child(6),.lgt td:nth-child(6),.lgt th:nth-child(7),.lgt td:nth-child(7){display:none}.lgt th,.lgt td{padding:9px 5px!important;font-size:13px}.lgt td:first-child{white-space:nowrap}}
 
 </style>
 </head>
@@ -3017,7 +3018,7 @@ function delLeague(){ if (!confirm('حذف الدوري بكل مبارياته�
 function leagueTable(L){
   const st = standings(L);
   if (!st.length) return `<div class="panel">${empty('ما فيه فرق في هذا الدوري')}</div>`;
-  return `<div class="panel"><div class="tbl"><table><thead><tr><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له</th><th>عليه</th><th>الفارق</th><th>النقاط</th>${(L.fixtures || []).length ? '<th>متبقي</th>' : ''}</tr></thead><tbody>
+  return `<div class="panel"><div class="tbl"><table class="lgt"><thead><tr><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له</th><th>عليه</th><th>الفارق</th><th>النقاط</th>${(L.fixtures || []).length ? '<th>متبقي</th>' : ''}</tr></thead><tbody>
     ${st.map((x, i) => `<tr class="${x.p && i < 3 ? 'top' + (i + 1) : ''}"><td><div class="name"><span class="pos">${i + 1}</span>${x.t.color ? famChip(x.t) : esc(x.t.name)}</div></td><td>${x.p}</td><td>${x.w}</td><td>${x.d}</td><td>${x.l}</td><td>${x.gf}</td><td>${x.ga}</td><td>${x.gd > 0 ? '+' : ''}${x.gd}</td><td class="pts">${x.pts}</td>${(L.fixtures || []).length ? `<td>${fxLeft(L, x.t.id)}</td>` : ''}</tr>`).join('')}
   </tbody></table></div><p class="mut" style="margin:10px 0 0">الفوز 3 نقاط والتعادل نقطة.</p></div>`;
 }

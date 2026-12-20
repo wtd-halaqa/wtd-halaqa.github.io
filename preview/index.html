@@ -399,7 +399,7 @@ main.wtd-enter .kpi:nth-child(n+4),main.wtd-enter .grp:nth-of-type(n+4){animatio
 .top.wtd-small .brand b{font-size:21px!important}
 .top.wtd-small .brand small{opacity:0;max-height:0;margin:0}
 .top nav{position:relative;gap:2px!important;margin-top:8px!important;padding-bottom:0}
-.top nav a{display:inline-flex!important;align-items:center;gap:7px;padding:11px 13px 13px!important;border-radius:12px 12px 0 0!important;box-shadow:none!important}
+.top nav a{display:inline-flex!important;align-items:center;gap:6px;padding:11px 10px 13px!important;font-size:14.5px!important;border-radius:12px 12px 0 0!important;box-shadow:none!important}
 .top nav a svg{width:18px;height:18px;opacity:.75;transition:transform .3s var(--spring),opacity .2s}
 .top nav a:hover{background:color-mix(in srgb,var(--card) 70%,transparent)}
 .top nav a:hover svg{transform:translateY(-2px)}
@@ -415,10 +415,11 @@ main.wtd-enter .kpi:nth-child(n+4),main.wtd-enter .grp:nth-of-type(n+4){animatio
  .top .brand img{height:40px!important}.top .brand b{font-size:22px!important}
  .top.wtd-small{padding-top:6px!important;padding-bottom:6px!important}.top.wtd-small .brand img{height:30px!important}.top.wtd-small .brand b{font-size:18px!important}
  #inst{min-height:36px!important;padding:4px 10px!important;font-size:14px}
- .wtd-bar{display:flex;position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:40;background:color-mix(in srgb,var(--bg2) 92%,transparent);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:22px;padding:6px 4px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+ .wtd-bar{display:flex;position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:50;background:color-mix(in srgb,var(--bg2) 92%,transparent);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:22px;padding:6px 4px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
  .wtd-bar a,.wtd-bar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;color:var(--mut);text-decoration:none;background:none;border:0;font:inherit;font-size:12px;font-weight:500;cursor:pointer;border-radius:16px;transition:color .2s,transform .2s var(--spring);position:relative;z-index:1}
  .wtd-bar a svg,.wtd-bar button svg{transition:transform .35s var(--spring)}
  .wtd-bar a:active,.wtd-bar button:active{transform:scale(.9)}
+ .wtd-bar a,.wtd-bar a.on{box-shadow:none!important}
  .wtd-bar .on{color:var(--ink);font-weight:700}
  .wtd-bar .on svg{color:var(--or);transform:translateY(-2px) scale(1.12)}
  .wtd-bink{position:absolute;left:0;top:6px;width:40px;height:34px;border-radius:12px;background:color-mix(in srgb,var(--or) 16%,transparent);transition:transform .4s var(--spring),opacity .2s;pointer-events:none;z-index:0}
@@ -2137,10 +2138,10 @@ function sync(){var on=nav.querySelector('a.on'),v=on&&on.dataset.v;
  [].forEach.call(bar.querySelectorAll('a'),function(a){a.classList.toggle('on',a.dataset.v===v)});
  [].forEach.call(sheet.querySelectorAll('a'),function(a){a.classList.toggle('on',a.dataset.v===v)});
  var inBar=bar.querySelector('a.on')||(v?more:null);more.classList.toggle('on',!!v&&!bar.querySelector('a.on'));
- if(inBar&&bar.offsetWidth){bink.style.opacity=1;bink.style.transform='translateX('+(inBar.offsetLeft+inBar.offsetWidth/2-20)+'px)'}else bink.style.opacity=0;
+ if(inBar&&bar.offsetWidth){var br=bar.getBoundingClientRect(),ir=inBar.getBoundingClientRect();bink.style.opacity=1;bink.style.transform='translateX('+(ir.left-br.left-bar.clientLeft+ir.width/2-20)+'px)'}else bink.style.opacity=0;
  moveInk()}
 new MutationObserver(sync).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});
-addEventListener('resize',sync);setTimeout(sync,50);setTimeout(sync,600);
+addEventListener('resize',sync);if(window.ResizeObserver){var ro=new ResizeObserver(function(){sync()});ro.observe(bar);ro.observe(nav)}addEventListener('load',sync);setTimeout(sync,50);setTimeout(sync,600);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sync);
 /* الشريط يصغر مع النزول */
 var sm=false;addEventListener('scroll',function(){var s=scrollY>40;if(s!==sm){sm=s;top.classList.toggle('wtd-small',s);setTimeout(sync,260)}},{passive:true});

@@ -1057,7 +1057,7 @@ const restOf = id => db.archive.rests.find(r => r.id === id);
 const empty = m => `<div class="empty">${m}</div>`;
 const supName = id => (sup(id) || {}).name || '';
 const stuName = id => (stu(id) || {}).name || '';
-const initials = n => String(n).trim().split(/\s+/).slice(0,2).map(w => w[0] || '').join(' ');
+const initials = n => String(n).trim().split(/\s+/).slice(0,2).map((w, i) => (i && /^ال./.test(w) ? w[2] : w[0]) || '').join('‌');
 const colorOf = id => COL[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % 3];
 // لون نص مقروء فوق لون الأسرة
 const inkOn = hex => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#1d1c1b' : '#ffffff'; };

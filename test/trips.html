@@ -7,7 +7,7 @@
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;500;600;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* ألوان الشعار. الأصفر = أمير الطلعة، التركوازي = الدرس، البرتقالي = المسابقة */
 :root{
@@ -474,6 +474,245 @@ body.ro main label.me select,body.ro main .btn.keep,body.ro main input[placehold
 @media (max-width:640px){.top.sub .top-in{padding:0 10px}.whoami{display:none}}
 .zrows{display:grid;gap:8px}.zrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center}.zrow input{min-width:0}
 .xbtn{border:0;background:none;color:inherit;cursor:pointer;font-size:15px;line-height:1;padding:0 2px;opacity:.65}.xbtn:hover{opacity:1}
+
+/* ===== هوية «الوتد المتين» لصفحة الرحلات وما فيها ===== */
+:root{--bg:#1B1A19;--panel:#262423;--panel2:#302D2B;--line:#3B3835;--txt:#F7F3EC;--mut:#A8A198;
+ --or:#F6941F;--ye:#FCBE14;--te:#2FBFCB;--re:#FF8F7F;--ink:#1B1A19;
+ --disp:'Lalezar',Tahoma,sans-serif;--body:'Readex Pro','Rubik',Tahoma,sans-serif;
+ --ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+body{-webkit-tap-highlight-color:transparent}
+.panel{border-radius:18px}
+.btn{border-radius:12px;transition:transform .15s var(--ease),background .2s,border-color .2s,box-shadow .2s}
+.btn:active{transform:scale(.97)}
+.btn-main{background:var(--or);border-color:var(--or);color:#1B1A19;font-weight:700;box-shadow:0 2px 0 rgba(0,0,0,.28)}
+.btn-main:hover{background:#FFA638;border-color:#FFA638;filter:none;transform:translateY(-1px);box-shadow:0 4px 12px rgba(246,148,31,.28)}
+.btn-del{border-color:rgba(224,79,63,.5)}
+.tabs button{transition:color .2s,border-color .3s var(--ease)}
+.tabs button.on{font-weight:700}
+input:focus,select:focus,textarea:focus{border-color:var(--or);box-shadow:0 0 0 3px rgba(246,148,31,.22)}
+:focus-visible{outline-color:var(--or)}
+.mbox{border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:wtdUp .32s var(--spring) both}
+.modal{backdrop-filter:blur(3px)}
+@keyframes wtdUp{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes wtdIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* بطاقات الطلاب */
+.stu-chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.stu-chips button{background:var(--panel2);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:500;transition:all .2s var(--ease)}
+.stu-chips button b{font-weight:700;color:var(--txt);margin-inline-start:4px;opacity:.7}
+.stu-chips button:hover{border-color:var(--mut);color:var(--txt)}
+.stu-chips button.on{background:var(--or);border-color:var(--or);color:#1B1A19;font-weight:700}
+.stu-chips button.on b{color:#1B1A19}
+.stu-grp{margin-bottom:22px}
+.stu-gh{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.stu-gh b{font:400 21px/1.2 var(--disp);color:var(--ye)}
+.stu-gh span{color:var(--mut);font-size:13px}
+.stu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.stu-card{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;cursor:pointer;display:flex;flex-direction:column;gap:10px;overflow:hidden;
+ transition:transform .25s var(--spring),border-color .2s,box-shadow .25s;animation:wtdIn .4s var(--ease) both}
+.stu-card::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--fc)}
+.stu-card:hover{transform:translateY(-3px);border-color:var(--mut);box-shadow:0 12px 26px -12px rgba(0,0,0,.6)}
+.stu-card:active{transform:scale(.98)}
+.stu-top{display:flex;align-items:center;gap:12px}
+.stu-top .av{width:44px;height:44px;border-radius:14px;font-size:15px}
+.stu-nm{min-width:0}
+.stu-nm b{display:block;font-size:16px;font-weight:600;line-height:1.35}
+.stu-nm>span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);margin-top:2px}
+.stu-rs{display:flex;gap:6px;flex-wrap:wrap}
+.stu-r{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border-radius:10px;padding:3px 10px;font-size:12.5px}
+.stu-r i{font-style:normal;color:var(--mut)}
+.stu-r b{color:var(--te)}
+.stu-ft{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:10px}
+.stu-tg{font-size:12.5px;color:var(--mut);display:inline-flex;align-items:center;gap:6px}
+.stu-tg::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--line)}
+.stu-tg.ok::before{background:var(--te)}
+.stu-tg.miss{color:var(--or);font-weight:500}.stu-tg.miss::before{background:var(--or)}
+.stu-ft .btn-sm{padding:3px 10px}
+.stu-grid .stu-card:nth-child(n+6){animation-delay:.04s}.stu-grid .stu-card:nth-child(n+12){animation-delay:.08s}
+@media(max-width:640px){.stu-grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ===== صفحة الرحلات وبرامج الثلاثاء ===== */
+.split > section > .col-h h2{font-size:28px}
+.section-t{display:flex;align-items:center;gap:10px}
+.section-t::before{content:"";width:6px;height:22px;border-radius:4px;background:var(--or)}
+.ticket{border-radius:24px;box-shadow:0 16px 40px -22px rgba(0,0,0,.8);transition:transform .3s var(--spring),border-color .2s,box-shadow .3s;animation:wtdIn .45s var(--ease) both}
+.ticket.link:hover{transform:translateY(-3px) rotate(-.3deg);box-shadow:0 22px 50px -22px rgba(246,148,31,.45)}
+.stub{background:linear-gradient(160deg,#FFD24A,var(--ye) 45%,var(--or));position:relative}
+.stub .hday{text-shadow:0 2px 0 rgba(255,255,255,.25)}
+.tk-cd{display:inline-block;margin-top:10px;background:#1B1A19;color:var(--ye);font-weight:700;font-size:13px;border-radius:999px;padding:3px 12px;animation:wtdPulse 2.4s ease-in-out infinite}
+.tk-cd.te{margin:0;background:color-mix(in srgb,var(--te) 18%,transparent);color:var(--te)}
+@keyframes wtdPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.place{font-size:38px}
+.facts div{border-inline-start-width:4px;border-radius:2px;transition:transform .2s var(--ease)}
+.ticket:hover .facts div{transform:translateX(-2px)}
+.tue-next{position:relative;overflow:hidden;border:1px solid var(--line);border-inline-start:5px solid var(--te);background:linear-gradient(135deg,color-mix(in srgb,var(--te) 12%,var(--panel)),var(--panel) 60%);transition:transform .3s var(--spring),box-shadow .3s;animation:wtdIn .45s var(--ease) both}
+.tue-next:hover{transform:translateY(-3px);box-shadow:0 18px 40px -22px rgba(47,191,203,.5)}
+.tue-next::after{content:"";position:absolute;inset-inline-end:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--te) 22%,transparent),transparent 70%)}
+.tue-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tue-next .big{font-size:30px}
+.hero-empty{border:1.5px dashed var(--line);background:transparent}
+.hero-empty b{font-size:26px;color:var(--mut)}
+.split .panel:has(.trow){padding:8px}
+.trow{border-radius:14px;padding:10px 12px;transition:background .2s,transform .25s var(--spring);animation:wtdIn .4s var(--ease) both}
+.trow + .trow{margin-top:2px}
+.trow:hover{transform:translateX(-4px)}
+.dblock{border-radius:14px;background:var(--panel2);border:1px solid var(--line);transition:transform .3s var(--spring)}
+.trow:hover .dblock{transform:scale(1.06) rotate(-2deg);border-color:var(--or)}
+.dblock b{color:var(--or)}
+.past .dblock{background:var(--bg);border-color:transparent}
+.past .dblock b{color:var(--mut)}
+.trow .info b{font-size:16.5px}
+.stars-s{font-size:14px}
+.toolbar .count{color:var(--mut)}
+/* ===== التحفيزي: ترتيب الأسر والطلاب ===== */
+.famrank{display:grid;gap:8px}
+.fr{position:relative;overflow:hidden;padding:12px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line);animation:wtdIn .4s var(--ease) both}
+.fr::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:var(--w,0%);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--fc) 26%,transparent));background:linear-gradient(to left,color-mix(in srgb,var(--fc) 30%,transparent),color-mix(in srgb,var(--fc) 8%,transparent));transition:width .8s var(--ease);z-index:0}
+.fr > *{position:relative;z-index:1}
+.fr .pl{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--panel2);color:var(--mut);font-size:18px}
+.fr.p1 .pl{background:var(--ye);color:#1B1A19}
+.fr.p2 .pl{background:#C9CDD2;color:#1B1A19}
+.fr.p3 .pl{background:#D08A4E;color:#1B1A19}
+.fr .fchip{font-weight:700;font-size:16px}
+.fr .pts{font:400 24px/1 var(--disp);color:var(--ye)}
+.fr:nth-child(2){animation-delay:.06s}.fr:nth-child(3){animation-delay:.12s}.fr:nth-child(4){animation-delay:.18s}.fr:nth-child(5){animation-delay:.24s}
+.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:end;margin:4px 0 18px}
+.pod{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px 10px 0;overflow:hidden;animation:wtdUp .5s var(--spring) both}
+.pod.p1{animation-delay:.12s;border-color:color-mix(in srgb,var(--ye) 55%,var(--line));box-shadow:0 18px 40px -24px rgba(252,190,20,.55)}
+.pod.p2{animation-delay:.04s}.pod.p3{animation-delay:.2s}
+@keyframes wtdUp{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+.pav{position:relative;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:color-mix(in srgb,var(--fc) 62%,#55504b);color:#fff;font-weight:700;font-size:20px;box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--medal,#888)}
+.pod.p1 .pav{width:72px;height:72px;font-size:24px}
+.pod.p1{--medal:var(--ye)}.pod.p2{--medal:#C9CDD2}.pod.p3{--medal:#D08A4E}
+.pav em{position:absolute;bottom:-8px;inset-inline-end:-6px;font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--medal);color:#1B1A19;font:400 15px/1 var(--disp);box-shadow:0 0 0 3px var(--panel)}
+.pod b{font-size:15.5px;margin-top:6px}
+.pod .fchip{font-size:12.5px;color:var(--mut)}
+.ptot{font:400 26px/1 var(--disp);color:var(--ye)}
+.ptot small{font:500 12px var(--body,inherit);color:var(--mut)}
+.pod .step{display:block;width:100%;height:10px;margin-top:10px;background:var(--medal);opacity:.85}
+.pod.p1 .step{height:22px}.pod.p2 .step{height:14px}
+.rk{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:50%;background:var(--panel2);color:var(--mut);font-weight:700;font-size:13px}
+.rk.r1{background:var(--ye);color:#1B1A19}.rk.r2{background:#C9CDD2;color:#1B1A19}.rk.r3{background:#D08A4E;color:#1B1A19}
+.tot{display:inline-block;min-width:46px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--or) 16%,transparent);color:var(--or)}
+@media(max-width:640px){.podium{gap:8px}.pod{padding:14px 6px 0;border-radius:16px}.pav{width:46px;height:46px;font-size:16px}.pod.p1 .pav{width:56px;height:56px;font-size:19px}.pod b{font-size:13.5px}.ptot{font-size:21px}}
+
+/* ===== الأسر: بطاقة بلون الأسرة ===== */
+.fam-card{overflow:hidden;border-radius:20px;transition:transform .3s var(--spring),box-shadow .3s;animation:wtdIn .45s var(--ease) both}
+.fam-card:hover{transform:translateY(-3px);box-shadow:0 20px 44px -26px color-mix(in srgb,var(--fc) 80%,transparent)}
+.fam-card .gh{background:linear-gradient(160deg,color-mix(in srgb,var(--fc) 34%,var(--panel)),var(--panel) 85%);border-bottom:1px solid color-mix(in srgb,var(--fc) 30%,var(--line));padding:18px 16px;position:relative}
+.fam-card .gh::after{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:5px;background:var(--fc)}
+.fam-card .gh .av{width:48px;height:48px;font-size:20px;box-shadow:0 0 0 3px color-mix(in srgb,var(--fc) 30%,transparent)}
+.fam-card .gname{font-size:20px;font-weight:700;background:transparent;border:1px solid transparent;padding:2px 6px;border-radius:8px}
+.fam-card .gname:hover,.fam-card .gname:focus{border-color:var(--line);background:var(--bg)}
+.fam-card .gh .who small{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--fc) 22%,transparent);color:var(--txt);font-size:12px}
+.fam-card .gf .field{font-size:12px}
+.fam-card .gf select{padding-block:7px;font-size:13.5px}
+.fam-card .skills{margin-top:6px}
+.fam-card .bar{height:8px}
+.fam-card .gb{padding:6px 14px 12px}
+.fam-card .stu{border-radius:10px;padding:6px 6px;transition:background .2s}
+.fam-card .stu + .stu{border-top:0}
+.fam-card .stu:hover{background:var(--bg)}
+.fam-card .stu .nm{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mav{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;flex:none;font-style:normal;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--fc) 30%,var(--panel2));color:var(--txt)}
+.fam-card .stu select{width:auto;max-width:110px;padding:4px 8px;font-size:12.5px;background:transparent;border-color:transparent;color:var(--mut)}
+.fam-card .stu select:hover,.fam-card .stu select:focus{border-color:var(--line);background:var(--bg);color:var(--txt)}
+.fam-card .color-pick{width:34px;height:34px;border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,.25)}
+.groups .fam-card:nth-child(2){animation-delay:.07s}.groups .fam-card:nth-child(3){animation-delay:.14s}.groups .fam-card:nth-child(4){animation-delay:.21s}
+
+/* ===== الدوري ===== */
+.tdot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline:0 8px;vertical-align:-1px;box-shadow:0 0 0 2px rgba(255,255,255,.12);font-style:normal}
+.t.b .tdot,.match .t.b .tdot{margin-inline:8px 0}
+.rnd{border-radius:18px;padding:8px 14px;background:var(--panel);transition:border-color .2s}
+.rnd.cur{border-color:var(--or);box-shadow:0 0 0 3px color-mix(in srgb,var(--or) 15%,transparent)}
+.rnd.cur .rh b{color:var(--or)}
+.fx{border-radius:12px;padding:12px 8px;transition:background .2s,transform .25s var(--spring)}
+.fx:hover{background:var(--bg)}
+.fx .t{font-weight:700;font-size:15.5px}
+.fx .vs,.match .vs{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);color:var(--mut);font-size:12.5px;font-weight:700}
+.match{border-radius:14px;padding:16px 10px}
+.match .t{font-size:16px}
+.match .t.win{color:var(--ye)}
+.score{display:inline-block;padding:6px 16px;border-radius:14px;background:var(--bg);border:1px solid var(--line);font-size:28px}
+.endb{border-radius:16px;border-color:var(--ye);background:linear-gradient(135deg,rgba(252,190,20,.16),rgba(246,148,31,.06))}
+tr.top1 td{background:color-mix(in srgb,var(--ye) 10%,transparent)}
+tr.top1 .pos,tr.top2 .pos,tr.top3 .pos{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#1B1A19;font-weight:700}
+tr.top1 .pos{background:var(--ye)}tr.top2 .pos{background:#C9CDD2}tr.top3 .pos{background:#D08A4E}
+td.pts{font-size:17px}
+.fx .t:not(.b),.match .t:not(.b){text-align:end}
+.fx .t.b,.match .t.b{text-align:start}
+.fx .vs{justify-self:center}
+.match .score{justify-self:center}
+@media(max-width:640px){.lgt th:nth-child(6),.lgt td:nth-child(6),.lgt th:nth-child(7),.lgt td:nth-child(7){display:none}.lgt th,.lgt td{padding:9px 5px!important;font-size:13px}.lgt td:first-child{white-space:nowrap}}
+@media(max-width:640px){.rkt th:nth-child(n+3):nth-child(-n+6),.rkt td:nth-child(n+3):nth-child(-n+6){display:none}.rkt th,.rkt td{padding:9px 5px!important;font-size:13px}.rkt td:nth-child(2){white-space:nowrap}}
+
+/* ===== الخطة ===== */
+.plan-hero{position:relative;overflow:hidden;border-radius:22px;background:linear-gradient(135deg,color-mix(in srgb,var(--or) 16%,var(--panel)),var(--panel) 55%,color-mix(in srgb,var(--te) 10%,var(--panel)));border-color:color-mix(in srgb,var(--or) 30%,var(--line))}
+.plan-hero::after{content:"";position:absolute;inset-inline-end:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--ye) 22%,transparent),transparent 70%);pointer-events:none}
+.plan-hero h2{font-size:22px;line-height:1.5}
+.quote{font-size:26px;position:relative;padding-inline-start:18px}
+.quote::before{content:"";position:absolute;inset-inline-start:0;top:6px;bottom:6px;width:4px;border-radius:4px;background:var(--ye)}
+.weeks{position:relative}
+.weeks::before{content:"";position:absolute;top:10px;bottom:10px;inset-inline-start:31px;width:2px;background:linear-gradient(var(--line),var(--line)) ;opacity:.9}
+.week{position:relative;animation:wtdIn .4s var(--ease) both}
+.week .wn{position:relative;z-index:1;border-radius:16px;transition:transform .25s var(--spring)}
+.week.now .wn{box-shadow:0 0 0 4px color-mix(in srgb,var(--or) 25%,transparent);animation:wtdPulse 2.4s ease-in-out infinite}
+.week.now .wbox{border-color:color-mix(in srgb,var(--or) 45%,var(--line))}
+.week.past{opacity:.55}
+.wbox{border-radius:16px;transition:transform .25s var(--spring),border-color .2s,box-shadow .25s}
+.wbox.click:hover{transform:translateY(-2px);border-color:var(--mut);box-shadow:0 12px 28px -20px rgba(0,0,0,.9)}
+.wbox.tue{background:linear-gradient(to left,color-mix(in srgb,var(--te) 9%,var(--panel)),var(--panel) 60%)}
+.wbox.trip{background:linear-gradient(to left,color-mix(in srgb,var(--ye) 9%,var(--panel)),var(--panel) 60%)}
+.wbox b{font-size:15px}
+.spec{border-radius:16px;transition:transform .25s var(--spring),border-color .2s}
+.spec:hover{transform:translateY(-2px);border-color:var(--or)}
+@media (max-width:760px){.weeks::before{inset-inline-start:23px}}
+
+/* ===== المشرفون ===== */
+.sup-people{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.sup-card{align-items:flex-start;gap:12px;padding:16px;border-radius:18px;border:1px solid var(--line);background:var(--bg);transition:transform .25s var(--spring),border-color .2s,box-shadow .25s;animation:wtdIn .4s var(--ease) both}
+.sup-card:hover{transform:translateY(-3px);border-color:var(--or);box-shadow:0 16px 34px -24px rgba(246,148,31,.6)}
+.sup-card .av{width:48px;height:48px;font-size:17px;flex:none}
+.sup-card .sn{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sup-card .sn b{font-size:16.5px;font-weight:700}
+.stk{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 2px}
+.stk span{font-size:11.5px;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--te) 14%,transparent);color:var(--te)}
+.sst{display:flex;gap:6px;margin-top:10px}
+.sst span{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border-radius:12px;background:var(--panel);font-size:11.5px;color:var(--mut)}
+.sst b{font:400 20px/1 var(--disp);color:var(--ye)}
+.smeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.smeta span{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.smeta .warn{border-color:color-mix(in srgb,var(--or) 40%,var(--line));color:var(--or)}
+.addsup summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.addsup summary::-webkit-details-marker{display:none}
+.addsup summary h2{margin:0;display:flex;align-items:center;gap:10px}
+.addsup summary h2::before{content:"+";display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--or);color:#1B1A19;font:700 20px/1 sans-serif;transition:transform .3s var(--spring)}
+.addsup[open] summary h2::before{transform:rotate(45deg)}
+.addsup[open] summary{margin-bottom:14px}
+
+/* ===== الأرشيف والعهد والقوائم ===== */
+.panel > .lrow{border-radius:12px;padding:12px 10px;transition:background .2s}
+.panel > .lrow:hover{background:var(--bg)}
+.panel > .lrow + .lrow{border-top-color:color-mix(in srgb,var(--line) 70%,transparent)}
+.lrow .info b{font-size:15.5px}
+.tag.big{background:color-mix(in srgb,var(--or) 16%,transparent);color:var(--or)}
+input[placeholder^="بحث"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A8A198' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:18px;background-position:right 14px center;padding-right:42px!important}
+.rests{gap:16px}
+.rest{border-radius:18px;transition:transform .3s var(--spring),border-color .2s,box-shadow .3s;animation:wtdIn .4s var(--ease) both}
+.rest:hover{transform:translateY(-4px);box-shadow:0 18px 36px -24px rgba(246,148,31,.55)}
+.rest .ph-img{transition:transform .5s var(--ease)}
+.rest:hover .ph-img{transform:scale(1.05)}
+.rest .rb b{font-size:17px}
+.empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:34px 16px;border-radius:18px;border-width:1.5px}
+.empty::before{content:"";width:46px;height:46px;border-radius:50%;background:color-mix(in srgb,var(--or) 14%,transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F6941F' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13h5l1.5 3h5L16 13h5'/%3E%3Cpath d='M5.5 6h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z'/%3E%3C/svg%3E") center/24px no-repeat}
+/* النوافذ */
+.mhead{margin:-22px -22px 18px;padding:18px 22px 14px;border-radius:22px 22px 0 0;background:linear-gradient(180deg,color-mix(in srgb,var(--or) 12%,var(--panel)),var(--panel));border-bottom:1px solid var(--line)}
+.mhead h2{display:flex;align-items:center;gap:10px}
+.mhead h2::before{content:"";width:6px;height:24px;border-radius:4px;background:var(--or);flex:none}
+.mhead .x{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:22px;transition:transform .2s,background .2s}
+.mhead .x:hover{transform:rotate(90deg);background:color-mix(in srgb,var(--rd) 18%,transparent)}
+.mfoot{position:sticky;bottom:0;z-index:2;background:var(--panel);margin:22px -22px -22px;padding:14px 22px 18px;border-radius:0 0 22px 22px;box-shadow:0 -12px 24px -18px rgba(0,0,0,.6)}
+@media(max-width:640px){.mhead{margin:-16px -16px 14px;padding:14px 16px 12px}.mfoot{margin:18px -16px -16px;padding:12px 16px 14px}}
+
 </style>
 </head>
 <body>
@@ -1246,7 +1485,7 @@ const restOf = id => db.archive.rests.find(r => r.id === id);
 const empty = m => `<div class="empty">${m}</div>`;
 const supName = id => (sup(id) || {}).name || '';
 const stuName = id => (stu(id) || {}).name || '';
-const initials = n => String(n).trim().split(/\s+/).slice(0,2).map(w => w[0] || '').join(' ');
+const initials = n => String(n).trim().split(/\s+/).slice(0,2).map((w, i) => (i && /^ال./.test(w) ? w[2] : w[0]) || '').join('‌');
 const colorOf = id => COL[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % 3];
 // لون نص مقروء فوق لون الأسرة
 const inkOn = hex => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#1d1c1b' : '#ffffff'; };
@@ -1527,12 +1766,13 @@ function specFor(title){
   for (const sm of db.semesters.slice().reverse()) { const sp = ((sm.plan || {}).specs || []).find(x => (x.keys || [x.title]).some(w => k.includes(w))); if (sp) return sp; }
   return null;
 }
+const wtdCd = d => { const a = new Date(todayIso() + 'T00:00'), b = new Date(d + 'T00:00'), n = Math.round((b - a) / 864e5); return n <= 0 ? 'اليوم' : n === 1 ? 'بكرة' : n === 2 ? 'بعد يومين' : n <= 10 ? 'بعد ' + n + ' أيام' : 'بعد ' + n + ' يوم'; };
 function ticket(t, opts = {}){
   const h = hp(t.date);
   const fact = (cls, label, val, sub) => `<div class="${cls}"><dt>${label}</dt><dd>${val ? esc(val) : '<span class="unset">لم يُحدد</span>'}${sub ? `<small>${esc(sub)}</small>` : ''}</dd></div>`;
   const lesBy = lesWho(t), compBy = supName(t.comp.by), idea = ideaOf(t.comp.idea);
   return `<article class="ticket ${opts.link ? 'link' : ''}" ${opts.link ? `onclick="openTrip('${t.id}')"` : ''}>
-    <div class="stub"><span class="wd">${wd(t.date)}</span><b class="hday">${h.d}</b><span class="hm">${HM[h.m-1]}</span><span class="hy">${h.y} هـ</span></div>
+    <div class="stub"><span class="wd">${wd(t.date)}</span><b class="hday">${h.d}</b><span class="hm">${HM[h.m-1]}</span><span class="hy">${h.y} هـ</span>${opts.link && t.date >= todayIso() ? `<span class="tk-cd">${wtdCd(t.date)}</span>` : ''}</div>
     <div class="tbody">
       <div class="tk-top"><span class="lbl">${[opts.label, showKind(t)].filter(Boolean).join('، ')}</span><span>${gTxt(t.date)} م</span></div>
       <h2 class="place">${esc(placeOf(t))}</h2>
@@ -1565,7 +1805,7 @@ function tueCol(){
       ${isPast && isAdmin() && !off ? `<span class="stars-s">${rCount(tu.rates) ? '★ ' + rAvg(tu.rates) : '<span class="mut">بدون تقييم</span>'}</span>` : ''}
     </div>`; };
   const hero = nx ? `<div class="panel tue-next" onclick="openTue(${nx.i})" style="cursor:pointer">
-      <span class="mut">${nx.w.tue.date === today ? 'برنامج اليوم' : 'برنامج الثلاثاء القادم'}</span>
+      <span class="tue-h"><span class="mut">${nx.w.tue.date === today ? 'برنامج اليوم' : 'برنامج الثلاثاء القادم'}</span><span class="tk-cd te">${wtdCd(nx.w.tue.date)}</span></span>
       <span class="big">${esc(nx.w.tue.topic || 'لم يُحدد الموضوع')}</span>
       <span class="mut">الثلاثاء ${hTxt(nx.w.tue.date)} هـ، ${gTxt(nx.w.tue.date)} م${tueWho(nx.w.tue) ? '، يقدمه ' + esc(tueWho(nx.w.tue)) : ''}${nx.w.tue.place ? '، ' + esc(nx.w.tue.place) : ''}</span>
       ${!nx.w.tue.topic || !(nx.w.tue.by || []).length ? `<div class="alert" style="margin:12px 0 0">قبل البرنامج: ${[!nx.w.tue.topic ? 'حدد الموضوع' : '', !(nx.w.tue.by || []).length ? 'حدد المقدم' : ''].filter(Boolean).join('، ')}</div>` : ''}
@@ -2959,9 +3199,8 @@ function famView(){
     const rp = [];
     for (let i = 0; i < f.members.length; i++) for (let j = i + 1; j < f.members.length; j++) if (pp.has(pairKey(f.members[i], f.members[j]))) rp.push(`${stuName(f.members[i])} و${stuName(f.members[j])}`);
     reps += rp.length;
-    const rows = f.members.map(id => { const x = stu(id); return `<div class="stu"><span class="nm">${esc(x.name)}${id === f.head ? '<span class="role r-amir">الرئيس</span>' : ''}${id === f.deputy ? '<span class="role r-les">النائب</span>' : ''}${x.grade ? `<span class="tag">${esc(x.grade)}</span>` : ''}</span><select aria-label="نقل" onchange="moveFam('${s.id}','${id}',this.value)">${famOpts(f.id)}</select></div>`; }).join('');
-    return `<div class="gcard">
-      <div class="top" style="height:6px;border-radius:14px 14px 0 0;background:${f.color || 'var(--line)'}"></div>
+    const rows = f.members.map(id => { const x = stu(id); return `<div class="stu"><span class="nm"><i class="mav">${esc(initials(x.name))}</i>${esc(x.name)}${id === f.head ? '<span class="role r-amir">الرئيس</span>' : ''}${id === f.deputy ? '<span class="role r-les">النائب</span>' : ''}${x.grade ? `<span class="tag">${esc(x.grade)}</span>` : ''}</span><select aria-label="نقل" onchange="moveFam('${s.id}','${id}',this.value)">${famOpts(f.id)}</select></div>`; }).join('');
+    return `<div class="gcard fam-card" style="--fc:${f.color || '#5a5550'}">
       <div class="gh">${famAv(f)}<div class="who"><input class="gname" value="${esc(f.name)}" aria-label="اسم الأسرة" onchange="setFam('${s.id}','${f.id}','name',this.value.trim()||'أسرة')"><small>${f.members.length} طلاب</small></div>
         <label class="color-pick" title="لون الأسرة"><input type="color" value="${f.color || '#888888'}" onchange="setFam('${s.id}','${f.id}','color',this.value)"></label></div>
       <div class="gf" style="border-top:0">
@@ -3093,8 +3332,8 @@ function delLeague(){ if (!confirm('حذف الدوري بكل مبارياته�
 function leagueTable(L){
   const st = standings(L);
   if (!st.length) return `<div class="panel">${empty('ما فيه فرق في هذا الدوري')}</div>`;
-  return `<div class="panel"><div class="tbl"><table><thead><tr><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له</th><th>عليه</th><th>الفارق</th><th>النقاط</th>${(L.fixtures || []).length ? '<th>متبقي</th>' : ''}</tr></thead><tbody>
-    ${st.map((x, i) => `<tr><td><div class="name"><span class="pos">${i + 1}</span>${x.t.color ? famChip(x.t) : esc(x.t.name)}</div></td><td>${x.p}</td><td>${x.w}</td><td>${x.d}</td><td>${x.l}</td><td>${x.gf}</td><td>${x.ga}</td><td>${x.gd > 0 ? '+' : ''}${x.gd}</td><td class="pts">${x.pts}</td>${(L.fixtures || []).length ? `<td>${fxLeft(L, x.t.id)}</td>` : ''}</tr>`).join('')}
+  return `<div class="panel"><div class="tbl"><table class="lgt"><thead><tr><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له</th><th>عليه</th><th>الفارق</th><th>النقاط</th>${(L.fixtures || []).length ? '<th>متبقي</th>' : ''}</tr></thead><tbody>
+    ${st.map((x, i) => `<tr class="${x.p && i < 3 ? 'top' + (i + 1) : ''}"><td><div class="name"><span class="pos">${i + 1}</span>${x.t.color ? famChip(x.t) : esc(x.t.name)}</div></td><td>${x.p}</td><td>${x.w}</td><td>${x.d}</td><td>${x.l}</td><td>${x.gf}</td><td>${x.ga}</td><td>${x.gd > 0 ? '+' : ''}${x.gd}</td><td class="pts">${x.pts}</td>${(L.fixtures || []).length ? `<td>${fxLeft(L, x.t.id)}</td>` : ''}</tr>`).join('')}
   </tbody></table></div><p class="mut" style="margin:10px 0 0">الفوز 3 نقاط والتعادل نقطة.</p></div>`;
 }
 
@@ -3195,7 +3434,8 @@ function leagueMatches(L){
   const fxs = (L.fixtures || []).slice().sort((a, b) => a.round - b.round);
   const rounds = [...new Set(fxs.map(f => f.round))];
   const curRound = (rounds.find(r => fxs.some(f => f.round === r && !f.done)) || 0);
-  const fxRow = f => `<div class="fx ${f.done ? 'done' : ''}"><span class="t">${esc(tn(f.a))}</span><span class="vs">ضد</span><span class="t b">${esc(tn(f.b))}</span>${f.done ? '<span class="mut">لُعبت</span>' : `<span class="row"><button class="btn btn-sm btn-main" onclick="pickFx('${f.id}')">سجّل النتيجة</button><button class="x" aria-label="حذف المباراة من الجدول" onclick="delFx('${f.id}')">×</button></span>`}</div>`;
+  const tdot = id => { const t = teams.find(x => x.id === id); return t ? `<i class="tdot" style="background:${t.color || colorOf(t.id)}"></i>` : ''; };
+  const fxRow = f => `<div class="fx ${f.done ? 'done' : ''}"><span class="t">${tdot(f.a)}${esc(tn(f.a))}</span><span class="vs">ضد</span><span class="t b">${esc(tn(f.b))}${tdot(f.b)}</span>${f.done ? '<span class="mut">لُعبت</span>' : `<span class="row"><button class="btn btn-sm btn-main" onclick="pickFx('${f.id}')">سجّل النتيجة</button><button class="x" aria-label="حذف المباراة من الجدول" onclick="delFx('${f.id}')">×</button></span>`}</div>`;
   const roundBlock = r => { const list = fxs.filter(f => f.round === r), played = list.filter(f => f.done).length, busy = new Set(list.flatMap(f => [f.a, f.b])), rest = teams.filter(t => !busy.has(t.id));
     return `<div class="rnd ${r === curRound ? 'cur' : ''}"><div class="rh"><b>الجولة ${r}</b><span class="mut">${played} من ${list.length} لُعبت${r === curRound ? '، الجولة الحالية' : played === list.length ? '، انتهت' : ''}</span></div>${list.map(fxRow).join('')}${rest.length && list.length ? `<div class="mut" style="padding:6px 4px;font-size:13px">يرتاح في هذي الجولة: ${rest.map(t => esc(t.name)).join('، ')}</div>` : ''}</div>`; };
   const fxPanel = `<div class="panel"><div class="ph"><div><h2>جدول المباريات</h2><span class="mut">${fxs.filter(f => !f.done).length} مباراة باقية من ${fxs.length}</span></div>
@@ -3220,7 +3460,7 @@ function leagueMatches(L){
     <div style="margin-top:18px"><button class="btn btn-main" onclick="saveMatch()">حفظ المباراة</button></div></div>`;
   const list = L.matches.slice().sort((a, b) => b.date.localeCompare(a.date)).map(m => {
     const gl = side => m.goals.filter(g => g.team === m[side]).map(g => esc(stuName(g.s)) + (g.as ? ` (صناعة ${esc(stuName(g.as))})` : '')).join('، ');
-    return `<div class="match"><span class="t">${esc(tn(m.a))}</span><span class="score">${m.ga} - ${m.gb}</span><span class="t b">${esc(tn(m.b))}</span>
+    return `<div class="match"><span class="t ${m.ga > m.gb ? 'win' : ''}">${tdot(m.a)}${esc(tn(m.a))}</span><span class="score">${m.ga} - ${m.gb}</span><span class="t b ${m.gb > m.ga ? 'win' : ''}">${esc(tn(m.b))}${tdot(m.b)}</span>
       <div class="meta"><span>${gl('a') || ''}</span><span>${gl('b') || ''}</span></div>
       ${(m.cards || []).length ? `<div class="meta"><span>${(m.cards || []).map(x => `<span class="cd ${x.c}"></span>${esc(stuName(x.s))}`).join('، ')}</span></div>` : ''}
       <div class="meta"><span>${wd(m.date)} ${hTxt(m.date)} هـ${(fx => fx ? '، الجولة ' + fx.round : '')((L.fixtures || []).find(f => f.mid === m.id))}</span><button class="btn btn-sm btn-del" onclick="delMatch('${m.id}')">حذف</button></div></div>`;
@@ -3344,7 +3584,7 @@ function planView(){
   if (!tabs.some(([k]) => k === planTab)) planTab = tabs[0][0] === 'setup' && P.weeks.some(w => w.tripId) ? 'weeks' : tabs[0][0];
   const body = {setup:planSetup, weeks:planWeeks, hist:planHist, goals:planGoals, specs:planSpecs, sups:planSups, tasks:planTasks, crate:planCRate, rules:planRules, cal:planCal}[planTab](P);
   const pick = `<label class="me" style="margin-bottom:14px">الفصل <select onchange="planSemId=this.value;render()">${db.semesters.slice().reverse().filter(x => x.plan).map(x => `<option value="${x.id}" ${x.id === (planSem() || {}).id ? 'selected' : ''}>${esc(x.name)}${x.id === db.curSem ? ' (الحالي)' : ''}</option>`).join('')}</select></label>`;
-  return imp + pick + `<div class="panel">
+  return imp + pick + `<div class="panel plan-hero">
       <h2>${esc(P.title)}</h2>${P.note ? `<p class="mut" style="margin:6px 0 0">${esc(P.note)}</p>` : ''}
       ${P.quote ? `<p class="quote">${esc(P.quote)}</p>` : ''}
       ${!P.past && nextTrip && nextTrip.amir ? `<p class="mut" style="margin:10px 0 0">مسؤول اجتماع المشرفين هذا الأسبوع هو أمير الرحلة القادمة: <b style="color:var(--txt)">${esc(supName(nextTrip.amir))}</b></p>` : ''}
@@ -3872,9 +4112,30 @@ function saveBank(){
 function batchOpts(sel){ return ((HQ.stu && HQ.stu.batches) || []).map(b => `<option value="${esc(b.id)}" ${b.id === sel ? 'selected' : ''}>${esc(b.name)}</option>`).join(''); }
 function addStuOne(){ const v = $('#stOne').value.trim(); if (!v) return; if (HQ.stu.add([v], $('#stOneB').value)) $('#stOne').value = ''; }
 function addStuMany(){ const n = HQ.stu.add($('#stMany').value.split('\n'), $('#stManyB').value); if (n) $('#stMany').value = ''; }
+
+let stuBF = '';
+const SKI = {ball:'⚽', cult:'📚', shq:'⭐'};
+function stuFilters(){
+  const bs = (HQ.stu && HQ.stu.batches) || [];
+  if (bs.length < 2) return '';
+  const n = b => db.students.filter(x => x.b === b).length;
+  return `<div class="stu-chips"><button class="${stuBF ? '' : 'on'}" onclick="stuBF='';render()">الكل <b>${String(db.students.length)}</b></button>${bs.map(b => `<button class="${stuBF === b.id ? 'on' : ''}" onclick="stuBF='${b.id}';render()">${esc(b.name)} <b>${String(n(b.id))}</b></button>`).join('')}</div>`;
+}
+function stuCards(list, sem){
+  const groups = [];
+  list.forEach(x => { const g = groups[groups.length - 1]; if (g && g.b === x.b) g.items.push(x); else groups.push({b:x.b, items:[x]}); });
+  return groups.map(g => `<div class="stu-grp"><div class="stu-gh"><b>${esc(HQ.batchName(g.b))}</b><span>${String(g.items.length)} طالب</span></div><div class="stu-grid">${g.items.map(x => {
+    const f = sem ? sem.families.find(f => f.members.includes(x.id)) : null;
+    const rt = SK.map(([k, l]) => { const v = avgR(x, k); return v ? `<span class="stu-r" title="${l}"><i>${l}</i><b>${String(v.toFixed(1))}</b></span>` : ''; }).join('');
+    return `<div class="stu-card" role="button" tabindex="0" style="--fc:${f && f.color ? f.color : 'var(--line)'}" onclick="openStudent('${x.id}')" onkeydown="if(event.key==='Enter')openStudent('${x.id}')">
+      <div class="stu-top">${av(x.name, x.id)}<div class="stu-nm"><b>${esc(x.name)}</b><span>${f ? famChip(f) : '<span class="mut">بدون أسرة</span>'}${x.size === 'l' ? '<span class="tag big">كبير</span>' : ''}</span></div></div>
+      ${rt ? `<div class="stu-rs">${rt}</div>` : ''}
+      <div class="stu-ft"><span class="stu-tg ${x.loc ? 'ok' : ''}">${x.loc ? 'الموقع محدد' : 'بدون موقع'}${x.zone ? ' · ' + esc(x.zone) : ''}</span>${x.phone ? phoneBtns(x.phone) : '<span class="stu-tg miss">ناقص جوال ولي الأمر</span>'}</div>
+    </div>`; }).join('')}</div></div>`).join('');
+}
 function studentsViewHQ(){
   const sem = curSem(), q = norm(stuSearch), ro = RO();
-  const list = db.students.filter(x => !q || norm(x.name).includes(q) || x.grade.includes(q));
+  const list = db.students.filter(x => (!stuBF || x.b === stuBF) && (!q || norm(x.name).includes(q) || x.grade.includes(q)));
   const arch = (HQ.stu && HQ.stu.archived) || [];
   const noPh = db.students.filter(x => !x.phone).length;
   const cell = (x, k) => { const v = avgR(x, k); return v ? v.toFixed(1) : '<span class="mut">-</span>'; };
@@ -3890,10 +4151,8 @@ function studentsViewHQ(){
   <div class="panel">
     <div class="toolbar" style="margin-bottom:10px"><span></span><button class="btn" onclick="HQ.stu.reports && HQ.stu.reports()">تقارير نهاية الفصل للطباعة</button></div>
     <div class="ph"><div><h2>الطلاب</h2><span class="mut">اضغط على الطالب لتعديل بياناته${noPh ? `، و<span class="ph-miss">${noPh} ناقصهم جوال ولي الأمر</span>` : ''}</span></div><div class="row"><input style="width:200px" placeholder="بحث بالاسم أو الدفعة" value="${esc(stuSearch)}" oninput="stuSearch=this.value;clearTimeout(window._st);window._st=setTimeout(()=>{render();const i=document.querySelector('[placeholder=\'بحث بالاسم أو الدفعة\']');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)"><span class="count">${db.students.length} طالب</span></div></div>
-    ${list.length ? `<div class="tbl"><table><thead><tr><th>الطالب</th><th>الأسرة</th>${SK.map(([, l]) => `<th>${l}</th>`).join('')}<th>الموقع</th><th>المنطقة</th><th>جوال ولي الأمر</th></tr></thead><tbody>
-      ${list.map((x, i) => { const f = sem ? sem.families.find(f => f.members.includes(x.id)) : null; return `${i === 0 || list[i - 1].b !== x.b ? `<tr class="grp-row"><td colspan="${5 + SK.length}">${esc(HQ.batchName(x.b))} <span class="mut" style="font-size:14px">(${list.filter(y => y.b === x.b).length})</span></td></tr>` : ''}<tr class="click" onclick="openStudent('${x.id}')"><td><div class="name">${av(x.name, x.id)}<span>${esc(x.name)}${x.size === 'l' ? '<span class="tag big">كبير</span>' : ''}</span></div></td>
-        <td>${famChip(f)}</td>${SK.map(([k]) => `<td>${cell(x, k)}</td>`).join('')}<td>${x.loc ? '<span class="cnt ok">محدد</span>' : '<span class="mut">لا</span>'}</td><td>${x.zone ? esc(x.zone) : '<span class="mut">-</span>'}</td><td>${x.phone ? phoneBtns(x.phone) : '<span class="ph-miss">ناقص</span>'}</td></tr>`; }).join('')}
-    </tbody></table></div>` : empty(db.students.length ? 'ما فيه نتائج' : 'لا يوجد طلاب بعد')}
+    ${stuFilters()}
+    ${list.length ? stuCards(list, sem) : empty(db.students.length ? 'ما فيه نتائج' : 'لا يوجد طلاب بعد')}
   </div>
   ${zonesPanel()}
   ${arch.length ? `<div class="panel"><details class="more"><summary>المؤرشفون (${arch.length}): ما يطلعون في التحضير والرحلات، وسجلهم باقي</summary>
@@ -4109,9 +4368,13 @@ function supView(){
     return free.length ? `<div class="panel"><div class="ph"><div><h2>حسابات ما ارتبطت بمشرف</h2><span class="mut">كل مشرف يرتبط بحسابه في الموقع، عشان يعرف الموقع مين أمير الطلعة ومين يقيّم. افتح المشرف واختر حسابه، أو أضف الحساب كمشرف جديد.</span></div></div>
       ${free.map(a => `<div class="lrow"><div class="info"><b>${esc(a.name || a.email)}</b><small class="mut" style="display:block" dir="ltr">${esc(a.email)}</small></div>${adm ? `<select onchange="setRole('${esc(a.email)}',this.value)">${roleOpts(roleOf(a.email))}</select><button class="btn btn-sm btn-del" onclick="rmAcc('${esc(a.email)}')">إزالة</button>` : ''}<button class="btn btn-sm" onclick="addSupFromAcc('${esc(a.email)}')">أضفه كمشرف</button></div>`).join('')}</div>` : '';
   })() : '';
+  const stN = id => [db.trips.filter(t => t.amir === id).length, db.trips.filter(t => t.lesson.by === id).length, db.trips.filter(t => t.comp.by === id).length, db.custody.filter(c => c.holder === id).length];
   const stats = id => `أمير ${db.trips.filter(t => t.amir === id).length}، درس ${db.trips.filter(t => t.lesson.by === id).length}، مسابقة ${db.trips.filter(t => t.comp.by === id).length}`;
   return `<div class="panel">
-    <div class="ph"><h2>إضافة مشرف</h2></div>
+    <div class="ph"><div><h2>المشرفون</h2><span class="mut">اضغط على المشرف لتعديل بياناته وسيارته${FBM() ? ' وحسابه' : ''}</span></div><span class="count">${db.supervisors.length} مشرف</span></div>
+    ${db.supervisors.length ? `<div class="people sup-people">${db.supervisors.map(s => { const n = stN(s.id), tk = supTasks(s.id); return `<div class="person sup-card" onclick="openSup('${s.id}')">${av(s.name, s.id)}<div class="info"><div class="sn"><b>${esc(s.name)}</b>${s.title ? `<span class="tag">${esc(s.title)}</span>` : ''}${FBM() && s.email && roleOf(s.email) && roleOf(s.email) !== 'editor' ? `<span class="role-tag">${ROLES[roleOf(s.email)]}</span>` : ''}</div>${s.full ? `<small>${esc(s.full)}</small>` : ''}${tk.length ? `<div class="stk">${tk.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}<div class="sst"><span><b>${n[0]}</b>أمير</span><span><b>${n[1]}</b>درس</span><span><b>${n[2]}</b>مسابقة</span>${n[3] ? `<span><b>${n[3]}</b>عهد</span>` : ''}</div><div class="smeta"><span class="${s.seats ? 'ok' : 'warn'}">${s.seats ? `${esc(s.car || 'سيارة')}، ${s.seats} مقاعد` : 'ما حددت السيارة'}</span>${FBM() ? (s.email ? `<span class="ok" dir="ltr">${esc(s.email)}</span>` : '<span class="warn">بدون حساب</span>') : ''}</div></div></div>`; }).join('')}</div>` : empty('لا يوجد مشرفون بعد')}
+  </div>
+  <details class="panel addsup"><summary><h2>إضافة مشرف</h2><span class="mut">اضغط هنا لإضافة مشرف جديد</span></summary>
     <div class="form">
       <label class="field">الاسم<input id="supName" placeholder="اسم المشرف"></label>
       <label class="field">الجوال<input id="supPhone" inputmode="tel" placeholder="05xxxxxxxx"></label>
@@ -4119,11 +4382,8 @@ function supView(){
       <label class="field">مقاعد الطلاب<input id="supSeats" type="number" min="0" max="20" placeholder="بدون السواق"></label>
     </div>
     <div style="margin-top:14px"><button class="btn btn-main" onclick="addSup()">إضافة المشرف</button></div>
-  </div>
-  <div class="panel">
-    <div class="ph"><div><h2>المشرفون</h2><span class="mut">اضغط على المشرف لتعديل بياناته وسيارته${FBM() ? ' وحسابه' : ''}</span></div><span class="count">${db.supervisors.length} مشرف</span></div>
-    ${db.supervisors.length ? `<div class="people">${db.supervisors.map(s => `<div class="person" onclick="openSup('${s.id}')">${av(s.name, s.id)}<div class="info">${esc(s.name)}${s.title ? `<span class="tag">${esc(s.title)}</span>` : ''}${FBM() && s.email && roleOf(s.email) && roleOf(s.email) !== 'editor' ? `<span class="role-tag">${ROLES[roleOf(s.email)]}</span>` : ''}${s.full ? `<small>${esc(s.full)}</small>` : ''}${(tk => tk.length ? `<small class="tasks">${tk.map(esc).join('، ')}</small>` : '')(supTasks(s.id))}<small>${s.seats ? `${esc(s.car || 'سيارة')}، ${s.seats} مقاعد` : '<span class="note">ما حددت السيارة</span>'}</small><small>${stats(s.id)}${(n => n ? '، عهد ' + n : '')(db.custody.filter(c => c.holder === s.id).length)}</small>${FBM() ? (s.email ? `<small class="tasks" dir="ltr" style="text-align:start">${esc(s.email)}</small>` : '<small class="note">بدون حساب</small>') : ''}</div></div>`).join('')}</div>` : empty('لا يوجد مشرفون بعد')}
-  </div>${reqPanel()}${linkPanel}
+  </details>
+${reqPanel()}${linkPanel}
   <div class="panel"><div class="ph"><div><h2>نسخة احتياطية</h2><span class="mut">${FBM() ? 'بيانات الرحلات محفوظة في قاعدة بيانات الحلقة ومشتركة بين المشرفين. تقدر تنزل نسخة، أو ترجع بيانات موقع الرحلات القديم من ملف نسخته.' : 'نزّل نسخة احتياطية بشكل دوري.'}</span></div><button class="btn" onclick="openBackup()">النسخة الاحتياطية</button></div></div>`;
 }
 function supTasks(id){
@@ -4592,7 +4852,7 @@ function rankHtml(s){
     const place = f => 1 + F.filter(g => T2[g.id] > T2[f.id]).length;
     const cs = Object.values(s.contests), cnt = cs.filter(c => contestRes(s, c).st === 'ok').length;
     fam = `<div class="panel"><div class="ph"><div><h2>ترتيب الأسر</h2><span class="mut">${cnt ? `من نتائج ${cntW(cnt, 'مسابقة وحدة', 'مسابقتين', 'مسابقات')}` : 'ما فيه مسابقات محسوبة بعد'}، ونقاط الأسر منفصلة عن نقاط الطلاب</span></div><button class="btn btn-sm" onclick="motTab='cont';render()">المسابقات</button></div>
-      <div class="famrank">${ord.map(f => `<div class="fr"><span class="pl">${arD(String(place(f)))}</span>${famChip(f)}<b class="pts">${arD(String(T2[f.id]))}</b></div>`).join('')}</div>
+      <div class="famrank">${ord.map((f, _i, _a) => `<div class="fr p${Math.min(place(f), 4)}" style="--fc:${f.color || 'var(--line)'};--w:${Math.max(T2[_a[0].id], 1) ? Math.round(Math.max(T2[f.id], 0) / Math.max(T2[_a[0].id], 1) * 100) : 0}%"><span class="pl">${arD(String(place(f)))}</span>${famChip(f)}<b class="pts">${arD(String(T2[f.id]))}</b></div>`).join('')}</div>
       ${cs.length > cnt ? `<p class="mut" style="margin:10px 0 0">${arD(String(cs.length - cnt))} ${cs.length - cnt > 2 && cs.length - cnt < 11 ? 'مسابقات ما دخلت' : 'مسابقة ما دخلت'} في الحساب (ترتيبها ناقص، أو الدوري ما خلص، أو رحلتها غير محسوبة).</p>` : ''}</div>`;
   } else fam = `<div class="panel">${empty('ما فيه أسر في هذا الفصل. وزّع الأسر من صفحة الأسر.')}</div>`;
   const other = M.items.filter(i => i.id !== 'm' && i.id !== 's').concat(DUTY_IT);
@@ -4601,8 +4861,9 @@ function rankHtml(s){
   const oth = d => other.filter(i => d.c[i.id]).map(i => `${esc(i.name)}${d.c[i.id] > 1 ? ' ×' + arD(String(d.c[i.id])) : ''}`).join('، ');
   const stuT = `<h2 class="section-t">ترتيب الطلاب</h2>
     <div class="toolbar">${famFilter(s, rankFam, 'rankFam')}<span class="count">${I._ap ? 'المجموع = التدوين + المتن + نقاط التحضير' : (M.attPts ? 'المجموع = التدوين + المتن، ونقاط التحضير تُضاف للفصل الحالي بس' : 'المجموع = التدوين + المتن')}</span></div>
-    <div class="tbl"><table><tr><th>#</th><th>الطالب</th><th>الأسرة</th><th>متميز</th><th>شقردي</th><th>بنود ثانية</th><th>التدوين</th><th>المتن</th>${I._ap ? '<th>التحضير</th>' : ''}<th>المجموع</th></tr>
-    ${rows.map(r => `<tr><td>${arD(String(plc(r)))}</td><td style="text-align:start"><b>${esc(r.x.name)}</b></td><td>${r.f ? famChip(r.f) : '-'}</td><td>${arD(String(r.d.c.m || 0))}</td><td>${arD(String(r.d.c.s || 0))}</td><td style="text-align:start"><small>${arD(oth(r.d)) || '-'}</small></td><td>${arD(String(r.d.rec))}</td><td>${arD(String(r.d.matn || 0))}</td>${I._ap ? `<td>${arD(String(r.d.att))}</td>` : ''}<td><b>${arD(String(r.d.tot))}</b></td></tr>`).join('')}</table></div>`;
+    ${rows.length >= 3 && rows[0].d.tot > 0 ? `<div class="podium">${[1, 0, 2].map(i => { const r = rows[i]; return `<div class="pod p${i + 1}" style="--fc:${r.f && r.f.color || 'var(--line)'}"><span class="pav">${esc(initials(r.x.name))}<em>${arD(String(plc(r)))}</em></span><b>${esc(r.x.name)}</b>${r.f ? famChip(r.f) : ''}<span class="ptot">${arD(String(r.d.tot))}<small> نقطة</small></span><span class="step"></span></div>`; }).join('')}</div>` : ''}
+    <div class="tbl"><table class="rkt"><tr><th>#</th><th>الطالب</th><th>الأسرة</th><th>متميز</th><th>شقردي</th><th>بنود ثانية</th><th>التدوين</th><th>المتن</th>${I._ap ? '<th>التحضير</th>' : ''}<th>المجموع</th></tr>
+    ${rows.map(r => `<tr><td><span class="rk r${Math.min(plc(r), 4)}">${arD(String(plc(r)))}</span></td><td style="text-align:start"><b>${esc(r.x.name)}</b></td><td>${r.f ? famChip(r.f) : '-'}</td><td>${arD(String(r.d.c.m || 0))}</td><td>${arD(String(r.d.c.s || 0))}</td><td style="text-align:start"><small>${arD(oth(r.d)) || '-'}</small></td><td>${arD(String(r.d.rec))}</td><td>${arD(String(r.d.matn || 0))}</td>${I._ap ? `<td>${arD(String(r.d.att))}</td>` : ''}<td><b class="tot">${arD(String(r.d.tot))}</b></td></tr>`).join('')}</table></div>`;
   return fam + stuT;
 }
 // التدوين لرحلة أو خارج الرحلات

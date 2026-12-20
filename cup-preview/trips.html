@@ -4997,6 +4997,8 @@ const tdotL = (L, id) => { const t = teamsOf(L).find(x => x.id === id); return t
 const canEdit = L => !RO() && !L.ended;
 const roundName = (n, last) => n === 2 ? 'النهائي' : n === 4 ? 'نصف النهائي' : n === 8 ? 'ربع النهائي' : 'دور الـ' + n;
 const ar = n => String(n);
+const nMatch = n => n === 1 ? 'مباراة وحدة' : n === 2 ? 'مباراتين' : n >= 3 && n <= 10 ? n + ' مباريات' : n + ' مباراة';
+const nTeam = n => n === 2 ? 'فريقين' : n >= 3 && n <= 10 ? n + ' فرق' : n + ' فريق';
 
 /* ---------- القرعة وتوزيع الشجرة ---------- */
 function seedPos(size){ let p = [1]; while (p.length < size) { const m = p.length * 2 + 1; p = p.flatMap(x => [x, m - x]); } return p; }
@@ -5153,7 +5155,7 @@ leagueView = function(){
   if (!tabs.some(t => t[0] === leagueTab)) leagueTab = tabs[0][0];
   const R = {table:leagueTable, matches:L2 => genFix(L2, _leagueMatches(L2)), scorers:leagueScorers, cards:leagueCards, teams:cupTeams, bracket:bracketView, games:gamesView, groups:groupsView};
   const champ = cupChamp(L);
-  const sub = [FMT[fm], L.type === 'fam' ? 'أسر ' + esc((semOf(L.semId) || {}).name || 'الفصل محذوف') : L.type === 'ind' ? teamsOf(L).length + ' طالب' : teamsOf(L).length + ' فرق', foot ? 'كورة' : '', L.matches.length + ' مباراة', L.ended ? 'منتهية' : ''].filter(Boolean).join('، ');
+  const sub = [FMT[fm], L.type === 'fam' ? 'أسر ' + esc((semOf(L.semId) || {}).name || 'الفصل محذوف') : L.type === 'ind' ? teamsOf(L).length + ' طالب' : nTeam(teamsOf(L).length), foot ? 'كورة' : '', L.matches.length ? nMatch(L.matches.length) : 'ما لُعبت مباريات', L.ended ? 'منتهية' : ''].filter(Boolean).join('، ');
   return head + form + `<div class="panel cup-head"><div class="ph"><div class="cup-title">${CUPI[fm]}<div><h2>${esc(L.name)}</h2><span class="mut">${sub}</span></div></div><div class="row">
       <button class="btn" onclick="cupShare()">${CUPI.share}شارك</button>
       ${RO() ? '' : (L.ended ? '<button class="btn" onclick="reopenLeague()">إعادة فتح</button>' : '<button class="btn" onclick="endLeague()">إنهاء البطولة</button>') + '<button class="btn btn-del" onclick="delLeague()">حذف</button>'}</div></div></div>
@@ -5200,7 +5202,7 @@ function brMatch(L, m){
   const sc = side => mt ? (side === 'a' ? mt.ga : mt.gb) : '';
   const row = side => { const id = m[side], won = m.w && m.w === id, lost = m.w && id && m.w !== id;
     return `<div class="br-t ${won ? 'w' : ''} ${lost ? 'l' : ''}"><span>${id ? tdotL(L, id) + esc(tnL(L, id)) : `<i class="mut">${m.bye && m[side === 'a' ? 'b' : 'a'] ? 'بدون خصم' : m.bye ? '—' : 'ينتظر'}</i>`}</span><b>${sc(side)}${mt && mt.pen && won ? '<small>ترجيح</small>' : ''}</b></div>`; };
-  const ready = m.a && m.b && !m.bye, can = ready && canEdit(L);
+  const ready = m.a && m.b && !m.bye, can = ready && !m.w && canEdit(L);
   return `<div class="br-m ${ready && !m.w ? 'ready' : ''} ${m.w ? 'done' : ''}" ${can ? `role="button" tabindex="0" onclick="cupOpen('ko','${m.id}')"` : ''}>${row('a')}${row('b')}${ready && !m.w && can ? '<span class="br-go">سجّل</span>' : ''}</div>`;
 }
 
@@ -5368,6 +5370,7 @@ const CUPI = {
   plus:S + '<path d="M12 5v14M5 12h14"/></svg>'
 };
 CUPI.big = CUPI.trophy.replace('width="22" height="22"', 'width="56" height="56"');
+try { if (typeof db !== 'undefined' && db && typeof view !== 'undefined' && view === 'league') render(); } catch (e) {}
 if (window.__cupTest) window.__cupTest = {buildKO, koSync, koChampion, koAt, koRounds, makeGroups, groupFixtures, grpStand, seedPos};
 })();
 

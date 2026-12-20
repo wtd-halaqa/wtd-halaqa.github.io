@@ -808,7 +808,12 @@ tr.q .pos{color:var(--te);font-weight:700}
   .cup-head .ph{flex-direction:column;align-items:stretch;gap:12px}
   .cup-head .row{flex-wrap:wrap}
   .cup-groups{grid-template-columns:1fr}
-  .br-col{min-width:170px;flex-basis:170px}
+  .br{gap:16px}
+  .br-col{min-width:132px;flex-basis:132px}
+  .br-win{min-width:104px;flex-basis:104px}
+  .br-t{padding:8px 9px;font-size:13.5px}
+  .br-col:not(:nth-last-child(-n+2)) .br-m::after{inset-inline-end:-9px;width:9px}
+  .br-cup{padding:14px 6px}.br-cup svg{width:32px;height:32px}.br-cup.on b{font-size:14px}
   .cup-champ b{font-size:19px}
 }
 @media(prefers-reduced-motion:reduce){.cup-champ,.cup-champ>svg{animation:none}}

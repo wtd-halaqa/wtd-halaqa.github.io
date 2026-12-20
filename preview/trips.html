@@ -530,6 +530,39 @@ input:focus,select:focus,textarea:focus{border-color:var(--or);box-shadow:0 0 0 
 .stu-grid .stu-card:nth-child(n+6){animation-delay:.04s}.stu-grid .stu-card:nth-child(n+12){animation-delay:.08s}
 @media(max-width:640px){.stu-grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ===== صفحة الرحلات وبرامج الثلاثاء ===== */
+.split > section > .col-h h2{font-size:28px}
+.section-t{display:flex;align-items:center;gap:10px}
+.section-t::before{content:"";width:6px;height:22px;border-radius:4px;background:var(--or)}
+.ticket{border-radius:24px;box-shadow:0 16px 40px -22px rgba(0,0,0,.8);transition:transform .3s var(--spring),border-color .2s,box-shadow .3s;animation:wtdIn .45s var(--ease) both}
+.ticket.link:hover{transform:translateY(-3px) rotate(-.3deg);box-shadow:0 22px 50px -22px rgba(246,148,31,.45)}
+.stub{background:linear-gradient(160deg,#FFD24A,var(--ye) 45%,var(--or));position:relative}
+.stub .hday{text-shadow:0 2px 0 rgba(255,255,255,.25)}
+.tk-cd{display:inline-block;margin-top:10px;background:#1B1A19;color:var(--ye);font-weight:700;font-size:13px;border-radius:999px;padding:3px 12px;animation:wtdPulse 2.4s ease-in-out infinite}
+.tk-cd.te{margin:0;background:color-mix(in srgb,var(--te) 18%,transparent);color:var(--te)}
+@keyframes wtdPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.place{font-size:38px}
+.facts div{border-inline-start-width:4px;border-radius:2px;transition:transform .2s var(--ease)}
+.ticket:hover .facts div{transform:translateX(-2px)}
+.tue-next{position:relative;overflow:hidden;border:1px solid var(--line);border-inline-start:5px solid var(--te);background:linear-gradient(135deg,color-mix(in srgb,var(--te) 12%,var(--panel)),var(--panel) 60%);transition:transform .3s var(--spring),box-shadow .3s;animation:wtdIn .45s var(--ease) both}
+.tue-next:hover{transform:translateY(-3px);box-shadow:0 18px 40px -22px rgba(47,191,203,.5)}
+.tue-next::after{content:"";position:absolute;inset-inline-end:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--te) 22%,transparent),transparent 70%)}
+.tue-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tue-next .big{font-size:30px}
+.hero-empty{border:1.5px dashed var(--line);background:transparent}
+.hero-empty b{font-size:26px;color:var(--mut)}
+.split .panel:has(.trow){padding:8px}
+.trow{border-radius:14px;padding:10px 12px;transition:background .2s,transform .25s var(--spring);animation:wtdIn .4s var(--ease) both}
+.trow + .trow{margin-top:2px}
+.trow:hover{transform:translateX(-4px)}
+.dblock{border-radius:14px;background:var(--panel2);border:1px solid var(--line);transition:transform .3s var(--spring)}
+.trow:hover .dblock{transform:scale(1.06) rotate(-2deg);border-color:var(--or)}
+.dblock b{color:var(--or)}
+.past .dblock{background:var(--bg);border-color:transparent}
+.past .dblock b{color:var(--mut)}
+.trow .info b{font-size:16.5px}
+.stars-s{font-size:14px}
+.toolbar .count{color:var(--mut)}
 
 </style>
 </head>
@@ -1338,12 +1371,13 @@ function specFor(title){
   for (const sm of db.semesters.slice().reverse()) { const sp = ((sm.plan || {}).specs || []).find(x => (x.keys || [x.title]).some(w => k.includes(w))); if (sp) return sp; }
   return null;
 }
+const wtdCd = d => { const a = new Date(todayIso() + 'T00:00'), b = new Date(d + 'T00:00'), n = Math.round((b - a) / 864e5); return n <= 0 ? 'اليوم' : n === 1 ? 'بكرة' : n === 2 ? 'بعد يومين' : n <= 10 ? 'بعد ' + n + ' أيام' : 'بعد ' + n + ' يوم'; };
 function ticket(t, opts = {}){
   const h = hp(t.date);
   const fact = (cls, label, val, sub) => `<div class="${cls}"><dt>${label}</dt><dd>${val ? esc(val) : '<span class="unset">لم يُحدد</span>'}${sub ? `<small>${esc(sub)}</small>` : ''}</dd></div>`;
   const lesBy = lesWho(t), compBy = supName(t.comp.by), idea = ideaOf(t.comp.idea);
   return `<article class="ticket ${opts.link ? 'link' : ''}" ${opts.link ? `onclick="openTrip('${t.id}')"` : ''}>
-    <div class="stub"><span class="wd">${wd(t.date)}</span><b class="hday">${h.d}</b><span class="hm">${HM[h.m-1]}</span><span class="hy">${h.y} هـ</span></div>
+    <div class="stub"><span class="wd">${wd(t.date)}</span><b class="hday">${h.d}</b><span class="hm">${HM[h.m-1]}</span><span class="hy">${h.y} هـ</span>${opts.link && t.date >= todayIso() ? `<span class="tk-cd">${wtdCd(t.date)}</span>` : ''}</div>
     <div class="tbody">
       <div class="tk-top"><span class="lbl">${[opts.label, showKind(t)].filter(Boolean).join('، ')}</span><span>${gTxt(t.date)} م</span></div>
       <h2 class="place">${esc(placeOf(t))}</h2>
@@ -1376,7 +1410,7 @@ function tueCol(){
       ${isPast && isAdmin() && !off ? `<span class="stars-s">${rCount(tu.rates) ? '★ ' + rAvg(tu.rates) : '<span class="mut">بدون تقييم</span>'}</span>` : ''}
     </div>`; };
   const hero = nx ? `<div class="panel tue-next" onclick="openTue(${nx.i})" style="cursor:pointer">
-      <span class="mut">${nx.w.tue.date === today ? 'برنامج اليوم' : 'برنامج الثلاثاء القادم'}</span>
+      <span class="tue-h"><span class="mut">${nx.w.tue.date === today ? 'برنامج اليوم' : 'برنامج الثلاثاء القادم'}</span><span class="tk-cd te">${wtdCd(nx.w.tue.date)}</span></span>
       <span class="big">${esc(nx.w.tue.topic || 'لم يُحدد الموضوع')}</span>
       <span class="mut">الثلاثاء ${hTxt(nx.w.tue.date)} هـ، ${gTxt(nx.w.tue.date)} م${tueWho(nx.w.tue) ? '، يقدمه ' + esc(tueWho(nx.w.tue)) : ''}${nx.w.tue.place ? '، ' + esc(nx.w.tue.place) : ''}</span>
       ${!nx.w.tue.topic || !(nx.w.tue.by || []).length ? `<div class="alert" style="margin:12px 0 0">قبل البرنامج: ${[!nx.w.tue.topic ? 'حدد الموضوع' : '', !(nx.w.tue.by || []).length ? 'حدد المقدم' : ''].filter(Boolean).join('، ')}</div>` : ''}

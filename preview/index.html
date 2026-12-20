@@ -441,6 +441,68 @@ main.wtd-enter .kpi:nth-child(n+4),main.wtd-enter .grp:nth-of-type(n+4){animatio
 @keyframes wtdSheet{from{transform:translateY(100%)}to{transform:none}}
 body.pmode .wtd-ink,body.authm .wtd-ink{display:none}
 
+/* ===== الجزء ٣: شاشة التحضير ===== */
+.wtd-take .phead{align-items:flex-start;gap:16px}
+.wtd-ring{position:relative;width:76px;height:76px;flex:none;order:-1}
+.wtd-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.wtd-ring circle{fill:none;stroke-width:7}.wtd-ring .bg{stroke:var(--line)}
+.wtd-ring .fg{stroke:var(--te);stroke-linecap:round;transition:stroke-dashoffset .9s var(--ease)}
+.wtd-ring.full .fg{stroke:var(--te);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--te) 60%,transparent))}
+.wtd-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 24px/1 Lalezar,sans-serif;margin-top:-8px}
+.wtd-ring small{position:absolute;left:0;right:0;bottom:17px;text-align:center;font-size:11px;color:var(--mut)}
+.wtd-take .phead>div:not(.wtd-ring):not(.acts){flex:1;min-width:200px}
+.wtd-take .acts{width:100%;align-items:center}
+.wtd-take .acts .btn svg{vertical-align:-4px;margin-inline-end:6px}
+.wtd-dd{position:relative}
+.wtd-dd>summary{list-style:none;display:inline-flex;align-items:center;cursor:pointer;min-height:42px!important}
+.wtd-dd>summary::-webkit-details-marker{display:none}
+.wtd-dd>summary svg{margin-inline-end:6px}
+.wtd-dd[open]>summary{border-color:var(--or)!important;color:var(--ink)}
+.wtd-menu{position:absolute;top:calc(100% + 6px);inset-inline-start:0;z-index:30;min-width:220px;background:var(--card2);border:1px solid var(--line2);border-radius:16px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:2px;animation:wtdUp .25s var(--spring) both}
+.wtd-menu .btn{width:100%;justify-content:flex-start;text-align:start;background:transparent!important;border:0!important;min-height:42px;font-weight:500;border-radius:10px!important}
+.wtd-menu .btn:hover{background:var(--line)!important;transform:none}
+.wtd-menu .btn.dg{color:var(--rd)}
+.wtd-dist{display:flex;gap:3px;height:10px;margin:14px 0 4px;border-radius:6px;overflow:hidden}
+.wtd-dist i{display:block;background:var(--c);min-width:6px;transition:flex .6s var(--ease);animation:wtdGrow .7s var(--ease) both;transform-origin:right}
+.wtd-dist i.rest{background:var(--line)}
+@keyframes wtdGrow{from{transform:scaleX(0)}to{transform:none}}
+.wtd-take .srch{position:relative;margin-top:14px}
+.wtd-take .srch svg{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);color:var(--mut);pointer-events:none}
+.wtd-take .srch input{padding-inline-start:42px!important;min-height:48px;border-radius:14px!important}
+/* الدفعات */
+.wtd-take .grp{margin-top:22px}
+.wtd-take .grp h3{position:sticky;top:var(--wtd-top,0px);z-index:3;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(8px);margin:0 -20px 8px!important;padding:10px 20px!important;border-bottom:1px solid var(--line)!important;gap:12px}
+.wtd-gp{display:inline-flex;align-items:center;gap:8px;font:500 13px 'Readex Pro',sans-serif;color:var(--mut)}
+.wtd-gp i{display:block;width:70px;height:6px;border-radius:6px;background:var(--line);position:relative;overflow:hidden}
+.wtd-gp i{background:linear-gradient(var(--te),var(--te)) no-repeat right/var(--w,0%) 100%,var(--line)}
+.wtd-gp.full{color:var(--te)}
+/* بطاقة الطالب */
+.wtd-take .row{grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;background:var(--card2);border:1px solid var(--line)!important;border-inline-start:4px solid var(--line2)!important;border-radius:14px;padding:10px 14px;margin:0 0 8px;transition:border-color .3s,background .3s,transform .2s var(--spring)}
+.wtd-take .row:hover{background:color-mix(in srgb,var(--card2) 80%,var(--line));transform:translateX(-2px)}
+.wtd-take .row.has{border-inline-start-color:var(--sc)!important;background:color-mix(in srgb,var(--sc) 7%,var(--card2))}
+.wtd-av{width:36px;height:36px;flex:none;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font:400 19px/1 Lalezar,sans-serif;background:var(--line);color:var(--mut);transition:background .3s,color .3s,transform .4s var(--spring)}
+.row.has .wtd-av{background:var(--sc);color:#1B1A19}
+.row.has .seg button.on.l~*,.row.has .wtd-av{}
+.wtd-take .nm{gap:10px!important;font-size:16.5px;align-items:center}
+.wtd-take .nm .lnk{text-decoration:none;font-weight:600}
+.wtd-take .nm .lnk:hover{color:var(--or)}
+.wtd-take .nm [data-note]{margin-inline-start:auto;width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;color:var(--mut);border-radius:10px;background:transparent;border:1px solid transparent}
+.wtd-take .nm [data-note]:hover{color:var(--or);border-color:var(--line2)}
+.wtd-take .nt{margin-inline-start:46px;color:var(--ye);opacity:.9}
+.wtd-take .seg{gap:4px;background:var(--bg);padding:4px;border-radius:12px;width:min(520px,100%)}
+.wtd-take .seg button{min-height:40px;border:0!important;background:transparent;border-radius:9px}
+.wtd-take .seg button:hover{background:var(--card2)}
+.wtd-take .seg button.on{background:var(--c)}
+.wtd-take .tas{margin-top:4px}
+@media(max-width:640px){
+ .wtd-take .row{grid-template-columns:1fr;padding:10px 10px 10px 12px}
+ .wtd-take .grp h3{margin:0 -16px 8px!important;padding:10px 16px!important}
+ .wtd-take .nt{margin-inline-start:0}
+ .wtd-ring{width:64px;height:64px}.wtd-ring b{font-size:20px}.wtd-ring small{bottom:13px;font-size:10px}
+ .wtd-gp i{width:46px}
+ .wtd-menu{inset-inline-start:auto;inset-inline-end:0}
+}
+
 .demobar{background:var(--te);color:#10292b}</style>
 </head>
 <body>
@@ -2150,6 +2212,62 @@ function barH(){return getComputedStyle(bar).display==='none'?0:bar.offsetHeight
 function fit(){var f=document.getElementById('tripsF');if(!f||f.hidden)return;var y=Math.max(0,top.getBoundingClientRect().bottom);f.style.top=y+'px';f.style.height=(innerHeight-y-barH())+'px'}
 if(typeof window.tripsFit==='function'){var of=window.tripsFit;window.tripsFit=function(){of();fit()}}
 addEventListener("resize",fit);new MutationObserver(fit).observe(document.body,{childList:true});
+})();
+
+/* شاشة التحضير بالشكل الجديد: حلقة التقدم، شريط توزيع الحالات، ترتيب الأزرار، أول حرف من اسم الطالب بلون حالته */
+(function(){
+var M=document.getElementById('main');if(!M)return;
+function num(s){return parseInt(String(s).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[^0-9]/g,''),10)||0}
+function ar(n){return String(n).replace(/[0-9]/g,function(x){return '٠١٢٣٤٥٦٧٨٩'[x]})}
+var IC={
+ quick:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3z"/></svg>',
+ all:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg>',
+ dots:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+ share:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',
+ search:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></svg>'};
+var openMore=false,openShare=false,lastPct={};
+function enhance(){var panel=M.querySelector('section.panel');if(!panel||!panel.querySelector('[data-sid][data-st]')||panel.dataset.wtd)return;panel.dataset.wtd='1';panel.classList.add('wtd-take');
+ /* حلقة التقدم */
+ var ph=panel.querySelector('.phead'),h1=ph&&ph.querySelector('h1'),m=h1&&h1.parentElement.querySelector('.mut');
+ var r=m&&/سُجّل\s*([٠-٩0-9]+)\s*من\s*([٠-٩0-9]+)/.exec(m.textContent),d=r?num(r[1]):0,t=r?num(r[2]):0,p=t?d/t:0,key=h1?h1.textContent:'';
+ if(ph&&t){var C=2*Math.PI*26,prev=lastPct[key]!==undefined?lastPct[key]:0;lastPct[key]=p;
+  var ring=document.createElement('div');ring.className='wtd-ring'+(p>=1?' full':'');
+  ring.innerHTML='<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" class="bg"/><circle cx="32" cy="32" r="26" class="fg" style="stroke-dasharray:'+C+';stroke-dashoffset:'+(C*(1-prev))+'"/></svg><b>'+ar(d)+'</b><small>من '+ar(t)+'</small>';
+  ph.insertBefore(ring,ph.firstChild);requestAnimationFrame(function(){requestAnimationFrame(function(){var fg=ring.querySelector('.fg');if(fg)fg.style.strokeDashoffset=C*(1-p)})})}
+ /* الأزرار */
+ var acts=ph&&ph.querySelector('.acts');
+ if(acts){var all=acts.querySelector('[data-act="fillall"]'),q=acts.querySelector('[data-quick]');
+  if(all)all.insertAdjacentHTML('afterbegin',IC.all);
+  if(q){q.classList.add('g');q.insertAdjacentHTML('afterbegin',IC.quick)}
+  var shareSel=['[data-act="expsess"]','[data-act="absmsgs"]','[data-act="expweek"]','[data-pmsgs]','[data-act="blank"]'],moreSel=['[data-act="cancelsess"]','[data-act="holiday"]','[data-act="clearsess"]'];
+  function group(sel,cls,label,icon,isOpen,setter){var b=sel.map(function(s){return acts.querySelector(s)}).filter(Boolean);if(!b.length)return;
+   var dd=document.createElement('details');dd.className='wtd-dd '+cls;if(isOpen)dd.open=true;dd.innerHTML='<summary class="btn g">'+icon+label+'</summary><div class="wtd-menu"></div>';
+   var mn=dd.querySelector('.wtd-menu');b.forEach(function(x){x.classList.remove('s');x.classList.add('g');mn.appendChild(x)});acts.appendChild(dd);
+   dd.addEventListener('toggle',function(){setter(dd.open)})}
+  group(shareSel,'share','مشاركة وطباعة',IC.share,openShare,function(v){openShare=v});
+  group(moreSel,'more','خيارات اليوم',IC.dots,openMore,function(v){openMore=v})}
+ /* شريط توزيع الحالات */
+ var sum=panel.querySelector('.sum');
+ if(sum){var parts=[],tot=0;[].forEach.call(sum.querySelectorAll('.pill[style*="--c"]'),function(pl){var c=pl.style.getPropertyValue('--c'),n=num(pl.textContent.split(':').pop());var lbl=pl.textContent.split(':')[0].trim();if(/سمّع/.test(lbl))return;if(n>0){parts.push([c,n]);tot+=n}});
+  var bar=document.createElement('div');bar.className='wtd-dist';
+  bar.innerHTML=parts.map(function(x){return '<i style="--c:'+x[0]+';flex:'+x[1]+'"></i>'}).join('')+(t>tot?'<i class="rest" style="flex:'+(t-tot)+'"></i>':'');
+  sum.parentNode.insertBefore(bar,sum)}
+ /* البحث */
+ var s=panel.querySelector('.srch');if(s&&!s.querySelector('svg'))s.insertAdjacentHTML('afterbegin',IC.search);
+ /* صفوف الطلاب */
+ [].forEach.call(panel.querySelectorAll('.row[data-n]'),function(row){var on=row.querySelector('.seg button.on'),c=on?on.style.getPropertyValue('--c'):'';
+  if(c){row.style.setProperty('--sc',c);row.classList.add('has')}
+  var nm=row.querySelector('.nm');if(nm&&!row.querySelector('.wtd-av')){var a=document.createElement('span');a.className='wtd-av';a.textContent=(row.dataset.n||'').trim().charAt(0);nm.insertBefore(a,nm.firstChild)}
+  var nb=row.querySelector('[data-note]');if(nb){nb.title='ملاحظة أو نقاط إضافية';nb.setAttribute('aria-label','ملاحظة أو نقاط إضافية لـ'+(row.dataset.n||''));nb.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>'}})
+ ;/* تقدّم كل دفعة */
+ [].forEach.call(panel.querySelectorAll('.grp[data-g]'),function(g){var rows=g.querySelectorAll('.row[data-n]'),dn=0;[].forEach.call(rows,function(r){if(r.querySelector('.seg button.on'))dn++});
+  var h3=g.querySelector('h3');if(!h3||h3.querySelector('.wtd-gp'))return;var w=rows.length?dn/rows.length:0;
+  var el=document.createElement('span');el.className='wtd-gp'+(w>=1?' full':'');el.innerHTML='<i style="--w:'+Math.round(w*100)+'%"></i><b>'+ar(dn)+'/'+ar(rows.length)+'</b>';
+  var sp=h3.querySelector('.sp');h3.insertBefore(el,sp||null)})}
+new MutationObserver(function(){enhance()}).observe(M,{childList:true});enhance();
+/* شريط الدفعة يلتصق تحت الشريط العلوي */
+function topH(){var t=document.querySelector('.top');if(t)document.documentElement.style.setProperty('--wtd-top',t.getBoundingClientRect().height+'px')}
+addEventListener('scroll',topH,{passive:true});addEventListener('resize',topH);setTimeout(topH,300);
 })();
 
 </script>

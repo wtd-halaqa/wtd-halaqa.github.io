@@ -474,6 +474,63 @@ body.ro main label.me select,body.ro main .btn.keep,body.ro main input[placehold
 @media (max-width:640px){.top.sub .top-in{padding:0 10px}.whoami{display:none}}
 .zrows{display:grid;gap:8px}.zrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center}.zrow input{min-width:0}
 .xbtn{border:0;background:none;color:inherit;cursor:pointer;font-size:15px;line-height:1;padding:0 2px;opacity:.65}.xbtn:hover{opacity:1}
+
+/* ===== هوية «الوتد المتين» لصفحة الرحلات وما فيها ===== */
+:root{--bg:#1B1A19;--panel:#262423;--panel2:#302D2B;--line:#3B3835;--txt:#F7F3EC;--mut:#A8A198;
+ --or:#F6941F;--ye:#FCBE14;--te:#2FBFCB;--re:#FF8F7F;--ink:#1B1A19;
+ --disp:'Lalezar',Tahoma,sans-serif;--body:'Readex Pro','Rubik',Tahoma,sans-serif;
+ --ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+body{-webkit-tap-highlight-color:transparent}
+.panel{border-radius:18px}
+.btn{border-radius:12px;transition:transform .15s var(--ease),background .2s,border-color .2s,box-shadow .2s}
+.btn:active{transform:scale(.97)}
+.btn-main{background:var(--or);border-color:var(--or);color:#1B1A19;font-weight:700;box-shadow:0 2px 0 rgba(0,0,0,.28)}
+.btn-main:hover{background:#FFA638;border-color:#FFA638;filter:none;transform:translateY(-1px);box-shadow:0 4px 12px rgba(246,148,31,.28)}
+.btn-del{border-color:rgba(224,79,63,.5)}
+.tabs button{transition:color .2s,border-color .3s var(--ease)}
+.tabs button.on{font-weight:700}
+input:focus,select:focus,textarea:focus{border-color:var(--or);box-shadow:0 0 0 3px rgba(246,148,31,.22)}
+:focus-visible{outline-color:var(--or)}
+.mbox{border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:wtdUp .32s var(--spring) both}
+.modal{backdrop-filter:blur(3px)}
+@keyframes wtdUp{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes wtdIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* بطاقات الطلاب */
+.stu-chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.stu-chips button{background:var(--panel2);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:500;transition:all .2s var(--ease)}
+.stu-chips button b{font-weight:700;color:var(--txt);margin-inline-start:4px;opacity:.7}
+.stu-chips button:hover{border-color:var(--mut);color:var(--txt)}
+.stu-chips button.on{background:var(--or);border-color:var(--or);color:#1B1A19;font-weight:700}
+.stu-chips button.on b{color:#1B1A19}
+.stu-grp{margin-bottom:22px}
+.stu-gh{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.stu-gh b{font:400 21px/1.2 var(--disp);color:var(--ye)}
+.stu-gh span{color:var(--mut);font-size:13px}
+.stu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.stu-card{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;cursor:pointer;display:flex;flex-direction:column;gap:10px;overflow:hidden;
+ transition:transform .25s var(--spring),border-color .2s,box-shadow .25s;animation:wtdIn .4s var(--ease) both}
+.stu-card::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--fc)}
+.stu-card:hover{transform:translateY(-3px);border-color:var(--mut);box-shadow:0 12px 26px -12px rgba(0,0,0,.6)}
+.stu-card:active{transform:scale(.98)}
+.stu-top{display:flex;align-items:center;gap:12px}
+.stu-top .av{width:44px;height:44px;border-radius:14px;font-size:15px}
+.stu-nm{min-width:0}
+.stu-nm b{display:block;font-size:16px;font-weight:600;line-height:1.35}
+.stu-nm>span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);margin-top:2px}
+.stu-rs{display:flex;gap:6px;flex-wrap:wrap}
+.stu-r{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border-radius:10px;padding:3px 10px;font-size:12.5px}
+.stu-r i{font-style:normal;color:var(--mut)}
+.stu-r b{color:var(--te)}
+.stu-ft{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:10px}
+.stu-tg{font-size:12.5px;color:var(--mut);display:inline-flex;align-items:center;gap:6px}
+.stu-tg::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--line)}
+.stu-tg.ok::before{background:var(--te)}
+.stu-tg.miss{color:var(--or);font-weight:500}.stu-tg.miss::before{background:var(--or)}
+.stu-ft .btn-sm{padding:3px 10px}
+.stu-grid .stu-card:nth-child(n+6){animation-delay:.04s}.stu-grid .stu-card:nth-child(n+12){animation-delay:.08s}
+@media(max-width:640px){.stu-grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -3627,9 +3684,30 @@ function saveBank(){
 function batchOpts(sel){ return ((HQ.stu && HQ.stu.batches) || []).map(b => `<option value="${esc(b.id)}" ${b.id === sel ? 'selected' : ''}>${esc(b.name)}</option>`).join(''); }
 function addStuOne(){ const v = $('#stOne').value.trim(); if (!v) return; if (HQ.stu.add([v], $('#stOneB').value)) $('#stOne').value = ''; }
 function addStuMany(){ const n = HQ.stu.add($('#stMany').value.split('\n'), $('#stManyB').value); if (n) $('#stMany').value = ''; }
+
+let stuBF = '';
+const SKI = {ball:'⚽', cult:'📚', shq:'⭐'};
+function stuFilters(){
+  const bs = (HQ.stu && HQ.stu.batches) || [];
+  if (bs.length < 2) return '';
+  const n = b => db.students.filter(x => x.b === b).length;
+  return `<div class="stu-chips"><button class="${stuBF ? '' : 'on'}" onclick="stuBF='';render()">الكل <b>${String(db.students.length)}</b></button>${bs.map(b => `<button class="${stuBF === b.id ? 'on' : ''}" onclick="stuBF='${b.id}';render()">${esc(b.name)} <b>${String(n(b.id))}</b></button>`).join('')}</div>`;
+}
+function stuCards(list, sem){
+  const groups = [];
+  list.forEach(x => { const g = groups[groups.length - 1]; if (g && g.b === x.b) g.items.push(x); else groups.push({b:x.b, items:[x]}); });
+  return groups.map(g => `<div class="stu-grp"><div class="stu-gh"><b>${esc(HQ.batchName(g.b))}</b><span>${String(g.items.length)} طالب</span></div><div class="stu-grid">${g.items.map(x => {
+    const f = sem ? sem.families.find(f => f.members.includes(x.id)) : null;
+    const rt = SK.map(([k, l]) => { const v = avgR(x, k); return v ? `<span class="stu-r" title="${l}"><i>${l}</i><b>${String(v.toFixed(1))}</b></span>` : ''; }).join('');
+    return `<div class="stu-card" role="button" tabindex="0" style="--fc:${f && f.color ? f.color : 'var(--line)'}" onclick="openStudent('${x.id}')" onkeydown="if(event.key==='Enter')openStudent('${x.id}')">
+      <div class="stu-top">${av(x.name, x.id)}<div class="stu-nm"><b>${esc(x.name)}</b><span>${f ? famChip(f) : '<span class="mut">بدون أسرة</span>'}${x.size === 'l' ? '<span class="tag big">كبير</span>' : ''}</span></div></div>
+      ${rt ? `<div class="stu-rs">${rt}</div>` : ''}
+      <div class="stu-ft"><span class="stu-tg ${x.loc ? 'ok' : ''}">${x.loc ? 'الموقع محدد' : 'بدون موقع'}${x.zone ? ' · ' + esc(x.zone) : ''}</span>${x.phone ? phoneBtns(x.phone) : '<span class="stu-tg miss">ناقص جوال ولي الأمر</span>'}</div>
+    </div>`; }).join('')}</div></div>`).join('');
+}
 function studentsViewHQ(){
   const sem = curSem(), q = norm(stuSearch), ro = RO();
-  const list = db.students.filter(x => !q || norm(x.name).includes(q) || x.grade.includes(q));
+  const list = db.students.filter(x => (!stuBF || x.b === stuBF) && (!q || norm(x.name).includes(q) || x.grade.includes(q)));
   const arch = (HQ.stu && HQ.stu.archived) || [];
   const noPh = db.students.filter(x => !x.phone).length;
   const cell = (x, k) => { const v = avgR(x, k); return v ? v.toFixed(1) : '<span class="mut">-</span>'; };
@@ -3645,10 +3723,8 @@ function studentsViewHQ(){
   <div class="panel">
     <div class="toolbar" style="margin-bottom:10px"><span></span><button class="btn" onclick="HQ.stu.reports && HQ.stu.reports()">تقارير نهاية الفصل للطباعة</button></div>
     <div class="ph"><div><h2>الطلاب</h2><span class="mut">اضغط على الطالب لتعديل بياناته${noPh ? `، و<span class="ph-miss">${noPh} ناقصهم جوال ولي الأمر</span>` : ''}</span></div><div class="row"><input style="width:200px" placeholder="بحث بالاسم أو الدفعة" value="${esc(stuSearch)}" oninput="stuSearch=this.value;clearTimeout(window._st);window._st=setTimeout(()=>{render();const i=document.querySelector('[placeholder=\'بحث بالاسم أو الدفعة\']');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)"><span class="count">${db.students.length} طالب</span></div></div>
-    ${list.length ? `<div class="tbl"><table><thead><tr><th>الطالب</th><th>الأسرة</th>${SK.map(([, l]) => `<th>${l}</th>`).join('')}<th>الموقع</th><th>المنطقة</th><th>جوال ولي الأمر</th></tr></thead><tbody>
-      ${list.map((x, i) => { const f = sem ? sem.families.find(f => f.members.includes(x.id)) : null; return `${i === 0 || list[i - 1].b !== x.b ? `<tr class="grp-row"><td colspan="${5 + SK.length}">${esc(HQ.batchName(x.b))} <span class="mut" style="font-size:14px">(${list.filter(y => y.b === x.b).length})</span></td></tr>` : ''}<tr class="click" onclick="openStudent('${x.id}')"><td><div class="name">${av(x.name, x.id)}<span>${esc(x.name)}${x.size === 'l' ? '<span class="tag big">كبير</span>' : ''}</span></div></td>
-        <td>${famChip(f)}</td>${SK.map(([k]) => `<td>${cell(x, k)}</td>`).join('')}<td>${x.loc ? '<span class="cnt ok">محدد</span>' : '<span class="mut">لا</span>'}</td><td>${x.zone ? esc(x.zone) : '<span class="mut">-</span>'}</td><td>${x.phone ? phoneBtns(x.phone) : '<span class="ph-miss">ناقص</span>'}</td></tr>`; }).join('')}
-    </tbody></table></div>` : empty(db.students.length ? 'ما فيه نتائج' : 'لا يوجد طلاب بعد')}
+    ${stuFilters()}
+    ${list.length ? stuCards(list, sem) : empty(db.students.length ? 'ما فيه نتائج' : 'لا يوجد طلاب بعد')}
   </div>
   ${zonesPanel()}
   ${arch.length ? `<div class="panel"><details class="more"><summary>المؤرشفون (${arch.length}): ما يطلعون في التحضير والرحلات، وسجلهم باقي</summary>

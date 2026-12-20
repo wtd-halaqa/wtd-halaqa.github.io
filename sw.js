@@ -1,12 +1,12 @@
 /* موقع وتد: يفتح بدون إنترنت، ويجيب أحدث نسخة إذا توفر الإنترنت
  - C: صفحات الموقع. النسخة الجديدة ما تنفعّل إلا إذا نزلت كاملة، فلو النت ضعيف تبقى القديمة شغالة.
  - L: مكتبات الحسابات والخطوط: ثابتة، تنحفظ مرة وحدة وتبقى بين التحديثات. */
-var C="watad-tahdeer-v47";
+var C="watad-tahdeer-v48";
 var L="watad-tahdeer-libs";
 var CORE=["./","./index.html","./trips.html","./manifest.json","./logo.png","./icon-192.png","./icon-512.png"];
 var FBV="https://www.gstatic.com/firebasejs/10.14.1/";
 var LIBS=[FBV+"firebase-app-compat.js",FBV+"firebase-auth-compat.js",FBV+"firebase-firestore-compat.js"];
-var FONT="https://fonts.googleapis.com/css2?family=Lalezar&family=Rubik:wght@400;500;600;700&display=swap";
+var FONT="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;500;600;700&family=Rubik:wght@400;500;600;700&display=swap";
 function abs(u){return new URL(u,self.registration.scope).href;}
 self.addEventListener("install",function(e){e.waitUntil(caches.open(C).then(function(c){
   return Promise.all(CORE.map(function(u){return fetch(new Request(abs(u),{cache:"reload"})).then(function(res){if(!res.ok)throw new Error(u);return c.put(abs(u),res);});}));})

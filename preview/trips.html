@@ -643,6 +643,7 @@ td.pts{font-size:17px}
 .fx .vs{justify-self:center}
 .match .score{justify-self:center}
 @media(max-width:640px){.lgt th:nth-child(6),.lgt td:nth-child(6),.lgt th:nth-child(7),.lgt td:nth-child(7){display:none}.lgt th,.lgt td{padding:9px 5px!important;font-size:13px}.lgt td:first-child{white-space:nowrap}}
+@media(max-width:640px){.rkt th:nth-child(n+3):nth-child(-n+6),.rkt td:nth-child(n+3):nth-child(-n+6){display:none}.rkt th,.rkt td{padding:9px 5px!important;font-size:13px}.rkt td:nth-child(2){white-space:nowrap}}
 
 </style>
 </head>
@@ -4547,7 +4548,7 @@ function rankHtml(s){
   const stuT = `<h2 class="section-t">ترتيب الطلاب</h2>
     <div class="toolbar">${famFilter(s, rankFam, 'rankFam')}<span class="count">${I._ap ? 'المجموع = التدوين + المتن + نقاط التحضير' : (M.attPts ? 'المجموع = التدوين + المتن، ونقاط التحضير تُضاف للفصل الحالي بس' : 'المجموع = التدوين + المتن')}</span></div>
     ${rows.length >= 3 && rows[0].d.tot > 0 ? `<div class="podium">${[1, 0, 2].map(i => { const r = rows[i]; return `<div class="pod p${i + 1}" style="--fc:${r.f && r.f.color || 'var(--line)'}"><span class="pav">${esc(initials(r.x.name))}<em>${arD(String(plc(r)))}</em></span><b>${esc(r.x.name)}</b>${r.f ? famChip(r.f) : ''}<span class="ptot">${arD(String(r.d.tot))}<small> نقطة</small></span><span class="step"></span></div>`; }).join('')}</div>` : ''}
-    <div class="tbl"><table><tr><th>#</th><th>الطالب</th><th>الأسرة</th><th>متميز</th><th>مبادر</th><th>بنود ثانية</th><th>التدوين</th><th>المتن</th>${I._ap ? '<th>التحضير</th>' : ''}<th>المجموع</th></tr>
+    <div class="tbl"><table class="rkt"><tr><th>#</th><th>الطالب</th><th>الأسرة</th><th>متميز</th><th>مبادر</th><th>بنود ثانية</th><th>التدوين</th><th>المتن</th>${I._ap ? '<th>التحضير</th>' : ''}<th>المجموع</th></tr>
     ${rows.map(r => `<tr><td><span class="rk r${Math.min(plc(r), 4)}">${arD(String(plc(r)))}</span></td><td style="text-align:start"><b>${esc(r.x.name)}</b></td><td>${r.f ? famChip(r.f) : '-'}</td><td>${arD(String(r.d.c.m || 0))}</td><td>${arD(String(r.d.c.s || 0))}</td><td style="text-align:start"><small>${arD(oth(r.d)) || '-'}</small></td><td>${arD(String(r.d.rec))}</td><td>${arD(String(r.d.matn || 0))}</td>${I._ap ? `<td>${arD(String(r.d.att))}</td>` : ''}<td><b class="tot">${arD(String(r.d.tot))}</b></td></tr>`).join('')}</table></div>`;
   return fam + stuT;
 }

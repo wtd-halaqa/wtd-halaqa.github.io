@@ -4993,10 +4993,11 @@ const FMT = {league:'دوري', ko:'خروج المغلوب', groups:'مجموع
 const fmtOf = L => L.fmt || 'league';
 const isFoot = L => (L.sport || 'foot') === 'foot';
 const tnL = (L, id) => (teamsOf(L).find(t => t.id === id) || {}).name || (id ? 'فريق محذوف' : 'ينتظر');
+const tnA = (L, id) => ar(tnL(L, id));
 const tdotL = (L, id) => { const t = teamsOf(L).find(x => x.id === id); return t ? `<i class="tdot" style="background:${t.color || colorOf(t.id)}"></i>` : ''; };
 const canEdit = L => !RO() && !L.ended;
 const roundName = (n, last) => n === 2 ? 'النهائي' : n === 4 ? 'نصف النهائي' : n === 8 ? 'ربع النهائي' : 'دور الـ' + n;
-const ar = n => String(n);
+const ar = n => String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const nMatch = n => n === 1 ? 'مباراة وحدة' : n === 2 ? 'مباراتين' : n >= 3 && n <= 10 ? n + ' مباريات' : n + ' مباراة';
 const nTeam = n => n === 2 ? 'فريقين' : n >= 3 && n <= 10 ? n + ' فرق' : n + ' فريق';
 
@@ -5317,7 +5318,7 @@ window.cupShare = async function(){
   const css = getComputedStyle(document.documentElement), C = k => css.getPropertyValue(k).trim();
   const bg = C('--bg') || '#1d1c1b', panel = C('--panel') || '#262523', ink = C('--txt') || '#f7f3ec', mut = C('--mut') || '#a9a39a', te = C('--te') || '#2FC0CC', ye = C('--ye') || '#FDBE11';
   const blocks = [];
-  const tbl = (title, st, K) => blocks.push({h:title, rows:st.map((x, i) => ({c:[ar(i + 1), x.t.name, ar(x.p), (x.gd > 0 ? '+' : '') + x.gd, ar(x.pts)], col:x.t.color || colorOf(x.t.id), q:i < K}))});
+  const tbl = (title, st, K) => blocks.push({h:title, rows:st.map((x, i) => ({c:[ar(i + 1), ar(x.t.name), ar(x.p), (x.gd > 0 ? '+' : '') + ar(x.gd), ar(x.pts)], col:x.t.color || colorOf(x.t.id), q:i < K}))});
   if (fm === 'league') tbl('الترتيب', standings(L), 1);
   if (fm === 'groups') L.groups.forEach(g => tbl(g.name, grpStand(L, g), +L.adv || 2));
   if ((L.ko || []).length) { const R = koRounds(L), n0 = L.ko.filter(m => m.r === 0 && !m.t3).length * 2;
@@ -5329,9 +5330,10 @@ window.cupShare = async function(){
   x.fillStyle = ye; x.fillRect(0, 0, W, 10);
   try { const img = new Image(); img.src = 'logo.png'; await img.decode(); x.drawImage(img, W - P - 110, 50, 110, 110); } catch (e) {}
   x.textAlign = 'right'; x.fillStyle = ink; x.font = `700 54px ${F}`; x.fillText(L.name, W - P - 135, 92);
-  x.fillStyle = mut; x.font = `500 30px ${F}`; x.fillText(FMT[fm] + '، ' + hTxt(todayIso()) + ' هـ', W - P - 135, 145);
+  x.fillStyle = mut; x.font = `500 30px ${F}`; x.fillText(FMT[fm] + '، ' + ar(hTxt(todayIso())) + ' هـ', W - P - 135, 145);
   const ch = cupChamp(L); let y = 200;
-  if (ch) { x.fillStyle = ye; x.beginPath(); x.roundRect(P, y, W - 2 * P, 74, 18); x.fill(); x.fillStyle = '#1d1c1b'; x.font = `700 36px ${F}`; x.textAlign = 'center'; x.fillText('🏆 البطل: ' + ch.name, W / 2, y + 38); y += 100; } else y += 10;
+  if (ch) { x.fillStyle = ye; x.beginPath(); x.roundRect(P, y, W - 2 * P, 74, 18); x.fill(); x.fillStyle = '#1d1c1b'; x.font = `700 36px ${F}`; x.textAlign = 'center'; x.fillText('البطل: ' + ar(ch.name), W / 2, y + 38); y += 100; } else y += 10;
+  const fit = (s, w) => { let t = s; while (x.measureText(t).width > w && t.length > 2) t = t.slice(0, -1); return t === s ? t : t + '…'; };
   const team = (name, col, xr, yy, bold, w) => { x.fillStyle = col || mut; x.beginPath(); x.arc(xr - 10, yy, 10, 0, 7); x.fill(); x.fillStyle = ink; x.font = `${bold ? 700 : 500} 32px ${F}`; x.textAlign = 'right'; let s = name; while (x.measureText(s).width > w && s.length > 2) s = s.slice(0, -1); x.fillText(s === name ? s : s + '…', xr - 30, yy); };
   blocks.forEach(b => {
     x.fillStyle = te; x.font = `700 38px ${F}`; x.textAlign = 'right'; x.fillText(b.h, W - P, y + 30); y += 70;
@@ -5344,9 +5346,11 @@ window.cupShare = async function(){
         x.textAlign = 'center'; x.fillStyle = ink; x.font = `500 30px ${F}`; x.fillText(r.c[2], cx[2], y + 30); x.fillText(r.c[3], cx[3], y + 30); x.font = `700 32px ${F}`; x.fillStyle = r.q ? te : ink; x.fillText(r.c[4], cx[4], y + 30); y += 64; });
     } else b.ms.forEach(m => { const mt = m.mid ? L.matches.find(q => q.id === m.mid) : null, col = id => { const t = teamsOf(L).find(q => q.id === id); return t ? t.color || colorOf(t.id) : mut; };
       x.fillStyle = panel; x.beginPath(); x.roundRect(P, y, W - 2 * P, 60, 12); x.fill();
-      team(m.a ? tnL(L, m.a) : 'ينتظر', col(m.a), W - P - 10, y + 30, m.w && m.w === m.a, 330);
-      x.textAlign = 'center'; x.fillStyle = mt ? ye : mut; x.font = `700 32px ${F}`; x.fillText(mt ? `${mt.ga} - ${mt.gb}${mt.pen ? ' (ت)' : ''}` : 'ضد', W / 2, y + 30);
-      x.textAlign = 'left'; x.fillStyle = ink; x.font = `${m.w && m.w === m.b ? 700 : 500} 32px ${F}`; x.fillText(m.b ? tnL(L, m.b) : 'ينتظر', P + 40, y + 30);
+      team(m.a ? tnA(L, m.a) : 'ينتظر', col(m.a), W - P - 10, y + 30, m.w && m.w === m.a, 290);
+      x.textAlign = 'center'; x.fillStyle = mt ? ye : mut; x.font = `700 32px ${F}`;
+      if (mt) { x.fillText(ar(mt.ga), W / 2 + 34, y + 30); x.fillText('-', W / 2, y + 30); x.fillText(ar(mt.gb), W / 2 - 34, y + 30); if (mt.pen) { x.font = `500 22px ${F}`; x.fillText('ترجيح', W / 2 + (mt.w === mt.a ? 96 : -96), y + 30); } }
+      else x.fillText('ضد', W / 2, y + 30);
+      x.textAlign = 'left'; x.fillStyle = ink; x.font = `${m.w && m.w === m.b ? 700 : 500} 32px ${F}`; x.fillText(fit(m.b ? tnA(L, m.b) : 'ينتظر', 290), P + 40, y + 30);
       x.fillStyle = col(m.b); x.beginPath(); x.arc(P + 22, y + 30, 10, 0, 7); x.fill(); y += 70; });
     y += 20;
   });

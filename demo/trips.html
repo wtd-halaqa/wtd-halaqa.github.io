@@ -3398,7 +3398,8 @@ function addLes(){
 }
 function setLes(id, k, v){ const l = (curSem().plan.les || []).find(x => x.id === id); if (!l) return; l[k] = v; if (k === 'by' && v !== 'guest') l.guest = ''; save(); }
 function delLes(id){ const P = curSem().plan; P.les = (P.les || []).filter(x => x.id !== id); save(); }
-const amirOrder = () => db.supervisors.slice().sort((a, b) => (b.age || 0) - (a.age || 0) || a.name.localeCompare(b.name, 'ar'));
+const amirOrder = () => db.supervisors.slice().sort((a, b) => (a.rank || 999) - (b.rank || 999) || (b.age || 0) - (a.age || 0) || a.name.localeCompare(b.name, 'ar'));
+function moveRank(id, dir){ const o = amirOrder(), i = o.findIndex(x => x.id === id), j = i + dir; if (i < 0 || j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; o.forEach((x, k) => { x.rank = k + 1; delete x.age; }); persist(); render(); }
 function autoRoles(){
   const P = curSem().plan, today = todayIso(), all = semTrips(P), fut = all.filter(t => t.date >= today), sups = db.supervisors;
   if (sups.length < 3) { alert('تحتاج ٣ مشرفين على الأقل عشان ما يصير عند أحد مهمتين بنفس الرحلة.'); return; }
@@ -3466,19 +3467,18 @@ function planSetup(P){
       ${!l.by && me && sup(me) ? `<button class="btn btn-sm btn-main" onclick="setLes('${l.id}','by',me)">أنا أمسكه</button>` : ''}
       <button class="btn btn-sm btn-del" onclick="delLes('${l.id}')">حذف</button>`}</span></div>`;
   }).join('');
-  const order = amirOrder(), noAge = db.supervisors.filter(x => !x.age);
+  const order = amirOrder();
   const issues = roleIssues(P);
   const rolesT = trips.length ? `<div class="tbl"><table><thead><tr><th>الرحلة</th><th>الأمير</th><th>الدرس</th><th>المسابقة</th></tr></thead><tbody>${trips.map(t => `<tr class="click" style="${t.date < today ? 'opacity:.55' : ''}" onclick="openTrip('${t.id}')"><td>${wd(t.date)} ${hTxt(t.date)}</td><td>${esc(supName(t.amir) || '-')}</td><td>${esc(t.lesson.title || '-')}${t.lesson.by ? `<small class="mut" style="display:block">${esc(lesWho(t))}</small>` : ''}</td><td>${esc(supName(t.comp.by) || '-')}</td></tr>`).join('')}</tbody></table></div>` : '';
-  return `<div class="info-box">تجهيز الفصل على أربع خطوات: رحلة وبرنامج لكل أسبوع، بعدها قائمة الدروس وكل مشرف يمسك منها، بعدها أعمار المشرفين، وآخر شي توزيع المهام على الرحلات.</div>
+  return `<div class="info-box">تجهيز الفصل على أربع خطوات: رحلة وبرنامج لكل أسبوع، بعدها قائمة الدروس وكل مشرف يمسك منها، بعدها ترتيب المشرفين، وآخر شي توزيع المهام على الرحلات.</div>
   <div class="panel"><div class="ph"><div><h2>١. الرحلات والبرامج</h2><span class="mut">${arD(String(P.weeks.length))} أسبوع، و${arD(String(trips.length))} رحلة. برنامج الثلاثاء موجود في كل أسبوع وتكتب موضوعه من الخطة الزمنية.</span></div>${ro ? '' : `<button class="btn btn-main" onclick="setupWeeks()">جهّز رحلة لكل أسبوع</button>`}</div>
     ${flagged.length ? `<div class="alert">انتبه: فيه إجازة في ${arD(String(flagged.length))} ${flagged.length > 2 && flagged.length < 11 ? 'أسابيع' : 'أسبوع'}: ${flagged.map(w => 'الأسبوع ' + arD(String(w.n)) + ' (' + esc(weekFlags(P, w).join('، ')) + ')').join('، ')}. إذا الإجازة يوم الخميس ما أحط رحلة، وتقدر تضيفها بيدك.</div>` : ''}
     <details class="more"><summary>الأسابيع</summary>${weeksRows}</details></div>
   <div class="panel"><div class="ph"><div><h2>٢. قائمة الدروس</h2><span class="mut">نزّل دروس الفصل، وكل مشرف يمسك درس. وإذا الدرس لضيف اكتب اسمه.</span></div><span class="count">${arD(String(les.length))}</span></div>
     ${ro ? '' : `<div class="stu-add" style="grid-template-columns:minmax(0,1fr) 160px auto"><input id="lesT" placeholder="عنوان الدرس" onkeydown="if(event.key==='Enter')addLes()"><input id="lesG" placeholder="اسم الضيف (إذا مستضاف)"><button class="btn btn-main" onclick="addLes()">إضافة</button></div>`}
     ${lesRows || '<p class="mut">ما فيه دروس للحين.</p>'}</div>
-  <div class="panel"><div class="ph"><div><h2>٣. أعمار المشرفين</h2><span class="mut">الأمارة تمشي بالترتيب من الأكبر للأصغر، وترجع من أول.</span></div></div>
-    ${db.supervisors.map(x => `<div class="stu"><span class="nm">${esc(x.name)}</span>${ro ? `<span class="mut">${x.age ? arD(String(x.age)) : '-'}</span>` : `<input type="number" min="10" max="99" style="width:90px" placeholder="العمر" value="${x.age || ''}" onchange="setSup('${x.id}','age',Math.max(0,+this.value||0))">`}</div>`).join('')}
-    <p class="mut" style="margin:8px 0 0">ترتيب الأمارة: ${order.map(x => esc(x.name)).join('، ')}${noAge.length ? `. <span class="ph-miss">ناقصهم العمر: ${noAge.map(x => esc(x.name)).join('، ')}</span>` : ''}</p></div>
+  <div class="panel"><div class="ph"><div><h2>٣. ترتيب المشرفين</h2><span class="mut">رتّبهم من الأكبر للأصغر${ro ? '' : ' بالأسهم'}، والأمارة تمشي بهذا الترتيب وترجع من أول.</span></div></div>
+    ${order.map((x, k) => `<div class="stu"><span class="nm"><span class="tag">${arD(String(k + 1))}</span> ${esc(x.name)}</span>${ro ? '' : `<span class="row" style="gap:6px"><button class="btn btn-sm" ${k ? '' : 'disabled'} onclick="moveRank('${x.id}',-1)">▲ أكبر</button><button class="btn btn-sm" ${k < order.length - 1 ? '' : 'disabled'} onclick="moveRank('${x.id}',1)">▼ أصغر</button></span>`}</div>`).join('')}</div>
   <div class="panel"><div class="ph"><div><h2>٤. توزيع المهام</h2><span class="mut">أمير وملقي درس ومقدم مسابقة لكل رحلة قادمة. ما يصير عند مشرف مهمتين بنفس الرحلة، ولا يمسك نفس المهمة رحلتين ورا بعض.</span></div>${ro ? '' : `<button class="btn btn-main" onclick="autoRoles()">وزّع المهام</button>`}</div>
     ${issues.length ? `<div class="alert">${issues.map(esc).join('<br>')}</div>` : ''}
     ${rolesT || '<p class="mut">جهّز الرحلات أول.</p>'}</div>`;
@@ -4166,7 +4166,6 @@ function openSup(id){
       <label class="field">الجوال<input value="${esc(s.phone)}" inputmode="tel" onchange="setSup('${id}','phone',this.value.trim())"></label>
       <label class="field">السيارة<input value="${esc(s.car)}" onchange="setSup('${id}','car',this.value.trim())"></label>
       <label class="field">مقاعد الطلاب (بدون السواق)<input type="number" min="0" max="20" value="${s.seats}" onchange="setSup('${id}','seats',Math.max(0,+this.value||0))"></label>
-      <label class="field">العمر (الأمارة تمشي من الأكبر للأصغر)<input type="number" min="10" max="99" value="${s.age || ''}" onchange="setSup('${id}','age',Math.max(0,+this.value||0))"></label>
     </div>
     <p class="mut">الطالب الكبير يُحسب بمقعد ونص.</p>
     ${FBM() && isAdmin() && !s.email ? `<div class="rbx"><h3>إضافة حساب له</h3><p class="mut" style="margin:0 0 8px">اكتب إيميله، ويسوي هو حساب بنفس الإيميل من صفحة الدخول.</p>

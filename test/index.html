@@ -694,6 +694,7 @@ function lsLoad(){try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v&
  if(v.weeks&&!v.all){S.all={};Object.keys(v.weeks).forEach(n=>S.all['w'+n]=v.weeks[n]);delete S.weeks}}}catch(e){}}
 const Q={};
 function persist(path,get){if(readOnly)return;if(local||!db){stampPath(path);lsSave();syncSoon();return}
+ if(isFB()){fbPersist(path,get);return}
  const q=Q[path]||(Q[path]={busy:false,again:false,dirty:false,t:0});q.get=get;q.dirty=true;clearTimeout(q.t);q.t=setTimeout(()=>flush(path),450)}
 async function flush(path){const q=Q[path];if(q.busy){q.again=true;return}q.busy=true;q.again=false;q.dirty=false;
  try{await db.doc(path).set(clone(q.get()))}catch(e){const c=e&&e.code;
@@ -702,6 +703,48 @@ async function flush(path){const q=Q[path];if(q.busy){q.again=true;return}q.busy
   else if(c==='unavailable'){q.dirty=true;q.again=true}
   else toast('تعذّر الحفظ، حاول مرة أخرى')}
  q.busy=false;if(q.again)setTimeout(()=>flush(path),q.dirty?800:0)}
+/* ---------- الحفظ مع الحسابات (Firebase) ----------
+ - الأسابيع والمتابعة والسجل: كل تعديل يدخل طابور قاعدة البيانات لحظتها وما ينتظر رد الخادم، فيبقى في الجوال لو تسكّر الموقع بدون نت.
+ - الإعدادات والطلاب والنقاط والمحذوفات (وثيقة كاملة): التعديل ينحفظ في الجهاز مع آخر نسخة من الخادم، ويندمج مع الموجود فيه وقت الإرسال، فما يمسح تعديل جهاز ثاني. */
+const stb=v=>Array.isArray(v)?'['+v.map(x=>stb(x===undefined?null:x)).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+stb(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v);
+const isO=v=>!!v&&typeof v==='object'&&!Array.isArray(v),isL=v=>Array.isArray(v)&&v.every(x=>isO(x)&&x.id!=null);
+/* دمج ثلاثي: b الأصل المشترك، l تعديل هذا الجهاز، s الموجود في الخادم */
+function m3(b,l,s,key){const B=stb(b),L=stb(l),V=stb(s);if(L===B||L===V)return s;if(V===B)return l;
+ if(isO(l)&&isO(s)){const o=isO(b)?b:{},out={},has=(x,k)=>x[k]!==undefined;
+  new Set(Object.keys(s).concat(Object.keys(l))).forEach(k=>{
+   if(!has(l,k)){if(has(s,k)&&!has(o,k))out[k]=s[k]}
+   else if(!has(s,k)){if(!has(o,k)||stb(l[k])!==stb(o[k]))out[k]=l[k]}
+   else out[k]=m3(o[k],l[k],s[k],k)});return out}
+ if(isL(l)&&isL(s)){const bl=isL(b)?b:[],mp=a=>Object.fromEntries(a.map(x=>['#'+x.id,x])),ks=a=>a.map(x=>'#'+x.id),m=m3(mp(bl),mp(l),mp(s)),
+  bk0=ks(bl),same=(x,y)=>x.filter(k=>y.includes(k)).join()===y.filter(k=>x.includes(k)).join(),ord=same(ks(s),bk0)?ks(l).concat(ks(s)):ks(s).concat(ks(l));
+  return [...new Set(ord)].filter(k=>k in m).map(k=>m[k])}
+ if(key==='weeks'&&typeof l==='number'&&typeof s==='number')return Math.max(l,s);
+ return l}
+const lst=k=>({g:()=>S[k]||[],s:v=>{S[k]=v},r:d=>(d&&d.list)||[],w:v=>({list:v})});
+const OBV={'app/config':{g:()=>S.cfg,s:v=>{S.cfg=norm(v)},r:d=>norm(d),w:v=>v},'app/students':lst('students'),'app/bonus':lst('bonus'),'app/trash':lst('trash')};
+const OB={},ob=p=>OB[p]||(OB[p]={base:undefined,seen:false,none:false,want:false,busy:false,t:0,wait:3000});
+const obKey=p=>'wtd-ob|'+HIDV+'|'+ME+'|'+p;
+const obDirty=p=>{const o=ob(p);return (o.want&&o.none)||(o.base!==undefined&&stb(o.base)!==stb(OBV[p].g()))};
+function obStore(p){try{if(obDirty(p))localStorage.setItem(obKey(p),JSON.stringify({b:ob(p).base,v:OBV[p].g()}));else localStorage.removeItem(obKey(p))}
+ catch(e){if(!lsWarned){lsWarned=true;toast('تعذّر الحفظ في هذا الجهاز: مساحة المتصفح ممتلئة أو التصفح الخفي مفعّل')}}}
+function obSnap(p,s){const o=ob(p),V=OBV[p],sv=V.r(s.exists?clone(s.data()):null);if(!s.metadata.fromCache)o.none=!s.exists;
+ if(!o.seen){o.seen=true;let k=null;try{k=JSON.parse(localStorage.getItem(obKey(p))||'null')}catch(e){}if(k&&k.v&&k.b&&!readOnly){o.base=k.b;V.s(k.v)}}
+ const cur=o.base===undefined?sv:m3(o.base,V.g(),sv);o.base=clone(sv);if(stb(cur)!==stb(V.g()))V.s(clone(cur));
+ obStore(p);if(obDirty(p))obSoon(p,300)}
+function obSoon(p,ms){const o=ob(p);clearTimeout(o.t);o.t=setTimeout(()=>obPush(p),ms)}
+async function obPush(p){const o=ob(p),V=OBV[p];if(o.busy||readOnly||o.base===undefined||!obDirty(p))return;if(!navigator.onLine)return;
+ o.busy=true;o.want=false;const base=o.base,sent=clone(V.g()),ref=FBS.doc(HP(p));
+ try{const m=await tmo(FBS.runTransaction(async tx=>{const x=await tx.get(ref);if(!x.exists){tx.set(ref,clone(V.w(sent)));return sent}
+   const sv=V.r(clone(x.data())),r=m3(base,sent,sv);if(stb(r)!==stb(sv))tx.set(ref,clone(V.w(r)));return r}),60000,'timeout');
+  o.none=false;o.wait=3000;if(o.base===base){const c=m3(sent,V.g(),m);o.base=clone(m);if(stb(c)!==stb(V.g())){V.s(clone(c));render()}}
+  o.busy=false;obStore(p);if(obDirty(p))obSoon(p,300)}
+ catch(e){o.busy=false;if(e&&e.code==='permission-denied'){fbErr(e);return}
+  o.want=o.want||o.none;obSoon(p,o.wait);o.wait=Math.min(o.wait*2,60000)}}
+window.addEventListener('online',()=>Object.keys(OB).forEach(p=>{OB[p].wait=3000;obSoon(p,500)}));
+function fbErr(e){const c=e&&e.code;if(c==='permission-denied'){Object.keys(OB).forEach(p=>{const o=OB[p];if(o.base===undefined)return;o.want=false;OBV[p].s(clone(o.base));obStore(p)});if(!readOnly){readOnly=true;toast('لا تملك صلاحية التعديل على هذه الصفحة');render()}}else toast('تعذّر الحفظ، حاول مرة أخرى')}
+function fbPersist(path,get){if(OBV[path]){ob(path).want=true;obStore(path);obSoon(path,300);return}
+ if(path.startsWith('log/')){const d=path.slice(4),L=LOCALLOG[d]||[];if(L.length)FBS.doc(HP(path)).set({d,items:firebase.firestore.FieldValue.arrayUnion(...L.map(clone))},{merge:true}).catch(fbErr);return}
+ db.doc(path).set(clone(get())).catch(fbErr)}
 const LB={};const lbMap=l=>{const m={};(l||[]).forEach(x=>{if(x&&x.id!=null)m[x.id]=JSON.stringify(x)});return m};
 function lmerge(path,server,local){const b=LB[path];LB[path]=lbMap(server);if(!b||!pending(path)||!Array.isArray(local))return server;
  const lm=lbMap(local),sm=lbMap(server),out=[],seen=new Set();
@@ -1387,7 +1430,7 @@ function drawProfile(force){const st=stu(ui.prof);if(!st){closeProfile();return}
  bl.forEach(b=>{h+=`<div class="al"><span class="bon">${sgn(b.pts)}</span><span>${esc(b.reason||'بدون سبب')}</span><span class="mut">الأسبوع ${b.week||'—'} · ${esc(b.date?hfull(parse(b.date)):'')}</span>${readOnly?'':`<button class="xb" data-bx="${esc(b.id)}">حذف</button>`}</div>`});
  profEl.innerHTML=h+'</div>';if(keepMsg)profEl.querySelector('#msgBox').replaceWith(keepMsg.parentElement);profEl.firstElementChild.scrollTop=sc}
 function tripsWin(){try{const f=document.getElementById('tripsF'),w=f&&f.contentWindow;return w&&w.WTD_stuTrips?w:null}catch(e){return null}}
-function ensureTrips(){if(document.getElementById('tripsF'))return;const f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.hidden=true;f.src='trips.html?v=1797600006#trips';document.body.appendChild(f)}
+function ensureTrips(){if(document.getElementById('tripsF'))return;const f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.hidden=true;f.src='trips.html?v=1797600007#trips';document.body.appendChild(f)}
 function termRange(){const t=TERM();if(!t)return ['',''];const a=parse(t.start);return [iso(a),iso(addD(a,7*t.weeks-1))]}
 function tripInfo(id){const w=tripsWin();if(!w)return null;const [a,b]=termRange();try{return w.WTD_stuTrips(id,a,b)}catch(e){return null}}
 let profTry=0;
@@ -1700,7 +1743,7 @@ function navOf(v){return ['take','stats','cases'].includes(v)?'take':v==='tstude
 function subTabs(){const L=['take','stats','cases'].includes(ui.view)?[['take','التحضير'],['stats','الإحصائيات'],['cases','المتابعة']]:null;
  return L?'<nav class="subtabs">'+L.map(([k,l])=>`<a href="#${k}" class="${k===ui.view?'on':''}">${l}</a>`).join('')+'</nav>':''}
 function tripsSync(){const tv=TV(ui.view),on=!!tv&&!PORTALV&&!AUTHV&&(ready||stale);let f=document.getElementById('tripsF');
- if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.src='trips.html?v=1797600006#'+tv;document.body.appendChild(f)}
+ if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.src='trips.html?v=1797600007#'+tv;document.body.appendChild(f)}
   f.hidden=false;main.hidden=true;document.body.classList.add('tripsOn');tripsFit();
   document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('on',x.dataset.v===navOf(ui.view)));
   try{const w=f.contentWindow;if(w.WTD_go)w.WTD_go(tv);w.WTD_onChange&&w.WTD_onChange()}catch(e){}return true}
@@ -2043,10 +2086,10 @@ const bk=p=>p.startsWith('weeks/')?p.slice(6):p==='app/cases'?'@cases':null;
 function wrapFS(fs){const FP=firebase.firestore.FieldPath,DEL=firebase.firestore.FieldValue.delete();
  const W=(r,path)=>({get:()=>r.get(),update:d=>r.update(d),onSnapshot:(n,e)=>r.onSnapshot({includeMetadataChanges:true},n,e),
   delete:()=>{const k=bk(path);if(k)delete BASE[k];return r.delete()},
-  set:async d=>{const id=bk(path);if(!id||!BASE[id])return (id&&id[0]==='@'?r.set(d,{merge:true}):r.set(d)).then(()=>{if(id&&id[0]!=='@')BASE[id]=flat(d)});
-   const ops=fdiff(BASE[id],flat(d));if(!ops.length)return;const args=[];
-   ops.forEach(([p,v])=>{args.push(new FP(...p),v===undefined?DEL:v)});
-   try{await r.update(...args)}catch(e){if(e&&e.code==='not-found')await r.set(d);else throw e}BASE[id]=flat(d)}});
+  /* BASE يتحدث لحظة الإرسال وما ينتظر الخادم، والأسبوع الجديد يندمج مع اللي كتبه جهاز ثاني بدل ما يستبدله */
+  set:d=>{const id=bk(path);if(!id)return r.set(d);const f=flat(d),b=BASE[id],whole=()=>r.set(unflat(f),{merge:true});BASE[id]=f;if(!b)return whole();
+   const ops=fdiff(b,f);if(!ops.length)return Promise.resolve();const args=[];ops.forEach(([p,v])=>{args.push(new FP(...p),v===undefined?DEL:v)});
+   return r.update(...args).catch(e=>{if(e&&e.code==='not-found')return whole();throw e})}});
  const Q=(q)=>({orderBy:(f,d)=>Q(q.orderBy(f,d)),limit:n=>Q(q.limit(n)),get:()=>q.get(),onSnapshot:(n,e)=>q.onSnapshot({includeMetadataChanges:true},n,e)});
  return {doc:p=>W(fs.doc(HP(p)),p),collection:p=>Q(fs.collection(HP(p)))}}
 
@@ -2088,11 +2131,11 @@ route();
 function subscribe(){const timer=setTimeout(()=>{if(!ready){stale=true;render()}},navigator.onLine?10000:1500);
  const err=()=>{clearTimeout(timer);stale=true;render()};
  const rer=()=>{if(ready){clearTimeout(timer);stale=false}render()};
- db.doc('app/config').onSnapshot(s=>{if(!s.metadata.fromCache)CFGX=s.exists;if(!pending('app/config'))S.cfg=norm(s.exists?s.data():null);if(!s.metadata.fromCache){loaded.cfg=true;afterLoad()}rer()},err);
- db.doc('app/students').onSnapshot(s=>{if(s.exists){const was=pending('app/students'),m=lmerge('app/students',clone(s.data().list||[]),S.students);if(JSON.stringify(m)!==JSON.stringify(S.students)){S.students=m;if(was)saveSt()}}if(!s.metadata.fromCache){loaded.st=true;afterLoad()}rer()},err);
+ db.doc('app/config').onSnapshot(s=>{if(!s.metadata.fromCache)CFGX=s.exists;if(isFB())obSnap('app/config',s);else if(!pending('app/config'))S.cfg=norm(s.exists?s.data():null);if(!s.metadata.fromCache){loaded.cfg=true;afterLoad()}rer()},err);
+ db.doc('app/students').onSnapshot(s=>{if(isFB())obSnap('app/students',s);else if(s.exists){const was=pending('app/students'),m=lmerge('app/students',clone(s.data().list||[]),S.students);if(JSON.stringify(m)!==JSON.stringify(S.students)){S.students=m;if(was)saveSt()}}if(!s.metadata.fromCache){loaded.st=true;afterLoad()}rer()},err);
  db.doc('app/brand').onSnapshot(s=>{BRAND=s.exists?(s.data()||{}):{};BRK='';if(ready&&isFB())brandManifest(hTitle())},()=>{});
- db.doc('app/bonus').onSnapshot(s=>{if(s.exists){const was=pending('app/bonus'),m=lmerge('app/bonus',clone(s.data().list||[]),S.bonus);if(JSON.stringify(m)!==JSON.stringify(S.bonus)){S.bonus=m;if(was)saveBn()}}if(!s.metadata.fromCache){loaded.bn=true;afterLoad()}rer()},err);
- db.doc('app/trash').onSnapshot(s=>{if(!pending('app/trash')){S.trash=s.exists?((s.data()||{}).list||[]):[];if(ready&&ui.view==='settings')render()}},()=>{});
+ db.doc('app/bonus').onSnapshot(s=>{if(isFB())obSnap('app/bonus',s);else if(s.exists){const was=pending('app/bonus'),m=lmerge('app/bonus',clone(s.data().list||[]),S.bonus);if(JSON.stringify(m)!==JSON.stringify(S.bonus)){S.bonus=m;if(was)saveBn()}}if(!s.metadata.fromCache){loaded.bn=true;afterLoad()}rer()},err);
+ db.doc('app/trash').onSnapshot(s=>{if(isFB()){obSnap('app/trash',s);if(ready&&ui.view==='settings')render()}else if(!pending('app/trash')){S.trash=s.exists?((s.data()||{}).list||[]):[];if(ready&&ui.view==='settings')render()}},()=>{});
  db.doc('app/cases').onSnapshot(s=>{const sv=s.exists?clone(s.data().m||{}):{};
   if(isFB()){const bs=BASE['@cases'],lo={m:S.cases||{}};S.cases=(bs&&fdiff(bs,flat(lo)).length)?(rebase(bs,lo,{m:sv}).m||{}):sv;BASE['@cases']=flat({m:sv})}
   else if(!pending('app/cases'))S.cases=sv;if(ready)render()},()=>{});

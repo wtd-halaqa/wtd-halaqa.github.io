@@ -1405,12 +1405,12 @@ async function pushFB(){
   saveTimer = null;
   const o = serialize(db), cur = flatTop(o);
   try {
-    if (!lastSent) { await tripRef.set(pj(o)); lastSent = cur; return; }
+    if (!lastSent) { lastSent = cur; await tripRef.set(pj(o)); return; }
     const args = diffArgs(cur, lastSent);
     if (!args.length) return;
-    const sent = cur;
+    // ما ننتظر رد الخادم: بدون نت الرد يتأخر، والتراجع عن تعديل لازم ينرسل بعد
+    lastSent = cur;
     await tripRef.update(...args);
-    lastSent = sent;
   } catch(e) {
     if (e && e.code === 'not-found') { await tripRef.set(pj(o)); lastSent = cur; return; }
     alert('تعذر حفظ الرحلات: ' + (e && e.code === 'permission-denied' ? 'ما عندك صلاحية تعديل' : 'تأكد من الإنترنت'));

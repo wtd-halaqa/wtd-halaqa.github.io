@@ -419,7 +419,7 @@ main.wtd-enter .kpi:nth-child(n+4),main.wtd-enter .grp:nth-of-type(n+4){animatio
  .top .brand img{height:40px!important}.top .brand b{font-size:22px!important}
  .top.wtd-small{padding-top:6px!important;padding-bottom:6px!important}.top.wtd-small .brand img{height:30px!important}.top.wtd-small .brand b{font-size:18px!important}
  #inst{min-height:36px!important;padding:4px 10px!important;font-size:14px}
- .wtd-bar{display:flex;position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:50;background:color-mix(in srgb,var(--bg2) 92%,transparent);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:22px;padding:6px 4px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+ .wtd-bar{display:flex;width:auto;margin:0;overflow:visible;position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:50;background:color-mix(in srgb,var(--bg2) 92%,transparent);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:22px;padding:6px 4px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
  .wtd-bar a,.wtd-bar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;color:var(--mut);text-decoration:none;background:none;border:0;font:inherit;font-size:12px;font-weight:500;cursor:pointer;border-radius:16px;transition:color .2s,transform .2s var(--spring);position:relative;z-index:1}
  .wtd-bar a svg,.wtd-bar button svg{transition:transform .35s var(--spring)}
  .wtd-bar a:active,.wtd-bar button:active{transform:scale(.9)}
@@ -546,7 +546,7 @@ main .kpis .kpi:nth-child(2){--k:var(--te)}main .kpis .kpi:nth-child(3){--k:var(
 main .kpis .kpi b{color:var(--k)}
 main .kpis .kpi:nth-child(4) b{color:var(--ink)}
 main .cmp .kpi::before{display:none}main .cmp .kpi b{color:var(--ink)}
-main .ins{background:linear-gradient(135deg,color-mix(in srgb,var(--te) 10%,var(--card)),var(--card));border-radius:20px}
+main .ins{margin-bottom:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--te) 10%,var(--card)),var(--card));border-radius:20px}
 main .ins > b{display:flex;align-items:center;gap:8px;font-size:17px}
 main .ins > b::before{content:"";width:22px;height:22px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232FBFCB' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z'/%3E%3C/svg%3E") center/contain no-repeat}
 main .two > div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 18px 14px}
@@ -663,10 +663,13 @@ let db=null,U=null,ME=null,local=false,readOnly=false,ready=false,stale=false,dl
 const loaded={cfg:false,st:false,wk:false,bn:false};
 const $=s=>document.querySelector(s);
 const AD='٠١٢٣٤٥٦٧٨٩';
-const ar=s=>String(s).replace(/[0-9]/g,d=>AD[d]).replace(/%/g,'٪');
+const ar=s=>String(s).replace(/\S+@\S+\.\S+|[0-9]/g,m=>m.length>1?m:AD[m]).replace(/%/g,'٪');
+/* العدد مع الكلمة: طالب واحد، طالبين، ٣ طلاب، ١١ طالب */
+const nW=(n,w)=>{const r=n%100;return n===1?w[0]:n===2?w[1]:ar(n)+' '+(n===0||(r>=3&&r<=10)?w[2]:w[3])},N_ST=['طالب واحد','طالبين','طلاب','طالب'],N_WK=['أسبوع واحد','أسبوعين','أسابيع','أسبوع'],N_DY=['يوم واحد','يومين','أيام','يوم'];
 const toL=s=>String(s==null?'':s).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/[−–]/g,'-');
-function arabize(root){if(root.nodeType===3){const n=root;if(/[0-9%]/.test(n.nodeValue)&&n.parentElement&&!n.parentElement.closest('script,style,textarea,.lat,[dir=ltr]'))n.nodeValue=ar(n.nodeValue);return}
- if(root.nodeType!==1||root.closest&&root.closest('script,style'))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(/[0-9%]/.test(n.nodeValue)&&!n.parentElement.closest('script,style,textarea,.lat,[dir=ltr]'))n.nodeValue=ar(n.nodeValue)}}
+const arN=n=>{const v=ar(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v};
+function arabize(root){if(root.nodeType===3){const n=root;if(/[0-9%]/.test(n.nodeValue)&&n.parentElement&&!n.parentElement.closest('script,style,textarea,.lat,[dir=ltr]'))arN(n);return}
+ if(root.nodeType!==1||root.closest&&root.closest('script,style'))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(/[0-9%]/.test(n.nodeValue)&&!n.parentElement.closest('script,style,textarea,.lat,[dir=ltr]'))arN(n)}}
 new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')arabize(m.target);else m.addedNodes.forEach(arabize)}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 arabize(document.body);
 const HF=(()=>{for(const c of ['islamic-umalqura','islamic','islamic-civil']){try{const f=new Intl.DateTimeFormat('en-u-ca-'+c+'-nu-latn',{day:'numeric',month:'numeric',year:'numeric'});const o=f.resolvedOptions();if(!String(o.calendar).startsWith('islamic'))continue;const y=parseInt((f.formatToParts(new Date()).find(x=>x.type==='year')||{}).value,10);if(y>1400&&y<1600)return f}catch(e){}}return null})();
@@ -871,7 +874,7 @@ function vTake(){
  const r=recOf(n,s.key),tz=tasOf(n,s.key),only=onlyOf(n,s.key),all=act;act=ELIG(n,s.key);
  const cnt={};let tot=0,ty=0,tn=0;ST.forEach(x=>cnt[x.k]=0);
  act.forEach(st=>{const k=r[st.id];if(k&&cnt[k]!==undefined){cnt[k]++;tot+=ptsOf(k,s.pid)}if(s.tasmee&&ATT.has(k)){if(tz[st.id]==='y')ty++;if(tz[st.id]==='n')tn++;tot+=tasPts(tz[st.id])}});
- h+=`<section class="panel"><div class="phead"><div><h1>${esc(s.pname)} · ${DAYS[s.day]} ${fmt(dayDate(n,s.day))}</h1><div class="mut">الأسبوع ${n} · سُجّل ${done(n,s.key)} من ${act.length}</div>${s.tag||s.nc||only?`<div class="note" style="margin:8px 0 0">${s.tag?`<b>${esc(s.tag)}</b>: `:''}${only?`يحضرها ${act.length} من ${all.length} طالب بس، والباقين ما يُحسب عليهم شي.`:''}${s.nc?' هذي الرحلة غير محسوبة: ما تدخل في الإحصائيات ولا نقاط الحضور.':''}</div>`:''}${snoteHTML(n,s)}</div>
+ h+=`<section class="panel"><div class="phead"><div><h1>${esc(s.pname)} · ${DAYS[s.day]} ${fmt(dayDate(n,s.day))}</h1><div class="mut">الأسبوع ${n} · سُجّل ${done(n,s.key)} من ${act.length}</div>${s.tag||s.nc||only?`<div class="note" style="margin:8px 0 0">${s.tag?`<b>${esc(s.tag)}</b>: `:''}${only?`يحضرها ${act.length} من ${nSt(all.length)} بس، والباقين ما يُحسب عليهم شي.`:''}${s.nc?' هذي الرحلة غير محسوبة: ما تدخل في الإحصائيات ولا نقاط الحضور.':''}</div>`:''}${snoteHTML(n,s)}</div>
  <div class="acts">${readOnly?'':'<button class="btn edit" data-act="fillall">الكل حاضر</button><button class="btn edit" data-quick="1">تحضير سريع</button>'}<button class="btn g" data-act="expsess">صورة / بي دي إف</button>${Object.values(r).includes('a')?'<button class="btn g" data-act="absmsgs">رسائل الغياب</button>':''}<button class="btn g s" data-act="expweek">تقرير الأسبوع</button><button class="btn g s" data-pmsgs="1">رسائل أولياء الأمور</button><button class="btn g s" data-act="blank">كشف للطباعة</button>${readOnly?'':'<button class="btn g s edit" data-act="cancelsess">إلغاء اليوم</button><button class="btn g s edit" data-act="holiday">إلغاء الأسبوع</button><button class="btn dg s edit" data-act="clearsess">مسح التحضير</button>'}</div></div>
  <div class="sum">${ST.map(x=>`<span class="pill" style="--c:${x.hex}"><span class="dot"></span>${x.l}: ${cnt[x.k]}</span>`).join('')}${s.tasmee?TAS.map(x=>`<span class="pill" style="--c:${x.hex}"><span class="dot"></span>${x.l}: ${x.k==='y'?ty:tn}</span>`).join(''):''}<span class="pill">مجموع النقاط: ${tot}</span></div>
  <div class="srch"><input type="text" id="q" placeholder="ابحث عن طالب…" value="${esc(ui.q)}" autocomplete="off" aria-label="بحث"></div>`;
@@ -918,7 +921,7 @@ function wkStats(){const pf=ui.stP,bf=ui.stB,ws=[];
   if(tn)ws.push({n,per,tn,ta,pct:ta/tn})}return ws}
 function sumW(list,sid){const o={n:0,a:0,ab:0,e:0};list.forEach(w=>{const x=w.per[sid];if(x){o.n+=x.n;o.a+=x.a;o.ab+=x.ab;o.e+=x.e}});return o}
 const totW=list=>{let n=0,a=0;list.forEach(w=>{n+=w.tn;a+=w.ta});return n?a/n:null};
-const nSt=n=>ar(n)+' '+(n>=3&&n<=10?'طلاب':'طالب');
+const nSt=n=>nW(n,N_ST);
 const p100=v=>Math.round(v*100)+'٪';
 function heatC(v){const L=[[224,79,63],[252,190,20],[47,191,203]];const t=Math.max(0,Math.min(1,(v-.5)/.5)),i=t<.5?0:1,u=t<.5?t*2:(t-.5)*2;const c=L[i].map((x,j)=>Math.round(x+(L[i+1][j]-x)*u));return `rgb(${c})`}
 function smart(){const ws=wkStats(),rec=ws.slice(-4),prv=ws.slice(-8,-4),out={ws,rec,prv,risk:[],up:[],ins:[]};
@@ -983,7 +986,8 @@ function vStats(){const {rows,sessCount,weekPct}=calc();const G=ui.stP==='all'?g
  rows.forEach((r,i)=>{h+=`<tr><td>${i+1}</td><td class="n"><button class="lnk" data-prof="${esc(r.s.id)}">${esc(r.s.name)}</button>${r.s.arch?' <span class="tag">مؤرشف</span>':''}</td><td>${esc(batchName(r.s.b))}</td>${ST.map(x=>`<td>${r[x.k]||''}</td>`).join('')}<td>${r.ty||r.tn?r.ty+'/'+(r.ty+r.tn):''}</td><td>${pctT(r.pct)}</td>${G.length>1?G.map(g=>`<td>${gp(g,r.s.id)}</td>`).join(''):''}<td>${r.bp?sgn(r.bp):''}</td><td class="big"${r.pts<0?' style="color:var(--rd)"':''}>${num(r.pts)}</td></tr>`});
  h+='</tbody></table></div>'+smartBox(X);
  const t0=today0(),cw=Math.min(weekByDate(),NW()),ws=dayDate(cw,0);
- h+=`<h2>مقارنة الفترات</h2><div class="cmp">${cmpCard('هذا الأسبوع',periodAgg(ws,addD(ws,7)),periodAgg(addD(ws,-7),ws),'هذا الأسبوع','الأسبوع الماضي')}${cmpCard('آخر ٣٠ يوماً',periodAgg(addD(t0,-29),addD(t0,1)),periodAgg(addD(t0,-59),addD(t0,-29)),'آخر ٣٠ يوماً','الثلاثين قبلها')}</div>`;
+ if(TERM().id!==S.cfg.cur)h+=`<h2>مقارنة الفترات</h2><div class="cmp">${cmpCard('آخر أسبوع في الفصل',periodAgg(ws,addD(ws,7)),periodAgg(addD(ws,-7),ws),'آخر أسبوع','الأسبوع اللي قبله')}</div>`;
+ else h+=`<h2>مقارنة الفترات</h2><div class="cmp">${cmpCard('هذا الأسبوع',periodAgg(ws,addD(ws,7)),periodAgg(addD(ws,-7),ws),'هذا الأسبوع','الأسبوع الماضي')}${cmpCard('آخر ٣٠ يوماً',periodAgg(addD(t0,-29),addD(t0,1)),periodAgg(addD(t0,-59),addD(t0,-29)),'آخر ٣٠ يوماً','الثلاثين قبلها')}</div>`;
  h+='<div class="two"><div><h2>الحضور حسب الدفعة</h2>';
  S.cfg.batches.forEach(b=>{let n=0,a=0;rows.filter(r=>r.s.b===b.id).forEach(r=>{n+=r.n;a+=r.sh+r.p+r.l});if(ui.stB!=='all'&&ui.stB!==b.id)return;
   h+=`<div class="hb"><span>${esc(b.name)}</span><span class="tr"><i style="width:${n?Math.round(a/n*100):0}%"></i></span><span>${pctT(n?a/n:null)}</span></div>`});
@@ -1010,7 +1014,7 @@ function vStudents(){const act=AS(),arch=S.students.filter(s=>s.arch);
  arch.forEach(s=>{h+=`<div class="al"><button class="lnk" data-prof="${esc(s.id)}"><b>${esc(s.name)}</b></button><span class="mut">${esc(batchName(s.b))}${s.grad?' · متخرّج':''}</span>${readOnly?'':`<button class="xb" data-unarch="${esc(s.id)}">استرجاع</button><button class="xb" data-del="${esc(s.id)}" style="color:var(--rd)">حذف نهائي</button>`}</div>`});
  const noPh=act.filter(x=>!x.phone).length;h+='</details>'+`<details style="margin-top:8px"><summary>أرقام أولياء الأمور ${noPh?'(ناقص '+noPh+')':'(مكتملة)'}</summary><p class="mut">اكتب الرقم ويتحفظ لحاله، ويستخدم في رسائل الغياب وواتساب.</p>${act.map(x=>`<div class="srow trow"><span>${esc(x.name)}</span><input type="text" inputmode="tel" data-phone="${esc(x.id)}" value="${esc(ar(x.phone||''))}" placeholder="٠٥٠٠٠٠٠٠٠٠" aria-label="جوال ولي أمر ${esc(x.name)}"${readOnly?' disabled':''}></div>`).join('')}</details>`;if(HIDN()!=='wtd')h+=vBatchSec();return h}
 function vBatchSec(){const act=AS();let h='';if(HIDN()==='wtd')h+=`<h2>ترتيب الطلاب</h2><p class="mut" style="margin:0 0 6px">بنفس هذا الترتيب يطلعون في التحضير وقائمة الطلاب.</p><div class="tseg">${[['batch','حسب الإضافة'],['name','أبجدي'],['custom','ترتيب الحلقة']].map(([k,l])=>`<button class="${(S.cfg.sort||'batch')===k?'on':''}" data-sort="${k}"${readOnly?' disabled':''}>${l}</button>`).join('')}</div>${S.cfg.sort==='custom'?'<p class="mut" style="margin:6px 0 0">ترتيب الحلقة تغيّره من ملف كل طالب بالأسهم ▲▼.</p>':''}`;h+='<h2>الدفعات</h2><p class="mut">رتّب الدفعات من الأعلى للأدنى، لأن الترقية تنقل كل دفعة للتي فوقها.</p>';
- S.cfg.batches.forEach((b,i)=>{h+=`<div class="srow s5"><input type="text" value="${esc(b.name)}" data-bren="${esc(b.id)}" aria-label="اسم الدفعة"${readOnly?' disabled':''}><span class="mut">${act.filter(s=>s.b===b.id).length} طالب</span>${readOnly?'':`<button class="btn g s" data-bup="${i}" ${i?'':'disabled'} aria-label="أعلى">▲</button><button class="btn g s" data-bdn="${i}" ${i<S.cfg.batches.length-1?'':'disabled'} aria-label="أدنى">▼</button><button class="btn dg s" data-bdel="${esc(b.id)}">حذف</button>`}</div>`});
+ S.cfg.batches.forEach((b,i)=>{h+=`<div class="srow s5"><input type="text" value="${esc(b.name)}" data-bren="${esc(b.id)}" aria-label="اسم الدفعة"${readOnly?' disabled':''}><span class="mut">${nSt(act.filter(s=>s.b===b.id).length)}</span>${readOnly?'':`<button class="btn g s" data-bup="${i}" ${i?'':'disabled'} aria-label="أعلى">▲</button><button class="btn g s" data-bdn="${i}" ${i<S.cfg.batches.length-1?'':'disabled'} aria-label="أدنى">▼</button><button class="btn dg s" data-bdel="${esc(b.id)}">حذف</button>`}</div>`});
  if(!readOnly)h+=`<form class="form edit" id="addB" style="margin-top:10px;grid-template-columns:minmax(0,1fr) auto"><input type="text" id="bName" placeholder="اسم دفعة جديدة"><button class="btn">إضافة دفعة</button></form>
  <div class="panel"><b>ترقية الدفعات لسنة جديدة</b><p class="mut" style="margin:4px 0 10px">كل دفعة تنتقل للتي فوقها في الترتيب، وطلاب الدفعة الأعلى يُؤرشفون كمتخرّجين. السجل القديم محفوظ.</p><button class="btn" data-act="promote">ترقية الدفعات</button></div>`;
  return h}
@@ -1116,7 +1120,7 @@ function parentMsg(st,n){const d=pDataAll([st])[0],ws=weekSum(st,n),u=portalURL(
 function openParentMsgs(){const n=ui.week||Math.min(weekByDate(),NW()),list=AS(),o=document.createElement('div');o.className='ov';
  const draw=()=>{const miss=isFB()?list.filter(x=>!x.portal).length:0;
   let h=`<div class="dlg wide"><div class="phead"><div><h2 style="margin:0">تقرير أولياء الأمور</h2><div class="mut">الأسبوع ${n} · رسالة لكل ولي أمر فيها ملخص الأسبوع ورابط صفحة ابنه</div></div><button class="btn g" data-x="close">إغلاق</button></div>`;
-  if(miss&&!readOnly)h+=`<div class="note tip"><span>${miss} طالب بدون رابط ولي أمر.</span><button class="btn s" data-x="mkall">إنشاء الروابط للكل</button></div>`;
+  if(miss&&!readOnly)h+=`<div class="note tip"><span>${nSt(miss)} بدون رابط ولي أمر.</span><button class="btn s" data-x="mkall">إنشاء الروابط للكل</button></div>`;
   grouped(list).forEach(g=>{if(!g.items.length)return;h+=`<h3 class="sh">${esc(g.b.name)}</h3>`;g.items.forEach(st=>{const num=waNum(st.phone||''),txt=parentMsg(st,n);
    h+=`<div class="al"><b style="min-width:9em">${esc(st.name)}</b><span class="mut">${esc(weekSum(st,n)||'بدون تحضير')}</span><span class="sp" style="flex:1"></span><button class="xb" data-copy="${esc(st.id)}">نسخ</button>${num?`<a class="xb" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit" href="https://wa.me/${num}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">واتساب</a>`:'<span class="mut">لا يوجد جوال</span>'}</div>`})});
   o.innerHTML=h+'</div>'};draw();
@@ -1187,7 +1191,7 @@ const HELP=[
  ['الرحلات وبرامج الثلاثاء','الصفحة الأولى مقسومة: يمين برامج الثلاثاء، ويسار الرحلات. اضغط على أي برنامج أو رحلة تفتح تفاصيلها. أمير الطلعة يرتب جدول الرحلة والسيارات والمستلزمات.'],
  ['تقييم الدروس','بعد الرحلة افتحها ← «التقييم» وقيّم نجاح الدرس من ٥. وبرنامج الثلاثاء تقيّمه من نافذته بعد ما يُقدَّم. المشرف الرئيسي يشوف تقييم كل مشرف والمعدل، والباقين يشوفون تقييمهم بس.'],
  ['تقييم اللجان','نهاية الفصل: «الخطة» ← «تقييم اللجان». كل مشرف يقيّم كل لجنة ويكتب ملاحظته.'],
- ['الأسر والدوري','«الأسر» لتوزيع الطلاب على الأسر كل فصل. و«الدوري» تسوي فيه القرعة وتسجل النتائج والهدافين والبطاقات.'],
+ ['الأسر والبطولات','«الأسر» لتوزيع الطلاب على الأسر كل فصل. و«البطولات» تسوي فيها دوري أو خروج المغلوب أو مجموعات، وتسجل النتائج والهدافين والبطاقات.'],
  ['العهد','«العهد» تصوّر العهدة وتحددها عند أي مشرف، وتنقلها لمشرف ثاني ويبقى سجل النقل.'],
  ['كيف أحضّر؟','من «التحضير» اختر الأسبوع ثم الجلسة، واضغط حالة كل طالب. زر «الكل حاضر» يحضّر الجميع، وبعدها عدّل الغائبين والمتأخرين. الحفظ تلقائي ويوصل لكل المشرفين.'],
  ['ضغطت شي بالغلط','زر «تراجع» أسفل الشاشة يرجّع آخر تعديل.'],
@@ -1221,7 +1225,7 @@ function vPlatform(){if(!isOwner())return '<div class="empty">هذي الصفح�
  h+='<div class="scroll"><table><thead><tr><th class="n">الحلقة</th><th>الطلاب</th><th>المشرفون</th><th>أُنشئت</th><th>آخر نشاط</th><th></th></tr></thead><tbody>';
  L.forEach(x=>{const u=location.origin+location.pathname+'?h='+x.id;h+=`<tr${x.off?' class="offr"':''}><td class="n"><b>${esc(x.title||x.id)}</b><div class="mut lat" dir="ltr" style="font-size:12px">${esc(x.id)} · ${esc(x.admin||'')}</div></td><td>${x.students||0}</td><td>${x.sups||0}</td><td>${x.created?fmt(new Date(x.created)):'—'}</td><td>${x.last?fmt(new Date(x.last)):'—'}</td><td>${x.id==='wtd'?'<span class="mut">حلقتك</span>':`<button class="xb" data-plat="off" data-id="${esc(x.id)}">${x.off?'تفعيل':'إيقاف'}</button> <button class="xb" data-pa="del" data-id="${esc(x.id)}">حذف</button>`}${x.off?' <span class="tag warn">موقوفة</span>':x.pending?' <span class="tag">تنتظر</span>':''}</td></tr>`});
  h+='</tbody></table></div>';
- h+=`<h2>بيانات التواصل</h2><p class="mut">تظهر للحلقات الثانية في الإعدادات ودليل الاستخدام، وفي صفحة الحلقة الموقوفة.</p><div class="form" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto"><input type="text" id="pWa" dir="ltr" inputmode="tel" placeholder="رقم الواتساب 9665…" value="${esc(PINFO.wa||'')}"><input type="email" id="pEm" dir="ltr" placeholder="الإيميل" value="${esc(PINFO.email||'')}"><button class="btn" data-plat="info">حفظ</button></div>`;
+ h+=`<h2>بيانات التواصل</h2><p class="mut">تظهر للحلقات الثانية في الإعدادات ودليل الاستخدام، وفي صفحة الحلقة الموقوفة.</p><div class="form" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto"><input type="text" id="pWa" dir="ltr" inputmode="tel" placeholder="9665xxxxxxxx" aria-label="رقم الواتساب" value="${esc(PINFO.wa||'')}"><input type="email" id="pEm" dir="ltr" placeholder="الإيميل" value="${esc(PINFO.email||'')}"><button class="btn" data-plat="info">حفظ</button></div>`;
  h+=`<h2>استهلاك Firebase</h2><p>الخطة المجانية تسمح بحوالي ٥٠ ألف قراءة و٢٠ ألف كتابة باليوم. إذا قربت منها انتقل لخطة Blaze، وغالباً تكلفتها بسيطة.</p><div class="acts"><a class="btn g" style="display:inline-flex;align-items:center;text-decoration:none" href="https://console.firebase.google.com/project/wtd-halaqa/firestore/usage" target="_blank" rel="noopener">فتح صفحة الاستهلاك</a></div>`;
  return h}
 async function regSync(){if(!isFB()||readOnly||!ready||regSync.busy)return;const k='watad-reg-'+HIDN(),A=(typeof ACC!=='undefined'&&ACC)||{};
@@ -1242,7 +1246,7 @@ main.addEventListener('click',async e=>{const t=e.target.closest('[data-onb],[da
 /* ---------- batch 3: trash, merge, fields, quick mode, monthly, notes, toasts ---------- */
 function toTrash(type,name,data){S.trash=(S.trash||[]).filter(x=>Date.now()-x.t<30*864e5);S.trash.unshift({id:uid(),type,name,data,t:Date.now(),by:ME||''});S.trash=S.trash.slice(0,200);saveTr()}
 function trashBox(){const L=(S.trash||[]).filter(x=>Date.now()-x.t<30*864e5);if(!L.length)return '';
- return `<h2>المحذوفات (${L.length})</h2><p class="mut" style="margin:0 0 6px">الطلاب والأسابيع المحذوفة تبقى هنا ٣٠ يوم.</p>`+L.map(x=>`<div class="srow trow"><span><b>${esc(x.name)}</b> <span class="mut">${x.type==='st'?'طالب':'أسبوع'} · حُذف ${hfull(new Date(x.t))} · يبقى ${Math.max(1,30-Math.floor((Date.now()-x.t)/864e5))} يوم</span></span>${readOnly?'<span></span>':`<button class="btn g s" data-trr="${esc(x.id)}">استرجاع</button>`}<span></span></div>`).join('')}
+ return `<h2>المحذوفات (${L.length})</h2><p class="mut" style="margin:0 0 6px">الطلاب والأسابيع المحذوفة تبقى هنا ٣٠ يوم.</p>`+L.map(x=>`<div class="srow trow"><span><b>${esc(x.name)}</b> <span class="mut">${x.type==='st'?'طالب':'أسبوع'} · حُذف ${hfull(new Date(x.t))} · يبقى ${nW(Math.max(1,30-Math.floor((Date.now()-x.t)/864e5)),N_DY)}</span></span>${readOnly?'<span></span>':`<button class="btn g s" data-trr="${esc(x.id)}">استرجاع</button>`}<span></span></div>`).join('')}
 async function trRestore(id){const x=(S.trash||[]).find(y=>y.id===id);if(!x)return;
  if(x.type==='st'){if(stu(x.data.id)){toast('الطالب موجود');return}S.students.push(x.data);saveSt()}
  else{const t=S.cfg.terms.find(y=>y.id===x.data.term);if(!t){toast('الفصل محذوف');return}const k=ui.term;ui.term=t.id;const id=wid(x.data.n);if(S.all[id]&&Object.keys(S.all[id]).length&&!await ask('الأسبوع '+x.data.n+' فيه بيانات الحين، تستبدلها بالمحذوفة؟','استبدال')){ui.term=k;return}
@@ -1386,7 +1390,7 @@ function vSettings(){const d=readOnly?' disabled':'',t=TERM();
  h+=`<h2>التنبيهات</h2><div class="ptsg"><label>غياب متتالٍ (عدد المرات)<input type="text" inputmode="numeric" value="${ar(+S.cfg.alerts.streak)}" data-al="streak"${d}></label><label>نسبة حضور أقل من (%)<input type="text" inputmode="numeric" value="${ar(+S.cfg.alerts.pct)}" data-al="pct"${d}></label><label>أعذار خلال ٣٠ يوماً (عدد)<input type="text" inputmode="numeric" value="${ar(+S.cfg.alerts.exc)}" data-al="exc"${d}></label></div>
  <p class="mut">ضع 0 لإيقاف أي تنبيه. النسبة تبدأ بعد ٣ جلسات مسجّلة للطالب.</p>
  <h2>الفصول الدراسية</h2>`;if(HIDN()==='wtd')h+='<p class="mut" style="margin:0 0 8px">هذي الفصول نفسها فصول الخطة والأسر وبرامج الثلاثاء. لما تبدأ فصل جديد هنا، تبدأ خطته في «الخطة» تلقائياً وتوزّع أسره من «الأسر».</p>';
- S.cfg.terms.forEach(x=>{h+=`<div class="srow trow"><input type="text" value="${esc(x.name)}" data-tren="${esc(x.id)}" aria-label="اسم الفصل"${d}><span class="mut">${x.weeks} أسابيع · من ${esc(hlong(parse(x.start)))}${x.id===S.cfg.cur?' · الحالي':''}</span>${x.id===t.id?'<span class="tag">معروض</span>':`<button class="btn g s" data-tview="${esc(x.id)}">عرض</button>`}</div>`});
+ S.cfg.terms.forEach(x=>{h+=`<div class="srow trow"><input type="text" value="${esc(x.name)}" data-tren="${esc(x.id)}" aria-label="اسم الفصل"${d}><span class="mut">${nW(x.weeks,N_WK)} · من ${esc(hlong(parse(x.start)))}${x.id===S.cfg.cur?' · الحالي':''}</span>${x.id===t.id?'<span class="tag">معروض</span>':`<button class="btn g s" data-tview="${esc(x.id)}">عرض</button>`}</div>`});
  if(!readOnly)h+=`<details class="edit" style="margin-top:8px"><summary>بداية فصل جديد</summary><div class="form" style="grid-template-columns:minmax(0,1fr)"><input type="text" id="ntName" placeholder="اسم الفصل، مثلاً: الفصل الثاني"><div class="lbl" style="margin:4px 0 0">تاريخ البداية</div>${hpick('nts',today0(),'')}<label class="af">عدد أسابيع الفصل<input type="number" id="ntW" min="1" max="30" value="18"></label><label class="chk" style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" id="ntPro"> ترقية الدفعات معه وتخريج الدفعة الأعلى (بداية سنة جديدة)</label><button class="btn" data-act="newterm">بدء</button></div><p class="mut">الفصل الحالي ينتقل للأرشيف ويبقى سجله كامل. بعدها يفتح لك «تجهيز الفصل» في صفحة الخطة: رحلة وبرنامج لكل أسبوع مع تنبيه الإجازات، وقائمة الدروس، وتوزيع المهام على المشرفين.</p></details>`;
  h+=`<h2>أسابيع «${esc(t.name)}»</h2><div class="ptsg"><div style="grid-column:1/-1"><div class="lbl" style="margin-top:0">بداية الأسبوع الأول (يُضبط على الأحد)</div>${hpick('start',parse(t.start),d)}<div class="mut">يوافق الأحد ${hlong(parse(t.start))}</div></div>
  <div><div class="lbl" style="margin-top:0">عدد الأسابيع: ${t.weeks}</div>${readOnly?'':'<div class="acts"><button class="btn g s" data-act="addweek">+ أسبوع</button><button class="btn dg s" data-act="delweek">حذف آخر أسبوع</button></div>'}</div></div>
@@ -1430,7 +1434,7 @@ function drawProfile(force){const st=stu(ui.prof);if(!st){closeProfile();return}
  bl.forEach(b=>{h+=`<div class="al"><span class="bon">${sgn(b.pts)}</span><span>${esc(b.reason||'بدون سبب')}</span><span class="mut">الأسبوع ${b.week||'—'} · ${esc(b.date?hfull(parse(b.date)):'')}</span>${readOnly?'':`<button class="xb" data-bx="${esc(b.id)}">حذف</button>`}</div>`});
  profEl.innerHTML=h+'</div>';if(keepMsg)profEl.querySelector('#msgBox').replaceWith(keepMsg.parentElement);profEl.firstElementChild.scrollTop=sc}
 function tripsWin(){try{const f=document.getElementById('tripsF'),w=f&&f.contentWindow;return w&&w.WTD_stuTrips?w:null}catch(e){return null}}
-function ensureTrips(){if(document.getElementById('tripsF'))return;const f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.hidden=true;f.src='trips.html?v=1797600007#trips';document.body.appendChild(f)}
+function ensureTrips(){if(document.getElementById('tripsF'))return;const f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.hidden=true;f.src='trips.html?v=1797600008#trips';document.body.appendChild(f)}
 function termRange(){const t=TERM();if(!t)return ['',''];const a=parse(t.start);return [iso(a),iso(addD(a,7*t.weeks-1))]}
 function tripInfo(id){const w=tripsWin();if(!w)return null;const [a,b]=termRange();try{return w.WTD_stuTrips(id,a,b)}catch(e){return null}}
 let profTry=0;
@@ -1511,15 +1515,19 @@ function openNote(sid){const st=stu(sid),n=ui.week,key=ui.sess,s=sessions(n).fin
 /* ---------- undo ---------- */
 let UNDO=[];
 const snap=()=>JSON.stringify([S.cfg,S.students,S.bonus,S.all]);
-function pushUndo(b){if(readOnly)return;if(b!==snap()){UNDO.push(b);if(UNDO.length>30)UNDO.shift()}showUndo()}
+function pushUndo(b){if(readOnly)return;const a=snap();if(b!==a){const p=UNDO[UNDO.length-1];UNDO.push({b:p&&p.a===b?p.a:b,a});if(UNDO.length>30)UNDO.shift()}showUndo()}
+/* التراجع يرجّع تعديل هذا الجهاز بس: b قبل التعديل، a بعده، c الموجود الحين (وفيه تعديلات الأجهزة الثانية) */
+function un3(b,a,c){const B=stb(b),A=stb(a);if(A===B)return c;if(stb(c)===A)return b;
+ if(isO(c)&&(a===undefined||isO(a))&&(b===undefined||isO(b))){const o={};new Set(Object.keys(a||{}).concat(Object.keys(b||{}),Object.keys(c))).forEach(k=>{const v=un3((b||{})[k],(a||{})[k],c[k]);if(v!==undefined)o[k]=v});
+  return b===undefined&&!Object.keys(o).length?undefined:o}
+ return c}
 function showUndo(){const u=$('#undo');if(u)u.hidden=!UNDO.length||readOnly}
-function delWeekDoc(id){if(db&&!local)db.doc('weeks/'+id).delete().catch(()=>{});else if(typeof stampPath==='function'){stampPath('weeks/'+id);lsSave();syncSoon()}else lsSave()}
-function doUndo(){const b=UNDO.pop();if(!b){showUndo();return}const [c,st,bn,all]=JSON.parse(b);const J=JSON.stringify;
- if(J(c)!==J(S.cfg)){S.cfg=norm(c);saveCfg()}
- if(J(st)!==J(S.students)){S.students=st;saveSt()}
- if(J(bn)!==J(S.bonus)){S.bonus=bn;saveBn()}
- new Set(Object.keys(all).concat(Object.keys(S.all))).forEach(id=>{const a=all[id];if(J(a)===J(S.all[id]))return;
-  if(a){S.all[id]=a;persist('weeks/'+id,()=>S.all[id])}else{delete S.all[id];delWeekDoc(id)}});
+function doUndo(){const u=UNDO.pop();if(!u){showUndo();return}const [c,st,bn,all]=JSON.parse(u.b),[c2,st2,bn2,all2]=JSON.parse(u.a);
+ if(stb(c)!==stb(c2)){S.cfg=norm(m3(c2,c,S.cfg));saveCfg()}
+ if(stb(st)!==stb(st2)){S.students=m3(st2,st,S.students);saveSt()}
+ if(stb(bn)!==stb(bn2)){S.bonus=m3(bn2,bn,S.bonus);saveBn()}
+ new Set(Object.keys(all).concat(Object.keys(all2))).forEach(id=>{if(stb(all[id])===stb(all2[id]))return;
+  S.all[id]=un3(all[id],all2[id],S.all[id])||{};persist('weeks/'+id,()=>S.all[id]||{})});
  log('تراجع عن آخر تعديل');toast('تم التراجع');showUndo();render();if(ui.prof)drawProfile(true)}
 
 /* ---------- deleting weeks ---------- */
@@ -1614,8 +1622,8 @@ async function importXlsx(file){toast('جاري قراءة الملف…');
  if(!wl.length){toast('الملف ما فيه تحضير');return}
  let cnt=0;wl.forEach(n=>Object.values(weeks[n].rec).forEach(r=>cnt+=Object.keys(r).length));
  const o=document.createElement('div');o.className='ov';
- o.innerHTML=`<div class="dlg"><h2 style="margin:0 0 6px">استيراد من إكسل</h2><p style="margin:0 0 8px">الورقة «${esc(sheet)}»: ${cnt} حالة تحضير في ${wl.length} أسابيع (${wl.join('، ')}). سيُستبدل تحضير هذه الأسابيع في «${esc(TERM().name)}» بما في الملف.</p>
-  ${miss.length?`<div class="note">${miss.length} أسماء غير موجودة: ${miss.map(x=>esc(x.name)).join('، ')}<label class="chk"><input type="checkbox" id="impAdd" checked> أضفهم كطلاب جدد في <select id="impB" style="max-width:180px;min-height:36px">${S.cfg.batches.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('')}</select></label></div>`:''}
+ o.innerHTML=`<div class="dlg"><h2 style="margin:0 0 6px">استيراد من إكسل</h2><p style="margin:0 0 8px">الورقة «${esc(sheet)}»: ${cnt} حالة تحضير في ${nW(wl.length,N_WK)} (${wl.join('، ')}). سيُستبدل تحضير هذه الأسابيع في «${esc(TERM().name)}» بما في الملف.</p>
+  ${miss.length?`<div class="note">أسماء غير موجودة (${miss.length}): ${miss.map(x=>esc(x.name)).join('، ')}<label class="chk"><input type="checkbox" id="impAdd" checked> أضفهم كطلاب جدد في <select id="impB" style="max-width:180px;min-height:36px">${S.cfg.batches.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('')}</select></label></div>`:''}
   ${unknown.size?`<div class="note">حالات غير مفهومة تُتجاهل: ${[...unknown].map(esc).join('، ')}</div>`:''}${P.warn.length?`<div class="note">${P.warn.map(esc).join('<br>')}</div>`:''}
   <div class="acts" style="margin-top:12px"><button class="btn" data-x="go">استيراد</button><button class="btn g" data-x="close">إلغاء</button></div></div>`;
  o.addEventListener('click',e=>{const x=e.target.dataset.x;if(e.target===o||x==='close'){o.remove();return}if(x!=='go')return;
@@ -1743,7 +1751,7 @@ function navOf(v){return ['take','stats','cases'].includes(v)?'take':v==='tstude
 function subTabs(){const L=['take','stats','cases'].includes(ui.view)?[['take','التحضير'],['stats','الإحصائيات'],['cases','المتابعة']]:null;
  return L?'<nav class="subtabs">'+L.map(([k,l])=>`<a href="#${k}" class="${k===ui.view?'on':''}">${l}</a>`).join('')+'</nav>':''}
 function tripsSync(){const tv=TV(ui.view),on=!!tv&&!PORTALV&&!AUTHV&&(ready||stale);let f=document.getElementById('tripsF');
- if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.src='trips.html?v=1797600007#'+tv;document.body.appendChild(f)}
+ if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.src='trips.html?v=1797600008#'+tv;document.body.appendChild(f)}
   f.hidden=false;main.hidden=true;document.body.classList.add('tripsOn');tripsFit();
   document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('on',x.dataset.v===navOf(ui.view)));
   try{const w=f.contentWindow;if(w.WTD_go)w.WTD_go(tv);w.WTD_onChange&&w.WTD_onChange()}catch(e){}return true}
@@ -2173,8 +2181,11 @@ window.WTD={get S(){return S},get ACC(){return ACC},get ME(){return ME},get ROLE
  },get curTerm(){return S.cfg&&S.cfg.cur},
  att:{
   ST:Object.fromEntries(ST.map(x=>[x.k,x.l])),PRES:['sh','p','l'],
-  pts(){const o={};calc({stW:'all',stP:'all',stB:'all'}).rows.forEach(r=>o[r.s.id]=r.pts);return o},
-  rates(){const o={};progGroups().forEach(([l,ps])=>{const k=l==='حضور الحلقة'?'hal':l==='برامج الثلاثاء'?'tue':'trip';ps.forEach(p=>calc({stW:'all',stP:p.id,stB:'all'}).rows.forEach(r=>{const a=o[r.s.id]||(o[r.s.id]={}),x=a[k]||(a[k]={n:0,a:0,e:0});x.n+=r.n;x.a+=r.sh+r.p+r.l;x.e+=r.e}))});return o},
+  /* دايم من الفصل المطلوب (أو الفصل الحالي)، مهما كان الفصل المعروض في التحضير */
+  inTerm(tid,f){const k=ui.term,id=tid||S.cfg.cur;if(!S.cfg.terms.some(t=>t.id===id))return {};ui.term=id;try{return f()}finally{ui.term=k}},
+  pts(tid){return this.inTerm(tid,()=>this.pts0())},rates(tid){return this.inTerm(tid,()=>this.rates0())},
+  pts0(){const o={};calc({stW:'all',stP:'all',stB:'all'}).rows.forEach(r=>o[r.s.id]=r.pts);return o},
+  rates0(){const o={};progGroups().forEach(([l,ps])=>{const k=l==='حضور الحلقة'?'hal':l==='برامج الثلاثاء'?'tue':'trip';ps.forEach(p=>calc({stW:'all',stP:p.id,stB:'all'}).rows.forEach(r=>{const a=o[r.s.id]||(o[r.s.id]={}),x=a[k]||(a[k]={n:0,a:0,e:0});x.n+=r.n;x.a+=r.sh+r.p+r.l;x.e+=r.e}))});return o},
   slot(date,kind){if(!S.cfg||!date)return null;const nm=kind==='tue'?'الثلاثاء':'نهاية الأسبوع';
    const p=S.cfg.programs.find(x=>x.id===kind)||S.cfg.programs.find(x=>x.id===(kind==='tue'?'tue':'wkend'))||S.cfg.programs.find(x=>(x.name||'').includes(nm));if(!p)return null;
    const d=parse(date);const t=S.cfg.terms.find(t=>{const a=parse(t.start);return d>=a&&d<addD(a,7*t.weeks)});if(!t)return null;

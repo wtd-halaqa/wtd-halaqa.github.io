@@ -720,6 +720,81 @@ input[placeholder^="بحث"]{background-image:url("data:image/svg+xml,%3Csvg xml
 /* أسرة لونها أسود: نفتّح لونها شوي عشان يبان على الخلفية الداكنة */
 [style*="--fc:#111111"],[style*="--fc:#111;"],[style*="--fc:#000000"],[style*="--fc:#000;"]{--fc:#8A8580!important}
 
+/* ===== مهامي ===== */
+.me-hi{display:flex;align-items:center;gap:14px;margin:4px 0 18px}
+.me-hi h1{font:400 clamp(28px,5vw,40px)/1.1 var(--disp);margin:0}
+.me-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.me-cols .panel{margin:0 0 16px}
+.me-row{display:flex;align-items:center;gap:12px;width:100%;padding:11px 8px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--txt);font:inherit;text-align:start;cursor:pointer;border-radius:10px}
+.me-row:last-child{border-bottom:0}
+.me-row:hover{background:var(--panel2)}
+.me-row > span:first-child{flex:1;min-width:0}
+.me-row b{display:block;font-weight:600}
+.me-row small{display:block;color:var(--mut);font-size:13px}
+.me-row .tk-cd{flex:none}
+@media(max-width:760px){.me-cols{grid-template-columns:minmax(0,1fr);gap:0}}
+
+/* ===== شاشة العرض ===== */
+#tv{--u:min(1vh,.56vw);position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:#161413;color:#fff;overflow:hidden}
+#tv[hidden]{display:none}
+#tv::before{content:"";position:absolute;inset:0;background:conic-gradient(from 157deg at 50% -12%,transparent 0 6deg,rgba(252,190,20,.07) 11deg,transparent 17deg,rgba(246,148,31,.09) 23deg,transparent 30deg,rgba(47,191,203,.07) 36deg,transparent 42deg),radial-gradient(ellipse at 50% 112%,#4a3416,transparent 58%)}
+#tv > *{position:relative}
+.tv-h{display:flex;align-items:center;gap:calc(var(--u)*2.4);padding:calc(var(--u)*3) 4vw 0}
+.tv-h img{height:calc(var(--u)*11);width:auto}
+.tv-h h1{font:400 calc(var(--u)*8.4)/1.05 var(--disp);color:#fff;margin:0;flex:1;min-width:0}
+.tv-h span{flex:none;font-size:calc(var(--u)*2.7);color:#cfc7bb}
+.tv-s{flex:1;min-height:0;display:flex;flex-direction:column}
+.tv-b{flex:1;min-height:0;padding:calc(var(--u)*2) 4vw 0;display:flex;flex-direction:column;justify-content:center}
+/* أعمدة الأسر والمنصة */
+.tv-cols{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2vw;width:100%;max-width:170vh;margin:0 auto}
+.tv-cols.three{gap:0;max-width:150vh}
+.tv-c{height:100%;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center}
+.tv-c .top1{display:flex;flex-direction:column;align-items:center;padding-bottom:calc(var(--u)*1.6);animation:tvIn .6s var(--ease) both;animation-delay:calc(var(--d) + .35s)}
+.tv-c .top1{flex:none}.tv-c .crown{width:calc(var(--u)*8);height:auto;color:var(--ye);display:block;margin-bottom:calc(var(--u)*.6)}
+.tv-n{display:inline-flex;align-items:baseline;gap:.2em;font:400 calc(var(--u)*8.6)/1 var(--disp);font-variant-numeric:tabular-nums}
+.tv-n small{font:500 calc(var(--u)*2.4)/1 var(--body);color:#cfc7bb}
+.tv-k{flex:0 0 calc(var(--h)*1%);width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:calc(var(--u)*.8);padding:calc(var(--u)*2) 6px;border-radius:calc(var(--u)*2.4) calc(var(--u)*2.4) 0 0;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) var(--k2,38%),#161413));color:var(--ci);transform-origin:bottom;animation:tvUp .9s var(--ease) both;animation-delay:var(--d)}
+.tv-k b{font:400 calc(var(--u)*6.2)/1.1 var(--disp)}
+.tv-k span{font-size:calc(var(--u)*2.7);font-weight:600}
+.three .tv-k{--k2:62%;justify-content:center;border-radius:0;box-shadow:inset 0 calc(var(--u)*.9) 0 rgba(255,255,255,.35)}
+.three .tv-k b{font-size:calc(var(--u)*13);line-height:1}
+.three .p1 .tv-k{border-radius:calc(var(--u)*2) calc(var(--u)*2) 0 0}
+.tv-av{display:grid;place-items:center;width:calc(var(--u)*14);height:calc(var(--u)*14);border-radius:50%;background:var(--c2);color:var(--ci2);font-weight:700;font-size:calc(var(--u)*5);border:calc(var(--u)*.9) solid var(--c)}
+.three .p1 .tv-av{width:calc(var(--u)*18);height:calc(var(--u)*18);font-size:calc(var(--u)*6.4)}
+.tv-nm{font-weight:700;font-size:calc(var(--u)*4);line-height:1.25;margin:calc(var(--u)*1.4) 0 calc(var(--u)*.4);padding:0 6px;overflow-wrap:anywhere}
+.tv-fm{font-size:calc(var(--u)*2.5);color:#cfc7bb;margin-bottom:calc(var(--u)*1)}
+/* الصفوف */
+.tv-r{display:grid;gap:calc(var(--u)*1.3);width:100%;max-width:170vh;margin:0 auto}
+.tv-r > div{position:relative;overflow:hidden;display:flex;align-items:center;gap:2vw;height:calc(var(--u)*8.4);padding:0 2vw;border-radius:calc(var(--u)*1.6);background:#2a2725;animation:tvSide .5s var(--ease) both;animation-delay:var(--d)}
+.tv-r > div::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:var(--w);background:linear-gradient(to left,var(--c),color-mix(in srgb,var(--c) 45%,transparent));opacity:.62;transform-origin:right;animation:tvW .9s var(--ease) both;animation-delay:calc(var(--d) + .15s)}
+.tv-r > div > *{position:relative}
+.tv-r .n{flex:none;width:1.5em;text-align:center;font:400 calc(var(--u)*5.4)/1 var(--disp)}
+.tv-r .m{flex:1;min-width:0;font-weight:700;font-size:calc(var(--u)*3.9);line-height:1.15}
+.tv-r .m small{font-weight:500;font-size:.62em;color:#e6dfd4;margin-inline-start:1em}
+.tv-r .tv-n{flex:none;font-size:calc(var(--u)*5.6)}
+/* البطاقات */
+.tv-g{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;flex:none;gap:calc(var(--u)*2.4);max-width:176vh;margin:0 auto}
+.tv-g > div{width:calc(var(--u)*var(--cw,38));display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:calc(var(--u)*3.6) calc(var(--u)*1.6);border-radius:calc(var(--u)*2.4);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 58%,#161413),color-mix(in srgb,var(--c) 18%,#161413));animation:tvIn .5s var(--ease) both;animation-delay:var(--d)}
+.tv-g .tv-av{width:calc(var(--u)*18);height:calc(var(--u)*18);font-size:calc(var(--u)*6.4)}
+.tv-g .tv-nm{font-size:calc(var(--u)*4.4)}
+.tv-g .tg{font:400 calc(var(--u)*3.6)/1.2 var(--disp);color:#fff}
+.tv-g .tt{font:400 calc(var(--u)*6)/1.2 var(--disp);margin-bottom:calc(var(--u)*1.4)}
+.tv-g.many{--cw:30}.tv-g.many > div{padding-block:calc(var(--u)*2.4)}.tv-g.many .tv-av{width:calc(var(--u)*13);height:calc(var(--u)*13);font-size:calc(var(--u)*4.8)}.tv-g.many .tv-nm{font-size:calc(var(--u)*3.4)}
+/* التحكم */
+.tv-f{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 4vw calc(10px + env(safe-area-inset-bottom));background:#161413;flex-wrap:wrap;transition:opacity .4s}
+@media(hover:hover){#tv.idle .tv-f{opacity:0}}
+.tv-f .dots2{display:flex;gap:8px;margin:0 12px}
+.dots2 i{width:10px;height:10px;border-radius:50%;background:#55504c}
+.dots2 i.on{background:var(--ye)}
+.tv-p{height:5px;background:rgba(255,255,255,.1)}
+.tv-p i{display:block;height:100%;background:linear-gradient(to left,var(--ye),var(--or),var(--te));transform-origin:right;transform:scaleX(0)}
+.tv-p i.go{animation:tvW var(--sec) linear both}
+@keyframes tvUp{from{transform:scaleY(0)}to{transform:none}}
+@keyframes tvW{from{transform:scaleX(0)}to{transform:none}}
+@keyframes tvIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes tvSide{from{opacity:0;transform:translateX(50px)}to{opacity:1;transform:none}}
+@media(max-width:760px) and (orientation:portrait){#tv{--u:min(1vh,1.7vw)}.tv-h h1{font-size:30px}.tv-h img{height:52px}.tv-h span{display:none}.tv-cols:not(.three){gap:8px}.tv-cols:not(.three) .tv-k b{font-size:19px}.tv-cols:not(.three) .tv-n{font-size:28px}.tv-k span{font-size:12px}.tv-cols{max-height:62vh}.tv-b{justify-content:flex-end}.tv-b:has(.tv-r),.tv-b:has(.tv-g){justify-content:center}.tv-nm{font-size:15px}.tv-fm{font-size:12px}.tv-r .m{font-size:15px}.tv-r .m small{display:block;margin:0}.tv-r > div{height:48px;padding:0 12px}.tv-n{flex-direction:column;align-items:center}.tv-g{--cw:24}.tv-g .tv-av{width:calc(var(--u)*11);height:calc(var(--u)*11);font-size:calc(var(--u)*4)}.tv-g.many .tv-av{width:calc(var(--u)*8);height:calc(var(--u)*8);font-size:calc(var(--u)*3)}.tv-g.many > div{padding-block:calc(var(--u)*1.4)}.tv-g .tv-nm{font-size:14px}.tv-g .tg,.tv-g .tt{font-size:17px}.tv-g.many{--cw:17}.tv-g.many .tv-nm{font-size:11.5px}.tv-f .dots2{order:-1;width:100%;justify-content:center;margin:0}}
+@media(prefers-reduced-motion:reduce){#tv *{animation:none!important}}
 </style>
 <style id="wtd-cup-css">
 /* ===== البطولات ===== */
@@ -832,6 +907,7 @@ tr.q .pos{color:var(--te);font-weight:700}
   <div class="top-in">
     <div class="top-row">
       <nav class="tabs" id="nav">
+        <button data-v="me" onclick="go('me')">مهامي</button>
         <button data-v="trips" onclick="go('trips')">الرحلات</button>
         <button data-v="plan" onclick="go('plan')">الخطة</button>
         <button data-v="fam" onclick="go('fam')">الأسر</button>
@@ -1413,6 +1489,7 @@ function diffArgs(cur, prev){
 }
 function persist(){
   if (!db || RO()) return;
+  if (HQ && HQ.psoon) HQ.psoon();
   if (FBM()) { clearTimeout(saveTimer); saveTimer = setTimeout(pushFB, 350); return; }
   if (IDB) idbDo('kv', 'readwrite', st => st.put(db, 'data')).catch(e => alert('تعذر الحفظ: ' + e));
   else try { localStorage.setItem('trips_v1', JSON.stringify(db)); } catch(e) {}
@@ -1569,6 +1646,7 @@ async function boot(){
       if (first) { afterLoad(); accSig = JSON.stringify(HQ.ACC || {}) + HQ.ME + HQ.readOnly; if (autoLink()) pending = true; }
       if (pending || first) persist();
       first ? render() : softRender();
+      if (first && HQ.psoon) HQ.psoon();
     };
     setTimeout(() => { if (!db) $('#main').innerHTML = '<div class="empty">الرحلات تأخرت في التحميل. تأكد من الإنترنت وأعد فتح الصفحة، وإذا تكررت المشكلة صوّر لي الشاشة.</div>'; }, 15000);
     tripRef.onSnapshot(snap => { try { tripSnap(snap); } catch (err) { console.error(err); if (!db) $('#main').innerHTML = '<div class="empty">صار خطأ وقت تحميل الرحلات: ' + esc(String((err && err.message) || err)) + '</div>'; else throw err; } }, e => { $('#main').innerHTML = '<div class="empty">تعذر تحميل الرحلات' + (e && e.code === 'permission-denied' ? ': ما عندك صلاحية' : '، تأكد من الإنترنت') + '</div>'; });
@@ -1706,7 +1784,7 @@ window.WTD_stuTrips = (id, from, to) => {
 };
 window.WTD_planSetup = () => { planSemId = ''; planTab = 'setup'; if (db) render(); };
 window.WTD_home = () => { curTrip = null; if (typeof leagueTab !== 'undefined') mDraft = null; if (db) render(); window.scrollTo(0,0); };
-window.WTD_go = v => { if (v === view) return; view = v; curTrip = null; if (db) render(); window.scrollTo(0,0); };
+window.WTD_go = v => { if (v === view) return; tvClose(); view = v; curTrip = null; if (db) render(); window.scrollTo(0,0); };
 function openTrip(id){ view = 'trips'; curTrip = id; tab = 'prog'; render(); window.scrollTo(0,0); if (HQ) try { if (parent.location.hash.slice(1) !== 'trips') parent.location.hash = 'trips'; } catch(e) {} }
 function setTab(k){ tab = k; render(); }
 function setMe(v){ me = v; try { localStorage.setItem('watad_me', v); } catch(e) {} render(); }
@@ -1750,11 +1828,11 @@ function render(){
   if (view === 'trips' && curTrip && T()) h = tripView();
   else {
     if (view === 'trips') curTrip = null;
-    h = ({trips:tripsView, ahd:ahdView, plan:planView, fam:famView, league:leagueView, mot:motView, arch:archView, students:studentsView, sup:supView})[view]();
+    h = ({me:meView, trips:tripsView, ahd:ahdView, plan:planView, fam:famView, league:leagueView, mot:motView, arch:archView, students:studentsView, sup:supView})[view]();
   }
   navTrack(); const y0 = pageKey === navKey({view, curTrip}) ? tabScroll() : null; pageKey = navKey({view, curTrip});
   $('#main').innerHTML = navBar() + (FBM() && view !== 'sup' ? (window._linkNote || '') : '') + (RO() ? '<div class="info-box ro-note">عندك صلاحية اطلاع فقط، تقدر تشوف كل شي بدون تعديل. للتعديل يغيّر صلاحيتك المشرف الرئيسي من صفحة المشرفين.</div>' : '') + h;
-  hHint(); showTab(y0);
+  hHint(); showTab(y0); tvDraw();
 }
 /* التبويبات أطول من عرض الجوال: نخلي التبويب المفتوح ظاهر دايم */
 let pageKey = '';
@@ -1766,6 +1844,206 @@ function showTab(x0){
   const a = n.getBoundingClientRect(), b = on.getBoundingClientRect();
   if (x0 === null || b.left < a.left + 24 || b.right > a.right - 24) n.scrollLeft += b.left + b.width / 2 - a.left - a.width / 2;
 }
+
+/* =========================================================
+   مهامي: كل اللي على المشرف في مكان واحد
+   ========================================================= */
+function goPlan(k){ planSemId = ''; planTab = k; go('plan'); render(); }
+function goTrip(id, k){ openTrip(id); if (k) setTab(k); }
+// اللي يحتاج تصرف من المشرف: كل بند {t:العنوان, s:توضيح, on:وش يفتح}
+function meTodo(id){
+  const L = [], today = todayIso(), old = addDays(today, -14), P = (curSem() || {}).plan;
+  const at = t => `${placeOf(t) || 'رحلة'}، ${wd(t.date)} ${hTxt(t.date)}`;
+  if (RO()) return L;
+  db.trips.filter(t => t.date >= today).sort((a, b) => a.date.localeCompare(b.date)).forEach(t => {
+    const near = t.date <= addDays(today, 2);
+    if (t.amir === id) {
+      const m = [!t.meet && !t.meetTxt ? 'وقت التجمع' : '', !t.lesson.title && t.lesson.by !== id ? 'الدرس' : '', !t.comp.by ? 'مقدم المسابقة' : ''].filter(Boolean);
+      if (m.length) L.push({t:'كمّل تجهيز الرحلة: ' + m.join('، '), s:at(t), on:`goTrip('${t.id}')`});
+      if (near && !(t.cars && t.cars.go)) L.push({t:'وزّع السيارات', s:at(t), on:`goTrip('${t.id}','cars')`});
+      const n = t.supplies.filter(x => !x.done).length;
+      if (near && n) L.push({t:`باقي ${arD(String(n))} من المستلزمات ما تجهزت`, s:at(t), on:`goTrip('${t.id}','sup')`});
+    }
+    if (t.lesson.by === id && !t.lesson.title) L.push({t:'حدد عنوان درسك', s:at(t), on:`goTrip('${t.id}')`});
+    if (t.comp.by === id && !t.comp.idea) L.push({t:'اختر فكرة مسابقتك', s:at(t), on:`goTrip('${t.id}')`});
+  });
+  tueWeeks().filter(x => !tueOff(x)).forEach(({w, i}) => {
+    const tu = w.tue, by = tu.by || [];
+    if (tu.date >= today && by.includes(id) && !tu.topic) L.push({t:'حدد موضوع برنامج الثلاثاء', s:hTxt(tu.date), on:`openTue(${i})`});
+    if (tu.date < today && tu.date >= old && tu.topic && !by.includes(id) && !rCount({x:(tu.rates || {})[id]})) L.push({t:'قيّم درس الثلاثاء: ' + tu.topic, s:hTxt(tu.date), on:`openTue(${i})`});
+  });
+  db.trips.filter(t => t.date < today && t.date >= old).forEach(t => {
+    if (t.amir === id && !t.rating) L.push({t:'قيّم الرحلة واكتب ملاحظاتك', s:at(t), on:`goTrip('${t.id}','eval')`});
+    if (t.lesson.title && t.lesson.by !== id && !rCount({x:(t.lrate || {})[id]})) L.push({t:'قيّم درس الرحلة: ' + t.lesson.title, s:at(t), on:`goTrip('${t.id}','eval')`});
+  });
+  if (P && curSem().crateOpen) {
+    const n = migrateTasks(P).pool.filter(x => !isFamHead(x.name) && !rCount({x:((curSem().crates || {})[x.id] || {})[id]})).length;
+    if (n) L.push({t:`تقييم اللجان مفتوح، باقي عليك ${arD(String(n))}`, s:'تقييم نهاية الفصل', on:`goPlan('crate')`});
+  }
+  // التحضير لكل المشرفين: جلسة اليوم أول شي، واللي فات في سطر واحد
+  const ms = HQ && HQ.miss ? HQ.miss() : [], past = ms.filter(x => !x.today), go1 = x => `HQ.goSess(${x.n},'${esc(x.k)}')`;
+  if (past.length === 1) L.push({t:`تحضير ${past[0].p} ما تسجل`, s:`${past[0].d}، لأي مشرف حضرها`, on:go1(past[0])});
+  else if (past.length) L.push({t:`جلسات فاتت بدون تحضير: ${arD(String(past.length))}`, s:'لأي مشرف حضرها، تلقاها في صفحة التحضير', on:`parent.location.hash='take'`});
+  L.unshift(...ms.filter(x => x.today).map(x => ({t:`تحضير ${x.p} ما تسجل`, s:'جلسة اليوم', on:go1(x)})));
+  return L;
+}
+// أدوار المشرف في الرحلات وبرامج الثلاثاء القادمة
+function meRoles(id){
+  const today = todayIso(), L = [];
+  db.trips.filter(t => t.date >= today).forEach(t => {
+    const r = [t.amir === id ? 'أمير الطلعة' : '', t.lesson.by === id ? 'الدرس' + (t.lesson.title ? ': ' + t.lesson.title : '') : '', t.comp.by === id ? 'المسابقة' : ''];
+    PRAY.forEach(([k, n]) => { if (((t.pr || {})[k] || {}).i === id) r.push('إمام ' + n); });
+    ((t.sched || {}).items || []).forEach(x => { if (x.by === id && x.name) r.push(x.name); });
+    const R = [...new Set(r.filter(Boolean))];
+    if (R.length) L.push({d:t.date, t:R.join('، '), s:'رحلة ' + (placeOf(t) || ''), on:`goTrip('${t.id}')`});
+  });
+  tueWeeks().filter(x => x.w.tue.date >= today && (x.w.tue.by || []).includes(id) && !tueOff(x)).forEach(({w, i}) => L.push({d:w.tue.date, t:w.tue.topic || 'برنامج الثلاثاء', s:'برنامج الثلاثاء' + (w.tue.place ? '، ' + w.tue.place : ''), on:`openTue(${i})`}));
+  return L.sort((a, b) => a.d.localeCompare(b.d));
+}
+const meRow = (x, end = '') => `<button class="me-row keep" onclick="${x.on}"><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span>${end}</button>`;
+function meView(){
+  const s = me && sup(me);
+  if (!s) return `<div class="panel hero-empty"><b>ما عرفنا أي مشرف أنت</b><span class="mut">${FBM() ? 'افتح تبويب «المشرفون» واختر حسابك عند اسمك، وتطلع لك مهامك هنا.' : 'اختر اسمك من أعلى الصفحة.'}</span>${FBM() ? `<button class="btn btn-main keep" style="margin-top:12px" onclick="go('sup')">افتح المشرفون</button>` : ''}</div>`;
+  const sm = curSem(), P = (sm || {}).plan, todo = meTodo(me), roles = meRoles(me), fams = famsOfSup(me);
+  const pool = P ? migrateTasks(P).pool : [], mine = pool.filter(t => t.sup === me), all = pool.filter(t => t.sup === 'all'), cust = db.custody.filter(c => c.holder === me);
+  const chips = L => `<div class="task-list" style="margin:0">${L.map(t => `<span class="task-chip" style="padding:6px 12px">${esc(t)}</span>`).join('')}</div>`;
+  const I = fams.length && sm ? marInd(semMot(sm)) : {};
+  const famBox = f => `<div class="panel"><div class="ph"><div><h2>أسرتك: ${esc(f.name)}</h2><span class="mut">${cntW(f.members.filter(stu).length, 'طالب واحد', 'طالبين', 'طلاب') || 'بدون طلاب'}</span></div><button class="btn btn-sm keep" onclick="go('fam')">الأسر</button></div>
+    ${f.members.map(stu).filter(Boolean).map(x => { const p = matnPct(sm, x.id); return meRow({t:x.name, s:[`${nw((I[x.id] || {}).tot || 0, 'pt')} في التحفيزي`, p == null ? '' : `المتن ${arD(Math.round(p) + '٪')}`].filter(Boolean).join('، '), on:HQ && HQ.stu ? `HQ.stu.profile('${x.id}')` : `openStudent('${x.id}')`}); }).join('')}</div>`;
+  return `<div class="me-hi">${av(s.name, s.id)}<div><h1>مهام ${esc(s.name)}</h1><span class="mut">${todo.length ? `${arD(String(todo.length))} تحتاج منك تصرف` : 'ما عليك شي متأخر، الله يعطيك العافية'}</span></div></div>
+    <div class="me-cols"><section>
+      <div class="panel"><h2 style="margin-top:0">تحتاج منك الحين</h2>${todo.map(x => meRow(x)).join('') || '<p class="mut" style="margin:0">كل شي جاهز.</p>'}</div>
+      <div class="panel"><h2 style="margin-top:0">أدوارك القادمة</h2>${roles.map(x => meRow({t:x.t, s:`${x.s}، ${wd(x.d)} ${hTxt(x.d)}`, on:x.on}, `<span class="tk-cd">${wtdCd(x.d)}</span>`)).join('') || '<p class="mut" style="margin:0">ما عندك دور في الرحلات والبرامج القادمة.</p>'}</div>
+    </section><section>
+      <div class="panel"><div class="ph"><h2>لجانك ومهامك</h2><button class="btn btn-sm keep" onclick="goPlan('tasks')">الخطة</button></div>
+        ${mine.length ? chips(mine.map(t => t.name)) : '<p class="mut" style="margin:0">ما توزعت عليك مهام هذا الفصل.</p>'}
+        ${all.length ? `<h3>لجميع المشرفين</h3>${chips(all.map(t => t.name))}` : ''}</div>
+      ${fams.map(famBox).join('')}
+      ${cust.length ? `<div class="panel"><h2 style="margin-top:0">العهد اللي عندك</h2>${cust.map(c => meRow({t:c.name + (c.qty > 1 ? ` (${arD(String(c.qty))})` : ''), s:c.since ? 'من ' + hTxt(c.since) : '', on:`openAhd('${c.id}')`})).join('')}</div>` : ''}
+    </section></div>`;
+}
+
+/* =========================================================
+   بيانات صفحة ولي الأمر: المتن والتحفيزي والرحلة القادمة لولده فقط
+   ========================================================= */
+window.WTD_portal = ids => {
+  const s = db && curSem(); if (!s) return null;
+  semMot(s);
+  const I = marInd(s), M = s.matn, today = todayIso(), last = addDays(today, 7), out = {};
+  // الرحلة اللي مدعوينها ما تحددوا بعد ما تطلع لأحد
+  const up = db.trips.filter(t => t.date >= today && t.date <= last && placeOf(t) && !(t.wt && !tripWho(t))).sort((a, b) => a.date.localeCompare(b.date));
+  ids.forEach(id => {
+    const d = M.done[id] || {}, o = I[id] || {c:{}}, f = famOfStu(s, id);
+    out[id] = {fam:f ? f.name : '',
+      matn:M.parts.length ? {name:M.name || 'المتن', k:M.parts.filter(p => d[p.id]).length, n:M.parts.length, kh:motCfg().matnKh.map(q => ({n:q.name, c:khCount(s, id, q.id)})).filter(x => x.c)} : null,
+      mot:{tot:o.tot || 0, m:o.c.m || 0, s:o.c.s || 0},
+      trips:up.filter(t => !tripWho(t) || tripWho(t).includes(id)).slice(0, 2).map(t => ({d:t.date, dt:`${wd(t.date)} ${hTxt(t.date)}`, p:placeOf(t), meet:[t.meetTxt || (t.meet ? fmtTime(t.meet) : ''), t.meetAt ? 'في ' + t.meetAt : ''].filter(Boolean).join(' '), ret:(t.sched || {}).ret ? fmtTime(t.sched.ret) : '', bring:(t.bring || '').split('\n').map(x => x.trim()).filter(Boolean)}))};
+  });
+  return out;
+};
+
+/* =========================================================
+   شاشة العرض للطلاب (تلفزيون أو بروجكتر)
+   ========================================================= */
+let tvOn = false, tvI = 0, tvStop = false, tvT = null, tvIdle = null, tvLock = null;
+const TV_SEC = 14;
+const TV_CROWN = '<svg class="crown" viewBox="0 0 48 32" fill="currentColor" aria-hidden="true"><path d="M4 26 1 7l12 8L24 1l11 14 12-8-3 19z"/><rect x="4" y="28" width="40" height="4" rx="1.5"/></svg>';
+const TV_MEDAL = ['#FCBE14', '#C9CDD2', '#D08A4E'];
+// اللون الغامق جداً (مثل الأسود) ما يبان على الشاشة، فنفتّحه
+function tvC(c){
+  if (!/^#[0-9a-f]{6}$/i.test(c || '')) return '#6d6761';
+  const n = parseInt(c.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 < 45 ? '#6d6761' : c;
+}
+const tvNum = (n, unit = '') => `<span class="tv-n"><span data-n="${n}">${arD(String(n))}</span>${unit}</span>`;
+function tvSlides(){
+  const s = motSem(), L = []; if (!s || s.past) return L;
+  semMot(s);
+  const F = s.families, I = marInd(s), T2 = famTotals(s), fc = id => famOfStu(s, id), col = id => tvC((fc(id) || {}).color);
+  const dl = i => `--d:${(i * 0.12).toFixed(2)}s`, av2 = (x, ring) => { const c = col(x.id); return `<span class="tv-av" style="--c:${ring};--c2:${c};--ci2:${inkOn(c)}">${esc(initials(x.name))}</span>`; };
+  const pt = n => ` <small>${esc(nw(n, 'pt').replace(/^[٠-٩\d]+\s*/, '').replace(/ وحدة$/, ''))}</small>`;
+  if (F.length && Object.values(s.contests).some(c => contestRes(s, c).st === 'ok')) {
+    const O = F.slice().sort((a, b) => T2[b.id] - T2[a.id]), top = Math.max(1, T2[O[0].id]), pl = f => 1 + F.filter(g => T2[g.id] > T2[f.id]).length;
+    L.push(['ترتيب الأسر', `<div class="tv-cols">${O.map((f, i) => { const c = tvC(f.color), up = O.filter(g => T2[g.id] > T2[f.id]).pop(); return `<div class="tv-c" style="${dl(O.length - 1 - i)}"><div class="top1">${pl(f) === 1 ? TV_CROWN : ''}${tvNum(T2[f.id])}</div><div class="tv-k" style="--h:${Math.round(26 + 40 * Math.max(T2[f.id], 0) / top)};--c:${c};--ci:#fff"><b>${esc(f.name)}</b><span>${up ? `باقي ${esc(nw(T2[up.id] - T2[f.id], 'pt'))} على ${esc(up.name)}` : 'في الصدارة'}</span></div></div>`; }).join('')}</div>`]);
+  }
+  const R = db.students.map(x => ({x, p:(I[x.id] || {}).tot || 0})).filter(r => r.p > 0).sort((a, b) => b.p - a.p || a.x.name.localeCompare(b.x.name, 'ar')), plc = r => 1 + R.filter(z => z.p > r.p).length;
+  if (R.length >= 3) L.push(['أوائل التحفيزي', `<div class="tv-cols three">${[1, 0, 2].map(i => { const r = R[i], n = plc(r), f = fc(r.x.id), m = TV_MEDAL[n - 1]; return `<div class="tv-c p${n}" style="${dl(2 - i)}"><div class="top1">${n === 1 ? TV_CROWN : ''}${av2(r.x, m)}<div class="tv-nm">${esc(r.x.name)}</div><div class="tv-fm">${f ? 'أسرة ' + esc(f.name) : ''}</div>${tvNum(r.p, pt(r.p))}</div><div class="tv-k" style="--h:${[34, 24, 17][n - 1]};--c:${m};--ci:#161413"><b>${arD(String(n))}</b></div></div>`; }).join('')}</div>`]);
+  const list = R.slice(R.length >= 3 ? 3 : 0, 10);
+  if (list.length) L.push([R.length >= 3 ? 'يلحقون بالأوائل' : 'أوائل التحفيزي', `<div class="tv-r">${list.map((r, i) => { const f = fc(r.x.id); return `<div style="${dl(i)};--c:${col(r.x.id)};--w:${Math.round(r.p / R[0].p * 100)}%"><span class="n">${arD(String(plc(r)))}</span><span class="m">${esc(r.x.name)}${f ? ` <small>${esc(f.name)}</small>` : ''}</span>${tvNum(r.p)}</div>`; }).join('')}</div>`]);
+  const best = F.map(f => ({f, r:R.find(r => f.members.includes(r.x.id))})).filter(o => o.r);
+  if (best.length > 1) L.push(['نجم كل أسرة', `<div class="tv-g ${best.length > 4 ? 'many' : ''}">${best.map(({f, r}, i) => `<div style="${dl(i)};--c:${tvC(f.color)}"><span class="tt">${esc(f.name)}</span>${av2(r.x, '#ffffff')}<div class="tv-nm">${esc(r.x.name)}</div>${tvNum(r.p, pt(r.p))}</div>`).join('')}</div>`]);
+  const card = (x, i, c, tag) => `<div style="${dl(i)};--c:${c}">${av2(x, c)}<div class="tv-nm">${esc(x.name)}</div>${tag ? `<span class="tg">${tag}</span>` : ''}</div>`;
+  // الأسماء الكثيرة تتقسم على أكثر من شاشة عشان ما ينقص أحد
+  const pages = (h, C) => { for (let i = 0; i < C.length; i += 10) { const P = C.slice(i, i + 10); L.push([h, `<div class="tv-g ${P.length > 4 ? 'many' : ''}">${P.map((c, k) => c(k)).join('')}</div>`]); } };
+  const lt = motTrips(s).filter(t => t.date <= todayIso() && !t.nc && db.students.some(x => tripMark(t, x.id))).pop();
+  if (lt) {
+    const by = (k, c, t) => db.students.filter(x => tripMark(lt, x.id) === k).map(x => i => card(x, i, c, t));
+    pages(`نجوم رحلة ${placeOf(lt) || wd(lt.date)}`, by('m', TV_MEDAL[0], 'متميز').concat(by('s', '#2FBFCB', 'شقردي')));
+  }
+  pages('أنجزوا المتن كامل', db.students.filter(x => matnPct(s, x.id) >= 100).map(x => i => card(x, i, '#2FBFCB', '')));
+  return L;
+}
+// الأرقام تعد من الصفر لين توصل
+function tvCount(el){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const N = [...el.querySelectorAll('[data-n]')], t0 = performance.now();
+  const f = t => { const k = Math.max(0, Math.min(1, (t - t0) / 1300)), e = 1 - Math.pow(1 - k, 3); N.forEach(x => { x.textContent = arD(String(Math.round(+x.dataset.n * e))); }); if (k < 1 && N[0] && N[0].isConnected) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+// الأسماء الطويلة أو الشاشة القصيرة: نصغّر البطاقات لين تكفي كلها
+function tvFit(){
+  const g = $('#tv .tv-g'); if (!g) return;
+  g.style.zoom = 1; const b = g.parentElement, h = b.clientHeight - parseFloat(getComputedStyle(b).paddingTop);
+  for (let k = 0.95; g.scrollHeight * (+g.style.zoom || 1) > h && k > 0.4; k -= 0.05) g.style.zoom = k.toFixed(2);
+}
+addEventListener('resize', () => { if (tvOn) tvFit(); });
+function tvDraw(){
+  const el = $('#tv'); if (!tvOn || !el) return;
+  const L = tvSlides(), s = motSem(); tvI = L.length ? (tvI + L.length) % L.length : 0;
+  const lg = HQ && HQ.S.cfg.logo || 'logo.png', [h, b] = L[tvI] || ['التحفيزي', '<div class="empty">ما فيه نقاط ولا مسابقات مسجلة بعد</div>'];
+  const html = `<div class="tv-h"><img src="${esc(lg)}" alt=""><h1>${esc(h)}</h1><span>${esc(s ? s.name : '')}</span></div><div class="tv-b">${b}</div>`;
+  const sl = el.querySelector('.tv-s'), k = tvI + html; if (sl._h !== k) { sl._h = k; sl.innerHTML = html; tvFit(); tvCount(sl); }
+  el.querySelector('.dots2').innerHTML = L.map((_, i) => `<i class="${i === tvI ? 'on' : ''}"></i>`).join('');
+  el.querySelector('#tvP').textContent = tvStop ? 'تشغيل التنقل' : 'إيقاف التنقل';
+}
+function tvTimer(){
+  clearInterval(tvT); tvT = tvOn && !tvStop ? setInterval(() => { tvI++; tvDraw(); tvBar(); }, TV_SEC * 1000) : null; tvBar();
+}
+function tvBar(){ const b = $('#tv .tv-p i'); if (!b) return; b.className = ''; void b.offsetWidth; b.style.setProperty('--sec', TV_SEC + 's'); if (tvT) b.className = 'go'; }
+function tvGo(d){ tvI += d; tvDraw(); tvTimer(); }
+function tvPause(){ tvStop = !tvStop; tvDraw(); tvTimer(); }
+function tvWake(){ const el = $('#tv'); if (!el) return; el.classList.remove('idle'); clearTimeout(tvIdle); tvIdle = setTimeout(() => el.classList.add('idle'), 4000); }
+async function tvKeep(){ try { if (tvOn && navigator.wakeLock) { const l = await navigator.wakeLock.request('screen'); if (tvOn) tvLock = l; else l.release(); } } catch (e) {} }
+function tvOpen(){
+  let el = $('#tv');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'tv';
+    el.innerHTML = `<div class="tv-s"></div><div class="tv-p"><i></i></div><div class="tv-f"><button class="btn" onclick="tvGo(-1)">السابق</button><button class="btn" id="tvP" onclick="tvPause()"></button><span class="dots2"></span><button class="btn" onclick="tvGo(1)">التالي</button><button class="btn btn-main" onclick="tvClose()">إغلاق الشاشة</button></div>`;
+    ['mousemove', 'touchstart', 'keydown'].forEach(k => el.addEventListener(k, tvWake, {passive:true}));
+    document.body.appendChild(el);
+  }
+  el.hidden = false; tvOn = true; tvI = 0; tvStop = false;
+  if (HQ && HQ.tv) HQ.tv(true);
+  const D = document.documentElement;
+  try { const r = D.requestFullscreen && D.requestFullscreen(); if (r && r.catch) r.catch(() => {}); } catch (e) {}
+  tvDraw(); tvTimer(); tvWake(); tvKeep();
+}
+function tvClose(){
+  if (!tvOn) return;
+  tvOn = false; clearInterval(tvT); $('#tv').hidden = true;
+  if (HQ && HQ.tv) HQ.tv(false);
+  try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
+  if (tvLock) { try { tvLock.release(); } catch (e) {} tvLock = null; }
+}
+window.WTD_tvClose = tvClose;
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) tvClose(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tvKeep(); });
+document.addEventListener('keydown', e => {
+  if (!tvOn) return;
+  if (e.key === 'Escape') tvClose();
+  else if (e.key === 'ArrowLeft') tvGo(1);
+  else if (e.key === 'ArrowRight') tvGo(-1);
+  else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); tvPause(); }
+});
 
 /* =========================================================
    النافذة المنبثقة والخريطة
@@ -5128,7 +5406,7 @@ function motView(){
   let body;
   if (!s || s.past) body = `<div class="panel">${empty('ما فيه فصل حالي. ابدأ الفصل من الإعدادات أو الأسر.')}</div>`;
   else body = ({rank:rankHtml, rec:recTabHtml, cont:contHtml, matn:matnHtml, xl:xlHtml, set:setHtml})[motTab](semMot(s));
-  return `<nav class="tabs inner" style="margin-top:0">${tabs.map(([k, l]) => `<button class="${motTab === k ? 'on' : ''}" onclick="motTab='${k}';render()">${l}</button>`).join('')}</nav>${pick ? `<div class="toolbar">${pick}<span></span></div>` : ''}${body}`;
+  return `<nav class="tabs inner" style="margin-top:0">${tabs.map(([k, l]) => `<button class="${motTab === k ? 'on' : ''}" onclick="motTab='${k}';render()">${l}</button>`).join('')}</nav>${pick || motTab === 'rank' ? `<div class="toolbar">${pick}<span></span>${motTab === 'rank' && s && !s.past ? '<button class="btn btn-main keep" onclick="tvOpen()">شاشة العرض للطلاب</button>' : ''}</div>` : ''}${body}`;
 }
 // تبويب التحفيزي داخل الرحلة
 const tripSem = t => db.semesters.find(x => !x.past && motTrips(x).includes(t)) || curSem();

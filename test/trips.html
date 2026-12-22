@@ -735,38 +735,65 @@ input[placeholder^="بحث"]{background-image:url("data:image/svg+xml,%3Csvg xml
 @media(max-width:760px){.me-cols{grid-template-columns:minmax(0,1fr);gap:0}}
 
 /* ===== شاشة العرض ===== */
-#tv{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:radial-gradient(circle at 85% 0,color-mix(in srgb,var(--or) 16%,transparent),transparent 45%),var(--bg);color:var(--txt);padding:3vh 4vw 2vh;overflow:hidden}
+#tv{--u:min(1vh,.56vw);position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:#161413;color:#fff;overflow:hidden}
 #tv[hidden]{display:none}
-#tv h1{font:400 clamp(30px,7vh,84px)/1.1 var(--disp);color:var(--ye);margin:0 0 2.5vh;text-align:center}
-#tv .tv-b{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;overflow:auto}
-#tv .famrank{gap:2vh}
-#tv .fr{padding:2vh 2vw;border-radius:22px}
-#tv .fr .pl{width:7vh;height:7vh;font-size:4vh}
-#tv .fr .fchip{font-size:clamp(20px,4.4vh,52px)}
-#tv .fr .fchip i{width:3vh;height:3vh}
-#tv .fr .pts{font-size:clamp(26px,6vh,72px)}
-#tv .podium{gap:2vw;margin:0;max-width:1500px;width:100%;align-self:center}
-#tv .pod{padding-top:3vh}
-#tv .pav{width:13vh;height:13vh;font-size:4.6vh}
-#tv .pod.p1 .pav{width:17vh;height:17vh;font-size:6vh}
-#tv .pav em{width:5vh;height:5vh;font-size:3vh}
-#tv .pod b{font-size:clamp(16px,3.6vh,44px);margin-top:1.5vh;overflow-wrap:anywhere}
-#tv .pod .fchip{font-size:clamp(13px,2.2vh,26px)}
-#tv .ptot{font-size:clamp(26px,6.4vh,76px)}
-#tv .ptot small{font-size:clamp(12px,2.2vh,26px)}
-#tv .pod.p1 .step{height:9vh}#tv .pod.p2 .step{height:5.5vh}#tv .pod.p3 .step{height:3vh}
-#tv .tv-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6vh 2vw}
-#tv .tv-l > div{display:flex;align-items:center;gap:1.4vw;padding:1.6vh 1.6vw;border-radius:18px;background:var(--panel);border:1px solid var(--line);font-size:clamp(17px,3.6vh,42px);font-weight:600}
-#tv .tv-l > div > span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
-#tv .tv-l .n{flex:none;font:400 1.2em/1 var(--disp);color:var(--or);min-width:1.4em;text-align:center}
-#tv .tv-l .p{flex:none;font:400 1.2em/1 var(--disp);color:var(--ye)}
-#tv .tv-f{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:2vh;flex-wrap:wrap;transition:opacity .4s}
-#tv.idle .tv-f{opacity:.15}
-#tv .tv-f .dots2{display:flex;gap:8px;margin:0 12px}
-#tv .dots2 i{width:10px;height:10px;border-radius:50%;background:var(--line)}
-#tv .dots2 i.on{background:var(--ye)}
-#tv .fchip{gap:.5em}
-@media(max-width:760px){#tv h1{font-size:34px}#tv .pod b{font-size:15px}#tv .ptot{font-size:28px}#tv .ptot small{display:block;font-size:12px}#tv .fr .fchip{font-size:20px}#tv .fr .pts{font-size:28px}#tv .tv-l{grid-template-columns:minmax(0,1fr);gap:8px}#tv .tv-l > div{padding:8px 12px;font-size:17px}#tv .tv-b.long{justify-content:flex-start}#tv .pav{width:58px;height:58px;font-size:20px}#tv .pod.p1 .pav{width:72px;height:72px;font-size:24px}#tv .pav em{width:26px;height:26px;font-size:15px}#tv .fr .pl{width:38px;height:38px;font-size:20px}}
+#tv::before{content:"";position:absolute;inset:0;background:conic-gradient(from 157deg at 50% -12%,transparent 0 6deg,rgba(252,190,20,.07) 11deg,transparent 17deg,rgba(246,148,31,.09) 23deg,transparent 30deg,rgba(47,191,203,.07) 36deg,transparent 42deg),radial-gradient(ellipse at 50% 112%,#4a3416,transparent 58%)}
+#tv > *{position:relative}
+.tv-h{display:flex;align-items:center;gap:calc(var(--u)*2.4);padding:calc(var(--u)*3) 4vw 0}
+.tv-h img{height:calc(var(--u)*11);width:auto}
+.tv-h h1{font:400 calc(var(--u)*8.4)/1.05 var(--disp);color:#fff;margin:0;flex:1;min-width:0}
+.tv-h span{flex:none;font-size:calc(var(--u)*2.7);color:#cfc7bb}
+.tv-s{flex:1;min-height:0;display:flex;flex-direction:column}
+.tv-b{flex:1;min-height:0;padding:calc(var(--u)*2) 4vw 0;display:flex;flex-direction:column;justify-content:center}
+/* أعمدة الأسر والمنصة */
+.tv-cols{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2vw;width:100%;max-width:170vh;margin:0 auto}
+.tv-cols.three{gap:0;max-width:150vh}
+.tv-c{height:100%;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center}
+.tv-c .top1{display:flex;flex-direction:column;align-items:center;padding-bottom:calc(var(--u)*1.6);animation:tvIn .6s var(--ease) both;animation-delay:calc(var(--d) + .35s)}
+.tv-c .top1{flex:none}.tv-c .crown{width:calc(var(--u)*8);height:auto;color:var(--ye);display:block;margin-bottom:calc(var(--u)*.6)}
+.tv-n{display:inline-flex;align-items:baseline;gap:.2em;font:400 calc(var(--u)*8.6)/1 var(--disp);font-variant-numeric:tabular-nums}
+.tv-n small{font:500 calc(var(--u)*2.4)/1 var(--body);color:#cfc7bb}
+.tv-k{flex:0 0 calc(var(--h)*1%);width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:calc(var(--u)*.8);padding:calc(var(--u)*2) 6px;border-radius:calc(var(--u)*2.4) calc(var(--u)*2.4) 0 0;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) var(--k2,38%),#161413));color:var(--ci);transform-origin:bottom;animation:tvUp .9s var(--ease) both;animation-delay:var(--d)}
+.tv-k b{font:400 calc(var(--u)*6.2)/1.1 var(--disp)}
+.tv-k span{font-size:calc(var(--u)*2.7);font-weight:600}
+.three .tv-k{--k2:62%;justify-content:center;border-radius:0;box-shadow:inset 0 calc(var(--u)*.9) 0 rgba(255,255,255,.35)}
+.three .tv-k b{font-size:calc(var(--u)*13);line-height:1}
+.three .p1 .tv-k{border-radius:calc(var(--u)*2) calc(var(--u)*2) 0 0}
+.tv-av{display:grid;place-items:center;width:calc(var(--u)*14);height:calc(var(--u)*14);border-radius:50%;background:var(--c2);color:var(--ci2);font-weight:700;font-size:calc(var(--u)*5);border:calc(var(--u)*.9) solid var(--c)}
+.three .p1 .tv-av{width:calc(var(--u)*18);height:calc(var(--u)*18);font-size:calc(var(--u)*6.4)}
+.tv-nm{font-weight:700;font-size:calc(var(--u)*4);line-height:1.25;margin:calc(var(--u)*1.4) 0 calc(var(--u)*.4);padding:0 6px;overflow-wrap:anywhere}
+.tv-fm{font-size:calc(var(--u)*2.5);color:#cfc7bb;margin-bottom:calc(var(--u)*1)}
+/* الصفوف */
+.tv-r{display:grid;gap:calc(var(--u)*1.3);width:100%;max-width:170vh;margin:0 auto}
+.tv-r > div{position:relative;overflow:hidden;display:flex;align-items:center;gap:2vw;height:calc(var(--u)*8.4);padding:0 2vw;border-radius:calc(var(--u)*1.6);background:#2a2725;animation:tvSide .5s var(--ease) both;animation-delay:var(--d)}
+.tv-r > div::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:var(--w);background:linear-gradient(to left,var(--c),color-mix(in srgb,var(--c) 45%,transparent));opacity:.62;transform-origin:right;animation:tvW .9s var(--ease) both;animation-delay:calc(var(--d) + .15s)}
+.tv-r > div > *{position:relative}
+.tv-r .n{flex:none;width:1.5em;text-align:center;font:400 calc(var(--u)*5.4)/1 var(--disp)}
+.tv-r .m{flex:1;min-width:0;font-weight:700;font-size:calc(var(--u)*3.9);line-height:1.15}
+.tv-r .m small{font-weight:500;font-size:.62em;color:#e6dfd4;margin-inline-start:1em}
+.tv-r .tv-n{flex:none;font-size:calc(var(--u)*5.6)}
+/* البطاقات */
+.tv-g{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;flex:none;gap:calc(var(--u)*2.4);max-width:176vh;margin:0 auto}
+.tv-g > div{width:calc(var(--u)*var(--cw,38));display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:calc(var(--u)*3.6) calc(var(--u)*1.6);border-radius:calc(var(--u)*2.4);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 58%,#161413),color-mix(in srgb,var(--c) 18%,#161413));animation:tvIn .5s var(--ease) both;animation-delay:var(--d)}
+.tv-g .tv-av{width:calc(var(--u)*18);height:calc(var(--u)*18);font-size:calc(var(--u)*6.4)}
+.tv-g .tv-nm{font-size:calc(var(--u)*4.4)}
+.tv-g .tg{font:400 calc(var(--u)*3.6)/1.2 var(--disp);color:#fff}
+.tv-g .tt{font:400 calc(var(--u)*6)/1.2 var(--disp);margin-bottom:calc(var(--u)*1.4)}
+.tv-g.many{--cw:30}.tv-g.many > div{padding-block:calc(var(--u)*2.4)}.tv-g.many .tv-av{width:calc(var(--u)*13);height:calc(var(--u)*13);font-size:calc(var(--u)*4.8)}.tv-g.many .tv-nm{font-size:calc(var(--u)*3.4)}
+/* التحكم */
+.tv-f{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 4vw calc(10px + env(safe-area-inset-bottom));background:#161413;flex-wrap:wrap;transition:opacity .4s}
+@media(hover:hover){#tv.idle .tv-f{opacity:0}}
+.tv-f .dots2{display:flex;gap:8px;margin:0 12px}
+.dots2 i{width:10px;height:10px;border-radius:50%;background:#55504c}
+.dots2 i.on{background:var(--ye)}
+.tv-p{height:5px;background:rgba(255,255,255,.1)}
+.tv-p i{display:block;height:100%;background:linear-gradient(to left,var(--ye),var(--or),var(--te));transform-origin:right;transform:scaleX(0)}
+.tv-p i.go{animation:tvW var(--sec) linear both}
+@keyframes tvUp{from{transform:scaleY(0)}to{transform:none}}
+@keyframes tvW{from{transform:scaleX(0)}to{transform:none}}
+@keyframes tvIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes tvSide{from{opacity:0;transform:translateX(50px)}to{opacity:1;transform:none}}
+@media(max-width:760px) and (orientation:portrait){#tv{--u:min(1vh,1.7vw)}.tv-h h1{font-size:30px}.tv-h img{height:52px}.tv-h span{display:none}.tv-cols:not(.three){gap:8px}.tv-cols:not(.three) .tv-k b{font-size:19px}.tv-cols:not(.three) .tv-n{font-size:28px}.tv-k span{font-size:12px}.tv-cols{max-height:62vh}.tv-b{justify-content:flex-end}.tv-b:has(.tv-r),.tv-b:has(.tv-g){justify-content:center}.tv-nm{font-size:15px}.tv-fm{font-size:12px}.tv-r .m{font-size:15px}.tv-r .m small{display:block;margin:0}.tv-r > div{height:48px;padding:0 12px}.tv-n{flex-direction:column;align-items:center}.tv-g{--cw:24}.tv-g .tv-av{width:calc(var(--u)*11);height:calc(var(--u)*11);font-size:calc(var(--u)*4)}.tv-g.many .tv-av{width:calc(var(--u)*8);height:calc(var(--u)*8);font-size:calc(var(--u)*3)}.tv-g.many > div{padding-block:calc(var(--u)*1.4)}.tv-g .tv-nm{font-size:14px}.tv-g .tg,.tv-g .tt{font-size:17px}.tv-g.many{--cw:17}.tv-g.many .tv-nm{font-size:11.5px}.tv-f .dots2{order:-1;width:100%;justify-content:center;margin:0}}
 @media(prefers-reduced-motion:reduce){#tv *{animation:none!important}}
 </style>
 <style id="wtd-cup-css">
@@ -1920,37 +1947,68 @@ window.WTD_portal = ids => {
    ========================================================= */
 let tvOn = false, tvI = 0, tvStop = false, tvT = null, tvIdle = null, tvLock = null;
 const TV_SEC = 14;
+const TV_CROWN = '<svg class="crown" viewBox="0 0 48 32" fill="currentColor" aria-hidden="true"><path d="M4 26 1 7l12 8L24 1l11 14 12-8-3 19z"/><rect x="4" y="28" width="40" height="4" rx="1.5"/></svg>';
+const TV_MEDAL = ['#FCBE14', '#C9CDD2', '#D08A4E'];
+// اللون الغامق جداً (مثل الأسود) ما يبان على الشاشة، فنفتّحه
+function tvC(c){
+  if (!/^#[0-9a-f]{6}$/i.test(c || '')) return '#6d6761';
+  const n = parseInt(c.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 < 45 ? '#6d6761' : c;
+}
+const tvNum = (n, unit = '') => `<span class="tv-n"><span data-n="${n}">${arD(String(n))}</span>${unit}</span>`;
 function tvSlides(){
   const s = motSem(), L = []; if (!s || s.past) return L;
   semMot(s);
-  const F = s.families, I = marInd(s), T2 = famTotals(s), fc = id => famOfStu(s, id);
+  const F = s.families, I = marInd(s), T2 = famTotals(s), fc = id => famOfStu(s, id), col = id => tvC((fc(id) || {}).color);
+  const dl = i => `--d:${(i * 0.12).toFixed(2)}s`, av2 = (x, ring) => { const c = col(x.id); return `<span class="tv-av" style="--c:${ring};--c2:${c};--ci2:${inkOn(c)}">${esc(initials(x.name))}</span>`; };
+  const pt = n => ` <small>${esc(nw(n, 'pt').replace(/^[٠-٩\d]+\s*/, '').replace(/ وحدة$/, ''))}</small>`;
   if (F.length && Object.values(s.contests).some(c => contestRes(s, c).st === 'ok')) {
-    const top = Math.max(1, ...F.map(f => T2[f.id])), pl = f => 1 + F.filter(g => T2[g.id] > T2[f.id]).length;
-    L.push(['ترتيب الأسر', `<div class="famrank">${F.slice().sort((a, b) => T2[b.id] - T2[a.id]).map(f => `<div class="fr p${Math.min(pl(f), 4)}" style="--fc:${f.color || 'var(--line)'};--w:${Math.round(Math.max(T2[f.id], 0) / top * 100)}%"><span class="pl">${arD(String(pl(f)))}</span>${famChip(f)}<b class="pts">${arD(String(T2[f.id]))}</b></div>`).join('')}</div>`]);
+    const O = F.slice().sort((a, b) => T2[b.id] - T2[a.id]), top = Math.max(1, T2[O[0].id]), pl = f => 1 + F.filter(g => T2[g.id] > T2[f.id]).length;
+    L.push(['ترتيب الأسر', `<div class="tv-cols">${O.map((f, i) => { const c = tvC(f.color), up = O.filter(g => T2[g.id] > T2[f.id]).pop(); return `<div class="tv-c" style="${dl(O.length - 1 - i)}"><div class="top1">${pl(f) === 1 ? TV_CROWN : ''}${tvNum(T2[f.id])}</div><div class="tv-k" style="--h:${Math.round(26 + 40 * Math.max(T2[f.id], 0) / top)};--c:${c};--ci:#fff"><b>${esc(f.name)}</b><span>${up ? `باقي ${esc(nw(T2[up.id] - T2[f.id], 'pt'))} على ${esc(up.name)}` : 'في الصدارة'}</span></div></div>`; }).join('')}</div>`]);
   }
   const R = db.students.map(x => ({x, p:(I[x.id] || {}).tot || 0})).filter(r => r.p > 0).sort((a, b) => b.p - a.p || a.x.name.localeCompare(b.x.name, 'ar')), plc = r => 1 + R.filter(z => z.p > r.p).length;
-  const row = (n, name, p) => `<div><span class="n">${n}</span><span>${esc(name)}</span><span class="p">${p}</span></div>`;
+  if (R.length >= 3) L.push(['أوائل التحفيزي', `<div class="tv-cols three">${[1, 0, 2].map(i => { const r = R[i], n = plc(r), f = fc(r.x.id), m = TV_MEDAL[n - 1]; return `<div class="tv-c p${n}" style="${dl(2 - i)}"><div class="top1">${n === 1 ? TV_CROWN : ''}${av2(r.x, m)}<div class="tv-nm">${esc(r.x.name)}</div><div class="tv-fm">${f ? 'أسرة ' + esc(f.name) : ''}</div>${tvNum(r.p, pt(r.p))}</div><div class="tv-k" style="--h:${[34, 24, 17][n - 1]};--c:${m};--ci:#161413"><b>${arD(String(n))}</b></div></div>`; }).join('')}</div>`]);
   const list = R.slice(R.length >= 3 ? 3 : 0, 10);
-  if (R.length >= 3) L.push(['أوائل التحفيزي', `<div class="podium">${[1, 0, 2].map(i => { const r = R[i], f = fc(r.x.id); return `<div class="pod p${i + 1}" style="--fc:${f && f.color || 'var(--line)'}"><span class="pav">${esc(initials(r.x.name))}<em>${arD(String(plc(r)))}</em></span><b>${esc(r.x.name)}</b>${f ? famChip(f) : ''}<span class="ptot">${arD(String(r.p))}<small> نقطة</small></span><span class="step"></span></div>`; }).join('')}</div>`]);
-  if (list.length) L.push([R.length >= 3 ? 'العشرة الأوائل' : 'أوائل التحفيزي', `<div class="tv-l">${list.map(r => row(arD(String(plc(r))), r.x.name, arD(String(r.p)))).join('')}</div>`]);
+  if (list.length) L.push([R.length >= 3 ? 'يلحقون بالأوائل' : 'أوائل التحفيزي', `<div class="tv-r">${list.map((r, i) => { const f = fc(r.x.id); return `<div style="${dl(i)};--c:${col(r.x.id)};--w:${Math.round(r.p / R[0].p * 100)}%"><span class="n">${arD(String(plc(r)))}</span><span class="m">${esc(r.x.name)}${f ? ` <small>${esc(f.name)}</small>` : ''}</span>${tvNum(r.p)}</div>`; }).join('')}</div>`]);
+  const best = F.map(f => ({f, r:R.find(r => f.members.includes(r.x.id))})).filter(o => o.r);
+  if (best.length > 1) L.push(['نجم كل أسرة', `<div class="tv-g ${best.length > 4 ? 'many' : ''}">${best.map(({f, r}, i) => `<div style="${dl(i)};--c:${tvC(f.color)}"><span class="tt">${esc(f.name)}</span>${av2(r.x, '#ffffff')}<div class="tv-nm">${esc(r.x.name)}</div>${tvNum(r.p, pt(r.p))}</div>`).join('')}</div>`]);
+  const card = (x, i, c, tag) => `<div style="${dl(i)};--c:${c}">${av2(x, c)}<div class="tv-nm">${esc(x.name)}</div>${tag ? `<span class="tg">${tag}</span>` : ''}</div>`;
+  // الأسماء الكثيرة تتقسم على أكثر من شاشة عشان ما ينقص أحد
+  const pages = (h, C) => { for (let i = 0; i < C.length; i += 10) { const P = C.slice(i, i + 10); L.push([h, `<div class="tv-g ${P.length > 4 ? 'many' : ''}">${P.map((c, k) => c(k)).join('')}</div>`]); } };
   const lt = motTrips(s).filter(t => t.date <= todayIso() && !t.nc && db.students.some(x => tripMark(t, x.id))).pop();
   if (lt) {
-    const m = db.students.filter(x => tripMark(lt, x.id) === 'm'), k = db.students.filter(x => tripMark(lt, x.id) === 's');
-    L.push([`نجوم رحلة ${placeOf(lt) || wd(lt.date)}`, `<div class="tv-l">${m.map(x => row('★', x.name, 'متميز')).concat(k.map(x => row('✦', x.name, 'شقردي'))).slice(0, 12).join('')}</div>`]);
+    const by = (k, c, t) => db.students.filter(x => tripMark(lt, x.id) === k).map(x => i => card(x, i, c, t));
+    pages(`نجوم رحلة ${placeOf(lt) || wd(lt.date)}`, by('m', TV_MEDAL[0], 'متميز').concat(by('s', '#2FBFCB', 'شقردي')));
   }
-  const mt = db.students.filter(x => matnPct(s, x.id) >= 100);
-  if (mt.length) L.push(['أنجزوا المتن كامل', `<div class="tv-l">${mt.slice(0, 12).map(x => row('★', x.name, '')).join('')}</div>`]);
+  pages('أنجزوا المتن كامل', db.students.filter(x => matnPct(s, x.id) >= 100).map(x => i => card(x, i, '#2FBFCB', '')));
   return L;
 }
+// الأرقام تعد من الصفر لين توصل
+function tvCount(el){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const N = [...el.querySelectorAll('[data-n]')], t0 = performance.now();
+  const f = t => { const k = Math.max(0, Math.min(1, (t - t0) / 1300)), e = 1 - Math.pow(1 - k, 3); N.forEach(x => { x.textContent = arD(String(Math.round(+x.dataset.n * e))); }); if (k < 1 && N[0] && N[0].isConnected) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+// الأسماء الطويلة أو الشاشة القصيرة: نصغّر البطاقات لين تكفي كلها
+function tvFit(){
+  const g = $('#tv .tv-g'); if (!g) return;
+  g.style.zoom = 1; const b = g.parentElement, h = b.clientHeight - parseFloat(getComputedStyle(b).paddingTop);
+  for (let k = 0.95; g.scrollHeight * (+g.style.zoom || 1) > h && k > 0.4; k -= 0.05) g.style.zoom = k.toFixed(2);
+}
+addEventListener('resize', () => { if (tvOn) tvFit(); });
 function tvDraw(){
   const el = $('#tv'); if (!tvOn || !el) return;
-  const L = tvSlides(); tvI = L.length ? (tvI + L.length) % L.length : 0;
-  const [h, b] = L[tvI] || ['التحفيزي', '<div class="empty">ما فيه نقاط ولا مسابقات مسجلة بعد</div>'], html = `<h1>${esc(h)}</h1><div class="tv-b ${b.includes('tv-l') ? 'long' : ''}">${b}</div>`;
-  const sl = el.querySelector('.tv-s'); if (sl._h !== html) { sl._h = html; sl.innerHTML = html; }
+  const L = tvSlides(), s = motSem(); tvI = L.length ? (tvI + L.length) % L.length : 0;
+  const lg = HQ && HQ.S.cfg.logo || 'logo.png', [h, b] = L[tvI] || ['التحفيزي', '<div class="empty">ما فيه نقاط ولا مسابقات مسجلة بعد</div>'];
+  const html = `<div class="tv-h"><img src="${esc(lg)}" alt=""><h1>${esc(h)}</h1><span>${esc(s ? s.name : '')}</span></div><div class="tv-b">${b}</div>`;
+  const sl = el.querySelector('.tv-s'), k = tvI + html; if (sl._h !== k) { sl._h = k; sl.innerHTML = html; tvFit(); tvCount(sl); }
   el.querySelector('.dots2').innerHTML = L.map((_, i) => `<i class="${i === tvI ? 'on' : ''}"></i>`).join('');
   el.querySelector('#tvP').textContent = tvStop ? 'تشغيل التنقل' : 'إيقاف التنقل';
 }
-function tvTimer(){ clearInterval(tvT); tvT = tvOn && !tvStop ? setInterval(() => { tvI++; tvDraw(); }, TV_SEC * 1000) : null; }
+function tvTimer(){
+  clearInterval(tvT); tvT = tvOn && !tvStop ? setInterval(() => { tvI++; tvDraw(); tvBar(); }, TV_SEC * 1000) : null; tvBar();
+}
+function tvBar(){ const b = $('#tv .tv-p i'); if (!b) return; b.className = ''; void b.offsetWidth; b.style.setProperty('--sec', TV_SEC + 's'); if (tvT) b.className = 'go'; }
 function tvGo(d){ tvI += d; tvDraw(); tvTimer(); }
 function tvPause(){ tvStop = !tvStop; tvDraw(); tvTimer(); }
 function tvWake(){ const el = $('#tv'); if (!el) return; el.classList.remove('idle'); clearTimeout(tvIdle); tvIdle = setTimeout(() => el.classList.add('idle'), 4000); }
@@ -1959,7 +2017,7 @@ function tvOpen(){
   let el = $('#tv');
   if (!el) {
     el = document.createElement('div'); el.id = 'tv';
-    el.innerHTML = `<div class="tv-s" style="flex:1;min-height:0;display:flex;flex-direction:column"></div><div class="tv-f"><button class="btn" onclick="tvGo(-1)">السابق</button><button class="btn" id="tvP" onclick="tvPause()"></button><span class="dots2"></span><button class="btn" onclick="tvGo(1)">التالي</button><button class="btn btn-main" onclick="tvClose()">إغلاق الشاشة</button></div>`;
+    el.innerHTML = `<div class="tv-s"></div><div class="tv-p"><i></i></div><div class="tv-f"><button class="btn" onclick="tvGo(-1)">السابق</button><button class="btn" id="tvP" onclick="tvPause()"></button><span class="dots2"></span><button class="btn" onclick="tvGo(1)">التالي</button><button class="btn btn-main" onclick="tvClose()">إغلاق الشاشة</button></div>`;
     ['mousemove', 'touchstart', 'keydown'].forEach(k => el.addEventListener(k, tvWake, {passive:true}));
     document.body.appendChild(el);
   }

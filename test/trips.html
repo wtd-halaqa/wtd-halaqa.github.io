@@ -1952,6 +1952,40 @@ window.WTD_portal = ids => {
 };
 
 /* =========================================================
+   ملف الطالب: المتن والتحفيزي والرحلات والبطولات لطالب واحد في فصل واحد (قراءة فقط)
+   ========================================================= */
+window.WTD_stuFile = (id, tid, from, to) => {
+  if (!db) return null;
+  const now = todayIso(), st = stu(id), s = db.semesters.find(x => x.termId === tid) || (HQ && HQ.curTerm === tid ? curSem() : null);
+  const inR = d => !!d && (!from || d >= from) && (!to || d <= to), day = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : '';
+  const o = {fam:null, matn:null, mot:null, marks:[], trips:[], cups:[], xl:null, rate:st ? SK.map(([k, l]) => [l, avgR(st, k)]).filter(x => x[1]) : []};
+  o.trips = db.trips.filter(t => inR(t.date) && t.date <= now && (!tripWho(t) || tripWho(t).includes(id))).sort((a, b) => a.date.localeCompare(b.date)).map(t => {
+    const g = gAtt(t), any = Object.values(g).some(Boolean);
+    return {d:t.date, p:placeOf(t) || '', nc:!!t.nc, any, on:!!g[id], st:g[id] ? '' : attSt(t, id), mk:t.nc ? '' : tripMark(t, id)};
+  });
+  if (s) {
+    semMot(s);
+    const f = famOfStu(s, id), M = s.matn, d = M.done[id] || {}, C = motCfg();
+    if (f) o.fam = {n:f.name, c:f.color || '', sup:[f.sup, f.sup2].map(supName).filter(Boolean).join(' و')};
+    const kh = C.matnKh.map(q => ({n:q.name, c:khCount(s, id, q.id)})).filter(x => x.c);
+    if (M.parts.length || kh.length) o.matn = {name:M.name || 'المتن', n:M.parts.length, k:M.parts.filter(p => d[p.id]).length, parts:M.parts.map(p => ({t:p.t || '', on:!!d[p.id], d:day(d[p.id])})), kh};
+    if (st && !s.past) {
+      const I = marInd(s), me1 = I[id] || {c:{}, tot:0, matn:0, att:0}, names = C.items.concat(DUTY_IT), pt = i => i.d ? +(C.duty || {})[i.d] || 0 : +i.pts || 0;
+      o.mot = {tot:me1.tot || 0, matn:me1.matn || 0, att:me1.att || 0, ap:!!I._ap, rank:1 + db.students.filter(x => ((I[x.id] || {}).tot || 0) > (me1.tot || 0)).length, of:db.students.length,
+        items:names.filter(i => me1.c[i.id]).map(i => ({n:i.name, c:me1.c[i.id], p:me1.c[i.id] * pt(i)}))};
+      if (s.id === db.curSem) { const E = xlEval(s), r = E.has && E.list.find(x => x.s.id === id); if (r && r.res.length) o.xl = {ok:r.ok, near:r.near, res:r.res.map(z => ({n:critShort(z.c), ok:z.ok, t:z.txt}))}; }
+    }
+  }
+  db.leagues.filter(L => L.type === 'fam' ? s && L.semId === s.id : inR(L.created)).forEach(L => {
+    const t = teamsOf(L).find(x => (x.members || []).includes(id)), c = {n:L.name, team:t && L.type !== 'ind' ? t.name : '', foot:(L.sport || 'foot') === 'foot', g:0, a:0, y:0, r:0, champ:false, end:!!L.ended};
+    L.matches.forEach(m => { (m.goals || []).forEach(x => { if (x.s === id) c.g++; if (x.as === id) c.a++; }); (m.cards || []).forEach(x => { if (x.s === id) c[x.c === 'r' ? 'r' : 'y']++; }); });
+    const w = t && window.cupChamp && cupChamp(L); c.champ = !!(w && w.id === t.id);
+    if (t || c.g || c.a || c.y || c.r) o.cups.push(c);
+  });
+  return o;
+};
+
+/* =========================================================
    شاشة العرض للطلاب (تلفزيون أو بروجكتر)
    ========================================================= */
 let tvOn = false, tvI = 0, tvStop = false, tvT = null, tvIdle = null, tvLock = null;
@@ -4549,6 +4583,7 @@ function stuCards(list, sem){
     return `<div class="stu-card" role="button" tabindex="0" style="--fc:${f && f.color ? f.color : 'var(--line)'}" onclick="openStudent('${x.id}')" onkeydown="if(event.key==='Enter')openStudent('${x.id}')">
       <div class="stu-top">${av(x.name, x.id)}<div class="stu-nm"><b>${esc(x.name)}</b><span>${f ? famChip(f) : '<span class="mut">بدون أسرة</span>'}${x.size === 'l' ? '<span class="tag big">كبير</span>' : ''}</span></div></div>
       ${rt ? `<div class="stu-rs">${rt}</div>` : ''}
+      ${HQ.stu && HQ.stu.profile ? `<button class="btn btn-sm keep" onclick="event.stopPropagation();HQ.stu.profile('${x.id}')" onkeydown="event.stopPropagation()">ملف الطالب</button>` : ''}
       <div class="stu-ft"><span class="stu-tg ${x.loc ? 'ok' : ''}">${x.loc ? 'الموقع محدد' : 'بدون موقع'}${x.zone ? ' · ' + esc(x.zone) : ''}</span>${x.phone ? phoneBtns(x.phone) : '<span class="stu-tg miss">ناقص جوال ولي الأمر</span>'}</div>
     </div>`; }).join('')}</div></div>`).join('');
 }
@@ -4569,14 +4604,14 @@ function studentsViewHQ(){
     </div>`}
   <div class="panel">
     <div class="toolbar" style="margin-bottom:10px"><span></span><button class="btn" onclick="HQ.stu.reports && HQ.stu.reports()">تقارير نهاية الفصل للطباعة</button></div>
-    <div class="ph"><div><h2>الطلاب</h2><span class="mut">اضغط على الطالب لتعديل بياناته${noPh ? `، و<span class="ph-miss">${noPh} ناقصهم جوال ولي الأمر</span>` : ''}</span></div><div class="row"><input style="width:200px" placeholder="بحث بالاسم أو الدفعة" value="${esc(stuSearch)}" oninput="stuSearch=this.value;clearTimeout(window._st);window._st=setTimeout(()=>{render();const i=document.querySelector('[placeholder=\'بحث بالاسم أو الدفعة\']');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)"><span class="count">${nw(db.students.length, 'st')}</span></div></div>
+    <div class="ph"><div><h2>الطلاب</h2><span class="mut">اضغط على الطالب لتعديل بياناته، و«ملف الطالب» يجمع لك حضوره ومتنه ونقاطه ورحلاته${noPh ? `، و<span class="ph-miss">${noPh} ناقصهم جوال ولي الأمر</span>` : ''}</span></div><div class="row"><input style="width:200px" placeholder="بحث بالاسم أو الدفعة" value="${esc(stuSearch)}" oninput="stuSearch=this.value;clearTimeout(window._st);window._st=setTimeout(()=>{render();const i=document.querySelector('[placeholder=\'بحث بالاسم أو الدفعة\']');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)"><span class="count">${nw(db.students.length, 'st')}</span></div></div>
     ${stuFilters()}
     ${list.length ? stuCards(list, sem) : empty(db.students.length ? 'ما فيه نتائج' : 'لا يوجد طلاب بعد')}
   </div>
   ${zonesPanel()}
   ${arch.length ? `<div class="panel"><details class="more"><summary>المؤرشفون (${arch.length}): ما يطلعون في التحضير والرحلات، وسجلهم باقي</summary>
     ${arch.map(a => `<div class="arch-row"><div class="info"><b>${esc(a.name)}</b><small class="mut" style="display:block">${esc(HQ.batchName(a.b))}${a.grad ? '، متخرّج' : ''}</small></div>
-      <button class="btn btn-sm keep" onclick="HQ.stu.profile('${a.id}')">السجل</button>${ro ? '' : `<button class="btn btn-sm" onclick="HQ.stu.unarch('${a.id}')">استرجاع</button><button class="btn btn-sm btn-del" onclick="HQ.stu.del('${a.id}')">حذف نهائي</button>`}</div>`).join('')}
+      <button class="btn btn-sm keep" onclick="HQ.stu.profile('${a.id}')">ملف الطالب</button>${ro ? '' : `<button class="btn btn-sm" onclick="HQ.stu.unarch('${a.id}')">استرجاع</button><button class="btn btn-sm btn-del" onclick="HQ.stu.del('${a.id}')">حذف نهائي</button>`}</div>`).join('')}
   </details></div>` : ''}
   <p class="mut">الدفعات وترتيبها وترقيتها لسنة جديدة من «الإعدادات».</p>`;
 }
@@ -4625,7 +4660,7 @@ function openStudent(id){
     <h3>ما يركب مع (في الروحة)</h3>
     ${others.length ? `<div class="nowith">${others.map(o => `<label><input type="checkbox" ${s.noWith.includes(o.id) ? 'checked' : ''} onchange="toggleNoWith('${id}','${o.id}',this.checked)"> ${esc(o.name)}</label>`).join('')}</div>` : '<p class="mut">ما فيه طلاب آخرين</p>'}
     ${HQ && HQ.stu && HQ.sortMode === 'custom' && !RO() ? `<h3>ترتيبه في الحلقة</h3><div class="ordb"><button class="btn btn-sm" onclick="HQ.stu.order('${id}',-1)">▲ فوق</button><button class="btn btn-sm" onclick="HQ.stu.order('${id}',1)">▼ تحت</button></div>` : ''}
-    <div class="mfoot">${HQ && HQ.stu ? `<div class="row"><button class="btn keep" onclick="closeModal();HQ.stu.profile('${id}')">سجل الحضور</button>${RO() ? '' : `<button class="btn" onclick="archStuHQ('${id}')">أرشفة</button><button class="btn btn-del" onclick="delStuHQ('${id}')">حذف</button>`}</div>` : HQ ? '<span class="mut">الاسم والدفعة والجوال تتعدل من قائمة الطلاب</span>' : `<button class="btn btn-del" onclick="delStudent('${id}')">حذف الطالب</button>`}<button class="btn btn-main keep" onclick="closeModal()">تم</button></div>`);
+    <div class="mfoot">${HQ && HQ.stu ? `<div class="row"><button class="btn keep" onclick="closeModal();HQ.stu.profile('${id}')">ملف الطالب</button>${RO() ? '' : `<button class="btn" onclick="archStuHQ('${id}')">أرشفة</button><button class="btn btn-del" onclick="delStuHQ('${id}')">حذف</button>`}</div>` : HQ ? '<span class="mut">الاسم والدفعة والجوال تتعدل من قائمة الطلاب</span>' : `<button class="btn btn-del" onclick="delStudent('${id}')">حذف الطالب</button>`}<button class="btn btn-main keep" onclick="closeModal()">تم</button></div>`);
   initLoc(() => stu(id).loc, p => { stu(id).loc = p; });
 }
 function zonesList(){
@@ -5844,7 +5879,7 @@ window.cupOpen = (kind, id) => {
   cupD = {kind, id, a:src.a, b:src.b, ga:0, gb:0, goals:[], cards:[], w:'', date:todayIso()};
   cupModal();
 };
-window.cupModal = cupModal;
+window.cupModal = cupModal; window.cupChamp = cupChamp;
 function cupModal(){
   if ($('#modal .cup-res') && $('#hD')) { const k = readH(); if (k) cupD.date = k; }
   const L = lg(leagueId), d = cupD, foot = isFoot(L), ko = d.kind === 'ko';

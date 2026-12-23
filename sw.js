@@ -1,7 +1,7 @@
 /* موقع وتد: يفتح بدون إنترنت، ويجيب أحدث نسخة إذا توفر الإنترنت
  - C: صفحات الموقع. النسخة الجديدة ما تنفعّل إلا إذا نزلت كاملة، فلو النت ضعيف تبقى القديمة شغالة.
  - L: مكتبات الحسابات والخطوط: ثابتة، تنحفظ مرة وحدة وتبقى بين التحديثات. */
-var C="watad-tahdeer-v62";
+var C="watad-tahdeer-v63";
 var L="watad-tahdeer-libs";
 var CORE=["./","./index.html","./trips.html","./manifest.json","./logo.png","./icon-192.png","./icon-512.png"];
 var FBV="https://www.gstatic.com/firebasejs/10.14.1/";

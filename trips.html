@@ -1461,7 +1461,7 @@ document.addEventListener('DOMContentLoaded', () => arDigits(document.body));
 
 const MAPS = ['trips', 'semesters', 'leagues', 'supervisors', 'custody'];
 const SEP = '\u0001';
-let IDB = null, tripRef = null, lastSent = null, saveTimer = null, stuXCache = {}, stuSig = '', accSig = '', needRender = false, photoReq = {};
+let IDB = null, tripRef = null, lastSent = null, saveTimer = null, stuXCache = {}, stuSig = '', accSig = '', needRender = false, photoReq = {}, srvSeen = false;
 function idbOpen(){
   return new Promise((res, rej) => {
     const r = indexedDB.open('watad-trips', 1);
@@ -1500,8 +1500,10 @@ function deserialize(o){
 const stable = v => Array.isArray(v) ? '[' + v.map(x => x === undefined || typeof x === 'function' ? 'null' : stable(x)).join(',') + ']' : (v && typeof v === 'object' ? '{' + Object.keys(v).filter(k => v[k] !== undefined && typeof v[k] !== 'function').sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}' : JSON.stringify(v === undefined ? null : v));
 // وين نقسم البيانات: الرحلات والفصول والطلاب حقل حقل، وكشف الحضور والتقييمات خانة خانة
 function splitAt(p){
-  const [k, , f] = p;
-  if (p.length === 1) return MAPS.includes(k) || k === 'stuX';
+  const [k, f0, f] = p;
+  if (p.length === 1) return MAPS.includes(k) || k === 'stuX' || k === 'archive';
+  // إعدادات التحفيزي وباقي الأرشيف حقل حقل، عشان تعديل واحد ما يستبدل الباقي
+  if (k === 'archive') return p.length === 2 && f0 === 'mot';
   if (p.length === 2) return k === 'trips' || k === 'semesters' || k === 'stuX';
   if (p.length === 3) return (k === 'trips' && ['att', 'lrate', 'mk', 'mi', 'pr'].includes(f)) || (k === 'semesters' && ['crates', 'matn', 'contests', 'xman', 'mx', 'meets', 'acts', 'money'].includes(f)) || (k === 'stuX' && f === 'ratings');
   if (p.length === 4) return (k === 'trips' && (f === 'att' || f === 'mk')) || (k === 'semesters' && (f === 'crates' || f === 'xman' || f === 'meets' || f === 'acts' || f === 'money' || (f === 'matn' && p[3] === 'done')));
@@ -1546,6 +1548,12 @@ function diffArgs(cur, prev){
     .forEach(g => args.push(new HQ.FieldPath(...g.split(SEP)), HQ.DEL));
   return args;
 }
+// القيم الفاضية اللي يعبّيها الموقع من نفسه (مثل متن بدون أجزاء) ما تنكتب فوق شي موجود
+const BLANK = new Set(['""', '[]', '{}', 'null']);
+// لين ترد القاعدة نفسها، اللي قدامنا نسخة محفوظة في الجهاز وممكن تكون قديمة: ما يُرسل إلا تعديل المشرف
+const onCache = () => FBM() && !srvSeen;
+function autoPersist(){ if (!onCache()) persist(); }
+function fillDefaults(){ syncTerms(); db.semesters.forEach(s => { if (s.past) return; semMot(s); if (s.plan) migrateTasks(s.plan); }); motCfg(); }
 function persist(){
   if (!db || RO()) return;
   if (HQ && HQ.psoon) HQ.psoon();
@@ -1558,6 +1566,7 @@ async function pushFB(){
   const o = serialize(db), cur = flatTop(o);
   try {
     if (!lastSent) { lastSent = cur; await tripRef.set(pj(o)); return; }
+    if (onCache()) Object.keys(cur).forEach(k => { if (!(k in lastSent) && BLANK.has(cur[k])) delete cur[k]; });
     const args = diffArgs(cur, lastSent);
     if (!args.length) return;
     // ما ننتظر رد الخادم: بدون نت الرد يتأخر، والتراجع عن تعديل لازم ينرسل بعد
@@ -1629,7 +1638,7 @@ function onParentChange(){
   if (!db) return;
   let ch = syncStudents(false);
   const a = JSON.stringify(HQ && HQ.ACC || {}) + (HQ && HQ.ME) + (HQ && HQ.readOnly);
-  if (a !== accSig) { accSig = a; ch = true; if (autoLink()) persist(); }
+  if (a !== accSig) { accSig = a; ch = true; if (autoLink()) autoPersist(); }
   if (ch) softRender();
 }
 window.WTD_onChange = onParentChange;
@@ -1689,23 +1698,37 @@ async function boot(){
         if (RO()) { $('#main').innerHTML = '<div class="empty">ما فيه بيانات رحلات بعد. أول مشرف يفتح الرحلات بصلاحية تعديل تنزل الخطة تلقائياً.</div>'; return; }
         seedNew(); semView = db.curSem; lastSent = null; pushFB(); render(); return;
       }
-      const f = flatTop(snap.data());
-      if (lastSent && stable(f) === stable(lastSent)) return;
-      // التعديلات اللي ما أُرسلت تُضاف فوق نسخة القاعدة
-      let merged = f, pending = false;
+      const f = flatTop(snap.data()), fromSrv = !(snap.metadata && snap.metadata.fromCache), first = !db, firstSrv = fromSrv && !srvSeen;
+      if (fromSrv) srvSeen = true;
+      if (lastSent && !firstSrv && stable(f) === stable(lastSent)) return;
+      // تعديلات المشرف اللي ما أُرسلت تُضاف فوق نسخة القاعدة
+      const edits = [];
       if (db && lastSent) {
         const mine = flatTop(serialize(db));
-        merged = Object.assign({}, f);
-        new Set([...Object.keys(mine), ...Object.keys(lastSent)]).forEach(k => { if (mine[k] !== lastSent[k]) { pending = true; if (k in mine) merged[k] = mine[k]; else delete merged[k]; } });
+        new Set([...Object.keys(mine), ...Object.keys(lastSent)]).forEach(k => {
+          if (mine[k] === lastSent[k]) return;
+          if (!(k in lastSent) && k in f && BLANK.has(mine[k])) return;
+          edits.push([k, mine[k]]);
+        });
       }
-      const first = !db;
-      db = normalize(deserialize(unflatTop(merged)));
-      lastSent = f;
-      syncStudents(true);
-      if (first) { afterLoad(); accSig = JSON.stringify(HQ.ACC || {}) + HQ.ME + HQ.readOnly; if (autoLink()) pending = true; }
-      if (pending || first) persist();
+      const withEdits = base => { const m = Object.assign({}, base); edits.forEach(([k, v]) => { if (v === undefined) delete m[k]; else m[k] = v; }); return m; };
+      const load = x => { db = normalize(deserialize(unflatTop(x))); syncStudents(true); };
+      if (onCache()) {
+        // نسخة الجهاز: التعبئة التلقائية تدخل في الأساس، فما تنرسل على إنها تعديل
+        load(f); if (first) { afterLoad(); accSig = JSON.stringify(HQ.ACC || {}) + HQ.ME + HQ.readOnly; }
+        fillDefaults(); autoLink();
+        clearTimeout(saveTimer);
+        lastSent = flatTop(serialize(db));
+        if (edits.length) { load(withEdits(lastSent)); persist(); }
+      } else {
+        load(withEdits(f));
+        lastSent = f;
+        let linked = false;
+        if (first || firstSrv) { const v = semView; afterLoad(); if (!first && semOf(v)) semView = v; accSig = JSON.stringify(HQ.ACC || {}) + HQ.ME + HQ.readOnly; linked = autoLink(); }
+        if (edits.length || linked || first || firstSrv) persist();
+      }
       first ? render() : softRender();
-      if (first && HQ.psoon) HQ.psoon();
+      if ((first || firstSrv) && srvSeen && HQ.psoon) HQ.psoon();
     };
     setTimeout(() => { if (!db) $('#main').innerHTML = '<div class="empty">الرحلات تأخرت في التحميل. تأكد من الإنترنت وأعد فتح الصفحة، وإذا تكررت المشكلة صوّر لي الشاشة.</div>'; }, 15000);
     // تغييرات الجهاز الثاني اللي وصلت وعندنا شي ما انرسل: تنقرأ أول ما يخلص الإرسال
@@ -1874,7 +1897,7 @@ function goBack(){
 }
 function render(){
   if (!db) return;
-  if (syncTerms() && !RO()) persist();
+  if (syncTerms() && !RO()) autoPersist();
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
   if (FBM()) {
     const mine = db.supervisors.find(x => x.email && x.email === HQ.ME);
@@ -2005,6 +2028,7 @@ window.WTD_matn = tid => {
    بيانات صفحة ولي الأمر: المتن والتحفيزي والرحلة القادمة لولده فقط
    ========================================================= */
 window.WTD_portal = ids => {
+  if (onCache()) return null; // صفحات أولياء الأمور ما تتحدث من نسخة قديمة
   const s = db && curSem(); if (!s) return null;
   semMot(s);
   const I = marInd(s), M = s.matn, today = todayIso(), last = addDays(today, 7), out = {};
@@ -4428,7 +4452,7 @@ function fillHistFamilyNames(){
     if (sm.plan && sm.plan.note && sm.plan.note !== (h.note || '')) { sm.plan.note = h.note || ''; changed = true; }
     sm.families.forEach((f, i) => { const hf = h.families[i]; if (f.name === 'بدون اسم' && hf && hf.name !== 'بدون اسم') { f.name = hf.name; changed = true; } });
   });
-  if (changed) persist();
+  if (changed) autoPersist();
 }
 function importHistory(){
   HIST.semesters.forEach(h => {
@@ -4445,7 +4469,7 @@ function importHistory(){
   db.semesters.sort((a, b) => (a.order || 0) - (b.order || 0));
   if (!db.archive.bank.length) db.archive.bank = JSON.parse(JSON.stringify(HIST.bank));
   db.imported[HIST_KEY] = todayIso();
-  persist();
+  autoPersist();
 }
 // كل الدروس: الرحلات ودروس الثلاثاء والفصول السابقة والمضافة يدوياً، مع الفصل اللي تقدمت فيه
 function semByDate(iso){

@@ -588,6 +588,8 @@ body.authm main{min-height:calc(100vh - 140px);display:flex;align-items:center;j
 @media(prefers-reduced-motion:reduce){.authc,.authc .alogo{animation:none}}
 .authc a{color:var(--te);font-weight:600;text-decoration:none}
 .authc a:hover{text-decoration:underline}
+/* الأقسام كثرت: الشريط العلوي بدون أيقونات عشان تطلع كلها */
+.top nav a svg{display:none}
 body:has(.ov) .wtd-bar,body.wtd-modal .wtd-bar{transform:translateY(120%);pointer-events:none}
 .wtd-bar{transition:transform .25s ease}
 main :where(p,li,td,small,.mut,.note,label) > a:not(.btn){color:var(--te)}
@@ -605,6 +607,8 @@ main :where(p,li,td,small,.mut,.note,label) > a:not(.btn){color:var(--te)}
     <a href="#trips" data-v="trips">الرحلات</a>
     <a href="#take" data-v="take">التحضير</a>
     <a href="#plan" data-v="plan">الخطة</a>
+    <a href="#meet" data-v="meet">الاجتماعات</a>
+    <a href="#money" data-v="money">المالية</a>
     <a href="#fam" data-v="fam">الأسر</a>
     <a href="#league" data-v="league">البطولات</a>
     <a href="#mot" data-v="mot">التحفيزي</a>
@@ -1205,6 +1209,9 @@ const HELP=[
  ['تقييم الدروس','بعد الرحلة افتحها ← «التقييم» وقيّم نجاح الدرس من ٥. وبرنامج الثلاثاء تقيّمه من نافذته بعد ما يُقدَّم. المشرف الرئيسي يشوف تقييم كل مشرف والمعدل، والباقين يشوفون تقييمهم بس.'],
  ['تقييم اللجان','نهاية الفصل: «الخطة» ← «تقييم اللجان». كل مشرف يقيّم كل لجنة ويكتب ملاحظته.'],
  ['الأسر والبطولات','«الأسر» لتوزيع الطلاب على الأسر كل فصل. و«البطولات» تسوي فيها دوري أو خروج المغلوب أو مجموعات، وتسجل النتائج والهدافين والبطاقات.'],
+ ['الاجتماعات والمتفق عليه','«الاجتماعات» ← «اجتماع جديد»: اكتب إيجابيات وسلبيات الماضي والمحاور والمتفق عليه. كل اتفاق ينزل لحاله في «المتفق عليه»، وتحدد له مسؤول ولجنة وموعد. والاجتماعات السابقة تبقى بملخصاتها.'],
+ ['مهام اللجان','«الاجتماعات» ← «مهام اللجان»: كل لجنة ومهامها ووش خلص منها. وتوزيع اللجان نفسها من «الخطة» ← «المهام».'],
+ ['المالية','سجّل كل مبلغ داخل وكل مصروف، ويطلع لك الباقي. وإذا المشرف دفع من جيبه علّم عليها وتطلع في قائمة السداد لين تتسدد.'],
  ['العهد','«العهد» تصوّر العهدة وتحددها عند أي مشرف، وتنقلها لمشرف ثاني ويبقى سجل النقل.'],
  ['كيف أحضّر؟','من «التحضير» اختر الأسبوع ثم الجلسة، واضغط حالة كل طالب. زر «الكل حاضر» يحضّر الجميع، وبعدها عدّل الغائبين والمتأخرين. الحفظ تلقائي ويوصل لكل المشرفين.'],
  ['ضغطت شي بالغلط','زر «تراجع» أسفل الشاشة يرجّع آخر تعديل.'],
@@ -1450,7 +1457,7 @@ function drawProfile(force){const st=stu(ui.prof);if(!st){closeProfile();return}
  bl.forEach(b=>{h+=`<div class="al"><span class="bon">${sgn(b.pts)}</span><span>${esc(b.reason||'بدون سبب')}</span><span class="mut">الأسبوع ${b.week||'—'} · ${esc(b.date?hfull(parse(b.date)):'')}</span>${readOnly?'':`<button class="xb" data-bx="${esc(b.id)}">حذف</button>`}</div>`});
  profEl.innerHTML=h+'</div>';if(keepMsg)profEl.querySelector('#msgBox').replaceWith(keepMsg.parentElement);profEl.firstElementChild.scrollTop=sc}
 function tripsWin(){try{const f=document.getElementById('tripsF'),w=f&&f.contentWindow;return w&&w.WTD_stuTrips?w:null}catch(e){return null}}
-function ensureTrips(){if(document.getElementById('tripsF'))return;const f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.hidden=true;f.src='trips.html?v=1797900001#trips';document.body.appendChild(f)}
+function ensureTrips(){if(document.getElementById('tripsF'))return;const f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.hidden=true;f.src='trips.html?v=1797990001#trips';document.body.appendChild(f)}
 function termRange(){const t=TERM();if(!t)return ['',''];const a=parse(t.start);return [iso(a),iso(addD(a,7*t.weeks-1))]}
 function tripInfo(id){const w=tripsWin();if(!w)return null;const [a,b]=termRange();try{return w.WTD_stuTrips(id,a,b)}catch(e){return null}}
 let profTry=0;
@@ -1761,13 +1768,13 @@ async function onMainChange(e){const t=e.target,D=t.dataset;
 main.addEventListener('focusout',()=>setTimeout(()=>{if(deferRender&&!main.contains(document.activeElement))render()},0));
 main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-ren],[data-bren],[data-pren],[data-tren],#q'))e.target.blur()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.prof&&document.querySelectorAll('.ov').length===1)closeProfile()});
-function TVM(){return {me:'me',trips:'trips',plan:'plan',fam:'fam',league:'league',mot:'mot',arch:'arch',ahd:'ahd',students:'students',tstudents:'students',sup:'sup'}}
+function TVM(){return {me:'me',trips:'trips',plan:'plan',fam:'fam',league:'league',mot:'mot',arch:'arch',ahd:'ahd',meet:'meet',money:'money',students:'students',tstudents:'students',sup:'sup'}}
 function TV(v){return TVM()[v]}
 function navOf(v){return ['take','stats','cases'].includes(v)?'take':v==='tstudents'?'students':['help','platform'].includes(v)?'settings':v}
 function subTabs(){const L=['take','stats','cases'].includes(ui.view)?[['take','التحضير'],['stats','الإحصائيات'],['cases','المتابعة']]:null;
  return L?'<nav class="subtabs">'+L.map(([k,l])=>`<a href="#${k}" class="${k===ui.view?'on':''}">${l}</a>`).join('')+'</nav>':''}
 function tripsSync(){const tv=TV(ui.view),on=!!tv&&!PORTALV&&!AUTHV&&(ready||stale);let f=document.getElementById('tripsF');
- if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.src='trips.html?v=1797900001#'+tv;document.body.appendChild(f)}
+ if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.src='trips.html?v=1797990001#'+tv;document.body.appendChild(f)}
   f.hidden=false;main.hidden=true;document.body.classList.add('tripsOn');tripsFit();
   document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('on',x.dataset.v===navOf(ui.view)));
   try{const w=f.contentWindow;if(w.WTD_go)w.WTD_go(tv);w.WTD_onChange&&w.WTD_onChange()}catch(e){}return true}
@@ -2304,6 +2311,8 @@ var I={
  league:S+'<path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9 20h6M10 17h4"/></svg>',
  mot:S+'<path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7L12 3z"/></svg>',
  arch:S+'<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9"/><path d="M10 13h4"/></svg>',
+ meet:S+'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 12.5z"/><path d="M8 7.5h8M8 11h5"/></svg>',
+ money:S+'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><path d="M7 15h4"/></svg>',
  ahd:S+'<path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9L12 3z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg>',
  students:S+'<path d="M2.5 9 12 4.5 21.5 9 12 13.5 2.5 9z"/><path d="M6.5 11v4.5c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3V11"/><path d="M21.5 9v5"/></svg>',
  sup:S+'<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>',

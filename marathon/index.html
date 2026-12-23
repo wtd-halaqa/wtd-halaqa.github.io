@@ -78,7 +78,7 @@ const RACE = (() => {
   let el, cv, g, W = 1920, D, S = [], cur = 0, t0 = 0, raf = 0, on = false, lock = 0, idle = 0, wake = null, img = null, sunA = 0, roll = 0, vel = 0, last = 0, onClose = null;
   const dig = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '٬').replace(/\d/g, c => '٠١٢٣٤٥٦٧٨٩'[c]);
   const mtr = n => n % 100 >= 3 && n % 100 <= 10 ? 'أمتار' : 'متر';
-  const dist = (R, v) => `${dig(Math.round(v))} ${R.km ? 'كيلو' : mtr(Math.round(v))}`;
+  const dist = (R, v) => v <= 0 && !R.km ? '' : `${dig(Math.round(v))} ${R.km ? 'كيلو' : mtr(Math.round(v))}`;
   const place = r => `المركز ${ORD[r - 1] || dig(r)}`;
   const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k;
   const io = k => { k = cl(k); return k * k * (3 - 2 * k); }, out = k => 1 - Math.pow(1 - cl(k), 3);
@@ -201,9 +201,10 @@ const RACE = (() => {
 
   /* ---------- ترتيب المشاهد ---------- */
   function build(){
-    const rankd = L => L.map(p => Object.assign({}, p, {v:Math.max(0, p.v), rank:1 + L.filter(z => z.v > p.v).length})).sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name, 'ar'));
-    const mk = (L, km, title) => { const P = rankd(L); return {P, km, title, G:[...new Set(P.map(p => p.rank))].map(r => P.filter(p => p.rank === r))}; };
-    const T = D.stu.filter(x => x.v > 0), Rf = D.fam.length > 1 && D.fam.some(f => f.v > 0) ? mk(D.fam, true, 'سباق الأسر') : null, Rs = T.length > 1 ? mk(T, false, 'السباق الفردي') : null;
+    const rankd = (L, all) => L.map(p => Object.assign({}, p, {v:Math.max(0, p.v), rank:1 + all.filter(z => z.v > p.v).length})).sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name, 'ar'));
+    const mk = (L, km, title) => { const P = rankd(L, km ? D.fam : D.stu); return {P, km, title, G:[...new Set(P.map(p => p.rank))].map(r => P.filter(p => p.rank === r))}; };
+    // اللي مجموعه تحت الصفر يطلع بمركزه مثل الموقع، بس بدون أمتار
+    const T = D.stu.filter(x => x.v !== 0), Rf = D.fam.length > 1 && D.fam.some(f => f.v > 0) ? mk(D.fam, true, 'سباق الأسر') : null, Rs = T.length > 1 ? mk(T, false, 'السباق الفردي') : null;
     S = [{s:'open', d:2.2}]; const B = []; if (Rf) B.push({h:'قطعت الأسر', n:D.famTot, km:1, s:D.famSub}); if (Rs) B.push({h:'قطع الطلاب', n:D.stuTot, s:D.stuSub}); if (B.length) S.push({s:'nums', B, d:2.4});
     const rest = (R, L, from) => { const N = Math.ceil(L.length / 30); for (let i = 0; i < N; i++) S.push({s:'rest', R, h:from > 1 ? 'بقية المراكز' : 'المراكز', L:L.slice(Math.round(L.length * i / N), Math.round(L.length * (i + 1) / N)), d:1}); };
     const show = (R, G) => G.forEach((L, i) => S.push({s:'win', R, L, prev:i ? G[i - 1] : null, d:2.6}));
@@ -260,7 +261,7 @@ const READ = `(() => {
   const s = motSem(); if (!s || s.past) return {none:1};
   const I = marInd(semMot(s)), T = famTotals(s), cnt = Object.values(s.contests).filter(c => contestRes(s, c).st === 'ok').length;
   const stu = db.students.map(x => { const f = famOfStu(s, x.id); return {name:x.name, color:f ? tvC(f.color) : '', v:(I[x.id] || {}).tot || 0}; });
-  const fam = cnt ? s.families.map(f => ({name:f.name, color:tvC(f.color), v:T[f.id]})) : [], run = stu.filter(x => x.v > 0), sum = L => L.reduce((a, x) => a + Math.max(0, x.v), 0);
+  const fam = cnt ? s.families.map(f => ({name:f.name, color:tvC(f.color), v:T[f.id]})) : [], run = stu.filter(x => x.v !== 0), sum = L => L.reduce((a, x) => a + Math.max(0, x.v), 0);
   return JSON.stringify({term:s.name, fam, stu, famTot:sum(fam), stuTot:sum(run), run:run.length, att:!!I._ap || !motCfg().attPts, wait:Object.keys(s.contests).length - cnt,
     famSub:cnt ? 'في ' + cntW(cnt, 'مسابقة وحدة', 'مسابقتين', 'مسابقات') : '', stuSub:cntW(run.length, 'طالب واحد', 'طالبين', 'طلاب') + ' في السباق',
     famN:cntW(s.families.length, 'أسرة وحدة', 'أسرتين', 'أسر'), stuN:cntW(run.length, 'طالب واحد', 'طالبين', 'طلاب'), zero:stu.length > run.length ? cntW(stu.length - run.length, 'طالب واحد', 'طالبين', 'طلاب') : '', waitN:cntW(Object.keys(s.contests).length - cnt, 'مسابقة وحدة', 'مسابقتين', 'مسابقات')});

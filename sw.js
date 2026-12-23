@@ -3,7 +3,7 @@
  - L: مكتبات الحسابات والخطوط: ثابتة، تنحفظ مرة وحدة وتبقى بين التحديثات. */
 var C="watad-tahdeer-v63";
 var L="watad-tahdeer-libs";
-var CORE=["./","./index.html","./trips.html","./manifest.json","./logo.png","./icon-192.png","./icon-512.png"];
+var CORE=["./","./index.html","./trips.html","./manifest.json","./logo.png","./rawasi.png","./icon-192.png","./icon-512.png"];
 var FBV="https://www.gstatic.com/firebasejs/10.14.1/";
 var LIBS=[FBV+"firebase-app-compat.js",FBV+"firebase-auth-compat.js",FBV+"firebase-firestore-compat.js"];
 var FONT="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;500;600;700&family=Rubik:wght@400;500;600;700&display=swap";

@@ -466,7 +466,7 @@ fieldset.lock{border:0;padding:0;margin:0;min-width:0}
 .ct-list{display:grid;justify-content:center;gap:18px;padding:18px 0 40px}
 .ct{position:relative;zoom:var(--z);width:297mm;height:210mm;background:#fff;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.16);font-family:var(--body);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ct>svg{position:absolute;inset:0;width:100%;height:100%}
-.ct-lg{position:absolute;top:11mm;right:16mm;height:27mm;max-width:50mm;object-fit:contain}
+.ct-lg{position:absolute;top:10mm;right:16mm;height:29mm;display:flex;align-items:center;gap:6mm}.ct-lg img{height:27mm;max-width:50mm;object-fit:contain}.ct-lg img+img{height:29mm;padding-right:6mm;border-right:.4mm solid #d5d0c9;box-sizing:content-box}
 .ct-tx{position:absolute;top:43mm;right:16mm;width:152mm}
 .ct-tx h2{font:400 17mm/1.1 var(--disp);color:#383735;margin:0 0 5mm}
 .ct-tx p{font-size:5.4mm;line-height:1.75;margin:0}
@@ -5925,7 +5925,10 @@ function motView(){
    شهادة لكل طالب فيها مركزه في التحفيزي. الحساب نفس صفحة «الترتيب» وقت الفتح:
    المركز = ١ + عدد اللي مجموعهم أكبر، والمتعادلون يشتركون. اللي مجموعه صفر شهادته بدون مركز. */
 let certOn = false;
-const CERT_K = 'watad-cert';
+const CERT_K = 'watad-cert', CERT_DAY = '2026-12-24'; // يوم الحفل الختامي: تاريخ الشهادة لين يعدّي، وبعده تاريخ اليوم
+const certDay = () => todayIso() > CERT_DAY ? todayIso() : CERT_DAY;
+// شعار مجمع رواسي لحلقة وتد بس، مو للحلقات الثانية اللي تستخدم الموقع
+const certMain = () => !!(HQ && HQ.HP && HQ.HP('x') === 'x');
 const certO = (() => { let o = {}; try { o = JSON.parse(localStorage.getItem(CERT_K) || '{}') || {}; } catch (e) {} return {sig:o.sig || '', m:o.m !== false, fam:!!o.fam, ord:o.ord || 'up', who:'', date:''}; })();
 // المركز كتابة: الثالث، الحادي والعشرين
 function ordW(n){
@@ -5948,13 +5951,13 @@ const CERT_BG = (() => {
 })();
 function certPage(r, s){
   const HC = HQ && HQ.S && HQ.S.cfg || {}, ttl = (HC.title || '').trim() || 'وتد', f = r.f, c = f ? tvC(f.color) : '#383735', o = certO;
-  const nm = r.x.name, dt = hTxt(o.date || todayIso());
+  const nm = r.x.name, dt = hTxt(o.date || certDay());
   const got = r.n ? `، وقد حقق <b>المركز ${esc(ordW(r.n))}</b>${o.m ? ` بعد أن قطع ${esc(mtrW(r.p))}` : ''}` : '';
   const fam = o.fam && r.fn ? `، وحققت أسرته المركز ${esc(ordW(r.fn))}${o.m && r.fp > 0 ? ` بمسافة ${esc(mtrW(r.fp, 1))}` : ''}` : '';
-  return `<section class="ct">${CERT_BG}<img class="ct-lg" src="${esc(HC.logo || 'logo.png')}" alt="">
+  return `<section class="ct">${CERT_BG}<div class="ct-lg"><img src="${esc(HC.logo || 'logo.png')}" alt="">${certMain() ? '<img src="rawasi.png" alt="مجمع رواسي التربوي">' : ''}</div>
     <div class="ct-tx"><h2>شهادة شكر وتقدير</h2><p>يتقدم مشرفو ${esc(ttl)} بالشكر والتقدير للطالب</p><div class="ct-nm">${esc(nm)}</div>${f ? `<div class="ct-fm">أسرة ${esc(f.name)}</div>` : ''}
     <p>على اجتهاده ومشاركته في ماراثون التحفيزي خلال ${esc(s.name).replace(/ هـ/, '\u00a0هـ')}${got}${fam}. نسأل الله له دوام التوفيق، وأن يبارك في علمه وعمله.</p></div>
-    <div class="ct-ft"><b>${o.sig ? esc(o.sig) : `مشرفو ${esc(ttl)}`}</b><span>${esc(dt)} هـ</span></div>
+    <div class="ct-ft">${o.sig ? `<b>${esc(o.sig)}</b>` : ''}<span>${esc(dt)} هـ</span></div>
     <div class="ct-bib ${['', 'g', 's', 'b'][r.n] || ''}" style="--c:${c};--ci:${inkOn(c)}"><div class="st">ماراثون التحفيزي</div>${r.n ? `<div class="k">المركز</div><div class="no">${r.n}</div>` : '<div class="th">شكراً لك</div>'}<div class="en">${r.n && o.m ? `${r.p} متر` : ''}</div></div></section>`.replace(/>([^<]+)(?=<)/g, (_, t) => '>' + arD(t));
 }
 function certDraw(){
@@ -5980,11 +5983,11 @@ function certSet(k, v){
 }
 function certOpen(){
   let el = $('#cert'); if (!el) { el = document.createElement('div'); el.id = 'cert'; document.body.appendChild(el); }
-  certOn = true; certO.who = ''; certO.date = certO.date || todayIso();
+  certOn = true; certO.who = ''; certO.date = certO.date || certDay();
   el.innerHTML = `<div class="ct-bar">
     <label>الشهادات<select id="ctWho" onchange="certSet('who',this.value)"></select></label>
     <label>ترتيب الطباعة<select onchange="certSet('ord',this.value)"><option value="up">من الأول إلى الأخير</option><option value="down" ${certO.ord === 'down' ? 'selected' : ''}>من الأخير إلى الأول</option></select></label>
-    <label>التوقيع<input value="${esc(certO.sig)}" placeholder="اسم المشرف أو الجهة" oninput="certSet('sig',this.value.trim())"></label>
+    <label>التوقيع<input value="${esc(certO.sig)}" placeholder="اختياري" oninput="certSet('sig',this.value.trim())"></label>
     <label>التاريخ<input type="date" value="${certO.date}" onchange="certSet('date',this.value)"></label>
     <label class="ck"><input type="checkbox" ${certO.m ? 'checked' : ''} onchange="certSet('m',this.checked)">الأمتار</label>
     <label class="ck"><input type="checkbox" ${certO.fam ? 'checked' : ''} onchange="certSet('fam',this.checked)">مركز الأسرة</label>

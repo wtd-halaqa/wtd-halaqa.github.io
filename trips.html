@@ -466,7 +466,7 @@ fieldset.lock{border:0;padding:0;margin:0;min-width:0}
 .ct-list{display:grid;justify-content:center;gap:18px;padding:18px 0 40px}
 .ct{position:relative;zoom:var(--z);width:297mm;height:210mm;background:#fff;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.16);font-family:var(--body);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ct>svg{position:absolute;inset:0;width:100%;height:100%}
-.ct-lg{position:absolute;top:10mm;right:16mm;height:29mm;display:flex;align-items:center;gap:6mm}.ct-lg img{height:27mm;max-width:50mm;object-fit:contain}.ct-lg img+img{height:29mm;padding-right:6mm;border-right:.4mm solid #d5d0c9;box-sizing:content-box}
+.ct-lg{position:absolute;top:10mm;right:16mm;height:29mm;display:flex;align-items:center;gap:6mm}.ct-lg img{height:27mm;max-width:50mm;object-fit:contain}.ct-lg img.rw{height:29mm}.ct-lg img+img{padding-right:6mm;border-right:.4mm solid #d5d0c9;box-sizing:content-box}
 .ct-tx{position:absolute;top:43mm;right:16mm;width:152mm}
 .ct-tx h2{font:400 17mm/1.1 var(--disp);color:#383735;margin:0 0 5mm}
 .ct-tx p{font-size:5.4mm;line-height:1.75;margin:0}
@@ -5954,7 +5954,7 @@ function certPage(r, s){
   const nm = r.x.name, dt = hTxt(o.date || certDay());
   const got = r.n ? `، وقد حقق <b>المركز ${esc(ordW(r.n))}</b>${o.m ? ` بعد أن قطع ${esc(mtrW(r.p))}` : ''}` : '';
   const fam = o.fam && r.fn ? `، وحققت أسرته المركز ${esc(ordW(r.fn))}${o.m && r.fp > 0 ? ` بمسافة ${esc(mtrW(r.fp, 1))}` : ''}` : '';
-  return `<section class="ct">${CERT_BG}<div class="ct-lg"><img src="${esc(HC.logo || 'logo.png')}" alt="">${certMain() ? '<img src="rawasi.png" alt="مجمع رواسي التربوي">' : ''}</div>
+  return `<section class="ct">${CERT_BG}<div class="ct-lg">${certMain() ? '<img class="rw" src="rawasi.png" alt="مجمع رواسي التربوي">' : ''}<img src="${esc(HC.logo || 'logo.png')}" alt=""></div>
     <div class="ct-tx"><h2>شهادة شكر وتقدير</h2><p>يتقدم مشرفو ${esc(ttl)} بالشكر والتقدير للطالب</p><div class="ct-nm">${esc(nm)}</div>${f ? `<div class="ct-fm">أسرة ${esc(f.name)}</div>` : ''}
     <p>على اجتهاده ومشاركته في ماراثون التحفيزي خلال ${esc(s.name).replace(/ هـ/, '\u00a0هـ')}${got}${fam}. نسأل الله له دوام التوفيق، وأن يبارك في علمه وعمله.</p></div>
     <div class="ct-ft">${o.sig ? `<b>${esc(o.sig)}</b>` : ''}<span>${esc(dt)} هـ</span></div>

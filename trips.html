@@ -5950,7 +5950,7 @@ const CERT_BG = (() => {
   return `<svg viewBox="0 0 297 210" aria-hidden="true">${lane(0, '#F7941D')}${lane(8.6, '#FCBE14')}${lane(17.2, '#2FBFCB')}${k}</svg>`;
 })();
 function certPage(r, s){
-  const HC = HQ && HQ.S && HQ.S.cfg || {}, ttl = (HC.title || '').trim() || 'وتد', f = r.f, c = f ? tvC(f.color) : '#383735', o = certO;
+  const HC = HQ && HQ.S && HQ.S.cfg || {}, ttl = (HC.title || '').trim() || 'وتد', f = r.f, c = f && /^#[0-9a-f]{6}$/i.test(f.color || '') ? f.color : '#383735', o = certO; // لون الأسرة كما هو: الأسود يبقى أسود لأن الورقة بيضاء
   const nm = r.x.name, dt = hTxt(o.date || certDay());
   const got = r.n ? `، وقد حقق <b>المركز ${esc(ordW(r.n))}</b>${o.m ? ` بعد أن قطع ${esc(mtrW(r.p))}` : ''}` : '';
   const fam = o.fam && r.fn ? `، وحققت أسرته المركز ${esc(ordW(r.fn))}${o.m && r.fp > 0 ? ` بمسافة ${esc(mtrW(r.fp, 1))}` : ''}` : '';

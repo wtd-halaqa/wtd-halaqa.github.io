@@ -2297,8 +2297,8 @@ const RACE = (() => {
         // لوحة الاسم
         const bx = W - pw - 14, bh = lh - 10, c = p.color, k = ink(c); box(bx, y + 5, pw, bh, 12, c);
         const mr = Math.min(38, bh * 0.4), tx = bx + pw - 22, mw = pw - 44 - (dn ? mr * 2 + 14 : 0);
-        text(p.name, tx, y + lh / 2 - (p.sub ? lh * 0.13 : 0), Math.min(R.km ? 66 : 38, lh * 0.5), R.km ? {a:'right', c:k, max:mw} : {a:'right', f:'b', c:k, max:mw});
-        if (p.sub) text(p.sub, tx, y + lh * 0.75, Math.min(25, lh * 0.32), {a:'right', f:'b', w:500, c:k, max:mw});
+        text(p.name, tx, y + lh / 2 - (p.sub ? lh * 0.19 : 0), Math.min(R.km ? 66 : 38, lh * (p.sub ? 0.44 : 0.5)), R.km ? {a:'right', c:k, max:mw} : {a:'right', f:'b', c:k, max:mw});
+        if (p.sub) text(p.sub, tx, y + lh * 0.77, Math.min(24, lh * 0.28), {a:'right', f:'b', w:500, c:k, max:mw});
         if (dn) { const r = mr * back(dn), mx = bx + mr + 14, my = y + lh / 2; g.fillStyle = p.rank <= 3 ? MED[p.rank - 1] : '#2b2d32'; g.beginPath(); g.arc(mx, my, r, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 3; g.stroke(); text(dig(p.rank), mx, my + r * 0.06, r * 1.35, {c:p.rank <= 3 ? '#1d1c1b' : '#fff'});
           const z = Math.min(70, lh * 0.58), num = dig(Math.round(p.v)), un = unit(R, p.v); LB.push(() => { g.globalAlpha = dn; g.font = `400 ${z}px ${DISP}`; const a1 = g.measureText(num).width; g.font = `600 ${z * 0.5}px ${BODY}`; const a2 = g.measureText(un).width, w = a1 + a2 + z * 0.75, rx = x - h * (R.km ? 0.36 : 0.3), my = y + lh * 0.52;
             box(rx - w, my - z * 0.6, w, z * 1.2, z * 0.2, '#15171b'); text(num, rx - z * 0.28, my + z * 0.04, z, {a:'right', c:p.rank <= 3 ? MED[p.rank - 1] : CREAM}); text(un, rx - z * 0.45 - a1, my + z * 0.06, z * 0.5, {a:'right', f:'b', w:600}); g.globalAlpha = 1; }); }

@@ -484,6 +484,7 @@ body.pmode .wtd-ink,body.authm .wtd-ink{display:none}
 .wtd-dist{display:flex;gap:3px;height:10px;margin:14px 0 4px;border-radius:6px;overflow:hidden}
 .wtd-dist i{display:block;background:var(--c);min-width:6px;transition:flex .6s var(--ease);animation:wtdGrow .7s var(--ease) both;transform-origin:right}
 .wtd-dist i.rest{background:var(--line)}
+main.wtd-still .wtd-dist i,main.wtd-still details[open]>*:not(summary){animation:none}
 @keyframes wtdGrow{from{transform:scaleX(0)}to{transform:none}}
 .wtd-take .srch{position:relative;margin-top:14px}
 .wtd-take .srch svg{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);color:var(--mut);pointer-events:none}
@@ -901,7 +902,21 @@ function render(){if(ready)bkSoon();if(tripsSync())return;if(PORTALV){main.inner
  if(readOnly)h+='<div class="note">وضع القراءة فقط: لا تملك صلاحية التعديل.</div>';
  if(stale)h+=navigator.onLine?'<div class="note">تعذّر الوصول للبيانات حالياً، قد تكون غير محدّثة.</div>':'<div class="note">ما فيه نت الحين. تقدر تحضّر عادي، والتحضير ينحفظ في الجوال ويوصل لحاله أول ما يرجع النت.</div>';
  if(HIDL.includes('take')&&navOf(ui.view)==='take')h+=`<div class="hol"><b>التحضير</b><p class="mut">${HIDW?'هذي الخانة عند '+esc(HIDW):''}</p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#me">مهامي</a></div>`;else h+=subTabs()+({take:vTake,stats:vStats,cmp:vCmp,cases:vCases,students:vStudents,settings:vSettings,help:vHelp,platform:vPlatform}[ui.view])();
- main.innerHTML=h;main.classList.toggle('locked',ui.view==='take'&&!!ui.week&&isLocked(ui.week));showUndo();applySearch();if(ui.view==='take')main.querySelectorAll('.strip .chip.on').forEach(c=>{const st=c.parentElement;st.scrollLeft+=c.getBoundingClientRect().left-st.getBoundingClientRect().left-(st.clientWidth-c.clientWidth)/2});if(ui.prof)drawProfile();if(ui.view==='settings')resolveNames(allLogs().slice(0,300).map(x=>x.u));portalSoon();regSync();}
+ const keep=takeKeep();if(!(keep.same&&h===takeH&&main.querySelector('.wtd-take'))){main.innerHTML=h;takeBack(keep)}takeH=h;main.classList.toggle('locked',ui.view==='take'&&!!ui.week&&isLocked(ui.week));showUndo();applySearch();if(ui.view==='take')main.querySelectorAll('.strip .chip.on').forEach(c=>{const st=c.parentElement;st.scrollLeft+=c.getBoundingClientRect().left-st.getBoundingClientRect().left-(st.clientWidth-c.clientWidth)/2});if(ui.prof)drawProfile();if(ui.view==='settings')resolveNames(allLogs().slice(0,300).map(x=>x.u));portalSoon();regSync();}
+
+/* التحضير ينرسم من جديد مع كل ضغطة: نكمّل شكله قبل ما يظهر عشان ما تتحرك بقية الأسماء، ونثبّت مكان الصفحة والقوائم المفتوحة */
+let takeKey='',takeH='';
+function takeKeep(){const k=ui.view==='take'?[ui.term,ui.week,ui.sess].join('|'):'',o={k,same:!!k&&k===takeKey,open:[]};if(!o.same)return o;
+ o.open=TAKE_DD.filter(q=>main.querySelector(q+'[open]'));o.y=window.scrollY;o.h=main.offsetHeight;
+ const r=[...main.querySelectorAll('.row[data-n]')].find(x=>{const b=x.getBoundingClientRect();return b.height&&b.bottom>160&&b.top<innerHeight});
+ if(r){o.id=r.querySelector('[data-prof]').dataset.prof;o.top=r.getBoundingClientRect().top}return o}
+const TAKE_DD=['details.alerts','details.edit'];
+function takeBack(o){takeKey=ui.view==='take'?[ui.term,ui.week,ui.sess].join('|'):'';const same=o.same&&o.k===takeKey;main.classList.toggle('wtd-still',same);main.style.minHeight='';
+ if(!takeKey)return;arabize(main);if(window.WTD_enhance)window.WTD_enhance();if(!same)return;
+ o.open.forEach(q=>{const d=main.querySelector(q);if(d)d.open=true});applySearch();
+ const r=o.id&&[...main.querySelectorAll('.row[data-n]')].find(x=>x.querySelector('[data-prof]').dataset.prof===o.id);
+ const fix=()=>{const dy=r&&!r.hidden?r.getBoundingClientRect().top-o.top:o.y-window.scrollY;if(Math.abs(dy)>.5)window.scrollBy({top:dy,behavior:'instant'});return dy};
+ fix();if(Math.abs(fix())>.5){main.style.minHeight=o.h+'px';fix()}}
 
 function applySearch(){const q=nAr(toL(ui.q||''));document.querySelectorAll('#main .row[data-n]').forEach(r=>r.hidden=!!q&&!nAr(r.dataset.n).includes(q));
  document.querySelectorAll('#main .grp[data-g]').forEach(g=>g.hidden=!!q&&!g.querySelector('.row:not([hidden])'))}
@@ -2639,7 +2654,7 @@ function enhance(){var panel=M.querySelector('section.panel');if(!panel||!panel.
   var h3=g.querySelector('h3');if(!h3||h3.querySelector('.wtd-gp'))return;var w=rows.length?dn/rows.length:0;
   var el=document.createElement('span');el.className='wtd-gp'+(w>=1?' full':'');el.innerHTML='<i style="--w:'+Math.round(w*100)+'%"></i><b>'+ar(dn)+'/'+ar(rows.length)+'</b>';
   var sp=h3.querySelector('.sp');h3.insertBefore(el,sp||null)})}
-new MutationObserver(function(){enhance()}).observe(M,{childList:true});enhance();
+window.WTD_enhance=enhance;new MutationObserver(function(){enhance()}).observe(M,{childList:true});enhance();
 /* شريط الدفعة يلتصق تحت الشريط العلوي */
 function topH(){var t=document.querySelector('.top');if(t)document.documentElement.style.setProperty('--wtd-top',t.getBoundingClientRect().height+'px')}
 addEventListener('scroll',topH,{passive:true});addEventListener('resize',topH);setTimeout(topH,300);

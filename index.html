@@ -538,6 +538,20 @@ body.pmode .wtd-ink,body.authm .wtd-ink{display:none}
 .dlg .wk{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}
 .dlg .wk .sc{background:var(--card)}
 .dlg .note{border-radius:14px}
+/* ===== ملف الطالب ===== */
+.dlg.sfile{min-height:min(92vh,720px)}.dlg.sfile .phead{padding-bottom:0}
+.ptabs{display:flex;gap:4px;width:100%;overflow-x:auto;scrollbar-width:none}.ptabs::-webkit-scrollbar{display:none}
+.ptabs button{flex:none;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);font:inherit;font-weight:600;font-size:15px;padding:10px 12px;min-height:44px;cursor:pointer}
+.ptabs button[aria-selected=true]{color:var(--ink);border-color:var(--or)}
+.sfile button.kpi{font:inherit;font-size:14px;color:var(--mut);text-align:start;cursor:pointer;transition:border-color .2s}
+.sfile button.kpi:hover{border-color:var(--or)}
+.sfile .kpi small{display:block;font-size:12.5px;margin-top:2px}
+.flist{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card2);margin:8px 0}
+.fl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:10px 12px}.fl+.fl{border-top:1px solid var(--line)}
+.fl .mut:last-child{margin-inline-start:auto;font-size:13.5px}
+.fl .yes,.fl .nope{font-weight:700;width:18px;text-align:center}.fl .yes{color:var(--te)}.fl .nope{color:var(--rd)}
+.fl .fpt{min-width:44px;color:var(--or)}
+@media(max-width:640px){.sfile .kpis{grid-template-columns:1fr 1fr}.sfile .phead .acts .btn{min-width:0}.ptabs{gap:0}.ptabs button{flex:1 0 auto;padding:10px 3px;font-size:13px}}
 @media(max-width:640px){.dlg.wide{padding:0 14px 16px}.dlg.wide .phead{margin:0 -14px 12px;padding:16px 14px 12px}}
 
 /* ===== التقارير ===== */
@@ -1010,7 +1024,7 @@ function vStudents(){const act=AS(),arch=S.students.filter(s=>s.arch);
  grouped(act).forEach(g=>{
   h+=`<div class="grp"><h3>${esc(g.b.name)} <span class="mut">(${g.items.length})</span></h3>`;
   if(!g.items.length)h+='<div class="mut" style="padding:8px 0">لا يوجد طلاب في هذه الدفعة.</div>';
-  g.items.forEach(s=>{h+=`<div class="srow s5">${S.cfg.sort==='custom'&&!readOnly?`<span class="ord"><button class="xb" data-ord="${esc(s.id)}|-1" aria-label="فوق">▲</button><button class="xb" data-ord="${esc(s.id)}|1" aria-label="تحت">▼</button></span>`:''}<input type="text" value="${esc(s.name)}" data-ren="${esc(s.id)}" aria-label="اسم الطالب"${readOnly?' disabled':''}><select data-mv="${esc(s.id)}" aria-label="الدفعة"${readOnly?' disabled':''}>${S.cfg.batches.map(b=>`<option value="${esc(b.id)}"${b.id===s.b?' selected':''}>${esc(b.name)}</option>`).join('')}</select><button class="btn g s" data-prof="${esc(s.id)}">السجل</button>${readOnly?'':`<button class="btn g s" data-arch="${esc(s.id)}">أرشفة</button><button class="btn dg s" data-del="${esc(s.id)}">حذف</button>`}</div>`});
+  g.items.forEach(s=>{h+=`<div class="srow s5">${S.cfg.sort==='custom'&&!readOnly?`<span class="ord"><button class="xb" data-ord="${esc(s.id)}|-1" aria-label="فوق">▲</button><button class="xb" data-ord="${esc(s.id)}|1" aria-label="تحت">▼</button></span>`:''}<input type="text" value="${esc(s.name)}" data-ren="${esc(s.id)}" aria-label="اسم الطالب"${readOnly?' disabled':''}><select data-mv="${esc(s.id)}" aria-label="الدفعة"${readOnly?' disabled':''}>${S.cfg.batches.map(b=>`<option value="${esc(b.id)}"${b.id===s.b?' selected':''}>${esc(b.name)}</option>`).join('')}</select><button class="btn g s" data-prof="${esc(s.id)}">ملف الطالب</button>${readOnly?'':`<button class="btn g s" data-arch="${esc(s.id)}">أرشفة</button><button class="btn dg s" data-del="${esc(s.id)}">حذف</button>`}</div>`});
   h+='</div>'});
  h+=`<details style="margin-top:18px"><summary>المؤرشفون (${arch.length})</summary><p class="mut">لا يظهرون في التحضير ولا التنبيهات، ويبقى سجلهم في الإحصائيات.</p>`;
  arch.forEach(s=>{h+=`<div class="al"><button class="lnk" data-prof="${esc(s.id)}"><b>${esc(s.name)}</b></button><span class="mut">${esc(batchName(s.b))}${s.grad?' · متخرّج':''}</span>${readOnly?'':`<button class="xb" data-unarch="${esc(s.id)}">استرجاع</button><button class="xb" data-del="${esc(s.id)}" style="color:var(--rd)">حذف نهائي</button>`}</div>`});
@@ -1423,40 +1437,87 @@ function vSettings(){const d=readOnly?' disabled':'',t=TERM();
 
 /* ---------- profile ---------- */
 let profEl=null;
-function openProfile(sid){ui.prof=sid;if(!profEl){profEl=document.createElement('div');profEl.className='ov';profEl.addEventListener('click',profClick);profEl.addEventListener('submit',profSubmit);document.body.appendChild(profEl)}drawProfile(true)}
+function openProfile(sid){ui.prof=sid;ui.ptab='sum';profTry=0;if(!profEl){profEl=document.createElement('div');profEl.className='ov';profEl.addEventListener('click',profClick);profEl.addEventListener('submit',profSubmit);document.body.appendChild(profEl)}drawProfile(true)}
 function closeProfile(){ui.prof=null;if(profEl){profEl.remove();profEl=null}}
 function drawProfile(force){const st=stu(ui.prof);if(!st){closeProfile();return}
  const a=document.activeElement;if(!force&&a&&profEl.contains(a)&&a.matches('input,textarea'))return;
- const keepMsg=profEl.querySelector('.msg');const sc=profEl.firstElementChild?profEl.firstElementChild.scrollTop:0;
+ const keepMsg=profEl._sid===st.id&&profEl.querySelector('.msg');const sc=profEl.firstElementChild?profEl.firstElementChild.scrollTop:0;
+ // اللي انكتب وما انحفظ يبقى لو تحدثت الصفحة أو تنقّل بين الأقسام
+ const typed=profEl._sid===st.id?[...profEl.querySelectorAll('input[type=text],textarea:not([readonly])')].filter(i=>i.value!==i.defaultValue&&!(force&&i.closest('#bnForm'))).map(i=>[i.id?'#'+i.id:'[data-fld="'+CSS.escape(i.dataset.fld)+'"]',i.value]):[];profEl._sid=st.id;
  const f={stW:'all',stP:'all',stB:'all'};const r=calc(f).rows.find(x=>x.s.id===st.id)||{};
  const al=alerts().find(x=>x.st.id===st.id);const bl=S.bonus.filter(b=>b.sid===st.id&&(b.term||'t1')===TERM().id).sort((x,y)=>(y.date||'').localeCompare(x.date||''));const ro=readOnly?' disabled':'';
- let h=`<div class="dlg wide"><div class="phead"><div><h1>${esc(st.name)}</h1><div class="mut">${esc(batchName(st.b))} · ${esc(TERM().name)}${st.arch?' · مؤرشف':''}</div></div><div class="acts"><button class="btn g s" data-x="rep">تقرير الطالب</button><button class="btn g s" data-x="trep">ورقة نهاية الفصل</button><button class="btn g" data-x="close">إغلاق</button></div></div>`;
- if(al)h+=`<div class="note" style="border-color:var(--rd)">${al.r.map(esc).join(' · ')}</div>`;
- {const oc=openCase(st.id);if(oc)h+=`<div class="note tip"><span>تحت المتابعة منذ ${hfull(new Date(oc.t))} · ${actsOf(oc).length} إجراء</span><button class="btn g s" data-x="gocase" data-c="${esc(oc.id)}">عرض الحالة</button></div>`;else if(!readOnly)h+=`<div class="acts" style="margin-top:8px"><button class="btn g s" data-x="newcase">فتح حالة متابعة</button></div>`}
- h+=`<div class="kpis"><div class="kpi"><b>${pctT(r.pct)}</b>نسبة الحضور</div><div class="kpi"><b>${num((r.ap||0)+(r.tp||0))}</b>نقاط الحضور والتسميع</div><div class="kpi"><b>${sgn(r.bp||0)}</b>نقاط إضافية</div><div class="kpi"><b>${num(r.pts||0)}</b>المجموع</div></div>
+ const X=stuFile(st),wait=!X&&profTry<15;if(!X){ensureTrips();if(profTry++<15)setTimeout(()=>{if(ui.prof===st.id)drawProfile()},1200)}else profTry=0;
+ const no=t=>`<p class="mut">${wait?'جاري التحميل…':t||'تعذّر تحميل هذا القسم. أغلق الملف وافتحه مرة ثانية.'}</p>`,pane=(k,h)=>`<section data-pane="${k}"${pTab()===k?'':' hidden'}>${h}</section>`;
+ let h=`<div class="dlg wide sfile"><div class="phead"><div><h1>${esc(st.name)}</h1><div class="mut">${esc(batchName(st.b))} · ${esc(TERM().name)}${X&&X.fam?' · أسرة '+esc(X.fam.n):''}${st.arch?' · مؤرشف':''}</div></div><div class="acts"><button class="btn g s" data-x="rep">تقرير الطالب</button><button class="btn g s" data-x="trep">ورقة نهاية الفصل</button><button class="btn g" data-x="close">إغلاق</button></div>
+ <div class="ptabs" role="tablist">${PTABS.map(([k,l])=>`<button role="tab" data-ptab="${k}" aria-selected="${pTab()===k}">${l}</button>`).join('')}</div></div>`;
+ /* الملخص */
+ {let s='';if(al)s+=`<div class="note" style="border-color:var(--rd)">${al.r.map(esc).join(' · ')}</div>`;
+  const oc=openCase(st.id);if(oc)s+=`<div class="note tip"><span>تحت المتابعة منذ ${hfull(new Date(oc.t))} · ${actsOf(oc).length} إجراء</span><button class="btn g s" data-x="gocase" data-c="${esc(oc.id)}">عرض الحالة</button></div>`;
+  const T=X?tripCount(X):null,m=X&&X.matn,o=X&&X.mot,dash=wait?'…':'—',tile=(k,v,l,sub)=>`<button class="kpi" data-ptab="${k}"><b>${v}</b>${l}<small>${sub||'&nbsp;'}</small></button>`;
+  s+=`<div class="kpis">${tile('att',pctT(r.pct),'الحضور',r.n?`حضر ${(r.sh||0)+(r.p||0)+(r.l||0)} من ${r.n}`:'ما فيه تحضير')}${tile('matn',m&&m.n?Math.round(m.k/m.n*100)+'%':dash,'المتن',m&&m.n?`أنجز ${m.k} من ${m.n}`:'')}${tile('mot',o?num(o.tot):dash,'نقاط التحفيزي',o&&o.tot?`المركز ${o.rank} من ${o.of}`:'')}${tile('trips',T?T.n+'/'+T.tot:dash,'الرحلات',T&&T.tot?'من أول الفصل':'')}</div>`;
+  if(X&&X.xl)s+=`<h2>شروط المتميزين</h2><div class="note ${X.xl.ok?'tip':''}"><span>${X.xl.ok?'مستحق: كمّل كل الشروط':X.xl.near?'قريب من الاستحقاق':'ما كمّل الشروط للحين'}</span></div><div class="flist">${X.xl.res.map(z=>`<div class="fl"><span class="${z.ok?'yes':'nope'}">${z.ok?'✓':'✗'}</span><b>${esc(z.n)}</b><span class="mut">${esc(z.t)}</span></div>`).join('')}</div>`;
+  const F=stuFeed(st,X,bl);s+='<h2>آخر المستجدات</h2>'+(F.length?`<div class="flist">${F.slice(0,12).map(feedRow).join('')}</div>${F.length>12?`<details><summary>الباقي من أول الفصل (${F.length-12})</summary><div class="flist">${F.slice(12).map(feedRow).join('')}</div></details>`:''}`:'<p class="mut">ما فيه شي مسجّل هذا الفصل للحين.</p>');
+  if(st.note)s+=`<h2>ملاحظات عامة</h2><p style="white-space:pre-wrap;margin:0">${esc(st.note)}</p>`;
+  if(!oc&&!readOnly)s+=`<div class="acts" style="margin-top:16px"><button class="btn g s" data-x="newcase">فتح حالة متابعة</button></div>`;
+  h+=pane('sum',s)}
+ /* الحضور */
+ {let s=`<div class="kpis"><div class="kpi"><b>${pctT(r.pct)}</b>نسبة الحضور</div><div class="kpi"><b>${num((r.ap||0)+(r.tp||0))}</b>نقاط الحضور والتسميع</div><div class="kpi"><b>${sgn(r.bp||0)}</b>نقاط إضافية</div><div class="kpi"><b>${num(r.pts||0)}</b>المجموع</div></div>
  <div class="sum">${ST.map(x=>`<span class="pill" style="--c:${x.hex};background:var(--card)"><span class="dot"></span>${x.l}: ${r[x.k]||0}</span>`).join('')}${TAS.map(x=>`<span class="pill" style="--c:${x.hex};background:var(--card)"><span class="dot"></span>${x.l}: ${r['t'+x.k]||0}</span>`).join('')}</div>
- ${profTrips(st)}<h2>ولي الأمر والملاحظات</h2><div class="form" style="grid-template-columns:minmax(0,1fr)">${(S.cfg.fields||[]).map(fd=>`<label class="af">${esc(fd.name)}<input type="text" data-fld="${esc(fd.id)}" value="${esc((st.f||{})[fd.id]||'')}"${ro}></label>`).join('')}<input type="text" id="pPhone" inputmode="tel" placeholder="جوال ولي الأمر، مثلاً ٠٥٠٠٠٠٠٠٠٠" value="${esc(ar(st.phone||''))}" aria-label="جوال ولي الأمر"${ro}><textarea id="pNote" style="min-height:80px" placeholder="ملاحظات عامة: يحتاج متابعة في الحفظ، ظرف عائلي…" aria-label="ملاحظات عامة"${ro}>${esc(st.note||'')}</textarea></div>
- <div class="acts" style="margin-top:8px">${readOnly?'':'<button class="btn" data-x="saveinfo">حفظ</button>'}<button class="btn g" data-x="msg">رسالة لولي الأمر</button>${waNum(st.phone)?`<a class="btn g" style="display:inline-flex;align-items:center;text-decoration:none" href="tel:+${waNum(st.phone)}">اتصال</a><a class="btn g" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${waNum(st.phone)}">واتساب</a>`:''}</div><div id="msgBox"></div>${portalBox(st)}${readOnly?'':mergeBox(st)}
- <h2>السجل أسبوعاً بأسبوع</h2>`;
- for(let n=NW();n>=1;n--){h+=`<div class="wk"><b>الأسبوع ${n} <span class="mut">${fmt(dayDate(n,0))} – ${fmt(dayDate(n,6))}</span></b>`;
-  if(isHol(n)){h+='<span class="mut">إجازة</span></div>';continue}
-  const ss=sessions(n);if(!ss.length)h+='<span class="mut">لا جلسات</span>';
-  ss.forEach(s=>{const k=recOf(n,s.key)[st.id],x=STM[k],nt=noteOf(n,s.key,st.id),tv=tasOf(n,s.key)[st.id];
-   h+=`<span class="sc${s.cx?' cx':''}">${x?`<span class="dot" style="--c:${x.hex}"></span>`:''}${esc(s.pname)} ${DAYS[s.day]}: ${s.cx?'إجازة':x?x.l:'—'}${s.tasmee&&ATT.has(k)&&tv?' · '+TASM[tv].l:''}${nt?' · '+esc(nt):''}</span>`});
-  h+='</div>'}
- h+='<h2>النقاط الإضافية</h2>';
- if(!readOnly)h+=`<form class="form" id="bnForm" style="grid-template-columns:110px minmax(0,1fr) auto"><input type="text" id="bnPts" placeholder="١٠ أو -٣" aria-label="النقاط"><input type="text" id="bnWhy" placeholder="السبب" aria-label="السبب"><button class="btn">إضافة</button></form>`;
- if(!bl.length)h+='<p class="mut">لا توجد نقاط إضافية.</p>';
- bl.forEach(b=>{h+=`<div class="al"><span class="bon">${sgn(b.pts)}</span><span>${esc(b.reason||'بدون سبب')}</span><span class="mut">الأسبوع ${b.week||'—'} · ${esc(b.date?hfull(parse(b.date)):'')}</span>${readOnly?'':`<button class="xb" data-bx="${esc(b.id)}">حذف</button>`}</div>`});
- profEl.innerHTML=h+'</div>';if(keepMsg)profEl.querySelector('#msgBox').replaceWith(keepMsg.parentElement);profEl.firstElementChild.scrollTop=sc}
+ <h2>النقاط الإضافية</h2>`;
+ if(!readOnly)s+=`<form class="form" id="bnForm" style="grid-template-columns:110px minmax(0,1fr) auto"><input type="text" id="bnPts" placeholder="١٠ أو -٣" aria-label="النقاط"><input type="text" id="bnWhy" placeholder="السبب" aria-label="السبب"><button class="btn">إضافة</button></form>`;
+ if(!bl.length)s+='<p class="mut">لا توجد نقاط إضافية.</p>';
+ bl.forEach(b=>{s+=`<div class="al"><span class="bon">${sgn(b.pts)}</span><span>${esc(b.reason||'بدون سبب')}</span><span class="mut">الأسبوع ${b.week||'—'} · ${esc(b.date?hfull(parse(b.date)):'')}</span>${readOnly?'':`<button class="xb" data-bx="${esc(b.id)}">حذف</button>`}</div>`});
+ s+='<h2>السجل أسبوعاً بأسبوع</h2>';
+ for(let n=NW();n>=1;n--){s+=`<div class="wk"><b>الأسبوع ${n} <span class="mut">${fmt(dayDate(n,0))} – ${fmt(dayDate(n,6))}</span></b>`;
+  if(isHol(n)){s+='<span class="mut">إجازة</span></div>';continue}
+  const ss=sessions(n);if(!ss.length)s+='<span class="mut">لا جلسات</span>';
+  ss.forEach(q=>{const k=recOf(n,q.key)[st.id],x=STM[k],nt=noteOf(n,q.key,st.id),tv=tasOf(n,q.key)[st.id];
+   s+=`<span class="sc${q.cx?' cx':''}">${x?`<span class="dot" style="--c:${x.hex}"></span>`:''}${esc(q.pname)} ${DAYS[q.day]}: ${q.cx?'إجازة':x?x.l:'—'}${q.tasmee&&ATT.has(k)&&tv?' · '+TASM[tv].l:''}${nt?' · '+esc(nt):''}</span>`});
+  s+='</div>'}
+ h+=pane('att',s)}
+ h+=pane('matn',X?fileMatn(X.matn):no())+pane('mot',X?fileMot(X,st):no())+pane('trips',X?fileTrips(X):no());
+ /* ولي الأمر */
+ h+=pane('par',`<h2>ولي الأمر والملاحظات</h2><div class="form" style="grid-template-columns:minmax(0,1fr)">${(S.cfg.fields||[]).map(fd=>`<label class="af">${esc(fd.name)}<input type="text" data-fld="${esc(fd.id)}" value="${esc((st.f||{})[fd.id]||'')}"${ro}></label>`).join('')}<input type="text" id="pPhone" inputmode="tel" placeholder="جوال ولي الأمر، مثلاً ٠٥٠٠٠٠٠٠٠٠" value="${esc(ar(st.phone||''))}" aria-label="جوال ولي الأمر"${ro}><textarea id="pNote" style="min-height:80px" placeholder="ملاحظات عامة: يحتاج متابعة في الحفظ، ظرف عائلي…" aria-label="ملاحظات عامة"${ro}>${esc(st.note||'')}</textarea></div>
+ <div class="acts" style="margin-top:8px">${readOnly?'':'<button class="btn" data-x="saveinfo">حفظ</button>'}<button class="btn g" data-x="msg">رسالة لولي الأمر</button>${waNum(st.phone)?`<a class="btn g" style="display:inline-flex;align-items:center;text-decoration:none" href="tel:+${waNum(st.phone)}">اتصال</a><a class="btn g" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${waNum(st.phone)}">واتساب</a>`:''}</div><div id="msgBox"></div>${portalBox(st)}${readOnly?'':mergeBox(st)}`);
+ profEl.innerHTML=h+'</div>';if(keepMsg)profEl.querySelector('#msgBox').replaceWith(keepMsg.parentElement);typed.forEach(([q,v])=>{const i=profEl.querySelector(q);if(i)i.value=v});profEl.firstElementChild.scrollTop=sc}
+/* ---------- ملف الطالب: الأقسام ---------- */
+const PTABS=[['sum','الملخص'],['att','الحضور'],['matn','المتن'],['mot','التحفيزي'],['trips','الرحلات'],['par','ولي الأمر']];
+const pTab=()=>ui.ptab||'sum';
+function profGo(k){ui.ptab=k;profEl.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==k);profEl.querySelectorAll('.ptabs [data-ptab]').forEach(b=>{const on=b.dataset.ptab===k;b.setAttribute('aria-selected',on);if(on)b.scrollIntoView({block:'nearest',inline:'nearest'})});profEl.firstElementChild.scrollTop=0}
+function stuFile(st){const w=tripsWin();if(!w||!w.WTD_stuFile)return null;const [a,b]=termRange();try{return w.WTD_stuFile(st.id,TERM().id,a,b)}catch(e){return null}}
+const tripCount=X=>{const L=X.trips.filter(t=>t.any&&!t.nc);return {n:L.filter(t=>t.on).length,tot:L.length}};
+const MARKS={m:'المتميز',s:'الشقردي'};
+// كل اللي صار للطالب من أول الفصل، الأحدث فوق
+function stuFeed(st,X,bl){const F=[],add=(d,c,t)=>{if(d)F.push({d,c,t})};
+ timeline(st.id).forEach(x=>{const nt=noteOf(x.n,x.s.key,st.id);if(['a','e','l'].includes(x.k)||nt)add(iso(x.date),STM[x.k].hex,STM[x.k].l+': '+x.s.pname+(nt?' ('+nt+')':''))});
+ bl.forEach(b=>add(b.date,'var(--ye)','نقاط إضافية '+sgn(b.pts)+(b.reason?': '+b.reason:'')));
+ if(X){const by={};((X.matn||{}).parts||[]).forEach(p=>{if(p.d)(by[p.d]=by[p.d]||[]).push(p.t)});
+  const [a,b]=termRange();Object.keys(by).filter(d=>d>=a&&d<=b).forEach(d=>add(d,'var(--te)','أنجز من المتن: '+(by[d].length>3?by[d].length+' أجزاء':by[d].join('، '))));
+  X.trips.forEach(t=>{if(t.on)add(t.d,'var(--or)','حضر رحلة'+(t.p?' '+t.p:'')+(t.mk?'، وكان '+MARKS[t.mk]:''));else if(t.mk)add(t.d,'var(--or)',MARKS[t.mk]+' في رحلة'+(t.p?' '+t.p:''))})}
+ return F.sort((x,y)=>y.d.localeCompare(x.d))}
+const feedRow=x=>`<div class="fl"><span class="dot" style="--c:${x.c}"></span><span>${esc(x.t)}</span><span class="mut">${DAYS[parse(x.d).getDay()]} ${fmt(parse(x.d))}</span></div>`;
+function fileMatn(m){if(!m)return '<p class="mut">ما فيه متن مسجّل لهذا الفصل.</p>';const pc=m.n?Math.round(m.k/m.n*100):0,left=m.parts.filter(p=>!p.on),ok=m.parts.filter(p=>p.on);
+ let h=`<h2>${esc(m.name)}</h2>`;if(m.n)h+=`<p style="margin:0 0 6px">أنجز ${m.k} من ${m.n} (${pc}%)</p><div class="bar" style="height:10px"><i style="width:${pc}%"></i></div>`;
+ if(m.kh.length)h+=`<div class="sum">${m.kh.map(q=>`<span class="pill">${esc(q.n)}${q.c>1?' ×'+q.c:''}</span>`).join('')}</div>`;
+ if(left.length)h+=`<h2>باقي عليه (${left.length})</h2><div class="sum">${left.map(p=>`<span class="pill">${esc(p.t)}</span>`).join('')}</div>`;else if(m.n)h+='<div class="note tip"><span>كمّل المتن كامل.</span></div>';
+ if(ok.length)h+=`<h2>اللي أنجزه (${ok.length})</h2><div class="flist">${ok.map(p=>`<div class="fl"><span class="yes">✓</span><span>${esc(p.t)}</span><span class="mut">${p.d?hfull(parse(p.d)):''}</span></div>`).join('')}</div>`;
+ return h}
+function fileMot(X,st){const o=X.mot;let h='';if(!o)h=`<p class="mut">${st.arch?'الطالب مؤرشف، ونقاط التحفيزي تنحسب لغير المؤرشفين.':'ما فيه تحفيزي مسجّل لهذا الفصل.'}</p>`;
+ else{h=`<div class="kpis"><div class="kpi"><b>${num(o.tot)}</b>مجموع النقاط</div><div class="kpi"><b>${o.tot?o.rank:'—'}</b>مركزه بين ${o.of} طالب</div></div><h2>من وين جت النقاط</h2>`;
+  const L=o.items.map(i=>[i.n+(i.c>1?' ×'+i.c:''),i.p]);if(o.matn)L.push(['المتن',o.matn]);if(o.ap&&o.att)L.push(['نقاط التحضير',o.att]);
+  h+=L.length?`<div class="flist">${L.map(([n,p])=>`<div class="fl"><b class="fpt">${num(p)}</b><span>${esc(n)}</span></div>`).join('')}</div>`:'<p class="mut">ما له نقاط للحين.</p>'}
+ if(X.fam)h+=`<h2>الأسرة</h2><p style="margin:0">${esc(X.fam.n)}${X.fam.sup?` <span class="mut">· المشرف: ${esc(X.fam.sup)}</span>`:''}</p>`;
+ if(X.cups.length)h+=`<h2>البطولات</h2><div class="flist">${X.cups.map(c=>{const d=[c.team?'فريقه '+c.team:'',c.foot&&c.g?'الأهداف '+c.g:'',c.foot&&c.a?'صناعة '+c.a:'',c.y?'بطاقات صفراء '+c.y:'',c.r?'بطاقات حمراء '+c.r:''].filter(Boolean).join(' · ');return `<div class="fl"><b>${esc(c.n)}</b>${c.champ?'<span class="tag">البطل</span>':''}<span class="mut">${esc(d||'مشارك')}</span></div>`}).join('')}</div>`;
+ return h}
+function fileTrips(X){const T=tripCount(X);let h=`<h2>الرحلات</h2>`;
+ h+=X.trips.length?`<p style="margin:0 0 8px">حضر ${T.n} من ${T.tot}</p><div class="flist">${X.trips.slice().reverse().map(t=>`<div class="fl"><span class="${t.on?'yes':t.st?'nope':'mut'}">${t.on?'✓':t.st?'✗':'—'}</span><b>${esc(t.p||'رحلة')}</b>${t.mk?`<span class="tag">${MARKS[t.mk]}</span>`:''}<span class="mut">${t.on?'':(t.any?esc(t.st||'ما انسجل له حضور'):'ما انكتب حضورها')+' · '}${t.nc?'غير محسوبة · ':''}${hfull(parse(t.d))}</span></div>`).join('')}</div>`:'<p class="mut">ما فيه رحلات في هذا الفصل للحين.</p>';
+ if(X.rate.length)h+=`<h2>تقييم المشرفين</h2><div class="sum">${X.rate.map(r=>`<span class="pill">${esc(r[0])}: ${ar(r[1].toFixed(1))} من ٥</span>`).join('')}</div>`;
+ return h}
 function tripsWin(){try{const f=document.getElementById('tripsF'),w=f&&f.contentWindow;return w&&w.WTD_stuTrips?w:null}catch(e){return null}}
-function ensureTrips(){if(document.getElementById('tripsF'))return;const f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.hidden=true;f.src='trips.html?v=1797900001#trips';document.body.appendChild(f)}
+function ensureTrips(){if(document.getElementById('tripsF'))return;const f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.hidden=true;f.src='trips.html?v=1797900002#trips';document.body.appendChild(f)}
 function termRange(){const t=TERM();if(!t)return ['',''];const a=parse(t.start);return [iso(a),iso(addD(a,7*t.weeks-1))]}
 function tripInfo(id){const w=tripsWin();if(!w)return null;const [a,b]=termRange();try{return w.WTD_stuTrips(id,a,b)}catch(e){return null}}
 let profTry=0;
-function profTrips(st){const ti=tripInfo(st.id);
- if(!ti){ensureTrips();if(profTry++<15)setTimeout(()=>{if(ui.prof===st.id)drawProfile()},1200);return '<h2>الرحلات والأسرة</h2><p class="mut">جاري التحميل…</p>'}
- profTry=0;return `<h2>الرحلات والأسرة</h2><div class="sum"><span class="pill" style="background:var(--card)">الرحلات: حضر ${num(ti.n)} من ${num(ti.tot)}</span>${ti.fam?`<span class="pill" style="background:var(--card)">الأسرة: ${esc(ti.fam)}</span>`:''}${ti.rate.map(r=>`<span class="pill" style="background:var(--card)">${esc(r[0])}: ${ar(r[1].toFixed(1))}</span>`).join('')}</div>${ti.list.length?`<p class="mut" style="margin:6px 0 0">${ti.list.map(x=>esc(fmt(parse(x.d))+(x.p?' ('+x.p+')':''))).join('، ')}</p>`:''}`}
 async function termReports(id){
  const L=id?[stu(id)].filter(Boolean):grouped(AS()).flatMap(g=>g.items);if(!L.length)return;
  if(!tripsWin())ensureTrips();for(let i=0;i<20&&!tripInfo(L[0].id);i++)await new Promise(r=>setTimeout(r,500));
@@ -1490,6 +1551,7 @@ function guardianMsg(st){const t=timeline(st.id),from=addD(today0(),-29),abs=t.f
  return ar(m+(abs.length?'نأمل متابعته والحرص على حضوره، وجزاكم الله خيراً.':'جزاكم الله خيراً على حرصكم.')+'\n')+hTitle()}
 async function profClick(e){const _b=snap();try{await profClick0(e)}finally{pushUndo(_b)}}
 async function profClick0(e){if(e.target===profEl){closeProfile();return}const t=e.target.closest('button');if(!t)return;const st=stu(ui.prof);
+ if(t.dataset.ptab){profGo(t.dataset.ptab);return}
  if(t.dataset.x==='close'){closeProfile();return}
  if(t.dataset.x==='rep'){expStudent(st);return}
  if(t.dataset.x==='trep'){termReports(st.id);return}
@@ -1767,7 +1829,7 @@ function navOf(v){return ['take','stats','cases'].includes(v)?'take':v==='tstude
 function subTabs(){const L=['take','stats','cases'].includes(ui.view)?[['take','التحضير'],['stats','الإحصائيات'],['cases','المتابعة']]:null;
  return L?'<nav class="subtabs">'+L.map(([k,l])=>`<a href="#${k}" class="${k===ui.view?'on':''}">${l}</a>`).join('')+'</nav>':''}
 function tripsSync(){const tv=TV(ui.view),on=!!tv&&!PORTALV&&!AUTHV&&(ready||stale);let f=document.getElementById('tripsF');
- if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.src='trips.html?v=1797900001#'+tv;document.body.appendChild(f)}
+ if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.src='trips.html?v=1797900002#'+tv;document.body.appendChild(f)}
   f.hidden=false;main.hidden=true;document.body.classList.add('tripsOn');tripsFit();
   document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('on',x.dataset.v===navOf(ui.view)));
   try{const w=f.contentWindow;if(w.WTD_go)w.WTD_go(tv);w.WTD_onChange&&w.WTD_onChange()}catch(e){}return true}

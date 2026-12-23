@@ -1992,6 +1992,15 @@ function meView(){
     </section></div>`;
 }
 
+/* سجل المتن لفصل معيّن، لصفحة مقارنة الفصول (قراءة فقط) */
+window.WTD_matn = tid => {
+  if (!db) return null;
+  const s = db.semesters.find(x => x.termId === tid); if (!s || !s.matn) return {parts:[]};
+  semMot(s);
+  return JSON.parse(JSON.stringify({name:s.matn.name, parts:s.matn.parts.map(p => p.id), done:s.matn.done,
+    kh:motCfg().matnKh.map(q => ({n:q.name, c:Object.fromEntries(db.students.map(x => [x.id, khCount(s, x.id, q.id)]))}))}));
+};
+
 /* =========================================================
    بيانات صفحة ولي الأمر: المتن والتحفيزي والرحلة القادمة لولده فقط
    ========================================================= */

@@ -157,6 +157,20 @@ td.big{font-weight:700}
 .up{color:#3F9B5B;font-weight:700}.dn{color:var(--rd);font-weight:700}
 .cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
 .cmp .kpi small{display:block;color:var(--mut);font-size:14px}
+/* مقارنة الفصول: اللون للفصل الأول في الاختيار، والرمادي للي نقارن به */
+.cmf{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px}.cmf select{flex:1 1 210px;max-width:330px}.cmf+.filters{margin-top:10px}.filters+.cms{margin-top:12px}.cmg{grid-template-columns:repeat(auto-fit,minmax(min(46%,200px),1fr))}.cmk{display:flex;flex-wrap:wrap;gap:6px 20px;margin:14px 0;font-weight:700}.cmk small{font-weight:400}
+.cmk>span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;margin-inline-end:7px;vertical-align:-1px;background:var(--gr)}.cmk>.a::before{background:var(--te)}
+.cmr{padding:9px 0;border-top:1px solid var(--line)}.cmh{display:flex;justify-content:space-between;gap:10px;margin-bottom:5px}
+.cmb{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:10px;align-items:center;margin-top:2px;font-size:14px}.cmb>span:last-child{text-align:end}.cmb.a>span:last-child{font-weight:700}
+.cmb .tr{height:12px;background:var(--bg);border-radius:4px;overflow:hidden}.cmb .tr i{display:block;height:100%;border-radius:4px;background:var(--gr)}.cmb.a .tr i{background:var(--te)}
+.cml{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px}.cmy{display:flex;flex-direction:column;justify-content:space-between;color:var(--mut);font-size:12.5px;margin:-9px 0}
+.cmp0{position:relative;height:210px;background:linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 100%/100% 1px no-repeat}
+.cmp0 svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.cmp0 path{fill:none;stroke:var(--gr);stroke-width:2px;vector-effect:non-scaling-stroke;stroke-linejoin:round}.cmp0 path.a{stroke:var(--te);stroke-width:2.5px}
+.cmc{position:absolute;inset:0;display:flex}.cmc>span{flex:1;position:relative;outline:0}.cmc>span>i{position:absolute;left:50%;width:9px;height:9px;margin:0 0 -5px -5px;border-radius:50%;background:var(--gr);box-shadow:0 0 0 2px var(--card)}.cmc>span>i.a{background:var(--te)}
+.cmc>span:hover,.cmc>span:focus{background:linear-gradient(var(--line2,var(--line)),var(--line2,var(--line))) 50% 0/1px 100% no-repeat}
+.cmc em{display:none;width:max-content;position:absolute;top:-6px;left:50%;transform:translate(-50%,-100%);z-index:5;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-style:normal;font-size:13.5px;white-space:nowrap;pointer-events:none}.cmc .s em{left:auto;right:0;transform:translateY(-100%)}.cmc .e em{left:0;transform:translateY(-100%)}
+.cmc>span:hover em,.cmc>span:focus em{display:grid;gap:2px}.cmc u{text-decoration:none}.cmc u::before{content:"";display:inline-block;width:12px;height:3px;border-radius:2px;margin-inline-end:6px;vertical-align:4px;background:var(--gr)}.cmc u.a::before{background:var(--te)}
+.cmx{grid-column:2;display:flex;color:var(--mut);font-size:12.5px}.cmx span{flex:1;text-align:center}
 .tsel{display:flex;gap:8px;align-items:center;margin-bottom:8px}.tsel select{max-width:260px}
 .srch{margin:12px 0 0}
 .lg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
@@ -884,7 +898,7 @@ function render(){if(ready)bkSoon();if(tripsSync())return;if(PORTALV){main.inner
  h+=tipBox();if(isFB()&&ROLE==='admin'&&REQS.length&&ui.view==='take')h+=`<div class="note tip"><span>فيه ${REQS.length} طلب انضمام ينتظر موافقتك.</span><a class="btn s" href="#settings" style="text-decoration:none;display:inline-flex;align-items:center">عرض الطلبات</a></div>`;
  if(readOnly)h+='<div class="note">وضع القراءة فقط: لا تملك صلاحية التعديل.</div>';
  if(stale)h+=navigator.onLine?'<div class="note">تعذّر الوصول للبيانات حالياً، قد تكون غير محدّثة.</div>':'<div class="note">ما فيه نت الحين. تقدر تحضّر عادي، والتحضير ينحفظ في الجوال ويوصل لحاله أول ما يرجع النت.</div>';
- h+=subTabs();h+=({take:vTake,stats:vStats,cases:vCases,students:vStudents,settings:vSettings,help:vHelp,platform:vPlatform}[ui.view])();
+ h+=subTabs();h+=({take:vTake,stats:vStats,cmp:vCmp,cases:vCases,students:vStudents,settings:vSettings,help:vHelp,platform:vPlatform}[ui.view])();
  main.innerHTML=h;main.classList.toggle('locked',ui.view==='take'&&!!ui.week&&isLocked(ui.week));showUndo();applySearch();if(ui.view==='take')main.querySelectorAll('.strip .chip.on').forEach(c=>{const st=c.parentElement;st.scrollLeft+=c.getBoundingClientRect().left-st.getBoundingClientRect().left-(st.clientWidth-c.clientWidth)/2});if(ui.prof)drawProfile();if(ui.view==='settings')resolveNames(allLogs().slice(0,300).map(x=>x.u));portalSoon();regSync();}
 
 function applySearch(){const q=nAr(toL(ui.q||''));document.querySelectorAll('#main .row[data-n]').forEach(r=>r.hidden=!!q&&!nAr(r.dataset.n).includes(q));
@@ -1008,9 +1022,7 @@ function smartBox(X){const {ws}=X;if(ws.length<2)return '<h2>التحليل ال
    const w=ws.find(x=>x.n===n);let tn=0,ta=0;if(w)for(const sid in w.per){const st=stu(sid);if(st&&st.b===b.id){tn+=w.per[sid].n;ta+=w.per[sid].a}}
    h+=tn?`<td style="background:${heatC(ta/tn)}">${Math.round(ta/tn*100)}</td>`:'<td></td>'}h+='</tr>'});
  h+='</tbody></table></div><p class="mut" style="margin-top:4px">الأرقام هي نسبة الحضور. الأحمر أقل من ٦٠٪، والأصفر حوالي ٧٥٪، والفيروزي فوق ٩٠٪.</p>';
- if(S.cfg.terms.length>1){const keep=ui.term;h+='<h3 class="sh">مقارنة الفصول</h3>';
-  S.cfg.terms.forEach(t=>{ui.term=t.id;const {rows}=calc({stW:'all',stP:ui.stP,stB:ui.stB});let n=0,a=0;rows.forEach(r=>{n+=r.n;a+=r.sh+r.p+r.l});
-   h+=`<div class="hb"><span>${esc(t.name)}</span><span class="tr"><i style="width:${n?Math.round(a/n*100):0}%"></i></span><span>${n?pctT(a/n):'—'}</span></div>`});ui.term=keep}
+ if(S.cfg.terms.length>1)h+='<p style="margin:14px 0 0"><a class="btn g s" href="#cmp" style="text-decoration:none;display:inline-flex;align-items:center">مقارنة الفصول</a></p>';
  return h}
 
 function progGroups(){const P=S.cfg.programs||[],isT=p=>p.id==='tue'||/الثلاثاء/.test(p.name||''),isW=p=>p.id==='wkend'||/نهاية الأسبوع|رحل/.test(p.name||'');
@@ -1045,6 +1057,90 @@ function vStats(){const {rows,sessCount,weekPct}=calc();const G=ui.stP==='all'?g
  if(!bl.length)h+='<p class="mut">لا توجد بيانات بعد.</p>';
  bl.forEach(o=>{h+=`<div class="hb ab" style="--c:var(--rd)"><span>${esc(o.l)}</span><span class="tr"><i style="width:${Math.round(o.a/o.n*100)}%"></i></span><span>غياب ${pctT(o.a/o.n)} · عذر ${o.e}</span></div>`});
  h+=vCal();return h+'<p class="mut">نسبة الحضور = (بشماغ + حاضر + متأخر) ÷ كل الحالات المسجّلة، بدون أيام وأسابيع الإجازة. «سمّع» = عدد مرات التسميع من عدد مرات تسجيله. النقاط تُحسب بالقيم الحالية في الإعدادات، والإضافية تظهر فقط عند اختيار «كل البرامج».</p>'}
+
+/* ---------- مقارنة الفصول ---------- */
+/* كل الحساب من التحضير وسجل المتن المحفوظين، وما يتعدّل فيها شي */
+function inT(tid,f){const k=ui.term;ui.term=tid;try{return f()}finally{ui.term=k}}
+const cmHas=n=>active(n).some(s=>{const r=recOf(n,s.key);for(const id in r)if(stu(id))return true;return false});
+const cmWeeks=tid=>inT(tid,()=>{const o=[];for(let n=1;n<=NW();n++)if(cmHas(n))o.push(n);return o});
+function cmAgg(tid,has,pf,bf){return inT(tid,()=>{const o={n:0,a:0,ab:0,ty:0,tn:0,ses:0,wk:{},g:{},b:{},s:{}},gOf={};progGroups().forEach(([l,ps])=>ps.forEach(p=>gOf[p.id]=l));
+ for(let n=1;n<=NW();n++){if(!has(n))continue;active(n).forEach(s=>{if(pf!=='all'&&s.pid!==pf)return;const r=recOf(n,s.key),tz=tasOf(n,s.key);let any=false;
+  for(const id in r){const st=stu(id),k=r[id];if(!st||!STM[k]||(bf!=='all'&&st.b!==bf))continue;any=true;const at=ATT.has(k)?1:0;
+   o.n++;o.a+=at;if(k==='a')o.ab++;if(s.tasmee&&at&&tz[id])o['t'+tz[id]]++;
+   [[o.wk,n],[o.g,gOf[s.pid]||s.pname],[o.b,st.b],[o.s,id]].forEach(([m,x])=>{const c=m[x]||(m[x]={n:0,a:0});c.n++;c.a+=at})}
+  if(any)o.ses++})}
+ return o})}
+/* المتن من صفحة التحفيزي: null = ما حمّلت بعد. to = آخر يوم يُحسب، أو فاضي للفصل كامل */
+function cmMatn(tid,ids,bf,to){const w=tripsWin();let M=null;try{M=w&&w.WTD_matn?w.WTD_matn(tid):null}catch(e){}
+ if(!M)return null;const P=M.parts||[],o={name:M.name||'المتن',np:P.length,s:{},v:null,full:0,cnt:0,kh:[]};if(!P.length)return o;
+ const D=M.done||{},L=S.students.filter(s=>(ids[s.id]||Object.keys(D[s.id]||{}).length)&&(bf==='all'||s.b===bf));let t=0;
+ L.forEach(s=>{const d=D[s.id]||{},k=P.filter(p=>d[p]&&(!to||typeof d[p]!=='string'||d[p]<=to)).length;o.s[s.id]=k/P.length;t+=k/P.length;if(k===P.length)o.full++});
+ o.cnt=L.length;o.v=L.length?t/L.length:null;if(!to)o.kh=(M.kh||[]).map(q=>({n:q.n,c:L.reduce((a,s)=>a+(+q.c[s.id]||0),0)}));return o}
+const cmR=c=>c&&c.n?c.a/c.n:null;
+const cmD=(a,b)=>a==null||b==null?null:Math.round(a*100)-Math.round(b*100);
+const cmDT=(d,bad)=>d==null?'':d===0?'<span class="mut">بدون تغيير</span>':`<span class="${(d>0)!==!!bad?'up':'dn'}">${d>0?'▲':'▼'} ${Math.abs(d)}٪</span>`;
+const cmFirst=n=>n===1?'أول أسبوع':'أول '+nW(n,N_WK);
+function cmData(){
+ const T=S.cfg.terms.map(t=>({t,w:cmWeeks(t.id)})).filter(x=>x.w.length).sort((x,y)=>x.t.start<y.t.start?-1:1),pf=ui.stP,bf=ui.stB,X={T,pf,bf};
+ if(!T.length)return X;
+ if(T.length<2){const w=T[0].w,h=Math.floor(w.length/2);X.half=true;X.t=T[0].t;if(w.length<4)return X;const id=X.t.id,cut=w[h];
+  X.A={id,l:'النصف الثاني',sub:'من الأسبوع '+cut,has:n=>n>=cut};X.B={id,l:'النصف الأول',sub:'إلى الأسبوع '+w[h-1],has:n=>n<cut};
+ }else{const f=id=>T.findIndex(x=>x.t.id===id);let a=f(ui.cmA);if(a<0)a=f(S.cfg.cur);if(a<0)a=T.length-1;let b=f(ui.cmB);if(b<0||b===a)b=a?a-1:1;
+  const la=T[a].w.slice(-1)[0],lb=T[b].w.slice(-1)[0];X.N=Math.min(la,lb);X.can=la!==lb;X.same=X.can&&ui.cmW!=='all';
+  const mk=x=>({id:x.t.id,l:x.t.name,sub:X.same?cmFirst(X.N):'الفصل كامل',has:n=>!X.same||n<=X.N,to:X.same?iso(addD(parse(x.t.start),7*X.N-1)):''});X.A=mk(T[a]);X.B=mk(T[b])}
+ [X.A,X.B].forEach(s=>{s.o=cmAgg(s.id,s.has,pf,bf);s.m=X.half?null:cmMatn(s.id,pf==='all'?s.o.s:cmAgg(s.id,s.has,'all',bf).s,bf,s.to)});
+ const A=X.A.o,B=X.B.o;
+ X.prog=pf==='all'?progGroups().map(([l])=>({l,a:cmR(A.g[l]),b:cmR(B.g[l])})).filter(x=>x.a!=null||x.b!=null):[];
+ X.bat=S.cfg.batches.filter(b=>bf==='all'||b.id===bf).map(b=>({l:b.name,a:cmR(A.b[b.id]),b:cmR(B.b[b.id])})).filter(x=>x.a!=null||x.b!=null);
+ const mv=(s,id)=>s.m&&s.m.s[id]!=null?s.m.s[id]:null;
+ X.st=S.students.filter(s=>A.s[s.id]||B.s[s.id]||mv(X.A,s.id)!=null).map(s=>{const a=A.s[s.id],b=B.s[s.id];return {s,a:cmR(a),b:cmR(b),ok:!!(a&&b&&a.n>=3&&b.n>=3),ma:mv(X.A,s.id),mb:mv(X.B,s.id)}});
+ X.st.forEach(x=>x.d=cmD(x.a,x.b));
+ const both=X.st.filter(x=>x.a!=null&&x.b!=null),sm=(m,k)=>both.reduce((t,x)=>t+m[x.s.id][k],0);X.both=both.length;X.mix=both.length<X.st.filter(x=>x.a!=null||x.b!=null).length;
+ const L=[{l:'الحضور العام',a:cmR(A),b:cmR(B)}];
+ if(X.mix&&both.length)L.push({l:'حضور الطلاب الموجودين في الاثنين ('+both.length+')',a:sm(A.s,'a')/sm(A.s,'n'),b:sm(B.s,'a')/sm(B.s,'n')});
+ if(X.prog.length>1)X.prog.forEach(x=>L.push(x));if(X.bat.length>1)X.bat.forEach(x=>L.push({l:'حضور '+x.l,a:x.a,b:x.b}));
+ const ty=o=>o.ty+o.tn?o.ty/(o.ty+o.tn):null;X.ty=[ty(A),ty(B)];L.push({l:'التسميع',a:X.ty[0],b:X.ty[1]});
+ if(X.A.m&&X.B.m)L.push({l:'إنجاز المتن',a:X.A.m.v,b:X.B.m.v});
+ L.forEach(x=>x.d=cmD(x.a,x.b));X.L=L;
+ X.good=L.filter(x=>x.d>=3).sort((x,y)=>y.d-x.d);X.bad=L.filter(x=>x.d!=null&&x.d<=-3).sort((x,y)=>x.d-y.d);
+ X.up=X.st.filter(x=>x.ok&&!x.s.arch&&x.d>=5).sort((x,y)=>y.d-x.d);X.dn=X.st.filter(x=>x.ok&&!x.s.arch&&x.d<=-5).sort((x,y)=>x.d-y.d);
+ return X}
+function cmBars(L){return L.map(x=>`<div class="cmr"><div class="cmh"><b>${esc(x.l)}</b>${cmDT(cmD(x.a,x.b))}</div>${[['a',x.a],['b',x.b]].map(([k,v])=>`<div class="cmb ${k}"><span class="tr"><i style="width:${v==null?0:Math.round(v*100)}%"></i></span><span>${pctT(v)}</span></div>`).join('')}</div>`).join('')}
+function cmLine(X){const a=X.A.o.wk,b=X.B.o.wk,N=Math.max(1,...Object.keys(a).map(Number),...Object.keys(b).map(Number)),W=Array.from({length:N},(_,i)=>i+1),V=W.flatMap(n=>[cmR(a[n]),cmR(b[n])]).filter(v=>v!=null);
+ if(N<2||!V.length)return '';const lo=Math.max(0,Math.min(.8,Math.floor(Math.min(...V)*5)/5)),y=v=>(v-lo)/(1-lo)*100,x=n=>100-(n-.5)/N*100;
+ const path=o=>{let d='',pen=0;W.forEach(n=>{const v=cmR(o[n]);if(v==null){pen=0;return}d+=(pen?'L':'M')+x(n).toFixed(2)+' '+(100-y(v)).toFixed(2);pen=1});return d};
+ return `<h2>الحضور أسبوع بأسبوع</h2><div class="panel cml"><div class="cmy">${[1,(1+lo)/2,lo].map(v=>`<span>${pctT(v)}</span>`).join('')}</div><div class="cmp0"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="b" d="${path(b)}"/><path class="a" d="${path(a)}"/></svg><div class="cmc">${W.map(n=>{const p=cmR(a[n]),q=cmR(b[n]);return `<span tabindex="0" class="${n<=N/4?'s':n>N*3/4?'e':''}" aria-label="الأسبوع ${n}: ${esc(X.A.l)} ${pctT(p)}، ${esc(X.B.l)} ${pctT(q)}">${q==null?'':`<i class="b" style="bottom:${y(q).toFixed(1)}%"></i>`}${p==null?'':`<i class="a" style="bottom:${y(p).toFixed(1)}%"></i>`}<em><b>الأسبوع ${n}</b><u class="a">${esc(X.A.l)}: ${pctT(p)}</u><u class="b">${esc(X.B.l)}: ${pctT(q)}</u></em></span>`}).join('')}</div></div><div class="cmx">${W.map(n=>`<span>${N>12&&n%2===0?'':n}</span>`).join('')}</div></div><p class="mut" style="margin-top:6px">الأرقام تحت هي رقم الأسبوع في الفصل. الأسبوع اللي ما له نقطة إجازة أو ما تحضّر.</p>`}
+let cmTry=0;
+function vCmp(){const X=cmData(),{T,A,B}=X;let h='<h1>مقارنة الفصول</h1>';
+ if(!T.length)return h+'<div class="empty">ما فيه تحضير مسجّل بعد. أول ما يتسجّل تطلع المقارنة هنا.</div>';
+ if(X.half)h+=`<div class="note">التحضير المحفوظ في الموقع لفصل واحد: ${esc(X.t.name)}. لما يبدأ الفصل الجديد ويتسجّل فيه تحضير، تطلع مقارنته بهذا الفصل هنا لحالها.${A?' وإلى ذاك الوقت هذي مقارنة نصفه الثاني بنصفه الأول.':''}</div>`;
+ if(!A)return h+'<div class="empty">نحتاج ٤ أسابيع مسجّلة على الأقل.</div>';
+ const op=(L,v)=>L.map(x=>`<option value="${esc(x.t.id)}"${x.t.id===v?' selected':''}>${esc(x.t.name)}${x.t.id===S.cfg.cur?' (الحالي)':''}</option>`).join('');
+ if(!X.half)h+=`<div class="cmf"><select id="cmA" aria-label="الفصل">${op(T,A.id)}</select><span class="mut">مقابل</span><select id="cmB" aria-label="الفصل اللي نقارن به">${op(T.filter(x=>x.t.id!==A.id),B.id)}</select></div>`;
+ h+=`<div class="filters" style="margin-top:10px"><select id="fP" aria-label="البرنامج"><option value="all">كل البرامج</option>${S.cfg.programs.map(p=>`<option value="${esc(p.id)}"${X.pf===p.id?' selected':''}>${esc(p.name)}</option>`).join('')}</select><select id="fB" aria-label="الدفعة"><option value="all">كل الدفعات</option>${S.cfg.batches.map(b=>`<option value="${esc(b.id)}"${X.bf===b.id?' selected':''}>${esc(b.name)}</option>`).join('')}</select><div class="acts"><button class="btn g s" data-act="expcmp">صورة / بي دي إف</button></div></div>`;
+ if(X.can)h+=`<div class="tseg cms">${[['same',cmFirst(X.N)+' من كل فصل'],['all','الفصل كامل']].map(([k,l])=>`<button class="${X.same===(k==='same')?'on':''}" data-cmw="${k}">${l}</button>`).join('')}</div>`;
+ h+=`<div class="cmk"><span class="a">${esc(A.l)} <small class="mut">${A.sub}</small></span><span class="b">${esc(B.l)} <small class="mut">${B.sub}</small></span></div>`;
+ if(!A.o.n||!B.o.n)h+=`<div class="empty">ما فيه تحضير لهذا الاختيار في ${esc((A.o.n?B:A).l)}.</div>`;
+ const card=(t,a,b,sub,bad)=>`<div class="kpi"><small>${t}</small><b>${pctT(a)}</b>${cmDT(cmD(a,b),bad)} <span class="mut">${b==null?'ما فيه رقم للمقارنة':'مقابل '+pctT(b)}</span>${sub?`<small>${sub}</small>`:''}</div>`,ab=o=>o.n?o.ab/o.n:null;
+ h+=`<div class="cmp cmg">${card('نسبة الحضور',cmR(A.o),cmR(B.o),`جلسات مسجّلة: ${A.o.ses} مقابل ${B.o.ses}`)}${card('نسبة الغياب بدون عذر',ab(A.o),ab(B.o),`غياب: ${A.o.ab} مقابل ${B.o.ab}`,true)}${X.ty[0]!=null||X.ty[1]!=null?card('التسميع في الحلقة',X.ty[0],X.ty[1],`سمّع: ${A.o.ty} مقابل ${B.o.ty}`):''}${A.m&&B.m&&(A.m.np||B.m.np)?card('إنجاز المتن',A.m.v,B.m.v,`كمّلوه: ${A.m.full} مقابل ${B.m.full}`):''}</div>`;
+ const li=(L,e)=>L.length?L.map(x=>`<div class="al"><b>${esc(x.l)}</b><span class="mut">${pctT(x.b)} ← ${pctT(x.a)}</span>${cmDT(x.d)}</div>`).join(''):`<p class="mut">${e}</p>`;
+ h+=`<div class="two" style="margin-top:14px"><div><h2>اللي تحسّن</h2>${li(X.good,'ما فيه تحسّن واضح.')}</div><div><h2>اللي نزل ويستاهل نقاش</h2>${li(X.bad,'ما فيه شي نزل بشكل واضح.')}</div></div>`;
+ if(!X.half)h+=cmLine(X);
+ if(X.prog.length>1||X.bat.length)h+=`<div class="two" style="margin-top:14px">${X.prog.length>1?`<div><h2>الحضور حسب البرنامج</h2>${cmBars(X.prog)}</div>`:''}<div><h2>الحضور حسب الدفعة</h2>${cmBars(X.bat)}</div></div>`;
+ if(!X.half){const a=A.m,b=B.m;h+='<h2>المتن</h2>';
+  if(!a||!b){ensureTrips();if(cmTry<15){cmTry++;setTimeout(()=>{if(ui.view==='cmp')render()},1200);h+='<p class="mut">جاري التحميل…</p>'}else h+='<p class="mut">تعذّر تحميل سجل المتن. افتح «التحفيزي» مرة وارجع هنا.</p>'}
+  else{cmTry=0;if(!a.np&&!b.np)h+='<p class="mut">ما فيه سجل متن في الفصلين.</p>';
+   else h+=`<div class="cmp">${[[A,a],[B,b]].map(([s,m])=>`<div class="kpi"><small>${esc(s.l)}</small>${m.np?`<b>${pctT(m.v)}</b><span class="mut">متوسط إنجاز ${nSt(m.cnt)} في «${esc(m.name)}»، وأجزاؤه ${m.np}</span><small>كمّلوه كامل: ${m.full}${m.kh.map(q=>'، '+esc(q.n)+': '+q.c).join('')}</small>`:'<b>—</b><span class="mut">ما انكتب له سجل متن</span>'}</div>`).join('')}</div>${X.same?'<p class="mut" style="margin-top:6px">المتن محسوب بتاريخ تعليم الجزء في السجل، فاللي تعلّم متأخر يُحسب متأخر.</p>':''}`}}
+ const pl=(L,e)=>L.length?L.slice(0,8).map(x=>`<div class="al"><button class="lnk" data-prof="${esc(x.s.id)}"><b>${esc(x.s.name)}</b></button><span class="mut">${pctT(x.b)} ← ${pctT(x.a)}</span>${cmDT(x.d)}</div>`).join(''):`<p class="mut">${e}</p>`;
+ h+=`<div class="two" style="margin-top:14px"><div><h2>طلاب زاد حضورهم (${X.up.length})</h2>${pl(X.up,'ما فيه فرق واضح.')}</div><div><h2>طلاب نزل حضورهم (${X.dn.length})</h2>${pl(X.dn,'ما فيه فرق واضح.')}</div></div>`;
+ const mt=!X.half&&A.m&&B.m&&(A.m.np||B.m.np);
+ h+=`<details class="panel"><summary>كل الطلاب (${X.st.length})</summary><div class="scroll"><table><thead><tr><th class="n">الطالب</th><th>الدفعة</th><th>الحضور: ${esc(B.l)}</th><th>الحضور: ${esc(A.l)}</th><th>الفرق</th>${mt?`<th>المتن: ${esc(B.l)}</th><th>المتن: ${esc(A.l)}</th>`:''}</tr></thead><tbody>${cmSort(X.st).map(x=>`<tr><td class="n"><button class="lnk" data-prof="${esc(x.s.id)}">${esc(x.s.name)}</button>${x.s.arch?' <span class="tag">مؤرشف</span>':''}</td><td>${esc(batchName(x.s.b))}</td><td>${pctT(x.b)}</td><td>${pctT(x.a)}</td><td>${cmDT(x.d)||'—'}</td>${mt?`<td>${pctT(x.mb)}</td><td>${pctT(x.ma)}</td>`:''}</tr>`).join('')}</tbody></table></div></details>`;
+ return h+'<p class="mut">نسبة الحضور = (بشماغ + حاضر + متأخر) ÷ كل الحالات المسجّلة، بدون الإجازات. الدفعة هي دفعة الطالب الآن. قوائم الطلاب فيها اللي تغيّر حضورهم ٥٪ أو أكثر، ومسجّل لهم ٣ جلسات على الأقل في الاثنين.</p>'}
+const cmSort=L=>{const m=new Map(L.map(x=>[x.s,x]));return grouped(L.map(x=>x.s)).flatMap(g=>g.items.map(s=>m.get(s)))};
+function expCmp(){const X=cmData(),{A,B}=X;if(!A)return;const row=x=>({cells:[x.l||x.s.name,pctT(x.b),pctT(x.a),x.d==null?'—':x.d?sgn(x.d)+'%':'0%']}),R=[{group:'الأرقام العامة'},...X.L.filter(x=>x.a!=null||x.b!=null).map(row)];
+ if(X.up.length)R.push({group:'طلاب زاد حضورهم'},...X.up.slice(0,8).map(row));if(X.dn.length)R.push({group:'طلاب نزل حضورهم'},...X.dn.slice(0,8).map(row));
+ openExport({title:'مقارنة الفصول',sub:X.half?X.t.name+' · النصف الثاني مقابل الأول':A.l+' مقابل '+B.l+' · '+A.sub,summary:[{t:X.pf==='all'?'كل البرامج':(prog(X.pf)||{}).name},{t:X.bf==='all'?'كل الدفعات':batchName(X.bf)}],
+  cols:[{t:'البند',w:434,a:'r',b:1},{t:B.l,w:210},{t:A.l,w:210},{t:'الفرق',w:130,b:1,neg:1}],rows:R},'مقارنة-الفصول')}
 
 function vStudents(){const act=AS(),arch=S.students.filter(s=>s.arch);
  let h=`<h1>الطلاب (${act.length})</h1><div class="acts" style="margin-top:8px;align-items:center"><span class="mut">الترتيب:</span><div class="tseg">${[['batch','حسب الإضافة'],['name','أبجدي'],['custom','ترتيب الحلقة']].map(([k,l])=>`<button class="${(S.cfg.sort||'batch')===k?'on':''}" data-sort="${k}"${readOnly?' disabled':''}>${l}</button>`).join('')}</div></div>${(S.cfg.sort==='custom'&&!readOnly)?'<p class="mut" style="margin:6px 0 0">رتّبهم بالأسهم ▲▼ بنفس ترتيب جلوسهم، ويطلعون كذا في التحضير.</p>':''}`;
@@ -1763,8 +1859,9 @@ async function onMainClick(e){const t=e.target.closest('button,[data-act]');if(!
  if(D.act==='allowedit'){readOnly=false;ui.backup=false;render();return}
  if(D.week){ui.week=+D.week;ui.sess=null;render();return}
  if(D.sess){ui.sess=D.sess;render();return}
+ if(D.cmw){ui.cmW=D.cmw;render();return}
  if(D.tview){ui.term=D.tview;ui.week=null;ui.sess=null;toast('تعرض الآن: '+TERM().name);render();return}
- if(readOnly&&!['expsess','expstats','expterm','backup','xlsx','expweek','blank','absmsgs'].includes(D.act))return;
+ if(readOnly&&!['expsess','expstats','expcmp','expterm','backup','xlsx','expweek','blank','absmsgs'].includes(D.act))return;
  const n=ui.week;
  if(isLocked(n)&&(D.st||D.tas||D.note||D.fill!==undefined||D.wday||['fillall','holiday','cancelsess','clearsess'].includes(D.act))){toast('الأسبوع مقفل، اضغط «فتح للتعديل»');return}
  if(D.st){const w=week(n),r=w.rec[ui.sess]||(w.rec[ui.sess]={}),st=stu(D.sid),s=sessions(n).find(x=>x.key===ui.sess);
@@ -1820,6 +1917,7 @@ async function onMainClick(e){const t=e.target.closest('button,[data-act]');if(!
   case 'expsess':expSession();break;
   case 'expstats':expStats();break;
   case 'expterm':expTerm();break;
+  case 'expcmp':expCmp();break;
   case 'xlsx':expXlsx();break;
   case 'backup':(async()=>{let tr=null;if(isFB())try{const x=await FBS.doc(HP('app/trips')).get();if(x.exists)tr=x.data()}catch(e){}try{localStorage.setItem('watad-lastbk',Date.now())}catch(x){}save('نسخة-تحضير-'+hTitle().replace(/\s+/g,'-')+'-'+ar(iso(new Date()))+'.json',JSON.stringify({cfg:S.cfg,students:S.students,all:S.all,bonus:S.bonus,cases:S.cases||{},trips:tr},null,1));render()})();break}
 }
@@ -1833,6 +1931,7 @@ async function onMainChange(e){const t=e.target,D=t.dataset;
  if(D.accname){const e=D.accname,v=t.value.trim();await accSave(A=>{if(v)A.names[e]=v;else delete A.names[e]},v?'الاسم: '+v:'حذف اسم '+e);return}
  if(D.accrole){const e=D.accrole,r=t.value;await accSave(A=>{accRm(A,e);A[r+'s'].push(e)},'تغيّرت صلاحية '+e);return}
  if(t.id==='term'){ui.term=t.value;ui.week=null;ui.sess=null;render();return}
+ if(t.id==='cmA'||t.id==='cmB'){const o=t.id==='cmA'?'cmB':'cmA',v=main.querySelector('#'+o);ui[o]=v?v.value:'';ui[t.id]=t.value;render();return}
  if(readOnly&&!/^f[WPB]$/.test(t.id))return;
  if(t.id==='lockOpt'){S.cfg.lock=t.checked;saveCfg();log((t.checked?'تفعيل':'إيقاف')+' قفل الأسابيع المنتهية');render();return}
  if(t.id==='impX'&&t.files[0]){const f=t.files[0];t.value='';importXlsx(f);return}
@@ -1857,8 +1956,8 @@ main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.prof&&document.querySelectorAll('.ov').length===1)closeProfile()});
 function TVM(){return {me:'me',trips:'trips',plan:'plan',fam:'fam',league:'league',mot:'mot',arch:'arch',ahd:'ahd',meet:'meet',money:'money',students:'students',tstudents:'students',sup:'sup'}}
 function TV(v){return TVM()[v]}
-function navOf(v){return ['take','stats','cases'].includes(v)?'take':v==='tstudents'?'students':['help','platform'].includes(v)?'settings':v}
-function subTabs(){const L=['take','stats','cases'].includes(ui.view)?[['take','التحضير'],['stats','الإحصائيات'],['cases','المتابعة']]:null;
+function navOf(v){return ['take','stats','cmp','cases'].includes(v)?'take':v==='tstudents'?'students':['help','platform'].includes(v)?'settings':v}
+function subTabs(){const L=['take','stats','cmp','cases'].includes(ui.view)?[['take','التحضير'],['stats','الإحصائيات'],['cmp','مقارنة الفصول'],['cases','المتابعة']]:null;
  return L?'<nav class="subtabs">'+L.map(([k,l])=>`<a href="#${k}" class="${k===ui.view?'on':''}">${l}</a>`).join('')+'</nav>':''}
 function tripsSync(){const tv=TV(ui.view),on=!!tv&&!PORTALV&&!AUTHV&&(ready||stale);let f=document.getElementById('tripsF');
  if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.src='trips.html?v=1797990001#'+tv;document.body.appendChild(f)}
@@ -1868,7 +1967,7 @@ function tripsSync(){const tv=TV(ui.view),on=!!tv&&!PORTALV&&!AUTHV&&(ready||sta
  if(f){f.hidden=true;try{f.contentWindow.WTD_tvClose&&f.contentWindow.WTD_tvClose()}catch(e){}}main.hidden=false;document.body.classList.remove('tripsOn','tv');return false}
 function tripsFit(){const f=document.getElementById('tripsF'),t=document.querySelector('.top');if(!f||!t)return;const y=Math.max(0,t.getBoundingClientRect().bottom);f.style.top=y+'px';f.style.height=(innerHeight-y)+'px'}
 window.addEventListener('resize',tripsFit);
-function route(){if(ui.prof)closeProfile();document.querySelectorAll('.ov').forEach(o=>{if(!o.querySelector('[data-x="seed"]'))o.remove()});if(PORTALV){if(location.hash!=='#p-'+encodeURIComponent(PTOK)&&location.hash!=='#p-'+PTOK)location.reload();return}const ae=document.activeElement;if(ae&&main.contains(ae)&&ae.blur)ae.blur();deferRender=false;const h=location.hash.slice(1);ui.view=['take','stats','cases','students','settings','help','platform'].concat(Object.keys(TVM())).includes(h)?h:'trips';if(ui.view==='platform')ui.reg=null;render();window.scrollTo(0,0);csFocusNow()}
+function route(){if(ui.prof)closeProfile();document.querySelectorAll('.ov').forEach(o=>{if(!o.querySelector('[data-x="seed"]'))o.remove()});if(PORTALV){if(location.hash!=='#p-'+encodeURIComponent(PTOK)&&location.hash!=='#p-'+PTOK)location.reload();return}const ae=document.activeElement;if(ae&&main.contains(ae)&&ae.blur)ae.blur();deferRender=false;const h=location.hash.slice(1);cmTry=0;ui.view=['take','stats','cmp','cases','students','settings','help','platform'].concat(Object.keys(TVM())).includes(h)?h:'trips';if(ui.view==='platform')ui.reg=null;render();window.scrollTo(0,0);csFocusNow()}
 window.addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ready){bkSoon();const w=S.cfg.terms.find(x=>x.id===S.cfg.cur),b=w&&w.weeks;autoWeeks();if(w&&w.weeks!==b)render()}});
 

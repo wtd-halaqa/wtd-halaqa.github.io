@@ -272,7 +272,7 @@ function look(){
   try { w = site.contentWindow; auth = w.document.body.classList.contains('authm'); } catch (e) {}
   // ما فيه دخول محفوظ: نطلع شاشة دخول الموقع نفسها
   document.body.classList.toggle('login', auth); site.inert = !auth; if (auth) { began = Date.now(); data = null; return; }
-  try { const f = w.document.getElementById('tripsF'); if (f) raw = f.contentWindow.eval(READ); else if (Date.now() - began > 8000 && w.location.hash === '#mot') w.location.hash = '#trips'; // حساب ما تظهر له خانة التحفيزي } catch (e) {}
+  try { const f = w.document.getElementById('tripsF'); if (f) raw = f.contentWindow.eval(READ); else if (Date.now() - began > 8000 && w.location.hash === '#mot') w.location.hash = '#trips'; /* حساب ما تظهر له خانة التحفيزي */ } catch (e) {}
   if (raw && raw.none) { data = null; return say('ما فيه فصل حالي في الموقع، فما فيه نقاط للعرض.', false); }
   if (!raw) { data = null; return say(Date.now() - began > 20000 ? 'تأخر تحميل النقاط. تأكد من النت وأعد فتح الصفحة.' : 'جاري تحميل النقاط من موقع وتد…', false); }
   // ننتظر لين تثبت الأرقام عشان ما نبدأ ببيانات ناقصة

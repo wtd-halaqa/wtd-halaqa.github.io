@@ -451,10 +451,43 @@ fieldset.lock{border:0;padding:0;margin:0;min-width:0}
 .duty{display:grid;gap:10px}.drow{display:grid;grid-template-columns:90px repeat(3,1fr);gap:8px;align-items:end;padding:8px 0;border-top:1px solid var(--line)}.drow:first-child{border-top:0}.drow b{align-self:center}@media(max-width:700px){.drow{grid-template-columns:1fr}}
 @media print{
   .top,.tabs,.btn,.x,.toolbar,.no-print,.modal{display:none!important}
-  body,body *{background:#fff!important;color:#000!important}
+  body:not(.certing),body:not(.certing) *{background:#fff!important;color:#000!important}
   .panel,.ticket,.gcard{border:1px solid #999!important;break-inside:avoid}
   .ticket::before,.ticket::after{display:none}
   .stu select{display:none}
+}
+/* شهادات الشكر: كل شهادة صفحة A4 بالعرض */
+#cert{--z:1;position:fixed;inset:0;z-index:90;overflow:auto;background:#e9e6e1;color:#2f2d2b}
+#cert[hidden]{display:none}
+.ct-bar{position:sticky;top:0;inset-inline:0;z-index:3;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;justify-content:center;background:#383735;color:#fff;padding:12px 16px}
+.ct-bar label{display:grid;gap:4px;font-size:13px;color:#e4dfd8}.ct-bar label.ck{display:flex;align-items:center;gap:7px;min-height:42px;font-size:14px}
+.ct-bar select,.ct-bar input:not([type=checkbox]){font:inherit;font-size:14px;min-height:42px;border-radius:10px;border:1px solid #6d6761;background:#fff;color:#2f2d2b;padding:6px 10px;max-width:210px}
+@media(max-width:760px){.ct-bar{position:static}}
+.ct-list{display:grid;justify-content:center;gap:18px;padding:18px 0 40px}
+.ct{position:relative;zoom:var(--z);width:297mm;height:210mm;background:#fff;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.16);font-family:var(--body);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ct>svg{position:absolute;inset:0;width:100%;height:100%}
+.ct-lg{position:absolute;top:11mm;right:16mm;height:27mm;max-width:50mm;object-fit:contain}
+.ct-tx{position:absolute;top:43mm;right:16mm;width:152mm}
+.ct-tx h2{font:400 17mm/1.1 var(--disp);color:#383735;margin:0 0 5mm}
+.ct-tx p{font-size:5.4mm;line-height:1.75;margin:0}
+.ct-nm{font:400 15mm/1.25 var(--disp);color:#c65f00;margin:2mm 0 1mm;white-space:nowrap;width:max-content}
+.ct-fm{font-size:4.8mm;color:#6d6761;margin-bottom:3.5mm}
+.ct-ft{position:absolute;top:156mm;right:16mm;width:152mm;display:flex;justify-content:space-between;align-items:baseline;font-size:4.8mm;color:#4d4a46}.ct-ft b{font-weight:600;color:#2f2d2b}
+.ct-bib{position:absolute;left:22mm;top:47mm;width:86mm;height:91mm;transform:rotate(-4deg);background:#fff;border:.9mm solid #383735;border-radius:5mm;overflow:hidden;text-align:center;color:#2f2d2b}
+.ct-bib.g{background:#FCBE14}.ct-bib.s{background:#dfe2e6}.ct-bib.b{background:#e2a873}
+.ct-bib .st{height:17mm;display:flex;align-items:center;justify-content:center;background:var(--c);color:var(--ci);font:400 8mm/1 var(--disp)}
+.ct-bib .st::before,.ct-bib .st::after,.ct-bib .en::before,.ct-bib .en::after{content:"";position:absolute;width:3.4mm;height:3.4mm;border-radius:50%;background:#fff;border:.5mm solid #383735}
+.ct-bib .st::before{right:4mm;top:4mm}.ct-bib .st::after{left:4mm;top:4mm}.ct-bib .en::before{right:4mm;bottom:4mm}.ct-bib .en::after{left:4mm;bottom:4mm}
+.ct-bib .k{font-size:6mm;font-weight:600;margin-top:4mm;line-height:1.2}
+.ct-bib .no{font:400 50mm/1 var(--disp);height:50mm;margin-top:-1mm}
+.ct-bib .th{font:400 24mm/45mm var(--disp)}
+.ct-bib .en{position:absolute;inset-inline:0;bottom:0;height:15mm;display:flex;align-items:center;justify-content:center;font-size:6.6mm;font-weight:600}
+@media print{
+  body.certing{background:#fff!important;margin:0!important;padding:0!important}
+  body.certing>:not(#cert),.ct-bar{display:none!important}
+  #cert{position:static;overflow:visible;background:#fff}
+  .ct-list{display:block;padding:0}
+  .ct{zoom:1;box-shadow:none;break-after:page;break-inside:avoid;height:209.5mm}.ct:last-child{break-after:auto}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* داخل موقع التحضير */
@@ -2146,7 +2179,7 @@ function tvClose(){
   try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
   if (tvLock) { try { tvLock.release(); } catch (e) {} tvLock = null; }
 }
-window.WTD_tvClose = tvClose;
+window.WTD_tvClose = () => { tvClose(); certClose(); };
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) tvClose(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tvKeep(); });
 document.addEventListener('keydown', e => {
@@ -5886,8 +5919,95 @@ function motView(){
   let body;
   if (!s || s.past) body = `<div class="panel">${empty('ما فيه فصل حالي. ابدأ الفصل من الإعدادات أو الأسر.')}</div>`;
   else body = ({rank:rankHtml, rec:recTabHtml, cont:contHtml, matn:matnHtml, xl:xlHtml, set:setHtml})[motTab](semMot(s));
-  return `<nav class="tabs inner" style="margin-top:0">${tabs.map(([k, l]) => `<button class="${motTab === k ? 'on' : ''}" onclick="motTab='${k}';render()">${l}</button>`).join('')}</nav>${pick || motTab === 'rank' ? `<div class="toolbar">${pick}<span></span>${motTab === 'rank' && s && !s.past ? '<button class="btn btn-main keep" onclick="tvOpen()">شاشة العرض للطلاب</button>' : ''}</div>` : ''}${body}`;
+  return `<nav class="tabs inner" style="margin-top:0">${tabs.map(([k, l]) => `<button class="${motTab === k ? 'on' : ''}" onclick="motTab='${k}';render()">${l}</button>`).join('')}</nav>${pick || motTab === 'rank' ? `<div class="toolbar">${pick}<span></span>${motTab === 'rank' && s && !s.past ? '<button class="btn btn-main keep" onclick="tvOpen()">شاشة العرض للطلاب</button><button class="btn keep" onclick="certOpen()">شهادات الشكر</button>' : ''}</div>` : ''}${body}`;
 }
+/* ---------- شهادات الشكر ----------
+   شهادة لكل طالب فيها مركزه في التحفيزي. الحساب نفس صفحة «الترتيب» وقت الفتح:
+   المركز = ١ + عدد اللي مجموعهم أكبر، والمتعادلون يشتركون. اللي مجموعه صفر شهادته بدون مركز. */
+let certOn = false;
+const CERT_K = 'watad-cert';
+const certO = (() => { let o = {}; try { o = JSON.parse(localStorage.getItem(CERT_K) || '{}') || {}; } catch (e) {} return {sig:o.sig || '', m:o.m !== false, fam:!!o.fam, ord:o.ord || 'up', who:'', date:''}; })();
+// المركز كتابة: الثالث، الحادي والعشرين
+function ordW(n){
+  const T = ['', '', 'العشرين', 'الثلاثين', 'الأربعين', 'الخمسين', 'الستين', 'السبعين', 'الثمانين', 'التسعين'];
+  if (n < 20) return ORD[n - 1]; if (n > 99) return 'رقم ' + n;
+  const u = n % 10, t = T[Math.floor(n / 10)]; return u ? `${u === 1 ? 'الحادي' : ORD[u - 1]} و${t}` : t;
+}
+const mtrW = (n, f) => { const r = n % 100, k = f ? ['كيلو واحداً', 'كيلوين', 'كيلوات', 'كيلو'] : ['متراً واحداً', 'مترين', 'أمتار', 'متر']; return n === 1 ? k[0] : n === 2 ? k[1] : `${n} ${r >= 3 && r <= 10 ? k[2] : !f && r > 10 ? 'متراً' : k[3]}`; };
+function certList(s){
+  const I = marInd(s), T2 = famTotals(s), F = s.families, cnt = Object.values(s.contests).some(c => contestRes(s, c).st === 'ok');
+  const R = db.students.map(x => ({x, p:(I[x.id] || {}).tot || 0}));
+  R.forEach(r => { r.n = r.p > 0 ? 1 + R.filter(z => z.p > r.p).length : 0; const f = r.f = famOfStu(s, r.x.id); r.fn = f && cnt ? 1 + F.filter(g => T2[g.id] > T2[f.id]).length : 0; r.fp = f ? T2[f.id] : 0; });
+  return R.sort((a, b) => b.p - a.p || a.x.name.localeCompare(b.x.name, 'ar'));
+}
+// مضمار بألوان الشعار وخط نهاية
+const CERT_BG = (() => {
+  const lane = (o, c) => `<path d="M300 ${200 - o}H${86}A${76 - o} ${76 - o} 0 0 1 ${10 + o} 124V-5" fill="none" stroke="${c}" stroke-width="7"/>`;
+  let k = ''; for (let i = 0; i < 9; i++) for (let j = 0; j < 3; j++) k += `<rect x="${(6.5 + i * 2.7).toFixed(1)}" y="${(18 + j * 2.7).toFixed(1)}" width="2.75" height="2.75" fill="${(i + j) % 2 ? '#fff' : '#383735'}"/>`;
+  return `<svg viewBox="0 0 297 210" aria-hidden="true">${lane(0, '#F7941D')}${lane(8.6, '#FCBE14')}${lane(17.2, '#2FBFCB')}${k}</svg>`;
+})();
+function certPage(r, s){
+  const HC = HQ && HQ.S && HQ.S.cfg || {}, ttl = (HC.title || '').trim() || 'وتد', f = r.f, c = f ? tvC(f.color) : '#383735', o = certO;
+  const nm = r.x.name, dt = hTxt(o.date || todayIso());
+  const got = r.n ? `، وقد حقق <b>المركز ${esc(ordW(r.n))}</b>${o.m ? ` بعد أن قطع ${esc(mtrW(r.p))}` : ''}` : '';
+  const fam = o.fam && r.fn ? `، وحققت أسرته المركز ${esc(ordW(r.fn))}${o.m && r.fp > 0 ? ` بمسافة ${esc(mtrW(r.fp, 1))}` : ''}` : '';
+  return `<section class="ct">${CERT_BG}<img class="ct-lg" src="${esc(HC.logo || 'logo.png')}" alt="">
+    <div class="ct-tx"><h2>شهادة شكر وتقدير</h2><p>يتقدم مشرفو ${esc(ttl)} بالشكر والتقدير للطالب</p><div class="ct-nm">${esc(nm)}</div>${f ? `<div class="ct-fm">أسرة ${esc(f.name)}</div>` : ''}
+    <p>على اجتهاده ومشاركته في ماراثون التحفيزي خلال ${esc(s.name).replace(/ هـ/, '\u00a0هـ')}${got}${fam}. نسأل الله له دوام التوفيق، وأن يبارك في علمه وعمله.</p></div>
+    <div class="ct-ft"><b>${o.sig ? esc(o.sig) : `مشرفو ${esc(ttl)}`}</b><span>${esc(dt)} هـ</span></div>
+    <div class="ct-bib ${['', 'g', 's', 'b'][r.n] || ''}" style="--c:${c};--ci:${inkOn(c)}"><div class="st">ماراثون التحفيزي</div>${r.n ? `<div class="k">المركز</div><div class="no">${r.n}</div>` : '<div class="th">شكراً لك</div>'}<div class="en">${r.n && o.m ? `${r.p} متر` : ''}</div></div></section>`.replace(/>([^<]+)(?=<)/g, (_, t) => '>' + arD(t));
+}
+function certDraw(){
+  const el = $('#cert'), s = motSem(); if (!certOn || !el || !s) return;
+  let L = certList(semMot(s)); const all = L;
+  if (certO.who) L = L.filter(r => r.x.id === certO.who);
+  if (certO.ord === 'down') L = L.slice().reverse();
+  el.querySelector('#ctWho').innerHTML = `<option value="">كل الطلاب (${arD(all.length)})</option>` + all.map(r => `<option value="${r.x.id}" ${r.x.id === certO.who ? 'selected' : ''}>${esc(r.x.name)}</option>`).join('');
+  el.querySelector('.ct-list').innerHTML = L.map(r => certPage(r, s)).join('') || empty('ما فيه طلاب');
+  certFit();
+}
+// الاسم الطويل يصغر لين يكفي سطر واحد، والصفحة تصغر على قد الشاشة
+function certFit(){
+  const el = $('#cert'); if (!certOn || !el) return;
+  el.style.setProperty('--z', 1);
+  el.querySelectorAll('.ct-nm').forEach(n => { n.style.fontSize = ''; const w = n.parentElement.clientWidth, k = w / n.offsetWidth; if (k < 1) n.style.fontSize = (15 * k * .98).toFixed(2) + 'mm'; });
+  el.style.setProperty('--z', Math.min(1, (el.clientWidth - 24) / 1123).toFixed(3));
+}
+addEventListener('resize', () => { if (certOn && !matchMedia('print').matches) certFit(); });
+function certSet(k, v){
+  certO[k] = v; try { localStorage.setItem(CERT_K, JSON.stringify({sig:certO.sig, m:certO.m, fam:certO.fam, ord:certO.ord})); } catch (e) {}
+  certDraw();
+}
+function certOpen(){
+  let el = $('#cert'); if (!el) { el = document.createElement('div'); el.id = 'cert'; document.body.appendChild(el); }
+  certOn = true; certO.who = ''; certO.date = certO.date || todayIso();
+  el.innerHTML = `<div class="ct-bar">
+    <label>الشهادات<select id="ctWho" onchange="certSet('who',this.value)"></select></label>
+    <label>ترتيب الطباعة<select onchange="certSet('ord',this.value)"><option value="up">من الأول إلى الأخير</option><option value="down" ${certO.ord === 'down' ? 'selected' : ''}>من الأخير إلى الأول</option></select></label>
+    <label>التوقيع<input value="${esc(certO.sig)}" placeholder="اسم المشرف أو الجهة" oninput="certSet('sig',this.value.trim())"></label>
+    <label>التاريخ<input type="date" value="${certO.date}" onchange="certSet('date',this.value)"></label>
+    <label class="ck"><input type="checkbox" ${certO.m ? 'checked' : ''} onchange="certSet('m',this.checked)">الأمتار</label>
+    <label class="ck"><input type="checkbox" ${certO.fam ? 'checked' : ''} onchange="certSet('fam',this.checked)">مركز الأسرة</label>
+    <button class="btn btn-main keep" onclick="certPrint()">طباعة أو حفظ PDF</button><button class="btn keep" onclick="certClose()">إغلاق</button></div><div class="ct-list"></div>`;
+  // اتجاه الورقة بالعرض وقت الشهادات بس، عشان ما تتأثر طباعة باقي الصفحات
+  if (!$('#ctPage')) { const st = document.createElement('style'); st.id = 'ctPage'; st.textContent = '@page{size:A4 landscape;margin:0}'; document.head.appendChild(st); }
+  el.hidden = false; document.body.classList.add('certing');
+  if (HQ && HQ.tv) HQ.tv(true);
+  certDraw();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(certFit);
+}
+async function certPrint(){
+  await Promise.all([...document.querySelectorAll('#cert img')].map(i => i.decode ? i.decode().catch(() => {}) : 0));
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  window.print();
+}
+function certClose(){
+  if (!certOn) return;
+  certOn = false; const el = $('#cert'); el.hidden = true; el.innerHTML = '';
+  document.body.classList.remove('certing'); const p = $('#ctPage'); if (p) p.remove();
+  if (HQ && HQ.tv) HQ.tv(false);
+}
+document.addEventListener('keydown', e => { if (certOn && e.key === 'Escape') certClose(); });
 // تبويب التحفيزي داخل الرحلة
 const tripSem = t => db.semesters.find(x => !x.past && motTrips(x).includes(t)) || curSem();
 function tripMotHtml(t){

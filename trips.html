@@ -2275,6 +2275,20 @@ function addTue(){
   }
   closeModal(); save();
 }
+/* ---------- البحث السريع ----------
+   الصفحة الرئيسية تاخذ المصادر من هنا. مصدر جديد (مثل القرارات) = سطر جديد في FINDERS:
+   {k:المفتاح, t:العنوان, c:اللون, list:()=>[{id, t:الاسم, s:سطر التوضيح, q:كلام إضافي يُبحث فيه, tag, d:'التاريخ', ic:المربع}], open:id=>يفتحه} */
+const findDay = d => `${wd(d)} ${hTxt(d)} هـ`;
+const FINDERS = [
+  {k:'trip', t:'الطلعات', c:'var(--te)', open:id => openTrip(id),
+    list:() => db.trips.filter(t => t.date).map(t => ({id:t.id, d:t.date, ic:hp(t.date).d, t:placeOf(t) || 'رحلة بدون مكان', tag:t.date >= todayIso() ? 'قادمة' : '',
+      s:[findDay(t.date), t.lesson.title ? 'الدرس: ' + t.lesson.title : '', supName(t.amir) ? 'الأمير: ' + supName(t.amir) : ''].filter(Boolean).join('، '),
+      q:['طلعة رحلة', gTxt(t.date), showKind(t), lesWho(t), supName(t.comp.by), (ideaOf(t.comp.idea) || {}).title].filter(Boolean).join(' ')}))},
+  {k:'tue', t:'برامج الثلاثاء', c:'var(--sel)', open:d => { const x = tueWeeks().find(y => y.w.tue.date === d); go('trips'); if (x) openTue(x.i); },
+    list:() => tueWeeks().filter(x => x.w.tue.topic).map(({w:{tue:u}}) => ({id:u.date, d:u.date, ic:hp(u.date).d, t:u.topic, tag:u.date >= todayIso() ? 'قادم' : '',
+      s:[findDay(u.date), tueWho(u), u.place].filter(Boolean).join('، '), q:['برنامج الثلاثاء', u.kind, gTxt(u.date)].filter(Boolean).join(' ')}))}
+];
+window.WTD_find = () => db ? FINDERS.map(f => ({k:f.k, t:f.t, c:f.c, list:f.list, open:id => { if (!$('#modal').hidden) closeModal(); f.open(id); }})) : null;
 function tripsCol(){
   const today = todayIso();
   const up = db.trips.filter(t => t.date >= today).sort((a,b) => a.date.localeCompare(b.date));

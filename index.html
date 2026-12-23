@@ -592,13 +592,38 @@ body:has(.ov) .wtd-bar,body.wtd-modal .wtd-bar{transform:translateY(120%);pointe
 .wtd-bar{transition:transform .25s ease}
 main :where(p,li,td,small,.mut,.note,label) > a:not(.btn){color:var(--te)}
 
+/* البحث السريع: زر فوق، ونافذة نتائج */
+.top .tools{display:flex;align-items:center;gap:8px}
+#find{display:inline-flex;align-items:center;gap:8px;min-height:40px;min-width:230px;padding:6px 14px;border-radius:12px;border:1px solid #4A4643;background:#302D2B;color:#CFC9C0;font-size:14.5px;cursor:pointer;transition:border-color .2s,color .2s}
+#find:hover,#find:focus-visible{border-color:var(--or);color:#F7F3EC}
+#find svg{flex:none}
+body.pmode #find,body.authm #find{display:none}
+@media(max-width:640px){#find{min-width:0;min-height:36px;padding:4px 12px;font-size:14px}#find .fnd-lg{display:none}#find:has(+#inst:not([hidden])){padding:4px 9px}#find:has(+#inst:not([hidden])) span{display:none}}
+.ov.fnd{align-items:flex-start;z-index:55;padding:max(14px,env(safe-area-inset-top)) 12px 12px}
+.fnd .dlg{display:flex;flex-direction:column;max-width:620px;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);padding:14px;overflow:hidden}
+.fnd-h{display:flex;align-items:center;gap:8px;flex:none}
+.fnd-h label{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid var(--line2);border-radius:14px;background:var(--bg);color:var(--mut)}
+.fnd-h label:focus-within{border-color:var(--or);box-shadow:0 0 0 3px color-mix(in srgb,var(--or) 25%,transparent)}
+.dlg .fnd-h input:not([type=checkbox]):not([type=radio]){flex:1;min-width:0;width:auto;min-height:48px;padding:0;margin:0;border:0;background:none;box-shadow:none!important;font-size:17px;outline:none!important}
+.fnd-h input::-webkit-search-cancel-button{display:none}
+.fnd-r{overflow:auto;margin-top:6px;overscroll-behavior:contain}
+.fnd-r h4{display:flex;align-items:baseline;gap:8px;margin:14px 4px 6px;font:400 18px/1.2 Lalezar,sans-serif}
+.fnd-r h4 .mut{font:500 13px/1 'Readex Pro',Rubik,sans-serif}
+.fnd-i{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border:0;border-radius:14px;background:none;color:var(--ink);text-align:start;cursor:pointer}
+.fnd-i:hover,.fnd-i:focus-visible{background:var(--card2);outline:none}
+.fnd-i .ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);font:400 19px/1 Lalezar,sans-serif}
+.fnd-i .tx{flex:1;min-width:0}
+.fnd-i b{display:block;font-weight:600;overflow-wrap:anywhere}
+.fnd-i small{display:block;color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+.fnd-i .tg{flex:none;font-size:12.5px;padding:3px 9px;border-radius:20px;background:color-mix(in srgb,var(--or) 18%,transparent);color:var(--ink)}
+.fnd-m{padding:22px 12px;text-align:center;color:var(--mut)}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="top-row">
     <div class="brand"><img src="logo.png" alt="شعار وتد"><div><b>برنامج وتد</b><small>لوحة المشرفين</small></div></div>
-    <div class="tools"><button id="inst" hidden>تثبيت كتطبيق</button><span id="sst" hidden></span></div>
+    <div class="tools"><button id="find" type="button" aria-label="بحث سريع"><span>بحث<span class="fnd-lg"> عن طالب أو طلعة</span></span></button><button id="inst" hidden>تثبيت كتطبيق</button><span id="sst" hidden></span></div>
   </div>
   <nav id="nav">
     <a href="#me" data-v="me">مهامي</a>
@@ -1450,7 +1475,7 @@ function drawProfile(force){const st=stu(ui.prof);if(!st){closeProfile();return}
  bl.forEach(b=>{h+=`<div class="al"><span class="bon">${sgn(b.pts)}</span><span>${esc(b.reason||'بدون سبب')}</span><span class="mut">الأسبوع ${b.week||'—'} · ${esc(b.date?hfull(parse(b.date)):'')}</span>${readOnly?'':`<button class="xb" data-bx="${esc(b.id)}">حذف</button>`}</div>`});
  profEl.innerHTML=h+'</div>';if(keepMsg)profEl.querySelector('#msgBox').replaceWith(keepMsg.parentElement);profEl.firstElementChild.scrollTop=sc}
 function tripsWin(){try{const f=document.getElementById('tripsF'),w=f&&f.contentWindow;return w&&w.WTD_stuTrips?w:null}catch(e){return null}}
-function ensureTrips(){if(document.getElementById('tripsF'))return;const f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.hidden=true;f.src='trips.html?v=1797900001#trips';document.body.appendChild(f)}
+function ensureTrips(){if(document.getElementById('tripsF'))return;const f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.hidden=true;f.src='trips.html?v=1797900002#trips';document.body.appendChild(f)}
 function termRange(){const t=TERM();if(!t)return ['',''];const a=parse(t.start);return [iso(a),iso(addD(a,7*t.weeks-1))]}
 function tripInfo(id){const w=tripsWin();if(!w)return null;const [a,b]=termRange();try{return w.WTD_stuTrips(id,a,b)}catch(e){return null}}
 let profTry=0;
@@ -1767,7 +1792,7 @@ function navOf(v){return ['take','stats','cases'].includes(v)?'take':v==='tstude
 function subTabs(){const L=['take','stats','cases'].includes(ui.view)?[['take','التحضير'],['stats','الإحصائيات'],['cases','المتابعة']]:null;
  return L?'<nav class="subtabs">'+L.map(([k,l])=>`<a href="#${k}" class="${k===ui.view?'on':''}">${l}</a>`).join('')+'</nav>':''}
 function tripsSync(){const tv=TV(ui.view),on=!!tv&&!PORTALV&&!AUTHV&&(ready||stale);let f=document.getElementById('tripsF');
- if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.src='trips.html?v=1797900001#'+tv;document.body.appendChild(f)}
+ if(on){if(!f){f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.src='trips.html?v=1797900002#'+tv;document.body.appendChild(f)}
   f.hidden=false;main.hidden=true;document.body.classList.add('tripsOn');tripsFit();
   document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('on',x.dataset.v===navOf(ui.view)));
   try{const w=f.contentWindow;if(w.WTD_go)w.WTD_go(tv);w.WTD_onChange&&w.WTD_onChange()}catch(e){}return true}
@@ -2172,7 +2197,41 @@ function subscribe(){const timer=setTimeout(()=>{if(!ready){stale=true;render()}
    if(LOCALLOG[d.id]&&!pending('log/'+d.id))LOCALLOG[d.id]=LOCALLOG[d.id].filter(x=>!ids.has(x.id))});if(ui.view==='settings'&&ready)render()},()=>{});
 }
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.top nav a');if(a&&a.getAttribute('href')===location.hash){try{const w=document.getElementById('tripsF').contentWindow;w.WTD_home&&w.WTD_home()}catch(x){}}});
-window.WTD={get S(){return S},get ACC(){return ACC},get ME(){return ME},get ROLE(){return ROLE},get readOnly(){return readOnly},
+/* ---------- البحث السريع ----------
+   كل مصدر: {k:المفتاح, t:العنوان, c:اللون, list:()=>[{id,t:الاسم,s:سطر التوضيح,q:كلام إضافي يُبحث فيه,tag,d:التاريخ}], open:(id)=>يفتحه}
+   مصدر جديد من هذي الصفحة: WTD.find.add({...}). ومن trips.html: أضفه في FINDERS هناك ويطلع لحاله. */
+const fKey=s=>nAr(toL(s)).toLowerCase().replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ء/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const FIND_IC='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></svg>';
+const FINDERS=[{k:'st',t:'الطلاب',c:'var(--or)',list:()=>S.students.map(s=>({id:s.id,t:s.name,s:batchName(s.b),q:'طالب',tag:s.arch?(s.grad?'متخرّج':'مؤرشف'):'',low:!!s.arch})),open:id=>openProfile(id)}];
+function findTrips(){try{const w=tripsWin();return w&&w.WTD_find?w.WTD_find():null}catch(e){return null}}
+/* كل كلمة لازم تنوجد. الاسم اللي يبدأ بالبحث أول، ثم بداية كلمة، ثم أي مكان. والمسافات ما تفرق: عبدالله = عبد الله */
+function findRank(x,q){const t=fKey(x.t),all=t+' '+fKey((x.s||'')+' '+(x.q||'')),qs=q.replace(/ /g,''),ts=t.replace(/ /g,'');
+ let r=ts.startsWith(qs)?0:(' '+t).includes(' '+q)?1:ts.includes(qs)?2:-1;
+ if(r<0){const W=q.split(' ');if(!W.every(w=>all.includes(w)))return -1;r=W.every(w=>(' '+all).includes(' '+w))?3:4}
+ return r+(x.low?10:0)}
+function findRun(q,src){const td=iso(new Date()),far=d=>d?Math.abs(parse(d)-parse(td)):0;
+ return src.map(f=>({f,L:f.list().map(x=>({x,r:findRank(x,q)})).filter(y=>y.r>=0).sort((a,b)=>a.r-b.r||far(a.x.d)-far(b.x.d)||a.x.t.localeCompare(b.x.t,'ar')).map(y=>y.x)})).filter(g=>g.L.length)}
+let findEl=null,findT=0;
+function closeFind(){clearTimeout(findT);if(findEl){findEl.remove();findEl=null}}
+function openFind(){if(findEl||PORTALV||AUTHV||!(ready||stale))return;ensureTrips();
+ const o=findEl=document.createElement('div'),full={};let src=[],tries=0;o.className='ov fnd';
+ o.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-label="بحث سريع"><div class="fnd-h"><label>${FIND_IC}<input type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="اسم طالب أو طلعة" aria-label="بحث"></label><button class="btn g" data-fx>إغلاق</button></div><div class="fnd-r" aria-live="polite"></div></div>`;
+ const inp=o.querySelector('input'),box=o.querySelector('.fnd-r');
+ const load=()=>{const T=findTrips();src=FINDERS.concat(T||[]);return !!T};
+ const draw=()=>{const q=fKey(inp.value),okT=load(),late=tries>=20;
+  const wait=okT?'':`<div class="fnd-m">${late?'تعذّر تحميل الطلعات الحين، والبحث شغال في الطلاب.':'جاري تحميل الطلعات…'}</div>`;
+  if(!q){box.innerHTML='<div class="fnd-m">اكتب اسم الطالب، أو مكان الطلعة أو درسها أو أميرها أو شهرها.</div>'+wait;return}
+  const G=findRun(q,src);
+  box.innerHTML=G.map(({f,L})=>{const n=full[f.k]?L.length:6;return `<h4>${esc(f.t)} <span class="mut">${L.length}</span></h4>`+L.slice(0,n).map(x=>`<button class="fnd-i" style="--c:${f.c}" data-fk="${esc(f.k)}" data-fi="${esc(x.id)}"><span class="ic">${esc(ar(x.ic||String(x.t).trim().charAt(0)))}</span><span class="tx"><b>${esc(x.t)}</b>${x.s?`<small>${esc(x.s)}</small>`:''}</span>${x.tag?`<span class="tg">${esc(x.tag)}</span>`:''}</button>`).join('')+(L.length>n?`<button class="btn g s" data-fall="${esc(f.k)}">عرض الكل (${L.length})</button>`:'')}).join('')+(G.length?'':okT||late?'<div class="fnd-m">ما لقينا شي بهذا الاسم. جرّب كلمة أقصر.</div>':'')+wait};
+ const poll=()=>{if(findEl!==o)return;tries++;if(findTrips()||tries>=20)draw();else findT=setTimeout(poll,500)};
+ inp.addEventListener('input',()=>{for(const k in full)delete full[k];draw();box.scrollTop=0});
+ o.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeFind()}else if(e.key==='Enter'&&e.target===inp){e.preventDefault();const b=box.querySelector('[data-fk]');if(b)b.click()}});
+ o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-fx]')){closeFind();return}
+  const m=e.target.closest('[data-fall]');if(m){full[m.dataset.fall]=1;draw();return}
+  const b=e.target.closest('[data-fk]');if(!b)return;const f=src.find(x=>x.k===b.dataset.fk);closeFind();if(ui.prof)closeProfile();if(f)f.open(b.dataset.fi)});
+ document.body.appendChild(o);inp.focus();draw();if(!findTrips())findT=setTimeout(poll,500)}
+{const b=$('#find');if(b){b.insertAdjacentHTML('afterbegin',FIND_IC);b.onclick=openFind}}
+window.WTD={find:{add:f=>FINDERS.push(f),open:openFind},get S(){return S},get ACC(){return ACC},get ME(){return ME},get ROLE(){return ROLE},get readOnly(){return readOnly},
  get ready(){return ready||stale},get FBS(){return FBS},isFB:()=>isFB(),HP:p=>HP(p),psoon:()=>portalSoon(),tv:on=>{document.body.classList.toggle('tv',on);tripsFit()},goSess:(n,k)=>goSess(n,k),
  miss:()=>{const k=ui.term;ui.term=S.cfg.cur;try{return missList().map(x=>({n:x.n,k:x.s.key,p:x.s.pname,d:DAYS[x.s.day]+' '+fmt(x.d),today:x.today}))}finally{ui.term=k}},batchName:id=>batchName(id),
  parseJSON:t=>JSON.parse(t),get FieldPath(){return firebase.firestore.FieldPath},get DEL(){return firebase.firestore.FieldValue.delete()},

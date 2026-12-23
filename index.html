@@ -616,8 +616,9 @@ body.authm main{min-height:calc(100vh - 140px);display:flex;align-items:center;j
 @media(prefers-reduced-motion:reduce){.authc,.authc .alogo{animation:none}}
 .authc a{color:var(--te);font-weight:600;text-decoration:none}
 .authc a:hover{text-decoration:underline}
-/* الأقسام كثرت: الشريط العلوي بدون أيقونات عشان تطلع كلها */
-.top nav a svg{display:none}
+/* الأقسام كثرت: نقرّبها من بعض عشان تطلع كلها بأيقوناتها */
+@media(min-width:761px){.top nav#nav a{padding:10px 5px 12px!important;font-size:14px!important;gap:5px}.top nav#nav a svg{width:17px;height:17px}body.fin .top nav#nav a{padding:10px 4px 12px!important;font-size:13.5px!important;gap:4px}body.fin .top nav#nav a svg{width:16px;height:16px}}
+@media(min-width:761px) and (max-width:1200px){.top nav#nav a,body.fin .top nav#nav a{flex-direction:column;gap:3px;padding:7px 4px 10px!important;font-size:13.5px!important}}
 body:not(.fin) a[data-v=money],body.hid-take a[data-v=take],body.hid-mot a[data-v=mot],body.hid-league a[data-v=league],body.hid-fam a[data-v=fam],body.hid-ahd a[data-v=ahd],body.hid-arch a[data-v=arch],body.hid-students a[data-v=students],body:not(.hid-take):not(.hid-mot):not(.hid-students) .wtd-bar a[data-v=meet]{display:none!important}
 body:has(.ov) .wtd-bar,body.wtd-modal .wtd-bar{transform:translateY(120%);pointer-events:none}
 .wtd-bar{transition:transform .25s ease}

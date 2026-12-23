@@ -1889,13 +1889,13 @@ function render(){
     window._linkNote = mine ? '' : `<div class="alert">حسابك (${esc(nm)}) مو مربوط بأي مشرف. افتح تبويب <b>المشرفون</b> واختر حسابك عند اسمك، عشان يعرفك الموقع كأمير طلعة وتقدر تقيّم الدروس واللجان والطلاب.</div>`;
     document.body.classList.toggle('ro', RO());
   } else $('#meSel').innerHTML = supOptions(me, 'اختر اسمك');
-  const fin = canFin(); if (HQ && HQ.showNav) HQ.showNav('money', fin);
-  const fb = document.querySelector('#nav button[data-v="money"]'); if (fb) fb.hidden = !fin;
+  const hid = hiddenAreas(); if (HQ && HQ.setHid) HQ.setHid(hid, ownNames('take'));
+  document.querySelectorAll('#nav button').forEach(b => { b.hidden = hid.includes(b.dataset.v); });
   let h;
   if (view === 'trips' && curTrip && T()) h = tripView();
   else {
     if (view === 'trips') curTrip = null;
-    h = ({me:meView, trips:tripsView, meet:meetView, money:moneyView, ahd:ahdView, plan:planView, fam:famView, league:leagueView, mot:motView, arch:archView, students:studentsView, sup:supView})[view]();
+    h = hid.includes(view) ? noArea(view) : ({me:meView, trips:tripsView, meet:meetView, money:moneyView, ahd:ahdView, plan:planView, fam:famView, league:leagueView, mot:motView, arch:archView, students:studentsView, sup:supView})[view]();
   }
   navTrack(); const y0 = pageKey === navKey({view, curTrip}) ? tabScroll() : null; pageKey = navKey({view, curTrip});
   $('#main').innerHTML = navBar() + (FBM() && view !== 'sup' ? (window._linkNote || '') : '') + (RO() ? '<div class="info-box ro-note">عندك صلاحية اطلاع فقط، تقدر تشوف كل شي بدون تعديل. للتعديل يغيّر صلاحيتك المشرف الرئيسي من صفحة المشرفين.</div>' : '') + h;
@@ -1948,11 +1948,12 @@ function meTodo(id){
     const n = migrateTasks(P).pool.filter(x => !isFamHead(x.name) && !rCount({x:((curSem().crates || {})[x.id] || {})[id]})).length;
     if (n) L.push({t:`تقييم اللجان مفتوح، باقي عليك ${arD(String(n))}`, s:'تقييم نهاية الفصل', on:`goPlan('crate')`});
   }
-  // التحضير لكل المشرفين: جلسة اليوم أول شي، واللي فات في سطر واحد
-  const ms = HQ && HQ.miss ? HQ.miss() : [], past = ms.filter(x => !x.today), go1 = x => `HQ.goSess(${x.n},'${esc(x.k)}')`;
-  if (past.length === 1) L.push({t:`تحضير ${past[0].p} ما تسجل`, s:`${past[0].d}، لأي مشرف حضرها`, on:go1(past[0])});
-  else if (past.length) L.push({t:`جلسات فاتت بدون تحضير: ${arD(String(past.length))}`, s:'لأي مشرف حضرها، تلقاها في صفحة التحضير', on:`parent.location.hash='take'`});
+  // التحضير لمسؤوله فقط: جلسة اليوم أول شي، واللي فات في سطر واحد
+  const ms = HQ && HQ.miss && myArea('take') ? HQ.miss() : [], past = ms.filter(x => !x.today), go1 = x => `HQ.goSess(${x.n},'${esc(x.k)}')`;
+  if (past.length === 1) L.push({t:`تحضير ${past[0].p} ما تسجل`, s:past[0].d, on:go1(past[0])});
+  else if (past.length) L.push({t:`جلسات فاتت بدون تحضير: ${arD(String(past.length))}`, s:'تلقاها في صفحة التحضير', on:`parent.location.hash='take'`});
   L.unshift(...ms.filter(x => x.today).map(x => ({t:`تحضير ${x.p} ما تسجل`, s:'جلسة اليوم', on:go1(x)})));
+  if (FBM() && isAdmin() && !ownersOf('take').length) L.unshift({t:'حدد مين مسؤول التحضير', s:'بعدها تنبيه التحضير يطلع له هو بس', on:`goPlan('tasks')`});
   return L;
 }
 // أدوار المشرف في الرحلات وبرامج الثلاثاء القادمة
@@ -1978,6 +1979,7 @@ function meView(){
   const acts = meActs(me).filter(a => RO() || !(a.due && a.due <= addDays(todayIso(), 2)));
   const chips = L => `<div class="task-list" style="margin:0">${L.map(t => `<span class="task-chip" style="padding:6px 12px">${esc(t)}</span>`).join('')}</div>`;
   const I = fams.length && sm ? marInd(semMot(sm)) : {};
+  const areas = AREAS.filter(([k]) => { const L = ownersOf(k); return L.length && !L.includes('all') && L.includes(me); });
   const famBox = f => `<div class="panel"><div class="ph"><div><h2>أسرتك: ${esc(f.name)}</h2><span class="mut">${cntW(f.members.filter(stu).length, 'طالب واحد', 'طالبين', 'طلاب') || 'بدون طلاب'}</span></div><button class="btn btn-sm keep" onclick="go('fam')">الأسر</button></div>
     ${f.members.map(stu).filter(Boolean).map(x => { const p = matnPct(sm, x.id); return meRow({t:x.name, s:[`${nw((I[x.id] || {}).tot || 0, 'pt')} في التحفيزي`, p == null ? '' : `المتن ${arD(Math.round(p) + '٪')}`].filter(Boolean).join('، '), on:HQ && HQ.stu ? `HQ.stu.profile('${x.id}')` : `openStudent('${x.id}')`}); }).join('')}</div>`;
   return `<div class="me-hi">${av(s.name, s.id)}<div><h1>مهام ${esc(s.name)}</h1><span class="mut">${todo.length ? `${arD(String(todo.length))} تحتاج منك تصرف` : 'ما عليك شي متأخر، الله يعطيك العافية'}</span></div></div>
@@ -1988,7 +1990,8 @@ function meView(){
     </section><section>
       <div class="panel"><div class="ph"><h2>لجانك ومهامك</h2><button class="btn btn-sm keep" onclick="goPlan('tasks')">الخطة</button></div>
         ${mine.length ? chips(mine.map(t => t.name)) : '<p class="mut" style="margin:0">ما توزعت عليك مهام هذا الفصل.</p>'}
-        ${all.length ? `<h3>لجميع المشرفين</h3>${chips(all.map(t => t.name))}` : ''}</div>
+        ${all.length ? `<h3>لجميع المشرفين</h3>${chips(all.map(t => t.name))}` : ''}
+        ${areas.length ? `<h3>خاناتك في الموقع</h3><div class="row">${areas.map(([k, l]) => `<button class="btn btn-sm keep" onclick="${k === 'take' && HQ ? `parent.location.hash='take'` : `go('${k}')`}">${l}</button>`).join('')}</div>` : ''}</div>
       ${fams.map(famBox).join('')}
       ${cust.length ? `<div class="panel"><h2 style="margin-top:0">العهد اللي عندك</h2>${cust.map(c => meRow({t:c.name + (c.qty > 1 ? ` (${arD(String(c.qty))})` : ''), s:c.since ? 'من ' + hTxt(c.since) : '', on:`openAhd('${c.id}')`})).join('')}</div>` : ''}
     </section></div>`;
@@ -2804,7 +2807,7 @@ function eveInfo(){
 }
 function toggleSupplyOf(id, i){ const t = db.trips.find(x => x.id === id); if (!t || !t.supplies[i] || RO()) return; t.supplies[i].done = !t.supplies[i].done; save(); }
 function eveCard(){
-  const e = eveInfo(); if (!e) return '';
+  const e = eveInfo(); if (!e || (FBM() && !RO() && (sup(e.t.amir) ? e.t.amir !== me : !isAdmin()))) return '';
   const {t, days} = e, left = t.supplies.filter(x => !x.done).length, miss = [];
   if (!t.amir) miss.push('ما تحدد أمير الطلعة');
   if (!t.meet && !t.meetTxt) miss.push('ما تحدد وقت التجمع');
@@ -4372,7 +4375,7 @@ function planTasks(P){
   const editHtml = taskEdit ? `<div class="task-edit">
       ${pool.map(t => `<div class="add" style="margin:0 0 8px"><input value="${esc(t.name)}" aria-label="اسم المهمة" onchange="renameTask('${t.id}',this.value)"><button class="btn btn-del btn-sm" onclick="delTask('${t.id}')">حذف</button></div>`).join('')}
       <div class="add" style="margin-top:14px"><input id="newTask" placeholder="مهمة جديدة" onkeydown="if(event.key==='Enter')addTask()"><button class="btn btn-main" onclick="addTask()">إضافة</button></div></div>` : '';
-  return `<div class="panel">
+  return ownPanel() + `<div class="panel">
       <div class="ph"><div><h2>مهام غير موزعة</h2><span class="mut">اختر لكل مهمة المشرف المسؤول، والمهمة تُزال من هنا بعد ما تتوزع</span></div>
         <div class="row"><button class="btn btn-sm keep" onclick="goMeet('coms')">مهام كل لجنة</button><button class="btn btn-sm" onclick="taskEdit=!taskEdit;render()">${taskEdit ? 'تم' : 'إضافة وتعديل المهام'}</button>${pool.some(t => t.sup) ? '<button class="btn btn-sm" onclick="resetTasks()">رجّع كل المهام للتوزيع</button>' : ''}</div></div>
       ${editHtml || freeHtml}
@@ -4555,11 +4558,33 @@ const has = (q, ...t) => { const k = nameKey(latin(q)); return !k || t.some(x =>
 const comPool = s => s && s.plan && !s.plan.past ? migrateTasks(s.plan).pool.filter(t => !isFamHead(t.name)) : [];
 const comOf = (s, id) => comPool(s).find(c => c.id === id);
 const byName = id => id === 'all' ? 'كل المشرفين' : supName(id);
-// المالية لمسؤول لجنة المالية فقط. ولو ما تحدد لها أحد تطلع للمشرف الرئيسي لين توزع
-function canFin(){
-  if (!FBM()) return true;
-  const L = comPool(curSem()).filter(c => /ماليه/.test(nameKey(c.name)) && (c.sup === 'all' || sup(c.sup)));
-  return L.length ? L.some(c => c.sup === 'all' || c.sup === me) : isAdmin();
+/* ---- كل خانة ومين مسؤولها ----
+   المسؤول من اللجنة (re)، أو اللي يختاره المشرف الرئيسي من «الخطة» ← «المهام» (own في الفصل).
+   خانة ما تحدد لها أحد تبقى ظاهرة للكل، إلا المالية تبقى للمشرف الرئيسي. */
+const AREAS = [['take', 'التحضير والحضور', /تحضير|حضور/], ['mot', 'التحفيزي والمتن', /تحفيزي|^المتن/], ['league', 'البطولات', /رياضي|بطول/], ['money', 'المالية', /ماليه/], ['fam', 'الأسر', null], ['ahd', 'العهد', /^العهد/], ['arch', 'الأرشيف', /ارشيف/], ['students', 'الطلاب', null]];
+const areaOf = k => AREAS.find(a => a[0] === k);
+function areaComs(k){ const re = (areaOf(k) || [])[2]; return re ? comPool(curSem()).filter(c => re.test(nameKey(c.name)) && (c.sup === 'all' || sup(c.sup))) : []; }
+// [] = ما تحدد أحد، وإلا قائمة المشرفين أو ['all']
+function ownersOf(k){
+  const v = ((curSem() || {}).own || {})[k]; if (v === 'all' || (v && sup(v))) return [v];
+  const L = [...new Set(areaComs(k).map(c => c.sup))]; return L.includes('all') ? ['all'] : L;
+}
+const ownNames = k => ownersOf(k).map(byName).join(' و');
+// مسؤوليته: يطلع له التنبيه. ولو ما تحدد أحد يطلع للمشرف الرئيسي
+const myArea = k => { const L = ownersOf(k); return L.length ? L.includes('all') || L.includes(me) : isAdmin(); };
+function canSee(k){
+  if (!FBM() || !areaOf(k)) return true;
+  if (k === 'money') return canFin();
+  const L = ownersOf(k); return !L.length || L.includes('all') || L.includes(me) || isAdmin() || RO();
+}
+const canFin = () => !FBM() || myArea('money');
+const hiddenAreas = () => AREAS.map(a => a[0]).filter(k => !canSee(k));
+const noArea = k => `<div class="panel hero-empty"><b>${esc(areaOf(k)[1])}</b><span class="mut">${ownNames(k) ? 'هذي الخانة عند ' + esc(ownNames(k)) : 'هذي الخانة عند المشرف الرئيسي'}</span></div>`;
+function setOwn(k, v){ if (!isAdmin() || RO()) return; const o = box(curSem(), 'own'); if (v) o[k] = v; else delete o[k]; save(); }
+function ownPanel(){
+  if (!isAdmin() || planSem() !== curSem()) return '';
+  return `<div class="panel" id="ownP"><div class="ph"><div><h2>مين تطلع له كل خانة</h2><span class="mut">الخانة تطلع لمسؤولها فقط، وأنت كمشرف رئيسي تشوف الكل ما عدا المالية. واللي ما تحدد لها أحد تطلع للجميع.</span></div></div>
+    <div class="form">${AREAS.map(([k, l]) => { const v = ((curSem().own || {})[k]) || '', c = areaComs(k); return `<label class="field">${l}<select onchange="setOwn('${k}',this.value)"><option value="">${c.length ? 'حسب اللجنة: ' + esc([...new Set(c.map(x => byName(x.sup)))].join(' و')) : k === 'money' ? 'ما تحدد (تطلع لك أنت)' : 'ما تحدد (تطلع للجميع)'}</option>${k === 'money' ? '' : `<option value="all" ${v === 'all' ? 'selected' : ''}>كل المشرفين</option>`}${db.supervisors.map(s => `<option value="${s.id}" ${s.id === v ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>`; }).join('')}</div></div>`;
 }
 const meetWeek = (s, d) => (((s.plan || {}).weeks || []).find(w => { const r = weekRange(w); return r && d >= r[0] && d <= r[1]; }) || {}).n;
 const meetName = m => `اجتماع ${wd(m.date)} ${hTxt(m.date)}`;
@@ -4789,7 +4814,7 @@ function monSum(s){
   const r = {in:sumA(inn), out:sumA(out), owe:sumA(own), own}; r.cash = r.in - r.out + r.owe; return r;
 }
 function moneyView(){
-  if (!canFin()) return `<div class="panel">${empty('المالية تطلع لمسؤول لجنة المالية فقط')}</div>`;
+  if (!canFin()) return `<div class="panel">${'المالية عند ' + esc(ownNames('money') || 'المشرف الرئيسي')}</div>`;
   const s = monOf(); if (!s) return `<div class="panel">${empty('ما فيه فصل دراسي بعد. أضف الفصل أول من «الخطة»')}</div>`;
   const L = monList(s), M = monSum(s), out = L.filter(x => x.k !== 'in'), grp = (A, f) => { const o = {}; A.forEach(x => { const k = f(x); if (k) (o[k] = o[k] || []).push(x); }); return Object.entries(o).map(([k, v]) => ({k, n:sumA(v), v})).sort((a, b) => b.n - a.n); };
   const cats = grp(out, x => x.cat || 'بدون تصنيف'), trips = grp(out, x => db.trips.some(t => t.id === x.trip) ? x.trip : ''), owe = grp(M.own, x => x.by || '-');

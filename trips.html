@@ -4563,7 +4563,7 @@ const semPick = (v, fn, all = true) => `<label class="field">الفصل<select o
 function grow(el){ if (!el.scrollHeight) return; el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; }
 const growAll = () => document.querySelectorAll('textarea.gr').forEach(grow);
 function textModal(title, txt){
-  openModal(title, `<textarea id="txM" rows="14" readonly style="width:100%;line-height:1.8">${esc(arD(txt))}</textarea>
+  openModal(title, `<textarea id="txM" rows="16" readonly style="width:100%;line-height:1.8">${esc(arD(txt))}</textarea>
     <div class="mfoot"><a class="btn keep" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(arD(txt))}">إرسال بالواتس</a><button class="btn btn-main keep" id="txC" onclick="copyBox('txM','txC')">نسخ</button></div>`);
 }
 
@@ -4643,7 +4643,7 @@ function meetPage(m, s){
   const add = (b, ph) => `<div class="mt-add"><input id="ad-${b}" placeholder="${ph}" aria-label="${ph}" onkeydown="if(event.key==='Enter')mtAdd('${m.id}','${b}')"><button class="btn" onclick="mtAdd('${m.id}','${b}')">إضافة</button></div>`;
   const newest = allMeets().find(r => r.x.date <= todayIso()), live = m.date >= todayIso() || (newest && newest.x.id === m.id);
   const prev = live ? inSems('acts').filter(({x}) => x.agr && x.st === 'open' && x.meet !== m.id && actDate(x) <= m.date) : [];
-  return `<div class="toolbar"><button class="btn keep" onclick="curMeet=null;render()">كل الاجتماعات</button><div class="row"><button class="btn keep" onclick="textModal('ملخص الاجتماع',meetText('${m.id}'))">نسخ وإرسال</button><button class="btn" onclick="editMeet('${m.id}')">تعديل البيانات</button></div></div>
+  return `<div class="toolbar"><button class="btn keep" onclick="curMeet=null;render()">كل الاجتماعات</button><div class="row"><button class="btn keep" onclick="textModal('رسالة ملخص الاجتماع',meetText('${m.id}'))">رسالة للمشرفين</button><button class="btn" onclick="editMeet('${m.id}')">تعديل البيانات</button></div></div>
     <div class="panel"><div class="ph" style="margin-bottom:12px"><div><h2>${esc(meetName(m))}</h2><span class="mut">${[w ? 'الأسبوع ' + w : '', gTxt(m.date) + ' م', m.lead && sup(m.lead) ? 'المسؤول ' + esc(supName(m.lead)) : '', esc(m.place || '')].filter(Boolean).join('، ')}</span></div></div>
       <span class="mut">الحضور</span><div class="chips who" style="margin-top:6px">${db.supervisors.map(x => `<label><input type="checkbox" ${who[x.id] ? 'checked' : ''} onchange="mtWho('${m.id}','${x.id}',this.checked)">${esc(x.name)}</label>`).join('')}</div></div>
     ${prev.length ? `<details class="panel" ${prev.length <= 5 ? 'open' : ''}><summary style="cursor:pointer"><b>متفق عليه من قبل وما خلص (${prev.length})</b></summary><div style="margin-top:8px">${prev.map(r => actRow(r.x, r.s)).join('')}</div></details>` : ''}
@@ -4672,15 +4672,25 @@ function negAct(id, iid){
   if (!(i.r || '').trim()) { alert('اكتب التوصية أول'); return; }
   i.act = newAct(r.s, {t:i.r.trim(), meet:id}).id; save();
 }
+// رسالة الواتساب: المتفق عليه أول شي وأوضح شي، والباقي مختصر تحته
 function meetText(id){
-  const {x:m, s} = findIn('meets', id), P = [], sec = (h, L) => { if (L.length) P.push(`*${h}*\n` + L.map(x => '- ' + x).join('\n')); };
-  const who = db.supervisors.filter(x => (m.who || {})[x.id]).map(x => x.name);
-  P.push([`*${meetName(m)}*`, m.lead && sup(m.lead) ? 'المسؤول: ' + supName(m.lead) : '', who.length ? 'الحضور: ' + who.join('، ') : ''].filter(Boolean).join('\n'));
-  if (m.sum) P.push(m.sum.trim());
-  sec('الإيجابيات', items(m.pos).map(i => i.t));
-  sec('السلبيات والتوصيات', items(m.neg).map(i => i.t + (i.r ? '\n  التوصية: ' + i.r : '')));
-  sec('المحاور', items(m.ax).filter(i => i.n).map(i => `${i.t}: ${i.n}`));
-  sec('المتفق عليه', meetActs(m).filter(a => a.st !== 'x').map(a => actText(a, s)));
+  const {x:m, s} = findIn('meets', id), P = [], A = meetActs(m), HR = '┈┈┈┈┈┈┈┈┈┈';
+  const sec = (h, L, gap = '\n') => { if (L.length) P.push(`${h}\n${L.join(gap)}`); };
+  const who = db.supervisors.filter(x => (m.who || {})[x.id]).map(x => x.name), one = t => norm(t);
+  const act = (a, n) => { const c = comOf(s, a.com), e = [a.by && byName(a.by) ? '👤 ' + byName(a.by) : '', c ? '🏷️ ' + c.name : '', a.due ? `⏰ ${wd(a.due)} ${hTxt(a.due)}` : ''].filter(Boolean); return `${n} ${one(a.t)}` + (e.length ? '\n      ' + e.join('  ') : ''); };
+  P.push(['السلام عليكم ورحمة الله وبركاته 🌿', '', `📋 *ملخص ${meetName(m)}*`, m.place ? '📍 ' + m.place : '', m.lead && sup(m.lead) ? '🎙️ المسؤول: ' + supName(m.lead) : '', who.length ? '👥 الحضور: ' + who.join('، ') : ''].filter((x, i) => x || i === 1).join('\n'));
+  if ((m.sum || '').trim()) P.push(m.sum.trim());
+  const todo = A.filter(a => a.st === 'open'), rule = A.filter(a => a.st === 'rule'), done = A.filter(a => a.st === 'done');
+  if (todo.length || rule.length || done.length) P.push(`${HR}\n🤝 *اللي اتفقنا عليه*`);
+  sec('📌 *للتنفيذ*', todo.map((a, i) => act(a, `*${i + 1}.*`)), '\n\n');
+  sec('🔁 *نمشي عليه دايم*', rule.map(a => act(a, '▫️')));
+  sec('✅ *خلص*', done.map(a => act(a, '▫️')));
+  const rest = P.length;
+  sec('🌟 *الإيجابيات*', items(m.pos).map(i => '▫️ ' + one(i.t)));
+  sec('🔧 *نحتاج نحسّنه*', items(m.neg).map(i => '▫️ ' + one(i.t) + ((i.r || '').trim() ? '\n      💡 ' + one(i.r) : '')));
+  sec('💬 *محاور ناقشناها*', items(m.ax).filter(i => (i.n || '').trim()).map(i => `▫️ *${one(i.t)}:* ${one(i.n)}`));
+  if (P.length > rest) P[rest] = HR + '\n' + P[rest];
+  P.push(`${HR}\nالله يعطيكم العافية ويبارك في جهودكم 🤍`);
   return P.join('\n\n');
 }
 const actText = (a, s) => { const e = [byName(a.by), (comOf(s, a.com) || {}).name, a.due ? 'الموعد ' + hTxt(a.due) : '', a.st !== 'open' ? ACT_ST[a.st] : ''].filter(Boolean); return a.t + (e.length ? ` (${e.join('، ')})` : ''); };

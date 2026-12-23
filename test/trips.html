@@ -472,7 +472,7 @@ fieldset.lock{border:0;padding:0;margin:0;min-width:0}
 .ct-tx p{font-size:5.4mm;line-height:1.75;margin:0}
 .ct-nm{font:400 19mm/1.2 var(--disp);color:#c65f00;margin:0;white-space:nowrap;width:max-content}
 .ct-tx .hi{font-size:7mm;font-weight:600;line-height:1.4}
-.ct-tx .bd{margin-top:3.5mm;font-size:5.8mm;line-height:1.7}.ct-tx .bd b{color:#0b7a85;font-weight:700}.ct-tx .bd b.pl{color:#c65f00;font-size:6.8mm;white-space:nowrap}
+.ct-tx .bd{margin-top:3.5mm;font-size:5.8mm;line-height:1.7}.ct-tx .bd b.pl{color:#c65f00;font-size:6.8mm;white-space:nowrap}
 .ct-du{font:400 9.5mm/1.3 var(--disp);color:#0b7a85;margin-top:3.5mm}
 .ct-ft{position:absolute;top:158mm;right:16mm;width:152mm;display:flex;justify-content:space-between;align-items:baseline;font-size:4.8mm;color:#4d4a46}.ct-ft b{font-weight:600;color:#2f2d2b}
 .ct-bib{position:absolute;left:22mm;top:47mm;width:86mm;height:91mm;transform:rotate(-4deg);background:#fff;border:.9mm solid #383735;border-radius:5mm;overflow:hidden;text-align:center;color:#2f2d2b}
@@ -5955,11 +5955,11 @@ const CERT_BG = (() => {
 function certPage(r, s){
   const HC = HQ && HQ.S && HQ.S.cfg || {}, ttl = (HC.title || '').trim() || 'وتد', f = r.f, c = f && /^#[0-9a-f]{6}$/i.test(f.color || '') ? f.color : '#383735', o = certO; // لون الأسرة كما هو: الأسود يبقى أسود لأن الورقة بيضاء
   const nm = r.x.name, dt = hTxt(o.date || certDay());
-  const got = r.n ? `، وقد حقق <b class="pl">المركز ${esc(ordW(r.n))}</b> في ماراثون التحفيزي` : '';
+  const got = r.n ? `، وقد حقق <b class="pl">المركز ${esc(ordW(r.n))}</b> في التحفيزي${o.m ? ` برصيد\u00a0${r.p}\u00a0${r.p % 100 >= 3 && r.p % 100 <= 10 ? 'نقاط' : 'نقطة'}` : ''}` : '';
   const fam = o.fam && r.fn ? `، وحققت أسرته المركز ${esc(ordW(r.fn))}${o.m && r.fp > 0 ? ` بمسافة ${esc(mtrW(r.fp, 1))}` : ''}` : '';
   return `<section class="ct">${CERT_BG}<div class="ct-lg">${certMain() ? '<img class="rw" src="rawasi.png" alt="مجمع رواسي التربوي">' : ''}<img src="${esc(HC.logo || 'logo.png')}" alt=""></div>
     <div class="ct-tx"><h2>شهادة شكر وتقدير</h2><p class="hi">نشكر الابن</p><div class="ct-nm">${esc(nm)}</div><p class="hi">ووالديه الكريمين</p>
-    <p class="bd">على <b>حضوره وتفاعله</b> في الحلقة، و<b>حفظه لكلام ربه</b>، و<b>مشاركته</b> في البرنامج${got}${fam}.</p><div class="ct-du">زادك الله حرصاً وعلماً وعملاً</div></div>
+    <p class="bd">على حضوره وتفاعله في الحلقة، وحفظه لكلام ربه، ومشاركته في البرنامج${got}${fam}.</p><div class="ct-du">زادك الله حرصاً وعلماً وعملاً</div></div>
     <div class="ct-ft"><span>${esc(dt)} هـ</span>${o.sig ? `<b>${esc(o.sig)}</b>` : ''}${f ? `<span>أسرة ${esc(f.name)}</span>` : ''}</div>
     <div class="ct-bib ${['', 'g', 's', 'b'][r.n] || ''}" style="--c:${c};--ci:${inkOn(c)}"><div class="st">ماراثون التحفيزي</div>${r.n ? `<div class="k">المركز</div><div class="no">${r.n}</div>` : '<div class="th">شكراً لك</div>'}<div class="en">${r.n && o.m ? `${r.p} متر` : ''}</div></div></section>`.replace(/>([^<]+)(?=<)/g, (_, t) => '>' + arD(t));
 }

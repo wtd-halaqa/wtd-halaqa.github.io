@@ -1889,6 +1889,8 @@ function render(){
     window._linkNote = mine ? '' : `<div class="alert">حسابك (${esc(nm)}) مو مربوط بأي مشرف. افتح تبويب <b>المشرفون</b> واختر حسابك عند اسمك، عشان يعرفك الموقع كأمير طلعة وتقدر تقيّم الدروس واللجان والطلاب.</div>`;
     document.body.classList.toggle('ro', RO());
   } else $('#meSel').innerHTML = supOptions(me, 'اختر اسمك');
+  const fin = canFin(); if (HQ && HQ.showNav) HQ.showNav('money', fin);
+  const fb = document.querySelector('#nav button[data-v="money"]'); if (fb) fb.hidden = !fin;
   let h;
   if (view === 'trips' && curTrip && T()) h = tripView();
   else {
@@ -4553,6 +4555,12 @@ const has = (q, ...t) => { const k = nameKey(latin(q)); return !k || t.some(x =>
 const comPool = s => s && s.plan && !s.plan.past ? migrateTasks(s.plan).pool.filter(t => !isFamHead(t.name)) : [];
 const comOf = (s, id) => comPool(s).find(c => c.id === id);
 const byName = id => id === 'all' ? 'كل المشرفين' : supName(id);
+// المالية لمسؤول لجنة المالية فقط. ولو ما تحدد لها أحد تطلع للمشرف الرئيسي لين توزع
+function canFin(){
+  if (!FBM()) return true;
+  const L = comPool(curSem()).filter(c => /ماليه/.test(nameKey(c.name)) && (c.sup === 'all' || sup(c.sup)));
+  return L.length ? L.some(c => c.sup === 'all' || c.sup === me) : isAdmin();
+}
 const meetWeek = (s, d) => (((s.plan || {}).weeks || []).find(w => { const r = weekRange(w); return r && d >= r[0] && d <= r[1]; }) || {}).n;
 const meetName = m => `اجتماع ${wd(m.date)} ${hTxt(m.date)}`;
 const allMeets = sid => inSems('meets', sid).filter(r => r.x.date).sort((a, b) => b.x.date.localeCompare(a.x.date) || (b.x.at || 0) - (a.x.at || 0));
@@ -4781,6 +4789,7 @@ function monSum(s){
   const r = {in:sumA(inn), out:sumA(out), owe:sumA(own), own}; r.cash = r.in - r.out + r.owe; return r;
 }
 function moneyView(){
+  if (!canFin()) return `<div class="panel">${empty('المالية تطلع لمسؤول لجنة المالية فقط')}</div>`;
   const s = monOf(); if (!s) return `<div class="panel">${empty('ما فيه فصل دراسي بعد. أضف الفصل أول من «الخطة»')}</div>`;
   const L = monList(s), M = monSum(s), out = L.filter(x => x.k !== 'in'), grp = (A, f) => { const o = {}; A.forEach(x => { const k = f(x); if (k) (o[k] = o[k] || []).push(x); }); return Object.entries(o).map(([k, v]) => ({k, n:sumA(v), v})).sort((a, b) => b.n - a.n); };
   const cats = grp(out, x => x.cat || 'بدون تصنيف'), trips = grp(out, x => db.trips.some(t => t.id === x.trip) ? x.trip : ''), owe = grp(M.own, x => x.by || '-');
@@ -4808,6 +4817,7 @@ function monPay(sid, by){
 }
 const monPhotos = () => draft.ph.filter(p => needPhoto(p)).map(p => `<div class="photo"><img src="${photos[p]}" alt="الفاتورة" onclick="showPhoto('${p}')"><button class="x" aria-label="حذف الصورة" onclick="draft.ph=draft.ph.filter(p=>p!=='${p}');$('#mnP').innerHTML=monPhotos()">×</button></div>`).join('');
 function openMon(id, k){
+  if (!canFin()) return;
   const r = id && findIn('money', id), x = r ? r.x : {k:k || 'out', amt:'', t:'', cat:'', src:'', by:me || '', date:todayIso(), trip:'', own:false, ph:[]};
   draft = {id, k:x.k, sid:r ? r.s.id : monOf().id, ph:(x.ph || []).slice()};
   const inn = x.k === 'in', today = todayIso();

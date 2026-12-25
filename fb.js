@@ -1,16 +1,16 @@
 // mock Firebase for current site. shared store object window.__STORE {data:{path:doc}, subs:Set}
 (function(w){
 const ST=w.__STORE, clone=o=>o===undefined?undefined:w.JSON.parse(JSON.stringify(o));
-const err=c=>{const e=new w.Error(c);e.code=c;return e};
+const err=c=>{const e=new w.Error(c);e.code=c;if(/invalid/.test(c))ST.warn.push('ERR '+c);return e};
 class FieldPath{constructor(...p){this.p=p}} const DEL={__del:1};
 let tick=0;const L=ST.subs; const notify=()=>{L.forEach(f=>setTimeout(f,ST.lag||5))};
 const snap=(path,d)=>({id:path.split('/').pop(),exists:d!==undefined,data:()=>clone(d),metadata:{fromCache:false,hasPendingWrites:false},ref:{path}});
-const chk=(v,p)=>{if(Array.isArray(v)){v.forEach(x=>{if(Array.isArray(x))throw err('invalid-argument nested array '+p);chk(x,p)})}else if(v&&typeof v==='object')for(const k in v){if(v[k]===undefined)throw err('invalid-argument undefined '+p+'.'+k);if(v[k]!==DEL&&!v[k].__au)chk(v[k],p+'.'+k)}else if(typeof v==='number'&&Number.isNaN(v))ST.warn.push('NaN '+p)};
+const chk=(v,p)=>{if(Array.isArray(v)){v.forEach(x=>{if(Array.isArray(x))throw err('invalid-argument nested array '+p);chk(x,p)})}else if(v&&typeof v==='object')for(const k in v){if(v[k]===undefined)throw err('invalid-argument undefined '+p+'.'+k);if(v[k]!==DEL&&!(v[k]&&v[k].__au))chk(v[k],p+'.'+k)}else if(typeof v==='number'&&Number.isNaN(v))ST.warn.push('NaN '+p)};
 const put=(o,p,v)=>{let c=o;for(let j=0;j<p.length-1;j++)c=c[p[j]]=(c[p[j]]&&typeof c[p[j]]==='object'&&!Array.isArray(c[p[j]]))?c[p[j]]:{};const k=p[p.length-1];if(v===DEL)delete c[k];else if(v&&v.__au){const A=Array.isArray(c[k])?c[k]:[];v.__au.forEach(x=>{if(!A.some(y=>JSON.stringify(y)===JSON.stringify(x)))A.push(clone(x))});c[k]=A}else c[k]=clone(v)};
 const wr=(path,f)=>{ST.writes.push([path,w.__CL||'']);f();notify()};
 const setD=(path,d,o)=>{chk(d,path);wr(path,()=>{if(o&&o.merge){const t=ST.data[path]=ST.data[path]||{};const dm=(a,b)=>{for(const k in b){const v=b[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&!v.__au&&v!==DEL){if(!a[k]||typeof a[k]!=='object')a[k]={};dm(a[k],v)}else put(a,[k],v)}};dm(t,d)}else{ST.data[path]=clone(d)}})};
 function docRef(path){return {path,id:path.split('/').pop(),get:async()=>snap(path,ST.data[path]),set:async(d,o)=>setD(path,d,o),
- update:async(...a)=>{if(ST.data[path]===undefined)throw err('not-found');if(a.length===1){const m=a[0];a=[];for(const k in m)a.push(k,m[k])}for(let i=0;i<a.length;i+=2)chk(a[i+1],path);wr(path,()=>{for(let i=0;i<a.length;i+=2)put(ST.data[path],typeof a[i]==='string'?a[i].split('.'):a[i].p,a[i+1])})},
+ update:async(...a)=>{try{if(ST.data[path]===undefined)throw err('not-found');if(a.length===1){const m=a[0];a=[];for(const k in m)a.push(k,m[k])}for(let i=0;i<a.length;i+=2)chk(a[i+1],path);wr(path,()=>{for(let i=0;i<a.length;i+=2)put(ST.data[path],typeof a[i]==='string'?a[i].split('.'):a[i].p,a[i+1])})}catch(e){ST.warn.push('UPD '+(e.stack||e).slice(0,300));throw e}},
  delete:async()=>wr(path,()=>{delete ST.data[path]}),
  onSnapshot:(o,n,e)=>{if(typeof o==='function'){n=o}let last={};const f=()=>{const v=JSON.stringify(ST.data[path]);if(v===last)return;last=v;n(snap(path,ST.data[path]))};L.add(f);setTimeout(f,0);return()=>L.delete(f)}}}
 function coll(path,ord,lim,wh){const items=()=>{let r=Object.keys(ST.data).filter(k=>k.startsWith(path+'/')&&k.split('/').length===path.split('/').length+1).filter(k=>!wh||(ST.data[k]&&ST.data[k][wh[0]]===wh[2])).map(k=>{const d=snap(k,ST.data[k]);d.ref=docRef(k);return d});if(ord)r.sort((a,b)=>{const x=a.data()[ord[0]],y=b.data()[ord[0]];return (x<y?-1:x>y?1:0)*(ord[1]==='desc'?-1:1)});if(lim)r=r.slice(0,lim);return r};

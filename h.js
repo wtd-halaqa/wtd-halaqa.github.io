@@ -1,7 +1,7 @@
 /* فحص بالشاشات: أسماء وهمية، وما يلمس بيانات الموقع */
 (async()=>{const C=window.CHK,R='https://raw.githubusercontent.com/wtd-halaqa/wtd-halaqa.github.io/';const g=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+r.status);return r.text()});
 const src=C.ref?R+C.ref+'/':'/';const ck=R+C.ck+'/';
-const [ix,tr,fb,seed,scen]=await Promise.all([g(src+'index.html'),g(src+'trips.html'),g(ck+'fb.js'),g(ck+'seed.json'),g(ck+'scen.js')]);
+const [ix,tr,fb,seed,scen]=await Promise.all([g(src+'index.html'),g(src+'trips.html'),g(ck+'fb.js'),g(ck+(C.sf||'seed2.json')),g(ck+'scen.js')]);
 const pre=`<script>window.addEventListener('error',e=>{(top.__ERR=top.__ERR||[]).push((window.__TN||'')+' '+e.message+' @'+e.lineno)});window.alert=m=>{(top.__ERR=top.__ERR||[]).push('ALERT '+m)};window.confirm=()=>true;window.prompt=(m,d)=>d||'';<\/script>`;
 const trB=URL.createObjectURL(new Blob([tr.replace('<head>','<head>'+pre).replace(/(["'(])logo\.png/g,'$1'+location.origin+'/logo.png')],{type:'text/html'}));
 const ixH=ix.replace('<head>','<head>'+pre).replace('function loadFirebase(){','function loadFirebase(){return Promise.resolve();').replace(/src='trips\.html\?v=\d+#/g,"src='"+trB+"#").replace(/navigator\.serviceWorker\.register\([^)]*\)/g,'Promise.resolve()');

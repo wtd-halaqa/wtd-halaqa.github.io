@@ -1022,6 +1022,11 @@ a.btn,a.btn:hover{text-decoration:none}
 #wmsg.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
 #wmsg button{flex:none;background:none;border:0;color:inherit;font-size:22px;line-height:1;min-width:36px;min-height:36px;margin:-6px;cursor:pointer}
 .mbox:focus{outline:none}
+[data-kb]:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.tag,.tk-top span,.stub span{font-size:max(12.5px,.78em)}
+.btn-sm{min-height:36px}.lnk-b{padding:8px 0}
+.tick:not(.on):not([aria-pressed=true]){color:transparent}
+@media(max-width:640px){.mbox details summary,#main details summary{padding-block:9px}.mbox input[type=checkbox]{width:24px;height:24px}}
 .star{color:var(--mut);opacity:.75}.star.on{color:var(--ye);opacity:1}
 .mv button{min-width:40px;min-height:34px}.photo .x,.sup .x,.mhead .x{min-width:40px;min-height:40px}
 @media(max-width:640px){
@@ -2023,10 +2028,17 @@ function render(){
   }
   navTrack(); const y0 = pageKey === navKey({view, curTrip}) ? tabScroll() : null; pageKey = navKey({view, curTrip});
   $('#main').innerHTML = navBar() + (FBM() && view !== 'sup' ? (window._linkNote || '') : '') + (RO() ? '<div class="info-box ro-note">عندك صلاحية اطلاع فقط، تقدر تشوف كل شي بدون تعديل. للتعديل يغيّر صلاحيتك المشرف الرئيسي من صفحة المشرفين.</div>' : '') + h;
-  hHint(); showTab(y0); growAll(); fillPh(); tvDraw();
+  hHint(); showTab(y0); growAll(); fillPh(); tvDraw(); keysOn();
 }
 /* التبويبات أطول من عرض الجوال: نخلي التبويب المفتوح ظاهر دايم */
 let pageKey = '';
+// البطاقات اللي تنفتح بالضغط توصلها لوحة المفاتيح، والخانات اللي بدون اسم تاخذ اسمها من التلميح
+function keysOn(root){
+  const R = root || $('#main');
+  R.querySelectorAll('div[onclick], article[onclick], tr[onclick]').forEach(e => { if (!e.hasAttribute('tabindex')) { e.tabIndex = 0; e.setAttribute('role', 'button'); e.dataset.kb = 1; } });
+  R.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea').forEach(i => { if (i.getAttribute('aria-label') || (i.labels && i.labels.length)) return; const t = i.placeholder || (i.options && i.options[0] ? i.options[0].text : '') || (i.previousElementSibling ? i.previousElementSibling.textContent : ''); if (t) i.setAttribute('aria-label', t.trim().slice(0, 60)); });
+}
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.kb) { e.preventDefault(); e.target.click(); } });
 function tabScroll(){ const n = document.querySelector('#main .tabs'); return n ? n.scrollLeft : null; }
 function showTab(x0){
   const n = document.querySelector('#main .tabs'), on = n && n.querySelector('.on');
@@ -2421,6 +2433,7 @@ function openModal(title, body){
   $('#modal').innerHTML = `<div class="mbox" role="dialog" aria-modal="true" tabindex="-1" aria-label="${esc(title)}"><div class="mhead"><h2>${esc(title)}</h2><button class="x keep" aria-label="إغلاق" onclick="closeModal()">×</button></div>${body}</div>`;
   $('#modal').hidden = false;
   if (!same) { const m = $('#modal .mbox'); if (m) m.focus({preventScroll:true}); }
+  keysOn($('#modal'));
 }
 function closeModal(){
   if (map) { map.remove(); map = null; mk = null; }
@@ -3882,7 +3895,7 @@ function supplyHtml(t){
   </div>`;
 }
 let supG = SUP_BASE[0][0];
-function addSupply(){ const v = $('#newSup').value.trim(); if (!v || RO()) return; T().supplies.push({t:v, g:$('#newSupG').value, done:false}); save(); $('#newSup').focus(); }
+function addSupply(){ const v = $('#newSup').value.trim(); if (RO()) return; if (!v) { alert('اكتب اسم الغرض أول'); return; } T().supplies.push({t:v, g:$('#newSupG').value, done:false}); save(); $('#newSup').focus(); }
 function toggleSupply(i){ const t = T(); t.supplies[i].done = !t.supplies[i].done; save(); }
 function delSupply(i){ const x = T().supplies[i]; if (!x || !confirm(`حذف «${x.t}» من أغراض هذي الرحلة؟`)) return; T().supplies.splice(i, 1); save(); }
 function resetSupplies(){ if (!confirm('ترجيع القائمة الأساسية؟ ستُحذف تعديلاتك على أغراض هذي الرحلة.')) return; T().supplies = supBase(db); save(); }
@@ -4521,7 +4534,7 @@ function weekNoTrip(i){
   w.tripId = ''; w.noTrip = true; save();
 }
 function addLes(){
-  const P = curSem().plan, ti = $('#lesT').value.trim(); if (!ti) return;
+  const P = curSem().plan, ti = $('#lesT').value.trim(); if (!ti) { alert('اكتب عنوان الدرس أول'); $('#lesT').focus(); return; }
   const g = $('#lesG').value.trim();
   (P.les = P.les || []).push({id:uid(), title:ti, by:g ? 'guest' : '', guest:g});
   save(); setTimeout(() => { const i = $('#lesT'); if (i) i.focus(); }, 50);
@@ -5299,7 +5312,7 @@ function openMon(id, k){
 }
 async function monAddPh(files){
   const d = draft;
-  for (const f of files) { try { const v = await compress(f), pid = 'p' + uid(); photos[pid] = v; d.ph.push(pid); (d.fresh = d.fresh || []).push(pid); } catch(e) {} }
+  for (const f of files) { try { const v = await compress(f), pid = 'p' + uid(); photos[pid] = v; d.ph.push(pid); (d.fresh = d.fresh || []).push(pid); } catch(e) { badPic(); } }
   if (d === draft && $('#mnP')) $('#mnP').innerHTML = monPhotos();
 }
 function saveMon(){
@@ -5362,7 +5375,7 @@ function archIdeas(type){
   <div class="panel"><div class="ph"><h2>${type === 'comp' ? 'أفكار المسابقات' : 'البرامج التحفيزية'}</h2><span class="count">${list.length}</span></div>
     ${list.length ? list.map(i => { const u = type === 'comp' ? used(i.id) : []; return `<div class="lrow"><div class="info"><b>${esc(i.title)}</b>${u.length ? `<small class="mut" style="display:block">استُخدمت ${nw(u.length, 'times')}، آخرها ${esc(u[u.length - 1])} هـ</small>` : ''}${i.desc ? `<p>${esc(i.desc)}</p>` : ''}</div><button class="x" title="حذف" onclick="delArch('ideas','${i.id}')">×</button></div>`; }).join('') : empty('ما فيه أفكار بعد')}</div>`;
 }
-function addIdea(type){ const t = $('#aiT').value.trim(); if (!t) return; db.archive.ideas.push({id:uid(), type, title:t, desc:$('#aiD').value.trim()}); save(); }
+function addIdea(type){ const t = $('#aiT').value.trim(); if (!t) { alert('اكتب العنوان أول'); $('#aiT').focus(); return; } db.archive.ideas.push({id:uid(), type, title:t, desc:$('#aiD').value.trim()}); save(); }
 function archRests(){
   const visits = id => db.trips.filter(t => t.restId === id).length;
   return `<div class="toolbar"><span class="count">${nw(db.archive.rests.length, 'rest')}</span><button class="btn btn-main" onclick="newRest()">إضافة استراحة</button></div>
@@ -5653,7 +5666,7 @@ function addZoneName(v){
 }
 function addZone(){
   const el = $('#zoneNew'); const v = addZoneName(el && el.value);
-  if (!v) return;
+  if (!v) { alert('اكتب اسم الحي أول'); return; }
   save();
 }
 function delZone(z){
@@ -5848,7 +5861,8 @@ function supTasks(id){
 }
 function addSup(){
   const n = $('#supName').value.trim();
-  if (!n) return;
+  if (!n) { alert('اكتب اسم المشرف أول'); $('#supName').focus(); return; }
+  if (db.supervisors.some(x => fnorm(x.name) === fnorm(n)) && !confirm(`«${n}» موجود من قبل في المشرفين. تضيفه مرة ثانية؟`)) return;
   db.supervisors.push({id:uid(), name:n, phone:$('#supPhone').value.trim(), car:$('#supCar').value.trim(), seats:Math.max(0, +$('#supSeats').value || 0)});
   if (!me && !FBM()) setMe(db.supervisors[0].id);
   save();

@@ -678,8 +678,11 @@ details.alerts summary::after,.hq summary::after,main details.edit>summary::afte
 details[open]>summary::after{transform:rotate(-135deg)!important;margin-top:4px!important}
 .hq summary{list-style:none}.hq summary::-webkit-details-marker,main details.edit>summary::-webkit-details-marker,main details.panel>summary::-webkit-details-marker,details.alerts summary::-webkit-details-marker{display:none}
 main details.edit>summary,main details.panel>summary,details.alerts summary{list-style:none;gap:10px}
-.subtabs,.ptabs,.scroll,.wtd-sidx{background-image:linear-gradient(to left,var(--sbg,var(--bg)) 40%,transparent),linear-gradient(to right,var(--sbg,var(--bg)) 40%,transparent),linear-gradient(to left,rgba(0,0,0,.35),transparent),linear-gradient(to right,rgba(0,0,0,.35),transparent);background-position:right,left,right,left;background-repeat:no-repeat;background-size:36px 100%,36px 100%,14px 100%,14px 100%;background-attachment:local,local,scroll,scroll}
-.panel .scroll,.dlg .ptabs,.wtd-sec .scroll{--sbg:var(--card)}
+.subtabs,.scroll,.wtd-sidx{background-image:linear-gradient(to left,var(--sbg,var(--bg)) 40%,transparent),linear-gradient(to right,var(--sbg,var(--bg)) 40%,transparent),linear-gradient(to left,rgba(0,0,0,.35),transparent),linear-gradient(to right,rgba(0,0,0,.35),transparent);background-position:right,left,right,left;background-repeat:no-repeat;background-size:36px 100%,36px 100%,14px 100%,14px 100%;background-attachment:local,local,scroll,scroll}
+.panel .scroll,.wtd-sec .scroll{--sbg:var(--card)}
+.dlg.sfile{min-height:min(86vh,720px)}
+.seg button.on.l,.seg button.on.m,.seg button.on.a,.tas button.on.n,.wtd-take .seg button.on.l,.wtd-take .seg button.on.m,.wtd-take .seg button.on.a{background:color-mix(in srgb,var(--c) 78%,#000);border-color:transparent}
+.pts.neg{color:var(--rdt)}.note.miss .lnk{padding:8px 0;margin:-8px 0}
 #q0{padding:14px 4px;color:var(--mut)}
 @media print{
  @page{margin:12mm}
@@ -1350,7 +1353,7 @@ async function portalSync(){if(!isFB()||readOnly)return;phLoad();const X=S.stude
  for(const [t,d,h] of jobs){try{if(d){const D=Object.assign({updated:Date.now()},d),R=FBS.doc('portal/'+t);try{await R.set(D,d.x?{}:{merge:true})}catch(e){if(!d.x)throw e;delete D.x;await R.set(D)}PH[t]=h}else{await FBS.doc('portal/'+t).delete();delete PH[t]}}catch(e){}}
  try{localStorage.setItem('watad-ph-'+HIDN(),JSON.stringify(PH))}catch(e){}}
 async function portalMake(st){if(st.portal)return st.portal;st.portal=ptok();saveSt();log('إنشاء رابط ولي الأمر للطالب '+st.name);clearTimeout(pT);await portalSync();if(isFB()&&!phLoad()[st.portal])toast('تعذّر تجهيز صفحة ولي الأمر، جرّب مرة ثانية');return st.portal}
-async function portalStop(st){if(!st.portal)return;phLoad();const t=st.portal;delete st.portal;saveSt();log('إيقاف رابط ولي الأمر للطالب '+st.name);try{await FBS.doc('portal/'+t).delete()}catch(e){}delete PH[t];try{localStorage.setItem('watad-ph-'+HIDN(),JSON.stringify(PH))}catch(e){}}
+async function portalStop(st){if(!st.portal)return;phLoad();const t=st.portal;delete st.portal;saveSt();log('إيقاف رابط ولي الأمر للطالب '+st.name);let ok=true;try{await tmo(FBS.doc('portal/'+t).delete(),12000,'timeout');delete PH[t]}catch(e){ok=false;PH[t]=PH[t]||'x';clearTimeout(pT);pT=setTimeout(portalSync,20000)}try{localStorage.setItem('watad-ph-'+HIDN(),JSON.stringify(PH))}catch(e){}return ok}
 function weekSum(st,n){const c={};let tot=0;active(n).forEach(s=>{const k=recOf(n,s.key)[st.id];if(k){c[k]=(c[k]||0)+1;tot++}});
  if(!tot)return '';const at=(c.sh||0)+(c.p||0)+(c.l||0);let m='حضر '+at+' من '+tot;if(c.a)m+='، وغاب '+c.a;if(c.e)m+='، واعتذر '+c.e;if(c.l)m+='، منها '+c.l+' متأخر';if(c.m)m+='، ومحروم '+c.m;return m}
 function parentMsg(st,n){const d=pDataAll([st])[0],ws=weekSum(st,n),u=portalURL(st);
@@ -1365,7 +1368,7 @@ function openParentMsgs(){const n=ui.week||Math.min(weekByDate(),NW()),list=AS()
    h+=`<div class="al"><b style="min-width:9em">${esc(st.name)}</b><span class="mut">${esc(weekSum(st,n)||'بدون تحضير')}</span><span class="sp" style="flex:1"></span><button class="xb" data-copy="${esc(st.id)}">نسخ</button>${num?`<a class="xb" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit" href="https://wa.me/${num}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">واتساب</a>`:'<span class="mut">لا يوجد جوال</span>'}</div>`})});
   o.innerHTML=h+'</div>'};draw();
  o.addEventListener('click',async e=>{const t=e.target;if(t===o||t.dataset.x==='close'){o.remove();return}
-  if(t.dataset.x==='mkall'){t.disabled=true;t.textContent='جاري الإنشاء…';list.forEach(st=>{if(!st.portal)st.portal=ptok()});saveSt();log('إنشاء روابط أولياء الأمور للكل');await portalSync();toast('تم إنشاء الروابط');draw();return}
+  if(t.dataset.x==='mkall'){t.disabled=true;t.textContent='جاري الإنشاء…';list.forEach(st=>{if(!st.portal)st.portal=ptok()});saveSt();log('إنشاء روابط أولياء الأمور للكل');await portalSync();const no=list.filter(st=>st.portal&&!phLoad()[st.portal]).length;toast(isFB()&&no?'باقي '+nSt(no)+' ما تجهزت صفحاتهم. تأكد من النت وافتح النافذة مرة ثانية':'تم إنشاء الروابط');draw();return}
   if(t.dataset.copy){const st=stu(t.dataset.copy);try{await navigator.clipboard.writeText(parentMsg(st,n));toast('نُسخت رسالة '+st.name)}catch(x){toast('تعذّر النسخ')}}});
  document.body.appendChild(o)}
 function portalBox(st){const u=portalURL(st),num=waNum(st.phone||'');
@@ -1433,7 +1436,7 @@ const HELP=[
  ['ثلاث تحاضير مستقلة','صفحة «التحضير» فوقها ثلاث خانات: الحلقة، ووسط الأسبوع، والخميس. كل وحدة لها أيامها وتنبيهاتها ونسبتها، والنقطة الحمراء تعني فيها جلسة ما تحضّرت.'],
  ['مهامي','صفحة «مهامي» تجمع لك اللي يحتاج منك تصرف، وأدوارك في الرحلات والثلاثاء، ولجانك وأسرتك والعهد اللي عندك. لازم حسابك يكون مربوط باسمك من «المشرفون».'],
  ['شاشة العرض للطلاب','من «التحفيزي» ← «الترتيب» ← «شاشة العرض للطلاب». افتحها على جهاز موصول بالتلفزيون، وتتنقل لحالها بين ترتيب الأسر والأوائل ونجوم آخر رحلة.'],
- ['الرحلات وبرامج الثلاثاء','الصفحة الأولى مقسومة: يمين برامج الثلاثاء، ويسار الرحلات. اضغط على أي برنامج أو رحلة تفتح تفاصيلها. أمير الطلعة يرتب جدول الرحلة والسيارات والمستلزمات.'],
+ ['الرحلات وبرامج الثلاثاء','صفحة «الرحلات» فيها برامج الثلاثاء، وبعدها الرحلات. اضغط على أي برنامج أو رحلة تفتح تفاصيلها. أمير الطلعة يرتب جدول الرحلة والسيارات والمستلزمات.'],
  ['تقييم الدروس','بعد الرحلة افتحها ← «التقييم» وقيّم نجاح الدرس من ٥. وبرنامج الثلاثاء تقيّمه من نافذته بعد ما يُقدَّم. المشرف الرئيسي يشوف تقييم كل مشرف والمعدل، والباقين يشوفون تقييمهم بس.'],
  ['تقييم اللجان','نهاية الفصل: «الخطة» ← «تقييم اللجان». كل مشرف يقيّم كل لجنة ويكتب ملاحظته.'],
  ['الأسر والبطولات','«الأسر» لتوزيع الطلاب على الأسر كل فصل. و«البطولات» تسوي فيها دوري أو خروج المغلوب أو مجموعات، وتسجل النتائج والهدافين والبطاقات.'],
@@ -1449,9 +1452,9 @@ const HELP=[
  ['تغيير النقاط أو الأيام','من «الإعدادات»: نقاط كل حالة، ولكل برنامج أيامه ونقاطه الخاصة.'],
  ['الطلاب والدفعات','«الطلاب» فيها إضافة الطالب وتعديل اسمه ودفعته وجوال ولي أمره وبيانات الرحلات. والدفعات وترتيب الطلاب وترقية الدفعات من «الإعدادات».'],
  ['إضافة مشرف','أرسل له رابط الموقع. يسوي حساب بإيميله ويرسل طلب انضمام، وأنت توافق من «المشرفون» وتختار صلاحيته: مشرف رئيسي، أو مشرف يحضّر، أو اطلاع فقط.'],
- ['أولياء الأمور','من «الطلاب» اضغط على الطالب ثم «سجل الحضور»، وفيه «إنشاء رابط ولي الأمر» يعطيك رابط خاص يشوف فيه حضور ابنه ونقاطه. ومن صفحة التحضير: «رسائل أولياء الأمور» رسالة جاهزة لكل ولي أمر بالواتساب.'],
- ['الطلاب اللي يحتاجون متابعة','الإحصائيات فيها «يحتاجون انتباه» و«الأكثر تحسناً». ومن تبويب «المتابعة» تفتح حالة للطالب وتسجل كل إجراء تسويه.'],
- ['التقارير','من «الإحصائيات»: صورة أو PDF أو ملف إكسل، ومن «الطلاب» ← الطالب ← «سجل الحضور» تقريره الخاص.'],
+ ['أولياء الأمور','من «الطلاب» افتح «ملف الطالب» ثم «ولي الأمر»، وفيه «إنشاء رابط ولي الأمر» يعطيك رابط خاص يشوف فيه حضور ابنه ونقاطه. ومن صفحة التحضير: «رسائل أولياء الأمور» رسالة جاهزة لكل ولي أمر بالواتساب.'],
+ ['الطلاب اللي يحتاجون متابعة','الإحصائيات فيها «يحتاجون انتباه» و«الأكثر تحسّناً». ومن تبويب «المتابعة» تفتح حالة للطالب وتسجل كل إجراء تسويه.'],
+ ['التقارير','من «الإحصائيات»: صورة أو PDF أو ملف إكسل، ومن «ملف الطالب» ← «تقرير الطالب» تقريره الخاص.'],
  ['فصل أو سنة جديدة','من «الإعدادات» ← الفصول الدراسية ← بدء فصل جديد. وتقدر تختار ترقية الدفعات معه بنفس الضغطة. السجل القديم يبقى وترجع له متى ما بغيت.'],
  ['بدون إنترنت','تقدر تحضّر عادي، وأول ما يرجع النت يُرسل كل شي لحاله.'],
  ['الموقع علق أو ما فتح','حدّث الصفحة مرتين. وإذا طلعت شاشة «الموقع ما اشتغل» اضغط «إعادة تحميل نظيفة».'],
@@ -1561,7 +1564,7 @@ async function extraClick(e){const t=e.target.closest('[data-quick],[data-mrep],
  if(D.sort){S.cfg.sort=D.sort;if(D.sort==='custom'){const L=[];grouped(S.students).forEach(g=>g.items.forEach(x=>L.push(x)));S.cfg.sort='batch';const L2=[];grouped(S.students).forEach(g=>g.items.forEach(x=>L2.push(x)));S.cfg.sort='custom';L2.forEach((x,i)=>{if(x.o==null)x.o=i});saveSt()}saveCfg();render();return}
  if(D.ord){const [id,dir]=D.ord.split('|'),st=stu(id);const g=grouped(AS()).find(x=>x.items.includes(st));if(!g)return;const it=g.items,i=it.indexOf(st),j=i+(+dir);if(j<0||j>=it.length)return;
   it.forEach((x,k)=>x.o=k);const o2=it[j];const tmp=st.o;st.o=o2.o;o2.o=tmp;saveSt();render();return}
- if(D.fadd){const i=$('#fNew'),v=i.value.trim();if(!v)return;S.cfg.fields=(S.cfg.fields||[]).concat({id:uid(),name:v});saveCfg();log('خانة جديدة للطلاب: '+v);render();return}
+ if(D.fadd){const i=$('#fNew'),v=i.value.trim();if(!v){toast('اكتب اسم الخانة أول');return}S.cfg.fields=(S.cfg.fields||[]).concat({id:uid(),name:v});saveCfg();log('خانة جديدة للطلاب: '+v);render();return}
  if(D.fdel){const x=(S.cfg.fields||[]).find(y=>y.id===D.fdel);if(!x||!await ask('حذف خانة «'+x.name+'» من كل الطلاب؟','حذف'))return;S.cfg.fields=S.cfg.fields.filter(y=>y!==x);saveCfg();log('حذف خانة '+x.name);render()}}
 main.addEventListener('change',e=>{if(!e.target.dataset.snote&&!e.target.dataset.fren)return;const _b=snap();try{extraChange(e)}finally{pushUndo(_b)}});
 function extraChange(e){const t=e.target;if(readOnly)return;
@@ -1787,7 +1790,7 @@ async function profClick0(e){if(e.target===profEl){await profTryClose();return}c
  if(t.dataset.x==='merge'&&!readOnly){const o=stu(profEl.querySelector('#mgSel').value);if(o&&o!==st)await mergeSt(st,o);return}
  if(t.dataset.x==='pmake'&&!readOnly){t.disabled=true;await portalMake(st);drawProfile(true);try{await navigator.clipboard.writeText(portalURL(st));toast('تم إنشاء الرابط ونسخه')}catch(x){toast('تم إنشاء الرابط')}return}
  if(t.dataset.x==='pcopy'){try{await navigator.clipboard.writeText(portalURL(st));toast('نُسخ الرابط')}catch(x){toast('تعذّر النسخ')}return}
- if(t.dataset.x==='pstop'&&!readOnly){if(!await ask('إيقاف رابط ولي أمر '+st.name+'؟ الرابط القديم ما راح يفتح بعدها، وتقدر تسوي رابط جديد.','إيقاف'))return;await portalStop(st);drawProfile(true);toast('أُوقف الرابط');return}
+ if(t.dataset.x==='pstop'&&!readOnly){if(!await ask('إيقاف رابط ولي أمر '+st.name+'؟ الرابط القديم ما راح يفتح بعدها، وتقدر تسوي رابط جديد.','إيقاف'))return;const ok=await portalStop(st);drawProfile(true);toast(ok===false?'ما تأكدنا إن الرابط توقف، يمكن النت ضعيف. بنعيد المحاولة لحالنا':'أُوقف الرابط');return}
  if(t.dataset.x==='gocase'){closeProfile();goCase(t.dataset.c);return}
  if(t.dataset.x==='newcase'&&!readOnly){const id=newCase(st.id);closeProfile();goCase(id);return}
  if(t.dataset.x==='saveinfo'&&!readOnly){const ph=toL(profEl.querySelector('#pPhone').value.trim()),nt=profEl.querySelector('#pNote').value.trim();
@@ -2017,7 +2020,7 @@ async function onMainClick(e){const t=e.target.closest('button,[data-act]');if(!
   case 'clearsess':if(await ask('مسح تحضير هذه الجلسة؟','مسح')){const w=week(n),s=sessions(n).find(x=>x.key===ui.sess);delete w.rec[ui.sess];delete w.tas[ui.sess];saveWk(n);log('مسح تحضير '+sessLabel(n,s));render()}break;
   case 'addprog':S.cfg.programs.push({id:uid(),name:'برنامج جديد',days:[],tasmee:false});saveCfg();log('إضافة برنامج جديد');render();break;
   case 'bulk':{const seen=new Set(S.students.map(x=>nAr(x.name)));const all0=$('#bulk').value.split('\n').map(x=>x.trim()).filter(Boolean);const names=all0.filter(x=>{const k=nAr(x);if(seen.has(k))return false;seen.add(k);return true}),b=$('#bulkB').value;const dup=all0.length-names.length,dupT=dup?'تجاوزنا '+nW(dup,['اسم واحد مكرر','اسمين مكررين','أسماء مكررة','اسم مكرر']):'';
-   if(!names.length){if(dup)toast(dupT);return}names.forEach(x=>S.students.push({id:uid(),name:x,b}));saveSt();log('إضافة '+names.length+' طالب إلى '+batchName(b));toast('أُضيف '+nSt(names.length)+(dup?'، و'+dupT:''));render();break}
+   if(!names.length){toast(dup?dupT:'اكتب الأسماء أول، كل اسم في سطر');return}names.forEach(x=>S.students.push({id:uid(),name:x,b}));saveSt();log('إضافة '+names.length+' طالب إلى '+batchName(b));toast('أُضيف '+nSt(names.length)+(dup?'، و'+dupT:''));render();break}
   case 'promote':{const B=S.cfg.batches;if(B.length<2)return;const top=B[0],grads=AS().filter(s=>s.b===top.id);
    const msg='سيحدث التالي:\n'+B.slice(1).map((b,i)=>'• '+b.name+' ← '+B[i].name).join('\n')+'\n• '+top.name+' ('+grads.length+' طالب) ← الأرشيف كمتخرّجين\nوتصبح '+B[B.length-1].name+' فارغة للطلاب الجدد.';
    if(!await ask(msg,'ترقية'))return;grads.forEach(s=>{s.arch=true;s.grad=true});
@@ -2039,9 +2042,9 @@ async function onMainClick(e){const t=e.target.closest('button,[data-act]');if(!
 }
 main.addEventListener('submit',e=>{const _b=snap();onMainSubmit(e);pushUndo(_b)});
 function onMainSubmit(e){e.preventDefault();if(readOnly)return;
- if(e.target.id==='addSt'){const v=$('#stName').value.trim();if(!v)return;if(S.students.some(x=>nAr(x.name)===nAr(v))){toast('الاسم «'+v+'» موجود من قبل');return}const b=$('#stB').value;S.students.push({id:uid(),name:v,b});saveSt();log('إضافة الطالب '+v+' إلى '+batchName(b));
+ if(e.target.id==='addSt'){const v=$('#stName').value.trim();if(!v){toast('اكتب اسم الطالب أول');return}if(S.students.some(x=>nAr(x.name)===nAr(v))){toast('الاسم «'+v+'» موجود من قبل');return}const b=$('#stB').value;S.students.push({id:uid(),name:v,b});saveSt();log('إضافة الطالب '+v+' إلى '+batchName(b));
   $('#stName').value='';$('#stName').blur();toast('أُضيف '+v);render();setTimeout(()=>{const i=$('#stName');i&&i.focus()},0)}
- if(e.target.id==='addB'){const v=$('#bName').value.trim();if(!v)return;S.cfg.batches.push({id:uid(),name:v});saveCfg();log('إضافة '+v);$('#bName').value='';$('#bName').blur();render()}}
+ if(e.target.id==='addB'){const v=$('#bName').value.trim();if(!v){toast('اكتب اسم الدفعة أول');return}S.cfg.batches.push({id:uid(),name:v});saveCfg();log('إضافة '+v);$('#bName').value='';$('#bName').blur();render()}}
 main.addEventListener('change',async e=>{const _b=snap();try{await onMainChange(e)}finally{pushUndo(_b)}});
 async function onMainChange(e){const t=e.target,D=t.dataset;
  if(D.accname){const e=D.accname,v=t.value.trim();await accSave(A=>{if(v)A.names[e]=v;else delete A.names[e]},v?'الاسم: '+v:'حذف اسم '+e);return}

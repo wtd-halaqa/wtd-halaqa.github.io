@@ -1027,7 +1027,8 @@ a.btn,a.btn:hover{text-decoration:none}
 @media(max-width:640px){
  .tbl.att th:first-child,.tbl.att td:first-child{position:sticky;inset-inline-start:0;background:var(--panel);z-index:1;max-width:128px;white-space:normal}
  .tbl.att td:first-child .av{display:none}.tbl.att td:first-child .name span{white-space:normal;font-size:13.5px;line-height:1.35}
- .tbl.att input[type=checkbox]{width:26px;height:26px}.tbl.att th,.tbl.att td{padding:8px 5px}
+ .tbl.att table{min-width:0!important;table-layout:fixed;width:100%}.tbl.att th:first-child{width:31%}.tbl.att th{font-size:12px;white-space:normal;line-height:1.35}
+ .tbl.att input[type=checkbox]{width:26px;height:26px}.tbl.att th,.tbl.att td{padding:8px 3px}
  .xl th,.xl td{padding:9px 6px!important;font-size:13px}.xl td:first-child,.xl td:first-child b{white-space:normal}.xl td:nth-child(2){white-space:normal}
  .lgt td:first-child,.rkt td:nth-child(2){white-space:normal!important}
  #main{overflow-x:clip}
@@ -6698,7 +6699,11 @@ window.startKO = function(){
     for (let i = 0; i < G.length; i += 2) { top.push([G[i][0], G[i + 1][1]]); bot.push([G[i + 1][0], G[i][1]]); }
     pairs = top.concat(bot);
   } else for (let k = 0; k < K; k++) G.forEach(q => q[k] && order.push(q[k]));
-  buildKO(L, order, pairs); L.koOn = todayIso(); cupTab('bracket'); save();
+  buildKO(L, order, pairs);
+  /* فريقين من نفس المجموعة ما يتقابلون في أول دور */
+  { const gOf = id => (L.groups.find(g => g.teams.includes(id)) || {}).id, M = L.ko.filter(m => m.r === 0 && !m.t3 && m.a && m.b);
+    M.forEach(m => { if (gOf(m.a) !== gOf(m.b)) return; const o = M.find(x => x !== m && gOf(x.b) !== gOf(m.a) && gOf(m.b) !== gOf(x.a)); if (o) { const z = m.b; m.b = o.b; o.b = z; } }); koSync(L); }
+  L.koOn = todayIso(); cupTab('bracket'); save();
 }
 window.resetKO = function(){ const L = lg(leagueId); if (!confirm('إلغاء الأدوار الإقصائية والرجوع للمجموعات؟ نتائجها بتنمسح.')) return;
   const ids = new Set((L.ko || []).map(m => m.mid).filter(Boolean)); L.matches = L.matches.filter(m => !ids.has(m.id)); L.ko = []; L.koOn = ''; cupTab('groups'); save(); }

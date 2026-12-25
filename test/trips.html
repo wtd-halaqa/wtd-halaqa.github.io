@@ -4531,7 +4531,7 @@ function weekTrip(i){ const w = curSem().plan.weeks[i]; addWeekTrip(w); save(); 
 function weekNoTrip(i){
   const w = curSem().plan.weeks[i], t = db.trips.find(x => x.id === w.tripId);
   if (t && !confirm(`حذف رحلة ${wd(t.date)} ${hTxt(t.date)}؟${medOf(t).length ? ' وتنحذف معها صورها ومقاطعها من الأرشيف.' : ''}`)) return;
-  if (t) { medOf(t).forEach(x => { if (!x.u) photoDel(x.id); }); db.trips = db.trips.filter(x => x !== t); }
+  if (t) { medOf(t).forEach(x => { if (!x.u) { photoDel(x.id); photoDel(x.id + 't'); } }); if (hasCat(t) && attOn() && !RO()) HQ.att.meta(t.date, 'wkend', {}); db.trips = db.trips.filter(x => x !== t); }
   w.tripId = ''; w.noTrip = true; save();
 }
 function addLes(){

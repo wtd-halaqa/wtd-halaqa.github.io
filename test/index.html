@@ -681,7 +681,7 @@ main details.edit>summary,main details.panel>summary,details.alerts summary{list
 .subtabs,.scroll,.wtd-sidx{background-image:linear-gradient(to left,var(--sbg,var(--bg)) 40%,transparent),linear-gradient(to right,var(--sbg,var(--bg)) 40%,transparent),linear-gradient(to left,rgba(0,0,0,.35),transparent),linear-gradient(to right,rgba(0,0,0,.35),transparent);background-position:right,left,right,left;background-repeat:no-repeat;background-size:36px 100%,36px 100%,14px 100%,14px 100%;background-attachment:local,local,scroll,scroll}
 .panel .scroll,.wtd-sec .scroll{--sbg:var(--card)}
 .dlg.sfile{min-height:min(86vh,720px)}
-.seg button.on.l,.seg button.on.m,.seg button.on.a,.tas button.on.n,.wtd-take .seg button.on.l,.wtd-take .seg button.on.m,.wtd-take .seg button.on.a{background:color-mix(in srgb,var(--c) 78%,#000);border-color:transparent}
+.seg button.on.l,.seg button.on.m,.seg button.on.a,.tas button.on.n,.wtd-take .tas button.on.n,.wtd-take .seg button.on.l,.wtd-take .seg button.on.m,.wtd-take .seg button.on.a{background:color-mix(in srgb,var(--c) 74%,#000)!important;border-color:transparent}
 .pts.neg{color:var(--rdt)}.note.miss .lnk{padding:8px 0;margin:-8px 0}
 #q0{padding:14px 4px;color:var(--mut)}
 @media print{
@@ -1593,7 +1593,7 @@ function fbExtraBox(){if(ROLE!=='admin')return '';let h='';
  if(ui.bks&&!ui.bks.length)h+='<p class="mut">ما فيه نسخ للحين.</p>';
  h+='<div class="acts" style="margin-top:6px"><button class="btn g" data-bk="now">حفظ نسخة الحين</button></div>';
  const A=ACC||{},others=[].concat(A.admins||[],A.editors||[],A.viewers||[]).filter(e=>e!==ME);
- if(others.length)h+=`<h2>نقل الإشراف الرئيسي</h2><p class="mut" style="margin:0 0 6px">يصير المشرف المختار مشرف رئيسي، وأنت تصير مشرف عادي.</p><div class="form" style="grid-template-columns:minmax(0,1fr) auto"><select id="trTo">${others.map(e=>`<option value="${esc(e)}">${esc((A.names||{})[e]||e)}</option>`).join('')}</select><button class="btn" data-xfer="1">نقل</button></div>`;
+ if(others.length)h+=`<h2>نقل الإشراف الرئيسي</h2><p class="mut" style="margin:0 0 6px">يصير المشرف المختار مشرف رئيسي، وأنت تصير مشرف عادي.</p><div class="form" style="grid-template-columns:minmax(0,1fr) auto"><select id="trTo" aria-label="الحساب اللي تنقل له">${others.map(e=>`<option value="${esc(e)}">${esc((A.names||{})[e]||e)}</option>`).join('')}</select><button class="btn" data-xfer="1">نقل</button></div>`;
  return h+seenBox()+actBox()}
 function actBox(){const cut=Date.now()-14*864e5,m={},A=ACC||{};[].concat(A.admins||[],A.editors||[],A.viewers||[]).forEach(e=>m[e]={n:0,t:0,s:new Set()});
  allLogs().forEach(x=>{if(!x||!x.u||x.t<cut)return;const o=m[x.u]||(m[x.u]={n:0,t:0,s:new Set()});o.n++;o.t=Math.max(o.t,x.t);const p=String(x.x||'').split(' — ');if(p[1])o.s.add(p[1])});

@@ -305,7 +305,35 @@ tr.click{cursor:pointer}
 .photo img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
 .photo .x{position:absolute;top:4px;inset-inline-end:4px;background:rgba(0,0,0,.55);color:#fff}
 .lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:grid;place-items:center;z-index:60;cursor:zoom-out}
-.lb img{max-width:94vw;max-height:90vh;border-radius:10px}
+.lb img{max-width:94vw;max-height:84vh;border-radius:10px}
+.lb-n{position:absolute;bottom:14px;inset-inline:0;margin:auto;width:max-content;max-width:94vw;display:flex;gap:16px;align-items:center;color:#fff;cursor:default}
+.lb-n button{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:26px;line-height:1;cursor:pointer}
+.ph-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ph-g.big{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+.ph-o{display:block;width:100%;height:100%;padding:0;border:0;background:var(--panel2);cursor:zoom-in}
+.ph-o img:not([src]),.alb-c img:not([src]){visibility:hidden}
+.ph-o.none::after,.alb-c.none::after{content:'تحتاج نت';position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:12px}
+.albs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.alb{display:flex;flex-direction:column;align-items:stretch;padding:0;text-align:start;font:inherit;color:var(--txt);background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer}
+.alb:hover{border-color:var(--or)}
+.alb-c{position:relative;display:grid;place-items:center;aspect-ratio:3/2;background:var(--panel2);color:var(--mut);font-size:13px}
+.alb-c img{width:100%;height:100%;object-fit:cover}
+.alb-b{display:block;padding:10px 12px}
+.alb-b b,.alb-b small{display:block;overflow-wrap:anywhere}
+.alb-b small{color:var(--mut)}
+.tag-b{border:0;font-family:inherit;cursor:pointer}
+@media(max-width:560px){.albs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.st-r{display:grid;gap:8px;padding:12px 0}
+.st-r + .st-r{border-top:1px solid var(--line)}
+.st-r .st-t{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.st-r .st-t > div:first-child{min-width:0}
+.st-r b{font-weight:600}
+.st-r small{display:block;color:var(--mut);line-height:1.6}
+.st-r .row{flex-wrap:nowrap}
+.mt-tag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 8px;margin-inline-start:6px;background:var(--panel2);color:var(--mut)}
+@media(max-width:560px){.st-r.sg .st-t{display:grid;gap:8px}.st-add{grid-template-columns:minmax(0,1fr)}}
+.lnk-b{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:start}
+.lnk-b:hover{color:var(--or)}
 
 /* المباريات */
 .cd{display:inline-block;width:11px;height:15px;border-radius:2px;vertical-align:-2px;margin-inline-end:4px}
@@ -1006,7 +1034,7 @@ tr.q .pos{color:var(--te);font-weight:700}
 </header>
 <div class="wrap"><main id="main"><p class="mut">جاري التحميل...</p></main></div>
 <div class="modal" id="modal" hidden onclick="if(event.target===this)closeModal()"></div>
-<div class="lb" id="lb" hidden onclick="this.hidden=true"><img id="lbImg" alt=""></div>
+<div class="lb" id="lb" hidden onclick="lbClose()"><img id="lbImg" alt=""><div class="lb-n" id="lbN" hidden onclick="event.stopPropagation()"><button class="keep" aria-label="السابقة" onclick="lbGo(-1)">‹</button><span id="lbC"></span><button class="keep" aria-label="التالية" onclick="lbGo(1)">›</button></div></div>
 
 <script>
 /* =========================================================
@@ -1468,6 +1496,7 @@ const arD = t => String(t).replace(/\S+@\S+\.\S+|[0-9]/g, m => m.length > 1 ? m 
 const NW = {
   st:['طالب واحد', 'طالبين', 'طلاب', 'طالب'], sup:['مشرف واحد', 'مشرفين', 'مشرفين', 'مشرف'], trip:['رحلة وحدة', 'رحلتين', 'رحلات', 'رحلة'],
   week:['أسبوع واحد', 'أسبوعين', 'أسابيع', 'أسبوع'], match:['مباراة وحدة', 'مباراتين', 'مباريات', 'مباراة'], times:['مرة وحدة', 'مرتين', 'مرات', 'مرة'],
+  photo:['صورة وحدة', 'صورتين', 'صور', 'صورة'], clip:['مقطع واحد', 'مقطعين', 'مقاطع', 'مقطع'],
   meet:['اجتماع واحد', 'اجتماعين', 'اجتماعات', 'اجتماع'], agr:['اتفاق واحد', 'اتفاقين', 'اتفاقات', 'اتفاق'], pos:['إيجابية وحدة', 'إيجابيتين', 'إيجابيات', 'إيجابية'], neg:['سلبية وحدة', 'سلبيتين', 'سلبيات', 'سلبية'],
   les:['درس واحد', 'درسين', 'دروس', 'درس'], min:['دقيقة وحدة', 'دقيقتين', 'دقايق', 'دقيقة'], fam:['أسرة وحدة', 'أسرتين', 'أسر', 'أسرة'],
   pair:['زوج واحد', 'زوجين', 'أزواج', 'زوج'], pt:['نقطة وحدة', 'نقطتين', 'نقاط', 'نقطة'], ply:['لاعب واحد', 'لاعبين', 'لاعبين', 'لاعب'],
@@ -1534,10 +1563,10 @@ function splitAt(p){
   // إعدادات التحفيزي وباقي الأرشيف حقل حقل، عشان تعديل واحد ما يستبدل الباقي
   if (k === 'archive') return p.length === 2 && f0 === 'mot';
   if (p.length === 2) return k === 'trips' || k === 'semesters' || k === 'stuX';
-  if (p.length === 3) return (k === 'trips' && ['att', 'lrate', 'mk', 'mi', 'pr', 'crev'].includes(f)) || (k === 'semesters' && ['crates', 'matn', 'contests', 'xman', 'mx', 'meets', 'acts', 'money'].includes(f)) || (k === 'stuX' && f === 'ratings');
+  if (p.length === 3) return (k === 'trips' && ['att', 'lrate', 'mk', 'mi', 'pr', 'med', 'crev'].includes(f)) || (k === 'semesters' && ['crates', 'matn', 'contests', 'xman', 'mx', 'meets', 'acts', 'money'].includes(f)) || (k === 'stuX' && f === 'ratings');
   if (p.length === 4) return (k === 'trips' && (f === 'att' || f === 'mk')) || (k === 'semesters' && (f === 'crates' || f === 'xman' || f === 'meets' || f === 'acts' || f === 'money' || (f === 'matn' && p[3] === 'done')));
   // الاجتماع: كل إيجابية وسلبية ومحور لحاله
-  if (k === 'semesters' && f === 'meets') return p.length === 5 ? ['who', 'ax', 'pos', 'neg'].includes(p[4]) : p.length === 6 && p[4] !== 'who';
+  if (k === 'semesters' && f === 'meets') return p.length === 5 ? ['who', 'ax', 'pos', 'neg', 'st'].includes(p[4]) : p.length === 6 && p[4] !== 'who';
   return false;
 }
 function flatTop(o){
@@ -1946,7 +1975,7 @@ function render(){
   }
   navTrack(); const y0 = pageKey === navKey({view, curTrip}) ? tabScroll() : null; pageKey = navKey({view, curTrip});
   $('#main').innerHTML = navBar() + (FBM() && view !== 'sup' ? (window._linkNote || '') : '') + (RO() ? '<div class="info-box ro-note">عندك صلاحية اطلاع فقط، تقدر تشوف كل شي بدون تعديل. للتعديل يغيّر صلاحيتك المشرف الرئيسي من صفحة المشرفين.</div>' : '') + h;
-  hHint(); showTab(y0); growAll(); tvDraw();
+  hHint(); showTab(y0); growAll(); fillPh(); tvDraw();
 }
 /* التبويبات أطول من عرض الجوال: نخلي التبويب المفتوح ظاهر دايم */
 let pageKey = '';
@@ -2087,18 +2116,7 @@ function openAnn(id){
   growAll();
 }
 function markAnn(id){ const t = tripById(id); if (!t || !canJob('ann', t)) return; if (t.annSent) delete t.annSent; else t.annSent = todayIso(); persist(); closeModal(); }
-function openAlb(id){
-  const t = tripById(id); if (!t) return; const ed = canAlb(t);
-  openModal('ألبوم صور الرحلة', `<p class="mut" style="margin-top:0">${esc(tripAt(t))}</p>
-    <label class="field">رابط الصور (قوقل درايف أو أي رابط)<input type="url" id="albU" dir="ltr" value="${esc(t.album || '')}" placeholder="https://" ${ed ? '' : 'disabled'}></label>
-    <div class="mfoot"><button class="btn keep" onclick="closeModal();goTrip('${id}')">افتح الرحلة</button>${ed ? `<button class="btn btn-main" onclick="saveAlb('${id}')">حفظ</button>` : ''}</div>`);
-}
-function saveAlb(id){
-  const t = tripById(id); let v = $('#albU').value.trim(); if (!t || !canAlb(t)) return;
-  if (v && !/^https?:\/\//i.test(v)) v = 'https://' + v;
-  if (v && !/^https?:\/\/[^\s.]+\.\S+$/i.test(v)) { alert('الرابط غير صحيح، انسخه كامل'); return; }
-  t.album = v; persist(); closeModal();
-}
+const openAlb = id => openAlbum(id);
 function openPlace(id){
   const t = tripById(id); if (!t) return; const ed = canJob('rest', t);
   openModal('مكان الرحلة', `<p class="mut" style="margin-top:0">${wd(t.date)} ${hTxt(t.date)}</p>
@@ -2338,7 +2356,7 @@ function closeModal(){
   $('#modal').hidden = true; $('#modal').innerHTML = '';
   render();
 }
-function showPhoto(id){ $('#lbImg').src = photos[id]; $('#lb').hidden = false; }
+function showPhoto(id){ lbL = []; $('#lbN').hidden = true; $('#lbImg').src = photos[id]; $('#lb').hidden = false; }
 
 let map = null, mk = null, leafletP = null, locCtx = null;
 function loadLeaflet(){
@@ -2586,7 +2604,7 @@ function tripsCol(){
     return `<div class="trow ${isPast ? 'past' : ''}" onclick="openTrip('${t.id}')">
       <div class="dblock"><b>${h.d}</b><span>${HM[h.m-1]}</span></div>
       <div class="info"><b>${esc(placeOf(t))}</b>${showKind(t) ? `<span class="tag">${esc(showKind(t))}</span>` : ''}${t.nc ? '<span class="tag nc">غير محسوبة</span>' : ''}<small>${wd(t.date)} ${gTxt(t.date)} م${bits ? '، ' + bits : ''}</small></div>
-      ${t.album ? `<a class="tag" href="${esc(t.album)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">الصور</a>` : ''}
+      ${t.album || medOf(t).length ? `<button class="tag tag-b keep" onclick="event.stopPropagation();openAlbum('${t.id}')">الصور</button>` : ''}
       ${isPast ? `<span class="stars-s">${t.rating ? '★'.repeat(t.rating) : '<span class="mut">بدون تقييم</span>'}</span>` : ''}
     </div>`;
   };
@@ -2654,7 +2672,8 @@ function linkTripWeek(t){
 }
 function delTrip(){
   if (!canEdit(T())) return;
-  if (!confirm('حذف هذه الرحلة نهائياً؟')) return;
+  if (!confirm(`حذف هذه الرحلة نهائياً؟${medOf(T()).length ? ' وتنحذف معها صورها ومقاطعها من الأرشيف.' : ''}`)) return;
+  medOf(T()).filter(x => !x.u).forEach(x => { photoDel(x.id); photoDel(x.id + 't'); });
   const dt = T(); if (hasCat(dt) && attOn() && !RO()) HQ.att.meta(dt.date, 'wkend', {});
   db.trips = db.trips.filter(t => t.id !== curTrip);
   db.semesters.forEach(sm => ((sm.plan || {}).weeks || []).forEach(w => { if (w.tripId === curTrip) w.tripId = ''; }));
@@ -2739,7 +2758,7 @@ function tripView(){
   return `
   <div class="toolbar">
     <button class="btn" onclick="go('trips')">كل الرحلات</button>
-    <div class="row">${t.album ? `<a class="btn" href="${esc(t.album)}" target="_blank" rel="noopener">ألبوم الصور</a>` : canAlb(t) && t.date <= todayIso() ? `<button class="btn" onclick="openAlb('${t.id}')">أضف ألبوم الصور</button>` : ''}<button class="btn" onclick="window.print()">طباعة</button>${canEdit(t) ? '<button class="btn btn-del" onclick="delTrip()">حذف الرحلة</button>' : ''}</div>
+    <div class="row">${t.album || medOf(t).length ? `<button class="btn keep" onclick="openAlbum('${t.id}')">ألبوم الصور</button>` : canMed() && t.date <= todayIso() ? `<button class="btn" onclick="openAlbum('${t.id}')">أضف ألبوم الصور</button>` : ''}<button class="btn" onclick="window.print()">طباعة</button>${canEdit(t) ? '<button class="btn btn-del" onclick="delTrip()">حذف الرحلة</button>' : ''}</div>
   </div>
   ${ticket(t)}
   ${warnings(t)}
@@ -2912,7 +2931,6 @@ function progBody(t){
 }
 /* ---------- إعلان الأهالي، المتميزون، ألبوم الصور، ليلة الرحلة ---------- */
 function setTF(k, v){ if (!canEdit(T())) return; T()[k] = v; save(); }
-function setAlbum(v){ v = v.trim(); if (v && !/^https?:\/\//i.test(v)) v = 'https://' + v; setTF('album', v); }
 function annMessage(t){
   const loc = tripLoc(t), sc = t.sched || {}, L = [];
   L.push(`🏕️ *${showKind(t) || 'رحلة'}${placeOf(t) ? ': ' + placeOf(t) : ''}*`);
@@ -2959,8 +2977,9 @@ function annPanels(t){
     </div>
     <div class="panel p-alb">
       <h3>ألبوم صور الرحلة</h3>
-      <label class="field">رابط الصور (قوقل درايف أو أي رابط)<input type="url" value="${esc(t.album || '')}" placeholder="الصق الرابط هنا" onchange="setAlbum(this.value)"></label>
-      ${t.album ? `<a class="btn" style="margin-top:12px;display:inline-block" href="${esc(t.album)}" target="_blank" rel="noopener">افتح الألبوم</a>` : '<span class="mut">بعد ما تحط الرابط يظهر زر الصور في الرحلة وفي قائمة الرحلات</span>'}
+      <span class="mut">${medOf(t).length || t.album ? esc(medCount(t)) : 'ما فيه صور لهذي الرحلة'}</span>
+      <div class="ph-g" style="margin-top:10px">${medOf(t).filter(x => !x.u).slice(0, 4).map(x => medThumb(t, x)).join('')}</div>
+      <button class="btn keep" style="margin-top:12px" onclick="openAlbum('${t.id}')">${medOf(t).length || t.album ? 'افتح الألبوم' : 'أضف صور ومقاطع'}</button>
     </div>`;
 }
 function eveInfo(){
@@ -4794,7 +4813,7 @@ function delAhd(id){
    ========================================================= */
 const AX_DEF = ['متابعة المتفق عليه السابق', 'برنامج الثلاثاء القادم', 'الرحلة القادمة'];
 const ACT_ST = {open:'ينتظر التنفيذ', rule:'اتفاق مستمر', done:'تم', x:'ملغي'};
-let meetTab = 'list', curMeet = null, meetSem = '', meetQ = '', actF = 'open', actWho = '', actQ = '', comMine = false, draft = null;
+let meetWhen = '', meetTab = 'list', curMeet = null, meetSem = '', meetQ = '', actF = 'open', actWho = '', actQ = '', comMine = false, draft = null;
 const box = (o, k) => o[k] && typeof o[k] === 'object' ? o[k] : (o[k] = {});
 const items = o => Object.values(o || {}).filter(x => x && x.id).sort((a, b) => (a.o || 0) - (b.o || 0) || String(a.id).localeCompare(b.id));
 const inSems = (k, sid) => db.semesters.filter(s => !sid || s.id === sid).flatMap(s => items(s[k]).map(x => ({x, s})));
@@ -4865,22 +4884,26 @@ function openMeet(id){
 
 /* ---- قائمة الاجتماعات وأرشيفها ---- */
 function meetList(){
-  return `<div class="toolbar"><button class="btn btn-main" onclick="editMeet('')">اجتماع جديد</button><button class="btn" onclick="editAxes()">المحاور الأساسية</button></div>
+  return `<div class="toolbar"><button class="btn btn-main" onclick="editMeet('')">اجتماع جديد</button><div class="row"><button class="btn" onclick="planMeets()">جدولة القادمة</button><button class="btn" onclick="editAxes()">المحاور الأساسية</button></div></div>
     ${allMeets().length ? `<div class="mt-flt"><label class="field">بحث<input value="${esc(meetQ)}" placeholder="بحث في كل الاجتماعات" oninput="meetQ=this.value;$('#mtL').innerHTML=meetRows()"></label>${semPick(meetSem, 'meetSem=this.value;render()')}</div>` : ''}
     <div id="mtL">${meetRows()}</div>`;
 }
 function meetRows(){
   const today = todayIso();
-  const L = allMeets(meetSem).filter(({x}) => has(meetQ, meetName(x), x.sum, x.place, supName(x.lead), ...items(x.pos).map(i => i.t), ...items(x.neg).flatMap(i => [i.t, i.r]), ...items(x.ax).flatMap(i => [i.t, i.n]), ...meetActs(x).map(a => a.t)));
+  const L = allMeets(meetSem).filter(({x}) => has(meetQ, meetName(x), x.sum, x.place, supName(x.lead), ...items(x.pos).map(i => i.t), ...items(x.neg).flatMap(i => [i.t, i.r]), ...items(x.ax).flatMap(i => [i.t, i.n]), ...meetActs(x).map(a => a.t), ...Object.values(x.st || {}).flatMap(e => [e && e.id && stu(e.id) ? stu(e.id).name : '', (e || {}).n])));
   if (!L.length) return `<div class="panel">${empty(allMeets().length ? 'ما فيه اجتماع بهذا البحث' : 'ما فيه اجتماعات بعد. اضغط «اجتماع جديد»، وتقدر تضيف الاجتماعات القديمة بتاريخها وملخصها')}</div>`;
   const card = ({x, s}) => {
-    const A = meetActs(x), np = items(x.pos).length, nn = items(x.neg).length, w = meetWeek(s, x.date);
-    return `<button class="mt-card keep" onclick="openMeet('${x.id}')"><h3>${esc(meetName(x))}</h3>
-      <span class="mt-meta">${[w ? 'الأسبوع ' + w : '', s.id !== db.curSem ? esc(s.name) : '', x.lead && sup(x.lead) ? 'المسؤول ' + esc(supName(x.lead)) : '', np ? nw(np, 'pos') : '', nn ? nw(nn, 'neg') : '', A.length ? nw(A.length, 'agr') : ''].filter(Boolean).map(t => `<span>${t}</span>`).join('')}</span>
-      ${x.sum ? `<p>${esc(x.sum)}</p>` : A.length ? `<ul>${A.slice(0, 3).map(a => `<li>${esc(a.t)}</li>`).join('')}</ul>${A.length > 3 ? `<span class="mut">و${nw(A.length - 3, 'agr')} غيرها</span>` : ''}` : '<p class="mut">ما انكتب فيه ملخص ولا اتفاقات</p>'}</button>`;
+    const A = meetActs(x), np = items(x.pos).length, nn = items(x.neg).length, nst = Object.keys(x.st || {}).length, w = meetWeek(s, x.date);
+    return `<button class="mt-card keep" onclick="openMeet('${x.id}')"><h3>${esc(meetName(x))}${x.date >= today ? `<span class="tk-cd" style="margin-inline-start:10px">${wtdCd(x.date)}</span>` : ''}</h3>
+      <span class="mt-meta">${[w ? 'الأسبوع ' + w : '', s.id !== db.curSem ? esc(s.name) : '', x.lead && sup(x.lead) ? 'المسؤول ' + esc(supName(x.lead)) : '', np ? nw(np, 'pos') : '', nn ? nw(nn, 'neg') : '', A.length ? nw(A.length, 'agr') : '', nst ? 'مراجعة ' + nw(nst, 'st') : ''].filter(Boolean).map(t => `<span>${t}</span>`).join('')}</span>
+      ${x.sum ? `<p>${esc(x.sum)}</p>` : A.length ? `<ul>${A.slice(0, 3).map(a => `<li>${esc(a.t)}</li>`).join('')}</ul>${A.length > 3 ? `<span class="mut">و${nw(A.length - 3, 'agr')} غيرها</span>` : ''}` : x.date >= today ? (items(x.ax).length ? `<p class="mut">المحاور: ${items(x.ax).map(i => esc(i.t)).join('، ')}</p>` : '') : '<p class="mut">ما انكتب فيه ملخص ولا اتفاقات</p>'}</button>`;
   };
-  const up = L.filter(r => r.x.date >= today).reverse(), old = L.filter(r => r.x.date < today);
-  return (up.length ? `<h2 class="section-t">اليوم والقادم</h2>${up.map(card).join('')}` : '') + (old.length ? `<h2 class="section-t">الاجتماعات السابقة</h2>${old.map(card).join('')}` : '');
+  const up = L.filter(r => r.x.date >= today).reverse(), old = L.filter(r => r.x.date < today), G = new Map();
+  old.forEach(r => { if (!G.has(r.s.name)) G.set(r.s.name, []); G.get(r.s.name).push(r); });
+  const chip = (k, l, n) => `<button class="${meetWhen === k ? 'on' : ''}" onclick="meetWhen='${k}';render()">${l}<b>${arD(String(n))}</b></button>`, none = t => `<div class="panel">${empty(t)}</div>`;
+  return `<div class="stu-chips">${chip('', 'الكل', L.length)}${chip('up', 'القادمة', up.length)}${chip('old', 'السابقة', old.length)}</div>`
+    + (meetWhen === 'old' ? '' : up.length ? `<h2 class="section-t">اليوم والقادم</h2>${up.map(card).join('')}` : meetWhen ? none('ما فيه اجتماعات قادمة. جدولها من «جدولة القادمة»') : '')
+    + (meetWhen === 'up' ? '' : [...G].map(([k, R]) => `<h2 class="section-t">${G.size > 1 ? esc(k) : 'الاجتماعات السابقة'}</h2>${R.map(card).join('')}`).join('') || (meetWhen ? none('ما فيه اجتماعات سابقة') : ''));
 }
 // مسؤول الاجتماع هو أمير الرحلة القادمة (من ضوابط الخطة)
 const leadFor = d => (db.trips.filter(t => t.date >= d && t.amir).sort((a, b) => a.date.localeCompare(b.date))[0] || {}).amir || '';
@@ -4897,10 +4920,31 @@ function saveMeet(id){
   const d = readH(); if (!d) { alert('هذا اليوم غير موجود في الشهر المختار'); return; }
   const v = {date:d, lead:$('#mtLd').value, place:$('#mtP').value.trim()};
   if (id) { Object.assign(findIn('meets', id).x, v); persist(); closeModal(); return; }
+  const m = addMeet(v); persist(); openMeet(m.id);
+}
+function addMeet(v){
   const m = Object.assign({id:uid(), sum:'', who:{}, ax:{}, pos:{}, neg:{}, at:Date.now(), added:me || ''}, v);
-  if (d >= todayIso()) baseAxes().forEach((t, i) => { const k = uid(); m.ax[k] = {id:k, t, n:'', o:i + 1}; });
-  const s = db.semesters.find(x => !x.past && meetWeek(x, d)) || curSem();
-  box(s, 'meets')[m.id] = m; persist(); openMeet(m.id);
+  if (v.date >= todayIso()) baseAxes().forEach((t, i) => { const k = uid(); m.ax[k] = {id:k, t, n:'', o:i + 1}; });
+  const s = db.semesters.find(x => !x.past && meetWeek(x, v.date)) || curSem();
+  return box(s, 'meets')[m.id] = m;
+}
+/* جدولة الاجتماعات القادمة مرة وحدة */
+function planMeets(){
+  openModal('جدولة الاجتماعات القادمة', `<p class="mut" style="margin-top:0">اختر أول اجتماع وكم اجتماع بعده، وتنزل كلها في الأرشيف بمحاورها. مسؤول كل اجتماع هو أمير الرحلة اللي بعده، وتقدر تعدل أي واحد.</p>
+    <div class="field">أول اجتماع${hPicker(todayIso())}</div>
+    <div class="form" style="margin-top:14px"><label class="field">كم اجتماع<select id="pmN">${[1, 2, 3, 4, 5, 6, 8, 10, 12].map(n => `<option value="${n}" ${n === 4 ? 'selected' : ''}>${nw(n, 'meet')}</option>`).join('')}</select></label>
+      <label class="field">كل<select id="pmE"><option value="7">أسبوع</option><option value="14">أسبوعين</option></select></label><label class="field">المكان<input id="pmP" placeholder="اختياري"></label></div>
+    <div class="mfoot"><span></span><button class="btn btn-main" onclick="savePlanMeets()">جدولها</button></div>`);
+  hHint();
+}
+function savePlanMeets(){
+  const d = readH(), n = +$('#pmN').value, e = +$('#pmE').value, place = $('#pmP').value.trim(); if (RO()) return;
+  if (!d) { alert('هذا اليوم غير موجود في الشهر المختار'); return; }
+  if (d < todayIso()) { alert('اختر تاريخ اليوم أو بعده'); return; }
+  const have = new Set(allMeets().map(r => r.x.date)); let k = 0;
+  for (let i = 0; i < n; i++) { const x = addDays(d, i * e); if (!have.has(x)) { addMeet({date:x, lead:leadFor(x), place}); k++; } }
+  if (!k) { alert('هذي الأيام فيها اجتماعات من قبل'); return; }
+  meetWhen = 'up'; persist(); closeModal();
 }
 function delMeet(id){
   const r = findIn('meets', id), A = meetActs(r.x);
@@ -4911,7 +4955,7 @@ function delMeet(id){
 /* المحاور الأساسية: تنزل لحالها في كل اجتماع جديد */
 const baseAxes = () => { const s = [curSem(), ...db.semesters.slice().reverse()].find(x => x && Array.isArray(x.meetAx)); return s ? s.meetAx : AX_DEF; };
 function editAxes(){
-  openModal('المحاور الأساسية', `<p class="mut" style="margin-top:0">هذي تنزل لحالها في كل اجتماع جديد، ومعها «الماضي» و«المتفق عليه» ثابتة في كل اجتماع. الاجتماعات المسجلة ما تتغير.</p>
+  openModal('المحاور الأساسية', `<p class="mut" style="margin-top:0">هذي تنزل لحالها في كل اجتماع جديد، ومعها «الماضي» و«مراجعة الطلاب» و«المتفق عليه» ثابتة في كل اجتماع. الاجتماعات المسجلة ما تتغير.</p>
     <label class="field">كل محور في سطر<textarea id="axT" rows="7">${esc(baseAxes().join('\n'))}</textarea></label>
     <div class="mfoot"><span></span><button class="btn btn-main" onclick="curSem().meetAx=$('#axT').value.split('\\n').map(x=>x.trim()).filter(Boolean);persist();closeModal()">حفظ</button></div>`);
 }
@@ -4934,11 +4978,75 @@ function meetPage(m, s){
       <div class="panel mt-sec" style="--c:var(--re)"><h2 style="margin-top:0">الماضي: السلبيات والتوصيات</h2>${items(m.neg).map(i => `<div class="mt-it"><div class="mt-f">${ta('neg', i, 't', 'السلبية')}${ta('neg', i, 'r', 'التوصية لمعالجتها')}
         ${i.act && s.acts && s.acts[i.act] ? '<small>التوصية مضافة في المتفق عليه</small>' : `<button class="btn btn-sm" style="justify-self:start" onclick="negAct('${m.id}','${i.id}')">أضف التوصية للمتفق عليه</button>`}</div>${del('neg', i)}</div>`).join('')}${add('neg', 'اكتب سلبية')}</div>
     </section></div>
+    ${stRevHtml(m, live)}
     <div class="panel mt-sec" style="--c:var(--ye)"><h2 style="margin-top:0">محاور الاجتماع</h2>${items(m.ax).map(i => `<div class="mt-ax"><b><span>${esc(i.t)}</span>${del('ax', i)}</b>${ta('ax', i, 'n', 'وش دار فيه')}</div>`).join('')}${add('ax', 'محور جديد لهذا الاجتماع')}</div>
     <div class="panel mt-sec" style="--c:var(--or)"><div class="ph" style="margin-bottom:4px"><div><h2>المتفق عليه</h2><span class="mut">ينزل لحاله في السجل الموحد. اضغط على الاتفاق تحدد المسؤول واللجنة والموعد.</span></div><button class="btn btn-sm keep" onclick="goMeet('acts')">السجل الموحد</button></div>
       ${A.map(a => actRow(a, s, true)).join('')}<div class="mt-add"><input id="ad-act" placeholder="اكتب اللي اتفقتوا عليه" aria-label="اكتب اللي اتفقتوا عليه" onkeydown="if(event.key==='Enter')mtAct('${m.id}')"><button class="btn btn-main" onclick="mtAct('${m.id}')">إضافة</button></div></div>
     <div class="panel"><h2 style="margin-top:0">الملخص</h2><textarea class="gr" rows="3" style="width:100%" placeholder="ملخص الاجتماع بسطرين أو ثلاثة، يطلع في الأرشيف" oninput="grow(this);mtSum('${m.id}',this.value)">${esc(m.sum || '')}</textarea></div>`;
 }
+/* ---- مراجعة الطلاب: محور ثابت في كل اجتماع ----
+   المدة من الاجتماع اللي قبله إلى هذا الاجتماع، وتتقارن بالمدة اللي قبلها.
+   m.st[الطالب] = {id, k:'up' متحسن أو 'at' يحتاج انتباه, w:السبب وقتها, n:ملاحظة المشرفين, o} */
+const ST_K = {up:'متحسن', at:'يحتاج انتباه'};
+const meetsBefore = m => allMeets().map(r => r.x).filter(x => x.id !== m.id && (x.date < m.date || (x.date === m.date && (x.at || 0) < (m.at || 0))));
+function stSpan(m){
+  const next = addDays(todayIso(), 1), to = m.date < next ? m.date : next;
+  const B = [...new Set(meetsBefore(m).map(x => x.date))].filter(d => d < to), from = B[0] || addDays(to, -14);
+  const days = Math.max(7, Math.round((toD(to) - toD(from)) / 864e5));
+  return {from, to, pf:B[0] === from && B[1] ? B[1] : addDays(from, -days), prev:B[0] === from};
+}
+function stStats(m, s){
+  const S = stSpan(m), R = (a, b) => HQ && HQ.att && HQ.att.range ? HQ.att.range(a, b) : {}, A = R(S.from, S.to), P = R(S.pf, S.from), M = semMot(s).matn, out = {};
+  const parts = (id, a, b) => Object.values(M.done[id] || {}).filter(d => typeof d === 'string' && d >= a && d < b).length;
+  db.students.forEach(x => {
+    const z = {n:0, a:0, ab:0, e:0, ty:0, tn:0}, a = A[x.id] || z, p = P[x.id] || z, pc = o => o.n ? Math.round(o.a / o.n * 100) : null;
+    const ma = parts(x.id, S.from, S.to), mp = parts(x.id, S.pf, S.from), ca = pc(a), cp = pc(p), at = [], up = [];
+    if (a.ab >= 2) at.push(`غاب ${nw(a.ab, 'times')} بدون عذر`);
+    if (a.e >= 3) at.push(`اعتذر ${nw(a.e, 'times')}`);
+    if (a.n >= 2 && p.n >= 2 && cp - ca >= 25) at.push(`نزل حضوره من ${cp}٪ إلى ${ca}٪`);
+    if (a.tn >= 2 && a.tn > a.ty) at.push(`ما سمّع ${nw(a.tn, 'times')}`);
+    if (a.n >= 2 && p.n >= 2 && ca - cp >= 20 && ca >= 70) up.push(`ارتفع حضوره من ${cp}٪ إلى ${ca}٪`);
+    if (p.tn >= 2 && a.ty > a.tn && a.ty / (a.ty + a.tn) - p.ty / (p.ty + p.tn) >= .3) up.push(`تحسن تسميعه: سمّع ${nw(a.ty, 'times')}`);
+    if (ma >= 2 && ma > mp) up.push(`أنجز ${arD(String(ma))} من أجزاء المتن`);
+    out[x.id] = {at, up:at.length ? [] : up, now:[a.n ? `حضر ${arD(String(a.a))} من ${arD(String(a.n))}` : 'ما له تحضير في هذي المدة', a.ab ? `غاب ${nw(a.ab, 'times')}` : '', a.ty + a.tn ? `سمّع ${arD(String(a.ty))} من ${arD(String(a.ty + a.tn))}` : '', ma ? `المتن +${arD(String(ma))}` : ''].filter(Boolean).join('، ')};
+  });
+  return out;
+}
+// آخر حالة لكل طالب في الاجتماعات اللي قبل: اللي يحتاج انتباه يبقى يتابع لين ينكتب إنه تحسن
+function stCarry(m, s){
+  const o = {}; meetsBefore(m).filter(x => s.meets && s.meets[x.id]).forEach(x => Object.values(x.st || {}).forEach(e => { if (e && e.id) (o[e.id] = o[e.id] || []).push({e, m:x}); }));
+  Object.keys(o).forEach(id => { const k = o[id].findIndex(r => r.e.k !== 'at'); o[id] = {last:o[id][0], run:k < 0 ? o[id].length : k}; });
+  return o;
+}
+const NTH = ['', 'أول', 'ثاني', 'ثالث', 'رابع', 'خامس', 'سادس', 'سابع', 'ثامن', 'تاسع', 'عاشر'];
+function stRevHtml(m, live){
+  const r = findIn('meets', m.id), s = r.s, C = stCarry(m, s), X = live ? stStats(m, s) : {}, sp = stSpan(m), J = Object.values(m.st || {}).filter(e => e && e.id && stu(e.id)).sort((a, b) => (a.o || 0) - (b.o || 0)), inn = new Set(J.map(e => e.id));
+  const nm = id => HQ && HQ.stu ? `<button class="lnk-b keep" onclick="HQ.stu.profile('${id}')">${esc(stu(id).name)}</button>` : esc(stu(id).name);
+  const btn = (id, k, l, main) => `<button class="btn btn-sm ${main ? 'btn-main' : ''}" onclick="stSet('${m.id}','${id}','${k}')">${l}</button>`;
+  const row = e => { const c = C[e.id], was = c && c.last.e.k === 'at', n = e.k === 'at' && was ? c.run + 1 : 0;
+    return `<div class="st-r"><div class="st-t"><div><b>${nm(e.id)}</b>${n ? `<span class="mt-tag">${n <= 10 ? NTH[n] + ' اجتماع' : nw(n, 'meet')} ورا بعض</span>` : e.k === 'up' && was ? '<span class="mt-tag">كان يحتاج انتباه</span>' : ''}<small>${esc(arD(e.w || (X[e.id] || {}).now || ''))}</small></div><div class="row"><button class="btn btn-sm" onclick="stSet('${m.id}','${e.id}','${e.k === 'at' ? 'up' : 'at'}')">${e.k === 'at' ? 'تحسّن' : 'يحتاج انتباه'}</button><button class="x" aria-label="شيل الطالب من المراجعة" onclick="stOff('${m.id}','${e.id}')">×</button></div></div>
+      <textarea class="gr" rows="1" placeholder="${e.k === 'at' ? 'وش نسوي معه؟' : 'ملاحظة'}" aria-label="ملاحظة عن ${esc(stu(e.id).name)}" oninput="grow(this);stNote('${m.id}','${e.id}',this.value)">${esc(e.n || '')}</textarea></div>`; };
+  const list = k => J.filter(e => e.k === k), sec = (k, h) => list(k).length ? `<h3>${h} (${arD(String(list(k).length))})</h3>${list(k).map(row).join('')}` : '';
+  const old = live ? db.students.filter(x => !inn.has(x.id) && C[x.id] && C[x.id].last.e.k === 'at') : [], oldS = new Set(old.map(x => x.id));
+  const sug = k => live ? db.students.filter(x => !inn.has(x.id) && !oldS.has(x.id) && X[x.id][k].length) : [], sA = sug('at'), sU = sug('up');
+  const sugRow = (x, k) => `<div class="st-r sg"><div class="st-t"><div><b>${nm(x.id)}</b><small>${esc(arD(X[x.id][k].join('، ')))}</small></div><div class="row">${btn(x.id, k, k === 'at' ? 'أضفه: يحتاج انتباه' : 'أضفه: متحسن')}</div></div></div>`;
+  return `<div class="panel mt-sec" id="stRev" style="--c:var(--sel,var(--or))"><h2 style="margin-top:0">مراجعة الطلاب</h2>
+    <span class="mut">${live ? `${sp.prev ? 'من الاجتماع الماضي' : 'آخر أسبوعين'}: ${hTxt(sp.from)} إلى ${hTxt(addDays(sp.to, -1))}، مقارنة بالمدة اللي قبلها` : 'المتحسنين واللي يحتاجون انتباه وقت الاجتماع'}</span>
+    ${old.length ? `<h3>متابعة من الاجتماعات الماضية (${arD(String(old.length))})</h3>${old.map(x => { const c = C[x.id].last; return `<div class="st-r sg"><div class="st-t"><div><b>${nm(x.id)}</b><small>${esc(meetName(c.m))}: ${esc(arD(c.e.n || c.e.w || 'يحتاج انتباه'))}</small><small>الحين: ${esc(X[x.id].now)}</small></div><div class="row">${btn(x.id, 'up', 'تحسّن', true)}${btn(x.id, 'at', 'لسا يحتاج')}</div></div></div>`; }).join('')}` : ''}
+    ${sec('up', 'المتحسنين')}${sec('at', 'يحتاجون انتباه')}
+    ${sA.length + sU.length ? `<details open style="margin-top:14px"><summary style="cursor:pointer"><b>اقتراحات من التحضير والمتن (${arD(String(sA.length + sU.length))})</b></summary>${sU.length ? `<h3>تحسنوا</h3>${sU.map(x => sugRow(x, 'up')).join('')}` : ''}${sA.length ? `<h3>يمكن يحتاجون انتباه</h3>${sA.map(x => sugRow(x, 'at')).join('')}` : ''}</details>` : ''}
+    ${!J.length && !old.length && !(sA.length + sU.length) ? `<p class="mut" style="margin:10px 0 0">${live ? 'ما فيه تغيّر واضح في التحضير والمتن. تقدر تضيف طالب بنفسك.' : 'ما انكتب فيه أحد'}</p>` : ''}
+    <div class="mt-add st-add"><select id="ad-st" aria-label="أضف طالب للمراجعة"><option value="">أضف طالب بنفسك</option>${db.students.filter(x => !inn.has(x.id)).map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><div class="row"><button class="btn" onclick="stPick('${m.id}','up')">متحسن</button><button class="btn" onclick="stPick('${m.id}','at')">يحتاج انتباه</button></div></div></div>`;
+}
+function stSet(id, sid, k){
+  const r = findIn('meets', id); if (!r || RO() || !ST_K[k]) return;
+  const S = box(r.x, 'st'), e = S[sid], z = stStats(r.x, r.s)[sid];
+  if (e) e.k = k; else S[sid] = {id:sid, k, w:z ? z[k].join('، ') || z.now : '', n:'', o:Date.now()};
+  save();
+}
+function stPick(id, k){ const v = $('#ad-st').value; if (!v) { alert('اختر الطالب أول'); return; } stSet(id, v, k); }
+function stNote(id, sid, v){ const m = mt(id), e = m && (m.st || {})[sid]; if (e) { e.n = v; persist(); } }
+function stOff(id, sid){ const m = mt(id), e = m && (m.st || {})[sid]; if (!e || RO() || ((e.n || '').trim() && !confirm('شيله من المراجعة مع ملاحظته؟'))) return; delete m.st[sid]; save(); }
 const mt = id => (findIn('meets', id) || {}).x;
 function refocus(id){ setTimeout(() => { const i = $(id); if (i) i.focus(); }, 50); }
 function mtSum(id, v){ const m = mt(id); if (m) { m.sum = v; persist(); } }
@@ -5140,8 +5248,8 @@ function monText(){
    الأرشيف
    ========================================================= */
 function archView(){
-  const tabs = [['lessons','الدروس'],['bank','بنك الأهداف'],['comp','أفكار المسابقات'],['motiv','البرامج التحفيزية'],['rests','الاستراحات'],['fams','الأسر السابقة']];
-  const body = {lessons:archLessons, bank:archBank, comp:() => archIdeas('comp'), motiv:() => archIdeas('motiv'), rests:archRests, fams:archFams}[archTab]();
+  const tabs = [['lessons','الدروس'],['bank','بنك الأهداف'],['comp','أفكار المسابقات'],['motiv','البرامج التحفيزية'],['rests','الاستراحات'],['fams','الأسر السابقة'],['media','صور الرحلات'],['meets','الاجتماعات']];
+  const body = {lessons:archLessons, bank:archBank, comp:() => archIdeas('comp'), motiv:() => archIdeas('motiv'), rests:archRests, fams:archFams, media:archMedia, meets:meetList}[archTab]();
   return `<nav class="tabs inner" style="margin-top:0">${tabs.map(([k, l]) => `<button class="${archTab === k ? 'on' : ''}" onclick="archTab='${k}';render()">${l}</button>`).join('')}</nav>${body}`;
 }
 function archLessons(){
@@ -5204,13 +5312,15 @@ function openRest(id){
 const restCall = id => { const p = restOf(id).phone; return p ? `<a href="tel:${esc(p)}">اتصال</a> · <a href="https://wa.me/${esc(p.replace(/\D/g, '').replace(/^0/, '966'))}" target="_blank" rel="noopener">واتساب</a>` : ''; };
 const restStars = id => [1,2,3,4,5].map(n => `<button class="star ${restOf(id).rating >= n ? 'on' : ''}" aria-label="${n} من 5" onclick="const r=restOf('${id}');r.rating=r.rating===${n}?0:${n};persist();$('#rStars').innerHTML=restStars('${id}')">★</button>`).join('');
 const restPhotos = id => restOf(id).photos.filter(p => needPhoto(p)).map(p => `<div class="photo"><img src="${photos[p]}" alt="" onclick="showPhoto('${p}')"><button class="x" aria-label="حذف الصورة" onclick="delPhoto('${id}','${p}')">×</button></div>`).join('') || '<p class="mut">ما فيه صور</p>';
-function compress(file){
+// تصغير الصورة لين يصير حجمها أقل من الحد. الرسم من جديد يشيل منها مكان التصوير
+function shrink(file, sizes, max){
   return new Promise((res, rej) => {
     const img = new Image(), url = URL.createObjectURL(file);
-    img.onload = () => { URL.revokeObjectURL(url); let out = ''; for (const [mx, q] of [[1200, .72], [1200, .6], [1000, .55], [800, .5], [640, .45]]) { const s = Math.min(1, mx / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); out = c.toDataURL('image/jpeg', q); if (out.length < 700000) break; } res(out); };
-    img.onerror = rej; img.src = url;
+    img.onload = () => { URL.revokeObjectURL(url); let out = ''; for (const [mx, q] of sizes) { const s = Math.min(1, mx / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); out = c.toDataURL('image/jpeg', q); if (out.length < max) break; } res(out); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('image')); }; img.src = url;
   });
 }
+const compress = file => shrink(file, [[1200, .72], [1200, .6], [1000, .55], [800, .5], [640, .45]], 700000);
 async function addPhotos(id, files){
   for (const f of files) { try { const d = await compress(f); const pid = 'p' + uid(); photoPut(pid, d); restOf(id).photos.push(pid); } catch(e) {} }
   persist(); $('#rPhotos').innerHTML = restPhotos(id);
@@ -5224,6 +5334,99 @@ function delRest(id){
   db.archive.rests = db.archive.rests.filter(x => x.id !== id);
   closeModal(); save();
 }
+/* ---- صور ومقاطع الرحلات ----
+   t.med: كل صورة = وقت إضافتها، وكل مقطع = {u:الرابط, t:الاسم, o:الوقت}.
+   الصورة نفسها في مستند app/tph-<id> والمصغّرة في app/tph-<id>t، ورا حسابات المشرفين، مو في ملفات الموقع. */
+const MED_MAX = 40;
+let medQ = '', medSem = '', medOnly = false, albId = '', albBusy = '', lbL = [], lbI = 0;
+const medOf = t => Object.entries((t && t.med) || {}).map(([id, v]) => v && typeof v === 'object' ? {id, u:v.u || '', t:v.t || '', o:+v.o || 0} : {id, u:'', o:+v || 0}).sort((a, b) => a.o - b.o || a.id.localeCompare(b.id));
+const canMed = () => !RO();
+const canMedDel = t => !RO() && (canEdit(t) || canAlb(t) || (FBM() && myArea('arch')));
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
+function medCount(t){
+  const M = medOf(t), v = M.filter(x => x.u).length, n = M.length - v;
+  return [n ? nw(n, 'photo') : '', v ? nw(v, 'clip') : '', t.album ? 'رابط الألبوم الكامل' : ''].filter(Boolean).join('، ');
+}
+const medThumb = (t, x) => `<div class="photo"><button class="ph-o keep" aria-label="افتح الصورة" onclick="medShow('${t.id}','${x.id}')"><img data-ph="${x.id}t" alt=""></button></div>`;
+// الصور تنجاب لما تطلع على الشاشة، وتتعبى مكانها بدون ما تنرسم الصفحة من جديد
+function photoGet(id){
+  if (photos[id]) return Promise.resolve(photos[id]);
+  if (!FBM()) return Promise.resolve('');
+  return photoReq[id] && photoReq[id].then ? photoReq[id] : (photoReq[id] = HQ.FBS.doc(HQ.HP('app/tph-' + id)).get().then(sn => { if (sn.exists) photos[id] = sn.data().d; delete photoReq[id]; return photos[id] || ''; }, () => { delete photoReq[id]; return ''; }));
+}
+const phObs = 'IntersectionObserver' in window ? new IntersectionObserver(L => L.forEach(e => { if (e.isIntersecting) { phObs.unobserve(e.target); phLoad(e.target); } }), {rootMargin:'300px'}) : null;
+function phLoad(el){ const id = el.dataset.ph; photoGet(id).then(d => { if (d) el.src = d; else if (el.parentElement) el.parentElement.classList.add('none'); }); }
+function fillPh(){ document.querySelectorAll('img[data-ph]:not([src])').forEach(el => { if (photos[el.dataset.ph]) el.src = photos[el.dataset.ph]; else if (phObs) phObs.observe(el); else phLoad(el); }); }
+function archMedia(){
+  const today = todayIso(), past = db.trips.filter(t => t.date && t.date <= today).sort((a, b) => b.date.localeCompare(a.date));
+  const semT = new Map(); db.semesters.forEach(s => { if (!s.past || semRange(s)) motTrips(s).forEach(t => { if (!semT.has(t.id)) semT.set(t.id, s); }); });
+  const full = t => medOf(t).length || t.album;
+  const L = past.filter(t => (!medOnly || full(t)) && (!medSem || (semT.get(t.id) || {}).id === medSem) && has(medQ, placeOf(t), t.lesson.title, hTxt(t.date), gTxt(t.date), showKind(t), ...medOf(t).map(x => x.t)));
+  const G = new Map(); L.forEach(t => { const s = semT.get(t.id), k = s ? s.name : 'رحلات سابقة'; if (!G.has(k)) G.set(k, []); G.get(k).push(t); });
+  const card = t => { const M = medOf(t), P = M.filter(x => !x.u); return `<button class="alb keep" onclick="openAlbum('${t.id}')"><span class="alb-c">${P.length ? `<img data-ph="${P[0].id}t" alt="">` : `<span>${full(t) ? 'روابط' : 'بدون صور'}</span>`}</span><span class="alb-b"><b>${esc(placeOf(t) || 'رحلة')}</b><small>${wd(t.date)} ${hTxt(t.date)}</small><small>${esc(medCount(t)) || (canMed() ? 'اضغط وأضف صورها' : '')}</small></span></button>`; };
+  const n = past.filter(full).length;
+  return `<div class="panel"><div class="ph"><div><h2>صور ومقاطع الرحلات</h2><span class="mut">الصور ما يشوفها إلا اللي له حساب في الموقع</span></div><span class="count">${arD(String(n))} من ${nw(past.length, 'trip')} لها صور</span></div>
+      <div class="mt-flt" style="margin:0"><label class="field">بحث<input id="medQ" value="${esc(medQ)}" placeholder="المكان أو الدرس أو التاريخ" oninput="medQ=this.value;$('#medL').innerHTML=archMediaL();fillPh()"></label>
+        <label class="field">الفصل<select onchange="medSem=this.value;render()"><option value="">كل الفصول</option>${db.semesters.slice().reverse().filter(s => [...semT.values()].includes(s)).map(s => `<option value="${s.id}" ${s.id === medSem ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
+        <label class="ck" style="align-self:end;padding:10px 0"><input type="checkbox" ${medOnly ? 'checked' : ''} onchange="medOnly=this.checked;render()">اللي لها صور فقط</label></div></div>
+    <div id="medL">${[...G].map(([k, T]) => `<h2 class="section-t">${esc(k)}</h2><div class="albs">${T.map(card).join('')}</div>`).join('') || `<div class="panel">${empty(past.length ? 'ما فيه رحلة بهذا البحث' : 'ما فيه رحلات سابقة بعد')}</div>`}</div>`;
+}
+const archMediaL = () => { const d = document.createElement('div'); d.innerHTML = archMedia(); return d.querySelector('#medL').innerHTML; };
+const tripBy = id => db.trips.find(t => t.id === id);
+function openAlbum(id){ const t = tripBy(id); if (!t) return; albId = id; albBusy = ''; openModal(`صور ${placeOf(t) || 'الرحلة'}`, `<div id="alb">${albHtml(t)}</div>
+    <div class="mfoot"><button class="btn keep" onclick="goTrip('${t.id}');$('#modal').hidden=true;$('#modal').innerHTML=''">صفحة الرحلة</button><button class="btn btn-main keep" onclick="closeModal()">تم</button></div>`); fillPh(); }
+function albDraw(){ const t = tripBy(albId), el = $('#alb'); if (t && el) { el.innerHTML = albHtml(t); fillPh(); } }
+function albHtml(t){
+  const M = medOf(t), P = M.filter(x => !x.u), V = M.filter(x => x.u), ed = canMed(), del = canMedDel(t);
+  return `<p class="mut" style="margin:0 0 14px">${wd(t.date)} ${hTxt(t.date)} هـ${t.lesson.title ? '، الدرس: ' + esc(t.lesson.title) : ''}</p>
+    <h3>الصور${P.length ? ` (${arD(String(P.length))})` : ''}</h3>
+    <div class="ph-g big">${P.map(x => `<div class="photo"><button class="ph-o keep" aria-label="افتح الصورة" onclick="medShow('${t.id}','${x.id}')"><img data-ph="${x.id}t" alt=""></button>${del ? `<button class="x" aria-label="حذف الصورة" onclick="medDel('${x.id}')">×</button>` : ''}</div>`).join('') || '<p class="mut" style="margin:0">ما فيه صور بعد</p>'}</div>
+    ${albBusy ? `<p class="note" role="status">${albBusy}</p>` : ''}
+    ${ed ? P.length >= MED_MAX ? `<p class="mut">وصلت الحد (${nw(MED_MAX, 'photo')} لكل رحلة). حط الباقي في رابط الألبوم الكامل.</p>` : `<label class="btn btn-main" style="display:inline-block;margin-top:12px">أضف صور<input type="file" accept="image/*" multiple hidden onchange="medAdd(this.files)"></label> <span class="mut">تقدر تختار كم صورة مرة وحدة، إلى ${nw(MED_MAX, 'photo')} لكل رحلة</span>` : ''}
+    <h3 style="margin-top:22px">المقاطع</h3>
+    ${V.map(x => `<div class="lrow"><div class="info"><b>${esc(x.t || 'مقطع')}</b></div><a class="btn btn-sm keep" href="${esc(safeUrl(x.u))}" target="_blank" rel="noopener">شغّل المقطع</a>${del ? `<button class="x" aria-label="حذف المقطع" onclick="medDel('${x.id}')">×</button>` : ''}</div>`).join('') || '<p class="mut" style="margin:0">ما فيه مقاطع بعد</p>'}
+    ${ed ? `<div class="form" style="margin-top:12px"><label class="field">اسم المقطع<input id="mvT" placeholder="مثال: مسابقة الحبل"></label><label class="field">رابط المقطع<input id="mvU" type="url" dir="ltr" placeholder="https://"></label></div><button class="btn" style="margin-top:10px" onclick="medClip()">أضف المقطع</button>` : ''}
+    <h3 style="margin-top:22px">الألبوم الكامل</h3>
+    ${ed ? `<label class="field">رابط مجلد كل الصور والمقاطع<input type="url" dir="ltr" value="${esc(t.album || '')}" placeholder="https://" onchange="medAlbum(this.value)"></label>
+      <p class="mut" style="margin:8px 0 0">خل المجلد خاص وشاركه مع المشرفين بإيميلاتهم، ولا تختار «أي شخص لديه الرابط»، عشان صور الطلاب.</p>` : ''}
+    ${safeUrl(t.album) ? `<a class="btn keep" style="margin-top:10px;display:inline-block" href="${esc(t.album)}" target="_blank" rel="noopener">افتح الألبوم الكامل</a>` : ed ? '' : '<p class="mut" style="margin:0">ما فيه رابط</p>'}`;
+}
+async function medAdd(files){
+  const id = albId, t0 = tripBy(id); if (!t0 || !canMed() || albBusy) return;
+  const room = MED_MAX - medOf(t0).filter(x => !x.u).length, all = [...files], L = all.slice(0, room); let bad = 0;
+  for (let i = 0; i < L.length; i++) {
+    albBusy = `جاري تجهيز الصور: ${arD(String(i + 1))} من ${arD(String(L.length))}`; if (albId === id) albDraw();
+    try {
+      const big = await shrink(L[i], [[1400, .7], [1280, .6], [1100, .5], [900, .45]], 330000), th = await shrink(L[i], [[360, .6], [300, .5]], 40000);
+      // الرحلة تنقرأ من جديد: ممكن وصل تحديث من جهاز ثاني وقت التجهيز
+      const t = tripBy(id); if (!t) break;
+      const pid = 'p' + uid(); photoPut(pid, big); photoPut(pid + 't', th); box(t, 'med')[pid] = Date.now() + i; persist();
+    } catch(e) { bad++; }
+  }
+  albBusy = '';
+  const msg = [bad ? `${nw(bad, 'photo')} ما انفتحت، جرّب ترسلها بصيغة JPG` : '', all.length > L.length ? `${nw(all.length - L.length, 'photo')} زيادة عن الحد ما انضافت` : ''].filter(Boolean).join('، ');
+  if (albId === id && $('#alb')) { albBusy = msg; albDraw(); albBusy = ''; } else softRender();
+}
+function medClip(){
+  const t = tripBy(albId), n = $('#mvT').value.trim(); let u = $('#mvU').value.trim(); if (!t || !canMed()) return;
+  if (u && !/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
+  if (!safeUrl(u)) { alert('الصق رابط المقطع أول'); return; }
+  box(t, 'med')['v' + uid()] = {u, t:n, o:Date.now()}; persist(); albDraw();
+}
+function medAlbum(v){ const t = tripBy(albId); if (!t || !canMed()) return; v = v.trim(); if (v && !/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v; if (v && !safeUrl(v)) { alert('الرابط غير صحيح'); return; } t.album = v; persist(); albDraw(); }
+function medDel(pid){
+  const t = tripBy(albId), x = t && medOf(t).find(y => y.id === pid); if (!x || !canMedDel(t) || !confirm(x.u ? 'حذف المقطع من الأرشيف؟' : 'حذف الصورة نهائياً؟')) return;
+  delete t.med[pid]; if (!x.u) { photoDel(pid); photoDel(pid + 't'); } persist(); albDraw();
+}
+/* الصورة على كامل الشاشة، والتنقل بين صور الرحلة */
+function medShow(tid, pid){ lbL = medOf(tripBy(tid)).filter(x => !x.u).map(x => x.id); lbI = Math.max(0, lbL.indexOf(pid)); $('#lb').hidden = false; lbDraw(); }
+function lbDraw(){
+  const id = lbL[lbI], im = $('#lbImg'); im.src = photos[id] || photos[id + 't'] || 'data:,'; $('#lbN').hidden = lbL.length < 2; $('#lbC').textContent = arD(`${lbI + 1} من ${lbL.length}`);
+  photoGet(id).then(d => { if (lbL[lbI] === id && !$('#lb').hidden) { if (d) im.src = d; else $('#lbC').textContent = 'الصورة تحتاج نت أول مرة'; $('#lbN').hidden = !!d && lbL.length < 2; } });
+}
+function lbGo(n){ if (lbL.length) { lbI = (lbI + n + lbL.length) % lbL.length; lbDraw(); } }
+function lbClose(){ $('#lb').hidden = true; lbL = []; }
+document.addEventListener('keydown', e => { if ($('#lb').hidden) return; if (e.key === 'Escape') lbClose(); else if (e.key === 'ArrowLeft') lbGo(1); else if (e.key === 'ArrowRight') lbGo(-1); });
 function archFams(){
   if (!db.semesters.length) return `<div class="panel">${empty('ما فيه فصول بعد')}</div>`;
   return db.semesters.slice().reverse().map(s => `<div class="panel"><div class="ph"><h2>${esc(s.name)}</h2>${s.past ? '' : `<button class="btn btn-sm" onclick="semView='${s.id}';go('fam')">فتح</button>`}</div>
@@ -6265,7 +6468,7 @@ function openBackup(){
     <p class="note">الاسترجاع يستبدل كل البيانات الحالية بالملف.</p>`);
 }
 async function exportData(){
-  if (FBM()) { const ids = db.archive.rests.flatMap(r => r.photos).concat(db.custody.flatMap(c => c.photos), inSems('money').flatMap(r => r.x.ph || [])); for (const id of ids) { if (!photos[id]) { try { const sn = await HQ.FBS.doc(HQ.HP('app/tph-' + id)).get(); if (sn.exists) photos[id] = sn.data().d; } catch(e) {} } } }
+  if (FBM()) { const ids = db.archive.rests.flatMap(r => r.photos).concat(db.custody.flatMap(c => c.photos), inSems('money').flatMap(r => r.x.ph || []), db.trips.flatMap(t => medOf(t).filter(x => !x.u).flatMap(x => [x.id, x.id + 't']))); for (const id of ids) { if (!photos[id]) { try { const sn = await HQ.FBS.doc(HQ.HP('app/tph-' + id)).get(); if (sn.exists) photos[id] = sn.data().d; } catch(e) {} } } }
   const blob = new Blob([JSON.stringify({v:2, data:db, photos})], {type:'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = `watad-trips-${todayIso()}.json`; a.click();

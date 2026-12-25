@@ -955,7 +955,7 @@ body.ro main .stu-chips button{pointer-events:auto;opacity:1}
 .br-third{max-width:260px;margin-top:8px}
 
 /* المجموعات */
-.cup-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.cup-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px}
 .cup-groups .panel{margin:0}
 tr.q td{background:color-mix(in srgb,var(--te) 9%,transparent)}
 tr.q .pos{color:var(--te);font-weight:700}
@@ -1036,6 +1036,7 @@ a.btn,a.btn:hover{text-decoration:none}
  .tbl.att input[type=checkbox]{width:26px;height:26px}.tbl.att th,.tbl.att td{padding:8px 3px}
  .xl th,.xl td{padding:9px 6px!important;font-size:13px}.xl td:first-child,.xl td:first-child b{white-space:normal}.xl td:nth-child(2){white-space:normal}
  .lgt td:first-child,.rkt td:nth-child(2){white-space:normal!important}
+ .lgt th,.lgt td,.cgt th,.cgt td{padding:9px 3px!important;font-size:12.5px}.lgt th:nth-child(10),.lgt td:nth-child(10){display:none}.lgt .name,.cgt .name{gap:5px}.cgt .cup-mv{max-width:74px}.lgt table,.lgt,.cgt{min-width:0!important}
  #main{overflow-x:clip}
 }
 </style>

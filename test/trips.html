@@ -7,7 +7,7 @@
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;500;600;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;500;600;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* ألوان الشعار. الأصفر = أمير الطلعة، التركوازي = الدرس، البرتقالي = المسابقة */
 :root{
@@ -955,7 +955,7 @@ body.ro main .stu-chips button{pointer-events:auto;opacity:1}
 .br-third{max-width:260px;margin-top:8px}
 
 /* المجموعات */
-.cup-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.cup-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px}
 .cup-groups .panel{margin:0}
 tr.q td{background:color-mix(in srgb,var(--te) 9%,transparent)}
 tr.q .pos{color:var(--te);font-weight:700}
@@ -1005,6 +1005,40 @@ tr.q .pos{color:var(--te);font-weight:700}
 }
 @media(prefers-reduced-motion:reduce){.cup-champ,.cup-champ>svg{animation:none}}
 
+/* ===== إصلاحات كلود المنتقد ===== */
+:root{color-scheme:dark}
+.pod.pl1{--medal:var(--ye)}.pod.pl2{--medal:#C9CDD2}.pod.pl3{--medal:#D08A4E}
+.mt-card h3 .tk-cd{font:600 13px/1.6 'Readex Pro',Tahoma,sans-serif;vertical-align:middle}
+a.btn,a.btn:hover{text-decoration:none}
+@media(min-width:900px){.swp{display:none}}
+#main .tabs,#main nav.inner,.tbl{background-image:linear-gradient(to left,var(--sbg,var(--bg)) 40%,transparent),linear-gradient(to right,var(--sbg,var(--bg)) 40%,transparent),linear-gradient(to left,rgba(0,0,0,.45),transparent),linear-gradient(to right,rgba(0,0,0,.45),transparent);background-position:right,left,right,left;background-repeat:no-repeat;background-size:36px 100%,36px 100%,16px 100%,16px 100%;background-attachment:local,local,scroll,scroll}
+.panel .tbl{--sbg:var(--panel)}
+@media print{
+ :root{--bg:#fff;--panel:#fff;--panel2:#fff;--line:#bbb;--txt:#111;--mut:#444;--ye:#111;color-scheme:light}
+ html,body{background:#fff!important;color:#111!important}.no-print,.navbar,.toolbar,.tabs,#wmsg,.btn{display:none!important}
+ .panel,.ticket{break-inside:avoid;box-shadow:none!important}.tbl{overflow:visible!important}
+}
+#wmsg{position:fixed;z-index:200;left:50%;bottom:24px;transform:translate(-50%,20px);width:max-content;max-width:min(560px,calc(100vw - 24px));display:flex;gap:10px;align-items:flex-start;background:var(--panel);color:var(--txt);border:1px solid var(--or);border-radius:14px;padding:12px 14px;box-shadow:0 16px 40px rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s;white-space:pre-line;line-height:1.6}
+#wmsg.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+#wmsg button{flex:none;background:none;border:0;color:inherit;font-size:22px;line-height:1;min-width:36px;min-height:36px;margin:-6px;cursor:pointer}
+.mbox:focus{outline:none}
+[data-kb]:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.tag,.tk-top span,.stub span{font-size:max(12.5px,.78em)}
+.btn-sm{min-height:36px}.lnk-b{padding:8px 0}
+.tick:not(.on):not([aria-pressed=true]){color:transparent}
+@media(max-width:640px){.mbox details summary,#main details summary{padding-block:9px}.mbox input[type=checkbox]{width:24px;height:24px}}
+.star{color:var(--mut);opacity:.75}.star.on{color:var(--ye);opacity:1}
+.mv button{min-width:40px;min-height:34px}.photo .x,.sup .x,.mhead .x{min-width:40px;min-height:40px}
+@media(max-width:640px){
+ .tbl.att th:first-child,.tbl.att td:first-child{position:sticky;inset-inline-start:0;background:var(--panel);z-index:1;max-width:128px;white-space:normal}
+ .tbl.att td:first-child .av{display:none}.tbl.att td:first-child .name span{white-space:normal;font-size:13.5px;line-height:1.35}
+ .tbl.att table{min-width:0!important;table-layout:fixed;width:100%}.tbl.att th:first-child{width:31%}.tbl.att th{font-size:12px;white-space:normal;line-height:1.35}
+ .tbl.att input[type=checkbox]{width:26px;height:26px}.tbl.att th,.tbl.att td{padding:8px 3px}
+ .xl th,.xl td{padding:9px 6px!important;font-size:13px}.xl td:first-child,.xl td:first-child b{white-space:normal}.xl td:nth-child(2){white-space:normal}
+ .lgt td:first-child,.rkt td:nth-child(2){white-space:normal!important}
+ .lgt th,.lgt td,.cgt th,.cgt td{padding:9px 3px!important;font-size:12.5px}.lgt th:nth-child(10),.lgt td:nth-child(10){display:none}.lgt .name,.cgt .name{gap:5px}.cgt .cup-mv{max-width:74px}.lgt table,.lgt,.cgt{min-width:0!important}
+ #main{overflow-x:clip}
+}
 </style>
 </head>
 <body>
@@ -1033,7 +1067,7 @@ tr.q .pos{color:var(--te);font-weight:700}
   </div>
 </header>
 <div class="wrap"><main id="main"><p class="mut">جاري التحميل...</p></main></div>
-<div class="modal" id="modal" hidden onclick="if(event.target===this)closeModal()"></div>
+<div class="modal" id="modal" hidden onclick="if(event.target===this)modalOut()"></div>
 <div class="lb" id="lb" hidden onclick="lbClose()"><img id="lbImg" alt=""><div class="lb-n" id="lbN" hidden onclick="event.stopPropagation()"><button class="keep" aria-label="السابقة" onclick="lbGo(-1)">‹</button><span id="lbC"></span><button class="keep" aria-label="التالية" onclick="lbGo(1)">›</button></div></div>
 
 <script>
@@ -1500,7 +1534,7 @@ const NW = {
   meet:['اجتماع واحد', 'اجتماعين', 'اجتماعات', 'اجتماع'], agr:['اتفاق واحد', 'اتفاقين', 'اتفاقات', 'اتفاق'], pos:['إيجابية وحدة', 'إيجابيتين', 'إيجابيات', 'إيجابية'], neg:['سلبية وحدة', 'سلبيتين', 'سلبيات', 'سلبية'],
   les:['درس واحد', 'درسين', 'دروس', 'درس'], min:['دقيقة وحدة', 'دقيقتين', 'دقايق', 'دقيقة'], fam:['أسرة وحدة', 'أسرتين', 'أسر', 'أسرة'],
   pair:['زوج واحد', 'زوجين', 'أزواج', 'زوج'], pt:['نقطة وحدة', 'نقطتين', 'نقاط', 'نقطة'], ply:['لاعب واحد', 'لاعبين', 'لاعبين', 'لاعب'],
-  cont:['مسابقة وحدة', 'مسابقتين', 'مسابقات', 'مسابقة'], car:['سيارة وحدة', 'سيارتين', 'سيارات', 'سيارة'], seat:['مقعد واحد', 'مقعدين', 'مقاعد', 'مقعد']
+  cont:['مسابقة وحدة', 'مسابقتين', 'مسابقات', 'مسابقة'], car:['سيارة وحدة', 'سيارتين', 'سيارات', 'سيارة'], seat:['مقعد واحد', 'مقعدين', 'مقاعد', 'مقعد'], rest:['استراحة وحدة', 'استراحتين', 'استراحات', 'استراحة']
 };
 const nw = (n, k) => { n = +n || 0; const w = NW[k], r = Math.abs(n) % 100; return n === 1 ? w[0] : n === 2 ? w[1] : `${arD(n)} ${n === 0 || (r >= 3 && r <= 10) ? w[2] : w[3]}`; };
 function arDigits(root){
@@ -1621,19 +1655,36 @@ function persist(){
 }
 async function pushFB(){
   saveTimer = null;
-  const o = serialize(db), cur = flatTop(o);
+  const o = serialize(db), cur = flatTop(o); let was = null;
   try {
     if (!lastSent) { lastSent = cur; await tripRef.set(pj(o)); return; }
     if (onCache()) Object.keys(cur).forEach(k => { if (!(k in lastSent) && BLANK.has(cur[k])) delete cur[k]; });
     const args = diffArgs(cur, lastSent);
     if (!args.length) return;
     // ما ننتظر رد الخادم: بدون نت الرد يتأخر، والتراجع عن تعديل لازم ينرسل بعد
-    lastSent = cur;
+    was = lastSent; lastSent = cur;
     await tripRef.update(...args);
+    if (pushFails) { pushFails = 0; alert('انحفظ كل شي ✓'); }
   } catch(e) {
     if (e && e.code === 'not-found') { await tripRef.set(pj(o)); lastSent = cur; return; }
-    alert('تعذر حفظ الرحلات: ' + (e && e.code === 'permission-denied' ? 'ما عندك صلاحية تعديل' : 'تأكد من الإنترنت'));
+    if (e && e.code === 'permission-denied') { alert('ما انحفظ التعديل: حسابك ما عنده صلاحية تعديل. راجع المشرف الرئيسي.'); return; }
+    // الحفظ انرفض: التعديل يبقى قدام المشرف ويُعاد إرساله، بدل ما يضيع
+    if (was) try { keepEdits(cur, was); } catch(x) { console.error(x); }
+    if (!pushFails++) alert('ما انحفظ آخر تعديل. باقي قدامك ونعيد المحاولة لحالنا، فلا تقفل الصفحة لين تطلع لك «انحفظ كل شي».');
+    if (pushFails === 6) alert('للحين ما انحفظ التعديل. انسخ اللي كتبته عندك، وحدّث الصفحة.');
+    if (pushFails < 12) { clearTimeout(saveTimer); saveTimer = setTimeout(pushFB, Math.min(60000, 3000 * 2 ** (pushFails - 1))); }
   }
+}
+let pushFails = 0;
+function keepEdits(cur, was){
+  const now = flatTop(serialize(db)), base = Object.assign({}, lastSent); let ch = false;
+  [...new Set([...Object.keys(cur), ...Object.keys(was)])].forEach(k => {
+    if (cur[k] === was[k]) return;
+    if (base[k] === cur[k]) { if (k in was) base[k] = was[k]; else delete base[k]; }
+    if (now[k] === was[k]) { if (k in cur) now[k] = cur[k]; else delete now[k]; ch = true; }
+  });
+  lastSent = base;
+  if (ch) { db = normalize(deserialize(unflatTop(now))); syncStudents(true); softRender(); }
 }
 function save(){ persist(); render(); }
 function needPhoto(id){
@@ -1839,6 +1890,7 @@ const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
 const variance = a => { const m = mean(a); return mean(a.map(x => (x - m) ** 2)); };
 const fmtNum = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
 const norm = s => String(s || '').trim().replace(/\s+/g, ' ');
+const fnorm = s => norm(s).replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[\u064B-\u0652\u0640]/g, '');
 function fmtTime(v){
   if (!v) return '';
   let [h, m] = v.split(':').map(Number);
@@ -1934,6 +1986,8 @@ function setMe(v){ me = v; try { localStorage.setItem('watad_me', v); } catch(e)
 let navStack = [];
 const navKey = x => x.view + '|' + (x.curTrip || '');
 function navTrack(){
+  // الصفحة تتجهز في الخلفية وهي مخفية، وما تنحسب زيارة
+  try { if (window.frameElement && window.frameElement.hidden) return; } catch(e) {}
   const x = {view, curTrip:view === 'trips' ? curTrip : null}, top = navStack[navStack.length - 1];
   if (top && navKey(top) === navKey(x)) return;
   navStack.push(x); if (navStack.length > 30) navStack.shift();
@@ -1961,8 +2015,8 @@ function render(){
     const mine = db.supervisors.find(x => x.email && x.email === HQ.ME);
     me = mine ? mine.id : '';
     const nm = ((HQ.ACC || {}).names || {})[HQ.ME] || HQ.ME;
-    $('#whoami').innerHTML = mine ? `أنت: <b>${esc(mine.name)}</b>` : `حسابك (${esc(nm)}) مو مربوط بمشرف، اربطه من تبويب المشرفين`;
-    window._linkNote = mine ? '' : `<div class="alert">حسابك (${esc(nm)}) مو مربوط بأي مشرف. افتح تبويب <b>المشرفون</b> واختر حسابك عند اسمك، عشان يعرفك الموقع كأمير طلعة وتقدر تقيّم الدروس واللجان والطلاب.</div>`;
+    $('#whoami').innerHTML = mine ? `أنت: <b>${esc(mine.name)}</b>` : `حسابك (${esc(nm)}) مو مربوط بمشرف، اربطه من صفحة المشرفين`;
+    window._linkNote = mine ? '' : `<div class="alert">حسابك (${esc(nm)}) مو مربوط بأي مشرف. افتح صفحة <b>المشرفون</b> واختر حسابك عند اسمك، عشان يعرفك الموقع كأمير طلعة وتقدر تقيّم الدروس واللجان والطلاب.</div>`;
     document.body.classList.toggle('ro', RO());
   } else $('#meSel').innerHTML = supOptions(me, 'اختر اسمك');
   const hid = hiddenAreas(); if (HQ && HQ.setHid) HQ.setHid(hid, ownNames('take'));
@@ -1975,10 +2029,17 @@ function render(){
   }
   navTrack(); const y0 = pageKey === navKey({view, curTrip}) ? tabScroll() : null; pageKey = navKey({view, curTrip});
   $('#main').innerHTML = navBar() + (FBM() && view !== 'sup' ? (window._linkNote || '') : '') + (RO() ? '<div class="info-box ro-note">عندك صلاحية اطلاع فقط، تقدر تشوف كل شي بدون تعديل. للتعديل يغيّر صلاحيتك المشرف الرئيسي من صفحة المشرفين.</div>' : '') + h;
-  hHint(); showTab(y0); growAll(); fillPh(); tvDraw();
+  hHint(); showTab(y0); growAll(); fillPh(); tvDraw(); keysOn();
 }
 /* التبويبات أطول من عرض الجوال: نخلي التبويب المفتوح ظاهر دايم */
 let pageKey = '';
+// البطاقات اللي تنفتح بالضغط توصلها لوحة المفاتيح، والخانات اللي بدون اسم تاخذ اسمها من التلميح
+function keysOn(root){
+  const R = root || $('#main');
+  R.querySelectorAll('div[onclick], article[onclick], tr[onclick]').forEach(e => { if (!e.hasAttribute('tabindex')) { e.tabIndex = 0; e.setAttribute('role', 'button'); e.dataset.kb = 1; } });
+  R.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea').forEach(i => { if (i.getAttribute('aria-label') || (i.labels && i.labels.length)) return; const t = i.placeholder || (i.options && i.options[0] ? i.options[0].text : '') || (i.previousElementSibling ? i.previousElementSibling.textContent : ''); if (t) i.setAttribute('aria-label', t.trim().slice(0, 60)); });
+}
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.kb) { e.preventDefault(); e.target.click(); } });
 function tabScroll(){ const n = document.querySelector('#main .tabs'); return n ? n.scrollLeft : null; }
 function showTab(x0){
   const n = document.querySelector('#main .tabs'), on = n && n.querySelector('.on');
@@ -2347,14 +2408,40 @@ document.addEventListener('keydown', e => {
 /* =========================================================
    النافذة المنبثقة والخريطة
    ========================================================= */
+// رسالة داخل الصفحة بدل نافذة المتصفح اللي يطلع فوقها عنوان الموقع بالإنجليزي
+window.alert = m => {
+  let b = $('#wmsg');
+  if (!b) { b = document.createElement('div'); b.id = 'wmsg'; b.setAttribute('role', 'alert'); b.innerHTML = '<span></span><button type="button" aria-label="إغلاق">×</button>'; b.lastChild.onclick = () => { b.className = ''; }; document.body.appendChild(b); }
+  b.firstChild.textContent = arD(String(m)); b.className = 'on'; clearTimeout(b._t); b._t = setTimeout(() => { b.className = ''; }, Math.max(4000, String(m).length * 75));
+};
+// كلام انكتب في نافذة وما انحفظ (الخانات اللي تتحفظ لحالها ما تدخل)
+function modalDirty(){
+  if (typeof cupD !== 'undefined' && cupD && $('#modal .cup-res') && (cupD.ga || cupD.gb || cupD.goals.length || cupD.cards.length || cupD.w)) return true;
+  return [...document.querySelectorAll('#modal input, #modal textarea')].some(i => !i.readOnly && !/^(checkbox|radio|file|button)$/.test(i.type) && !i.getAttribute('onchange') && !i.getAttribute('oninput') && i.value !== i.defaultValue);
+}
+function modalOut(){ if (modalDirty()) { alert('كتبت شي وما حفظته. اضغط زر الحفظ، أو × لو ما تبيه.'); return; } closeModal(); }
+document.addEventListener('keydown', e => {
+  if ($('#modal').hidden) return;
+  if (e.key === 'Escape') { if ($('#lb') && !$('#lb').hidden) return; e.preventDefault(); modalOut(); return; }
+  if (e.key !== 'Tab') return;
+  const L = [...document.querySelectorAll('#modal button, #modal a[href], #modal input, #modal select, #modal textarea, #modal summary')].filter(x => !x.disabled && x.type !== 'hidden' && x.getClientRects().length); if (!L.length) return;
+  const i = L.indexOf(document.activeElement);
+  if (i < 0 || (e.shiftKey && i === 0) || (!e.shiftKey && i === L.length - 1)) { e.preventDefault(); (e.shiftKey ? L[L.length - 1] : L[0]).focus(); }
+});
+let modalFrom = null;
 function openModal(title, body){
-  $('#modal').innerHTML = `<div class="mbox" role="dialog" aria-label="${esc(title)}"><div class="mhead"><h2>${esc(title)}</h2><button class="x keep" aria-label="إغلاق" onclick="closeModal()">×</button></div>${body}</div>`;
+  const same = !$('#modal').hidden; if (!same) modalFrom = document.activeElement && document.activeElement.id ? '#' + document.activeElement.id : null;
+  $('#modal').innerHTML = `<div class="mbox" role="dialog" aria-modal="true" tabindex="-1" aria-label="${esc(title)}"><div class="mhead"><h2>${esc(title)}</h2><button class="x keep" aria-label="إغلاق" onclick="closeModal()">×</button></div>${body}</div>`;
   $('#modal').hidden = false;
+  if (!same) { const m = $('#modal .mbox'); if (m) m.focus({preventScroll:true}); }
+  keysOn($('#modal'));
 }
 function closeModal(){
   if (map) { map.remove(); map = null; mk = null; }
-  $('#modal').hidden = true; $('#modal').innerHTML = '';
+  if (db && !RO() && !$('#modal').hidden && (db.custody.some(blankAhd) || db.archive.rests.some(blankRest))) { db.custody = db.custody.filter(c => !blankAhd(c)); db.archive.rests = db.archive.rests.filter(x => !blankRest(x)); persist(); }
+  $('#modal').hidden = true; $('#modal').innerHTML = ''; if (typeof cupD !== 'undefined') cupD = null;
   render();
+  if (modalFrom) { const b = $(modalFrom); if (b) b.focus({preventScroll:true}); modalFrom = null; }
 }
 function showPhoto(id){ lbL = []; $('#lbN').hidden = true; $('#lbImg').src = photos[id]; $('#lb').hidden = false; }
 
@@ -2442,7 +2529,7 @@ function hudGo(ev, lat, lng){
   if (isAndroid) return true;
   ev.preventDefault();
   const c = `${lat}, ${lng}`;
-  const done = () => alert('تم نسخ الموقع ✓\nافتح هدهد والصقه في البحث');
+  const done = () => alert('تم نسخ الموقع ✓ افتح هدهد والصقه في البحث');
   if (navigator.clipboard) navigator.clipboard.writeText(c).then(done, () => prompt('انسخ الموقع والصقه في بحث هدهد', c));
   else prompt('انسخ الموقع والصقه في بحث هدهد', c);
   return false;
@@ -2489,7 +2576,7 @@ function ticket(t, opts = {}){
         ${fact('', 'التجمع', fmtTime(t.meet))}
         ${fact('f-amir', 'أمير الطلعة', supName(t.amir))}
         ${fact('f-les', 'الدرس', t.lesson.title, lesBy ? 'يقدمه ' + lesBy : '')}
-        ${fact('f-comp', 'المسابقة', idea ? idea.title : (compBy ? ' ' : ''), compBy ? 'يقدمها ' + compBy : '')}
+        ${fact('f-comp', 'المسابقة', idea ? idea.title : (compBy ? 'الفكرة ما تحددت' : ''), compBy ? 'يقدمها ' + compBy : '')}
       </dl>
     </div>
   </article>`;
@@ -2561,6 +2648,7 @@ function newTue(){
 }
 function addTue(){
   const date = readH(); if (!date) { alert('التاريخ الهجري غير صحيح'); return; }
+  if (toD(date).getUTCDay() !== 2) { alert(`هذا اليوم ${wd(date)} مو الثلاثاء. اختر يوم ثلاثاء.`); return; }
   const P = curSem().plan; P.weeks = P.weeks || [];
   if (P.weeks.some(w => w.tue && w.tue.date === date)) { alert('فيه برنامج مسجل بنفس اليوم'); return; }
   const tu = {date, topic:'', by:[], place:''}; readTue(tu);
@@ -2654,6 +2742,7 @@ function addTrip(){
   const date = readH(), restId = $('#fRest').value, place = $('#fPlace').value.trim();
   if (!date) { alert('التاريخ الهجري غير صحيح'); return; }
   if (!restId && !place) { alert('اختر الاستراحة أو اكتب اسم المكان'); return; }
+  if (db.trips.some(x => x.date === date) && !confirm(`فيه رحلة مسجّلة يوم ${wd(date)} ${hTxt(date)}. تضيف رحلة ثانية بنفس اليوم؟`)) return;
   const t = {id:uid(), date, restId, place: restId ? '' : place, meet:$('#fMeet').value, amir:$('#fAmir').value,
     lesson:{title:$('#fLes').value.trim(), by:$('#fLesBy').value}, comp:{by:$('#fComp').value, idea:$('#fIdea').value}};
   const nt = normalize({trips:[t]}).trips[0], cat = tcats().find(c => c.id === $('#fCat').value);
@@ -2757,7 +2846,7 @@ function tripView(){
   const body = ({prog:progHtml, page:tripPageHtml, sched:schedHtml, cars:carsHtml, att:attHtml, sup:supplyHtml, eval:evalHtml, mot:tripMotHtml}[tab] || progHtml)(t);
   return `
   <div class="toolbar">
-    <button class="btn" onclick="go('trips')">كل الرحلات</button>
+    <span></span>
     <div class="row">${t.album || medOf(t).length ? `<button class="btn keep" onclick="openAlbum('${t.id}')">ألبوم الصور</button>` : canMed() && t.date <= todayIso() ? `<button class="btn" onclick="openAlbum('${t.id}')">أضف ألبوم الصور</button>` : ''}<button class="btn" onclick="window.print()">طباعة</button>${canEdit(t) ? '<button class="btn btn-del" onclick="delTrip()">حذف الرحلة</button>' : ''}</div>
   </div>
   ${ticket(t)}
@@ -2892,7 +2981,7 @@ function lessonRepeats(t){
   const k = lessonKey(t.lesson.title); if (!k) return '';
   const hits = lessonRecords().filter(r => !r.planned && r.tripId !== t.id && lessonKey(r.title) === k)
     .map(r => [r.sem ? r.sem.name : '', r.by ? 'قدمه ' + r.by : ''].filter(Boolean).join('، ') || 'بدون تفاصيل');
-  return hits.length ? `<div class="note" style="margin-top:8px">هذا الدرس تقدم قبل ${hits.length === 1 ? 'مرة' : hits.length + ' مرات'}: ${hits.map(esc).join('؛ ')}</div>` : '';
+  return hits.length ? `<div class="note" style="margin-top:8px">هذا الدرس تقدم قبل ${hits.length === 1 ? 'مرة' : nw(hits.length, 'times')}: ${hits.map(esc).join('؛ ')}</div>` : '';
 }
 const tripLoc = t => t.loc || (restOf(t.restId) || {}).loc || null;
 function progHtml(t){
@@ -3173,7 +3262,7 @@ function carsMessage(t, mode){
     const list = mode === 'back' ? dropOrder(ids, o) : ids.map(stu);
     list.forEach(x => placed.add(x.id));
     L.push('');
-    L.push(`🚙 *${c.name}*${c.car ? ' (' + c.car + ')' : ''}: ${list.length} ${list.length > 2 && list.length < 11 ? 'طلاب' : 'طالب'}`);
+    L.push(`🚙 *${c.name}*${c.car ? ' (' + c.car + ')' : ''}: ${nw(list.length, 'st')}`);
     list.forEach((x, i) => L.push(`${mode === 'back' ? (i + 1) + '. ' : '• '}${x.name}`));
     if (mode === 'back' && o && list.some(x => x.loc)) L.push(`🗺️ المشوار: https://www.google.com/maps/dir/${o.lat},${o.lng}/${list.filter(x => x.loc).map(x => x.loc.lat + ',' + x.loc.lng).join('/')}`);
   });
@@ -3184,7 +3273,7 @@ function carsMessage(t, mode){
 }
 function copyBox(id, btn){
   const ta = $('#' + id), txt = ta.value, b = $('#' + btn);
-  const done = () => { b.textContent = 'تم النسخ ✓'; setTimeout(() => { if ($('#' + btn)) $('#' + btn).textContent = 'نسخ الرسالة'; }, 1800); };
+  const old = b.dataset.t || (b.dataset.t = b.textContent), done = () => { b.textContent = 'تم النسخ ✓'; setTimeout(() => { if ($('#' + btn)) $('#' + btn).textContent = old; }, 1800); };
   if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, () => { ta.select(); document.execCommand('copy'); done(); });
   else { ta.select(); document.execCommand('copy'); done(); }
 }
@@ -3646,7 +3735,7 @@ async function runPlan(mode, btn){
     if (gkey()) {
       if (btn) btn.textContent = 'جاري حساب الزحمة…';
       try { await loadLive(tripLoc(t), presentStudents(t).filter(x => x.loc).map(x => x.loc)); }
-      catch(e) { if (!confirm('ما قدرت أجيب الزحمة من قوقل الحين (' + e.message + '). أوزّع بدون زحمة؟')) { render(); return; } }
+      catch(e) { if (!confirm('ما قدرت أجيب الزحمة الحين. أوزّع السيارات بدون ما أحسب الزحمة؟')) { render(); return; } }
     }
   }
   const p = mode === 'go' ? planGo(t) : planBack(t);
@@ -3729,11 +3818,11 @@ function carsHtml(t){
   const need = studs.reduce((a, s) => a + weight(s), 0), cap = cars.reduce((a, c) => a + c.seats, 0);
   const o = tripLoc(t);
   const top = `<div class="panel">
-    <div class="ph"><div><h2>المشرفون الحاضرون</h2><span class="mut">علّم المشرف الغائب عشان ما تُحسب سيارته</span></div></div>
-    <div class="chips absent">${db.supervisors.map(s => `<label><input type="checkbox" ${t.absent.includes(s.id) ? 'checked' : ''} onchange="toggleAbsent('${s.id}')"> ${esc(s.name)} غائب</label>`).join('')}</div>
+    <div class="ph"><div><h2>المشرفون الحاضرون</h2><span class="mut">اضغط على المشرف الغائب، وما تُحسب سيارته</span></div></div>
+    <div class="chips absent">${db.supervisors.map(s => `<label><input type="checkbox" ${t.absent.includes(s.id) ? 'checked' : ''} onchange="toggleAbsent('${s.id}')"> ${esc(s.name)}${t.absent.includes(s.id) ? ' غائب' : ''}</label>`).join('')}</div>
   </div>
   <div class="info-box">${marked ? `التوزيع على <b>${nw(studs.length, 'st')}</b> حسب كشف التجمع.` : `ما سجلت حضور التجمع بعد، فالتوزيع على كل الطلاب (${studs.length}). سجّل حضور التجمع أولاً عشان يتوزع الحاضرون فقط.`}
-    المقاعد المطلوبة ${fmtNum(need)} من ${fmtNum(cap)} متاحة.</div>
+    ${need > cap ? '' : `المقاعد المطلوبة ${fmtNum(need)} من ${fmtNum(cap)} متاحة.`}</div>
   ${noSeats.length ? `<div class="alert">ما حددت سعة سيارة: ${noSeats.map(s => esc(s.name)).join('، ')}. حددها من صفحة المشرفين.</div>` : ''}
   ${need > cap ? `<div class="alert">المقاعد ما تكفي: المطلوب ${fmtNum(need)} والمتاح ${fmtNum(cap)}.</div>` : ''}
   <div class="toolbar"><div class="seg2"><button class="${carMode === 'go' ? 'on' : ''}" onclick="carMode='go';render()">الروحة</button><button class="${carMode === 'back' ? 'on' : ''}" onclick="carMode='back';render()">الرجعة</button></div>
@@ -3757,7 +3846,7 @@ function carsHtml(t){
     const rows = list.map((s, i) => {
       const bad = carMode === 'go' && list.some(x => x.id !== s.id && conflict(s, x));
       return `<div class="stu"><span class="nm">${carMode === 'back' ? `<span class="seq">${i + 1}</span>` : ''}${esc(s.name)}${s.size === 'l' ? '<span class="tag big">كبير</span>' : ''}${s.grade ? `<span class="tag">${esc(s.grade)}</span>` : ''}${bad ? '<span class="tag warn">ممنوع مع أحد</span>' : ''}${!present.has(s.id) ? '<span class="tag warn">غير حاضر</span>' : ''}${carMode === 'back' && !s.loc ? '<span class="tag warn">بدون موقع</span>' : ''}${carMode === 'back' && s.zone ? `<span class="tag">${esc(s.zone)}</span>` : ''}</span>
-        <select aria-label="نقل" onchange="moveCar('${s.id}',this.value)">${opts(c.id)}</select></div>`;
+        <select aria-label="نقل ${esc(s.name)} لسيارة ثانية" onchange="moveCar('${s.id}',this.value)">${opts(c.id)}</select></div>`;
     }).join('');
     const route = carMode === 'back' && o && list.some(s => s.loc) ? `<a class="btn btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/${o.lat},${o.lng}/${list.filter(s => s.loc).map(s => s.loc.lat + ',' + s.loc.lng).join('/')}">خريطة المشوار (قوقل)</a>` : '';
     return `<div class="gcard ${over ? 'over' : ''}">
@@ -3768,7 +3857,7 @@ function carsHtml(t){
     </div>`;
   }).join('');
   const un = unplaced.length ? `<div class="panel"><div class="ph"><h2>طلاب بدون سيارة</h2><span class="count">${unplaced.length}</span></div>
-    ${unplaced.map(s => `<div class="stu"><span class="nm">${esc(s.name)}</span><select onchange="moveCar('${s.id}',this.value)">${opts('')}</select></div>`).join('')}</div>` : '';
+    ${unplaced.map(s => `<div class="stu"><span class="nm">${esc(s.name)}</span><select aria-label="سيارة ${esc(s.name)}" onchange="moveCar('${s.id}',this.value)">${opts('')}</select></div>`).join('')}</div>` : '';
   const msg = carsMessage(t, carMode);
   const msgBox = `<div class="panel" style="margin-top:16px"><div class="ph"><div><h2>رسالة ${carMode === 'go' ? 'الروحة' : 'الرجعة'}</h2><span class="mut">انسخها وأرسلها لقروب المشرفين، وتتحدث مع أي تعديل</span></div>
       <div class="row"><button class="btn btn-main keep" id="carCopy" onclick="copyBox('carMsg','carCopy')">نسخ الرسالة</button><a class="btn keep" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">إرسال بالواتس</a></div></div>
@@ -3807,9 +3896,9 @@ function supplyHtml(t){
   </div>`;
 }
 let supG = SUP_BASE[0][0];
-function addSupply(){ const v = $('#newSup').value.trim(); if (!v || RO()) return; T().supplies.push({t:v, g:$('#newSupG').value, done:false}); save(); $('#newSup').focus(); }
+function addSupply(){ const v = $('#newSup').value.trim(); if (RO()) return; if (!v) { alert('اكتب اسم الغرض أول'); return; } T().supplies.push({t:v, g:$('#newSupG').value, done:false}); save(); $('#newSup').focus(); }
 function toggleSupply(i){ const t = T(); t.supplies[i].done = !t.supplies[i].done; save(); }
-function delSupply(i){ T().supplies.splice(i, 1); save(); }
+function delSupply(i){ const x = T().supplies[i]; if (!x || !confirm(`حذف «${x.t}» من أغراض هذي الرحلة؟`)) return; T().supplies.splice(i, 1); save(); }
 function resetSupplies(){ if (!confirm('ترجيع القائمة الأساسية؟ ستُحذف تعديلاتك على أغراض هذي الرحلة.')) return; T().supplies = supBase(db); save(); }
 function baseSupplies(){
   const L = T().supplies; if (RO() || !L.length) return;
@@ -3842,8 +3931,8 @@ function evalHtml(t){
     <div class="stars">${[1,2,3,4,5].map(n => `<button class="star ${t.rating >= n ? 'on' : ''}" aria-label="${n} من 5" onclick="T().rating=${n};save()">★</button>`).join('')}
       ${t.rating ? '<button class="btn" style="margin-inline-start:12px" onclick="T().rating=0;save()">مسح التقييم</button>' : ''}</div>
     <label class="field" style="margin-top:18px">ملاحظات
-      <textarea id="tNotes" rows="6" placeholder="ما الذي نجح؟ وما الذي نحسّنه في الرحلة القادمة؟">${esc(t.notes)}</textarea></label>
-    <div style="margin-top:14px"><button class="btn btn-main" onclick="T().notes=$('#tNotes').value;save()">حفظ الملاحظات</button></div>
+      <textarea id="tNotes" rows="6" oninput="T().notes=this.value" onchange="persist()" placeholder="ما الذي نجح؟ وما الذي نحسّنه في الرحلة القادمة؟">${esc(t.notes)}</textarea></label>
+    <div style="margin-top:14px"><button class="btn btn-main" onclick="T().notes=$('#tNotes').value;save();alert('انحفظت الملاحظات ✓')">حفظ الملاحظات</button></div>
   </div>
   ${t.lesson.title ? `<div class="panel">${rateBox('نجاح الدرس: ' + esc(t.lesson.title) + (lesWho(t) ? '<span class="mut" style="font-size:14px">، قدمه ' + esc(lesWho(t)) + '</span>' : ''), t.lrate, 'rateTrip')}</div>` : ''}`;
 }
@@ -4146,7 +4235,7 @@ function leagueTable(L){
   if (!st.length) return `<div class="panel">${empty('ما فيه فرق في هذي البطولة')}</div>`;
   return `<div class="panel"><div class="tbl"><table class="lgt"><thead><tr><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له</th><th>عليه</th><th>الفارق</th><th>النقاط</th>${(L.fixtures || []).length ? '<th>متبقي</th>' : ''}</tr></thead><tbody>
     ${st.map((x, i) => `<tr class="${x.p && i < 3 ? 'top' + (i + 1) : ''}"><td><div class="name"><span class="pos">${i + 1}</span>${x.t.color ? famChip(x.t) : esc(x.t.name)}</div></td><td>${x.p}</td><td>${x.w}</td><td>${x.d}</td><td>${x.l}</td><td>${x.gf}</td><td>${x.ga}</td><td>${x.gd > 0 ? '+' : ''}${x.gd}</td><td class="pts">${x.pts}</td>${(L.fixtures || []).length ? `<td>${fxLeft(L, x.t.id)}</td>` : ''}</tr>`).join('')}
-  </tbody></table></div><p class="mut" style="margin:10px 0 0">الفوز 3 نقاط والتعادل نقطة.</p></div>`;
+  </tbody></table></div><p class="mut" style="margin:10px 0 0">الفوز ٣ نقاط والتعادل نقطة.</p></div>`;
 }
 
 /* ---- القرعة والإنهاء والبطاقات ---- */
@@ -4187,14 +4276,14 @@ function pickFx(id){ const L = lg(leagueId), f = L.fixtures.find(x => x.id === i
 function delFx(id){ const L = lg(leagueId); L.fixtures = L.fixtures.filter(f => f.id !== id); save(); }
 function endLeague(){
   const L = lg(leagueId);
-  if (!confirm('إنهاء البطولة؟ ما يمدي أحد يضيف مباريات بعدها، وتقدر تعيد فتحه إذا احتجت.')) return;
+  if (!confirm('إنهاء البطولة؟ ما يمدي أحد يضيف مباريات بعدها، وتقدر تعيد فتحها إذا احتجت.')) return;
   L.ended = todayIso(); save();
 }
 function reopenLeague(){ lg(leagueId).ended = ''; save(); }
 function leagueEndBox(L){
   if (!L.ended) return '';
   const st = standings(L), top = st[0];
-  return `<div class="endb"><b>انتهى الدوري في ${hTxt(L.ended)} هـ</b>${top && top.p ? `<div class="mut" style="margin-top:4px">البطل: <b style="color:var(--txt)">${esc(top.t.name)}</b> بـ ${top.pts} نقطة</div>` : ''}</div>`;
+  return `<div class="endb"><b>انتهت البطولة في ${hTxt(L.ended)} هـ</b>${top && top.p ? `<div class="mut" style="margin-top:4px">البطل: <b style="color:var(--txt)">${esc(top.t.name)}</b> بـ ${nw(top.pts, 'pt')}</div>` : ''}</div>`;
 }
 function addCard(side, c){ mDraft.cards.push({side, s:'', c}); render(); }
 function cardSet(i, k, v){ mDraft.cards[i][k] = v; }
@@ -4441,12 +4530,12 @@ function addWeekTrip(w){
 function weekTrip(i){ const w = curSem().plan.weeks[i]; addWeekTrip(w); save(); }
 function weekNoTrip(i){
   const w = curSem().plan.weeks[i], t = db.trips.find(x => x.id === w.tripId);
-  if (t && !confirm(`حذف رحلة ${wd(t.date)} ${hTxt(t.date)}؟`)) return;
-  if (t) db.trips = db.trips.filter(x => x !== t);
+  if (t && !confirm(`حذف رحلة ${wd(t.date)} ${hTxt(t.date)}؟${medOf(t).length ? ' وتنحذف معها صورها ومقاطعها من الأرشيف.' : ''}`)) return;
+  if (t) { medOf(t).forEach(x => { if (!x.u) photoDel(x.id); }); db.trips = db.trips.filter(x => x !== t); }
   w.tripId = ''; w.noTrip = true; save();
 }
 function addLes(){
-  const P = curSem().plan, ti = $('#lesT').value.trim(); if (!ti) return;
+  const P = curSem().plan, ti = $('#lesT').value.trim(); if (!ti) { alert('اكتب عنوان الدرس أول'); $('#lesT').focus(); return; }
   const g = $('#lesG').value.trim();
   (P.les = P.les || []).push({id:uid(), title:ti, by:g ? 'guest' : '', guest:g});
   save(); setTimeout(() => { const i = $('#lesT'); if (i) i.focus(); }, 50);
@@ -4762,9 +4851,12 @@ function ahdView(){
       : `<div class="panel">${empty(db.custody.length ? 'ما فيه عهد هنا' : 'ما فيه عهد بعد. اضغط "عهدة جديدة" وصوّرها وحدد المشرف اللي عنده')}</div>`}`;
 }
 function newAhd(){
+  db.custody.filter(blankAhd).forEach(x => { db.custody = db.custody.filter(y => y !== x); });
   const c = {id:uid(), name:'عهدة جديدة', qty:1, notes:'', photos:[], holder:me || '', since:todayIso(), history:[], added:todayIso(), addedBy:me || ''};
   db.custody.push(c); persist(); openAhd(c.id, true);
 }
+const blankAhd = c => !!c && c.name === 'عهدة جديدة' && !(c.photos || []).length && !(c.notes || '').trim() && !(c.history || []).length && (+c.qty || 1) === 1;
+const blankRest = r => !!r && r.name === 'استراحة جديدة' && !(r.photos || []).length && !(r.notes || '').trim() && !r.price && !r.phone && !r.loc && !r.rating && !db.trips.some(t => t.restId === r.id);
 const ahdPhotos = id => ahd(id).photos.filter(p => needPhoto(p)).map(p => `<div class="photo"><img src="${photos[p]}" alt="" onclick="showPhoto('${p}')"><button class="x" aria-label="حذف الصورة" onclick="delAhdPhoto('${id}','${p}')">×</button></div>`).join('') || '<p class="mut">ما فيه صور</p>';
 function ahdHolderHtml(id){
   const c = ahd(id);
@@ -4780,7 +4872,7 @@ function openAhd(id, isNew){
       <label class="field">العدد<input type="number" min="1" value="${c.qty || 1}" onchange="ahd('${id}').qty=Math.max(1,+this.value||1);persist()"></label>
     </div>
     <h3>الصور</h3><div class="photos" id="aPhotos">${ahdPhotos(id)}</div>
-    <label class="btn btn-sm" style="display:inline-block;margin-top:10px">صوّرها أو أضف صورة<input type="file" accept="image/*" capture="environment" multiple hidden onchange="addAhdPhotos('${id}',this.files)"></label>
+    <label class="btn btn-sm" style="display:inline-block;margin-top:10px">صوّرها أو أضف صورة<input type="file" accept="image/*" multiple hidden onchange="addAhdPhotos('${id}',this.files)"></label>
     <h3>عند مين</h3><div id="aHolder">${ahdHolderHtml(id)}</div>
     <h3>ملاحظات</h3><textarea rows="3" placeholder="حالتها، وين محفوظة، أي شي ناقص..." onchange="ahd('${id}').notes=this.value;persist()">${esc(c.notes)}</textarea>
     <p class="mut" style="margin:10px 0 0">أُضيفت ${hTxt(c.added || todayIso())} هـ${c.addedBy && sup(c.addedBy) ? '، أضافها ' + esc(supName(c.addedBy)) : ''}</p>
@@ -4795,7 +4887,7 @@ function moveAhd(id){
   persist(); $('#aHolder').innerHTML = ahdHolderHtml(id);
 }
 async function addAhdPhotos(id, files){
-  for (const f of files) { try { const d = await compress(f); const pid = 'p' + uid(); photoPut(pid, d); ahd(id).photos.push(pid); } catch(e) {} }
+  for (const f of files) { try { const d = await compress(f); const pid = 'p' + uid(); photoPut(pid, d); ahd(id).photos.push(pid); } catch(e) { badPic(); } }
   persist(); $('#aPhotos').innerHTML = ahdPhotos(id);
 }
 function delAhdPhoto(id, pid){ if (!confirm('حذف الصورة؟')) return; const c = ahd(id); c.photos = c.photos.filter(p => p !== pid); photoDel(pid); persist(); $('#aPhotos').innerHTML = ahdPhotos(id); }
@@ -5221,7 +5313,7 @@ function openMon(id, k){
 }
 async function monAddPh(files){
   const d = draft;
-  for (const f of files) { try { const v = await compress(f), pid = 'p' + uid(); photos[pid] = v; d.ph.push(pid); (d.fresh = d.fresh || []).push(pid); } catch(e) {} }
+  for (const f of files) { try { const v = await compress(f), pid = 'p' + uid(); photos[pid] = v; d.ph.push(pid); (d.fresh = d.fresh || []).push(pid); } catch(e) { badPic(); } }
   if (d === draft && $('#mnP')) $('#mnP').innerHTML = monPhotos();
 }
 function saveMon(){
@@ -5282,12 +5374,12 @@ function archIdeas(type){
     <div class="form"><label class="field">العنوان<input id="aiT"></label><label class="field wide">الوصف والأدوات<textarea id="aiD" rows="3" placeholder="طريقة اللعب، الأدوات، الجوائز..."></textarea></label></div>
     <div style="margin-top:14px"><button class="btn btn-main" onclick="addIdea('${type}')">إضافة</button></div></div>
   <div class="panel"><div class="ph"><h2>${type === 'comp' ? 'أفكار المسابقات' : 'البرامج التحفيزية'}</h2><span class="count">${list.length}</span></div>
-    ${list.length ? list.map(i => { const u = type === 'comp' ? used(i.id) : []; return `<div class="lrow"><div class="info"><b>${esc(i.title)}</b>${u.length ? `<small class="mut" style="display:block">استُخدمت ${u.length} مرة، آخرها ${esc(u[u.length - 1])} هـ</small>` : ''}${i.desc ? `<p>${esc(i.desc)}</p>` : ''}</div><button class="x" title="حذف" onclick="delArch('ideas','${i.id}')">×</button></div>`; }).join('') : empty('ما فيه أفكار بعد')}</div>`;
+    ${list.length ? list.map(i => { const u = type === 'comp' ? used(i.id) : []; return `<div class="lrow"><div class="info"><b>${esc(i.title)}</b>${u.length ? `<small class="mut" style="display:block">استُخدمت ${nw(u.length, 'times')}، آخرها ${esc(u[u.length - 1])} هـ</small>` : ''}${i.desc ? `<p>${esc(i.desc)}</p>` : ''}</div><button class="x" title="حذف" onclick="delArch('ideas','${i.id}')">×</button></div>`; }).join('') : empty('ما فيه أفكار بعد')}</div>`;
 }
-function addIdea(type){ const t = $('#aiT').value.trim(); if (!t) return; db.archive.ideas.push({id:uid(), type, title:t, desc:$('#aiD').value.trim()}); save(); }
+function addIdea(type){ const t = $('#aiT').value.trim(); if (!t) { alert('اكتب العنوان أول'); $('#aiT').focus(); return; } db.archive.ideas.push({id:uid(), type, title:t, desc:$('#aiD').value.trim()}); save(); }
 function archRests(){
   const visits = id => db.trips.filter(t => t.restId === id).length;
-  return `<div class="toolbar"><span class="count">${db.archive.rests.length} استراحة</span><button class="btn btn-main" onclick="newRest()">إضافة استراحة</button></div>
+  return `<div class="toolbar"><span class="count">${nw(db.archive.rests.length, 'rest')}</span><button class="btn btn-main" onclick="newRest()">إضافة استراحة</button></div>
     ${db.archive.rests.length ? `<div class="rests">${db.archive.rests.map(r => { const ph = r.photos.find(p => needPhoto(p)); return `<div class="rest" onclick="openRest('${r.id}')">
       <div class="ph-img" style="${ph ? `background-image:url(${photos[ph]})` : ''}">${ph ? '' : 'بدون صور'}</div>
       <div class="rb"><b>${esc(r.name)}</b>${r.price ? `<small class="price">${esc(r.price)} ريال</small>` : ''}<small>${r.rating ? '<span class="stars-s">' + '★'.repeat(r.rating) + '</span> ' : ''}${visits(r.id) ? `رحنا لها ${nw(visits(r.id), 'times')}` : 'ما رحنا لها'}</small></div></div>`; }).join('')}</div>` : `<div class="panel">${empty('ما فيه استراحات بعد')}</div>`}`;
@@ -5309,7 +5401,7 @@ function openRest(id){
     <div class="mfoot"><button class="btn btn-del" onclick="delRest('${id}')">حذف الاستراحة</button><button class="btn btn-main" onclick="closeModal()">تم</button></div>`);
   initLoc(() => restOf(id).loc, p => { restOf(id).loc = p; });
 }
-const restCall = id => { const p = restOf(id).phone; return p ? `<a href="tel:${esc(p)}">اتصال</a> · <a href="https://wa.me/${esc(p.replace(/\D/g, '').replace(/^0/, '966'))}" target="_blank" rel="noopener">واتساب</a>` : ''; };
+const restCall = id => { const p = restOf(id).phone; const n = waN(p); return n ? `<a href="tel:+${n}">اتصال</a> · <a href="https://wa.me/${n}" target="_blank" rel="noopener">واتساب</a>` : p ? '<span class="mut">تأكد من الرقم، ناقص أو زايد</span>' : ''; };
 const restStars = id => [1,2,3,4,5].map(n => `<button class="star ${restOf(id).rating >= n ? 'on' : ''}" aria-label="${n} من 5" onclick="const r=restOf('${id}');r.rating=r.rating===${n}?0:${n};persist();$('#rStars').innerHTML=restStars('${id}')">★</button>`).join('');
 const restPhotos = id => restOf(id).photos.filter(p => needPhoto(p)).map(p => `<div class="photo"><img src="${photos[p]}" alt="" onclick="showPhoto('${p}')"><button class="x" aria-label="حذف الصورة" onclick="delPhoto('${id}','${p}')">×</button></div>`).join('') || '<p class="mut">ما فيه صور</p>';
 // تصغير الصورة لين يصير حجمها أقل من الحد. الرسم من جديد يشيل منها مكان التصوير
@@ -5320,9 +5412,10 @@ function shrink(file, sizes, max){
     img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('image')); }; img.src = url;
   });
 }
+const badPic = () => alert('فيه صورة ما انضافت. جرّب صورة ثانية، أو خذ لها لقطة شاشة وأضف اللقطة.');
 const compress = file => shrink(file, [[1200, .72], [1200, .6], [1000, .55], [800, .5], [640, .45]], 700000);
 async function addPhotos(id, files){
-  for (const f of files) { try { const d = await compress(f); const pid = 'p' + uid(); photoPut(pid, d); restOf(id).photos.push(pid); } catch(e) {} }
+  for (const f of files) { try { const d = await compress(f); const pid = 'p' + uid(); photoPut(pid, d); restOf(id).photos.push(pid); } catch(e) { badPic(); } }
   persist(); $('#rPhotos').innerHTML = restPhotos(id);
 }
 function delPhoto(id, pid){ if (!confirm('حذف الصورة؟')) return; const r = restOf(id); r.photos = r.photos.filter(p => p !== pid); photoDel(pid); persist(); $('#rPhotos').innerHTML = restPhotos(id); }
@@ -5438,7 +5531,7 @@ function archBank(){
   const doneIn = item => { const k = lessonKey(item.replace(/\(.*?\)/g, '')); return recs.filter(r => { const rk = lessonKey(r.title); return rk === k || (k.length > 4 && rk.includes(k)) || (rk.length >= 7 && k.includes(rk)); }); };
   const bank = db.archive.bank;
   return `<div class="panel"><div class="ph"><div><h2>بنك الأهداف</h2><span class="mut">أفكار دروس وبرامج من كشكول الأهداف في الخطط السابقة. اللي عليه علامة تقدم قبل</span></div><button class="btn btn-sm" onclick="editBank()">تعديل</button></div></div>
-    ${bank.map(c => `<div class="panel"><h3 style="margin-top:0">${esc(c.cat)}</h3><div class="task-list" style="margin:0">${c.items.map(it => { const d = doneIn(it); return `<span class="task-chip" style="padding:5px 12px${d.length ? ';opacity:.6' : ''}" title="${d.length ? 'تقدم في: ' + esc([...new Set(d.map(r => r.sem ? r.sem.name : 'بدون فصل'))].join('، ')) : 'ما تقدم'}">${esc(it)}${d.length ? `<span class="tag">تقدم ${d.length === 1 ? 'مرة' : d.length + ' مرات'}</span>` : ''}</span>`; }).join('')}</div></div>`).join('') || `<div class="panel">${empty('البنك فاضي')}</div>`}`;
+    ${bank.map(c => `<div class="panel"><h3 style="margin-top:0">${esc(c.cat)}</h3><div class="task-list" style="margin:0">${c.items.map(it => { const d = doneIn(it); return `<span class="task-chip" style="padding:5px 12px${d.length ? ';opacity:.6' : ''}" title="${d.length ? 'تقدم في: ' + esc([...new Set(d.map(r => r.sem ? r.sem.name : 'بدون فصل'))].join('، ')) : 'ما تقدم'}">${esc(it)}${d.length ? `<span class="tag">تقدم ${d.length === 1 ? 'مرة' : nw(d.length, 'times')}</span>` : ''}</span>`; }).join('')}</div></div>`).join('') || `<div class="panel">${empty('البنك فاضي')}</div>`}`;
 }
 function editBank(){
   openModal('بنك الأهداف', `<label class="field">كل تصنيف يبدأ بسطر فيه # واسمه، وتحته الأفكار، كل فكرة في سطر<textarea id="bankT" rows="18">${esc(db.archive.bank.map(c => '# ' + c.cat + '\n' + c.items.join('\n')).join('\n\n'))}</textarea></label>
@@ -5480,8 +5573,8 @@ function stuCards(list, sem){
     </div>`; }).join('')}</div></div>`).join('');
 }
 function studentsViewHQ(){
-  const sem = curSem(), q = norm(stuSearch), ro = RO();
-  const list = db.students.filter(x => (!stuBF || x.b === stuBF) && (!q || norm(x.name).includes(q) || x.grade.includes(q)));
+  const sem = curSem(), q = fnorm(stuSearch), ro = RO();
+  const list = db.students.filter(x => (!stuBF || x.b === stuBF) && (!q || fnorm(x.name).includes(q) || fnorm(x.grade).includes(q)));
   const arch = (HQ.stu && HQ.stu.archived) || [];
   const noPh = db.students.filter(x => !x.phone).length;
   const cell = (x, k) => { const v = avgR(x, k); return v ? v.toFixed(1) : '<span class="mut">-</span>'; };
@@ -5512,8 +5605,8 @@ function archStuHQ(id){ if (!confirm('أرشفة الطالب؟ ما يطلع ف
 function studentsView(){
   if (HQ && HQ.stu) return studentsViewHQ();
   const sem = curSem();
-  const q = norm(stuSearch);
-  const list = db.students.filter(s => !q || s.name.includes(q) || s.grade.includes(q));
+  const q = fnorm(stuSearch);
+  const list = db.students.filter(s => !q || fnorm(s.name).includes(q) || fnorm(s.grade).includes(q));
   const cell = (s, k) => { const v = avgR(s, k); return v ? v.toFixed(1) : '<span class="mut">-</span>'; };
   return `${HQ ? `<nav class="tabs inner" style="margin-top:0"><button onclick="parent.location.hash='students'">قائمة الطلاب</button><button class="on">بيانات الرحلات</button></nav><div class="info-box">الطلاب ودفعاتهم من <b>قائمة الطلاب</b>، أي طالب تضيفه أو تشيله هناك يتحدث هنا. افتح ملف الطالب عشان تكمّل بيانات الرحلات: الحجم في السيارة، والتقييم، وموقع البيت، ومن ما يركب معه.</div>` : `<div class="panel">
     <div class="ph"><div><h2>إضافة طلاب</h2><span class="mut">اكتب اسم كل طالب في سطر، وبعدها افتح ملفه وكمّل بياناته</span></div></div>
@@ -5574,7 +5667,7 @@ function addZoneName(v){
 }
 function addZone(){
   const el = $('#zoneNew'); const v = addZoneName(el && el.value);
-  if (!v) return;
+  if (!v) { alert('اكتب اسم الحي أول'); return; }
   save();
 }
 function delZone(z){
@@ -5769,7 +5862,8 @@ function supTasks(id){
 }
 function addSup(){
   const n = $('#supName').value.trim();
-  if (!n) return;
+  if (!n) { alert('اكتب اسم المشرف أول'); $('#supName').focus(); return; }
+  if (db.supervisors.some(x => fnorm(x.name) === fnorm(n)) && !confirm(`«${n}» موجود من قبل في المشرفين. تضيفه مرة ثانية؟`)) return;
   db.supervisors.push({id:uid(), name:n, phone:$('#supPhone').value.trim(), car:$('#supCar').value.trim(), seats:Math.max(0, +$('#supSeats').value || 0)});
   if (!me && !FBM()) setMe(db.supervisors[0].id);
   save();
@@ -6246,7 +6340,7 @@ function rankHtml(s){
   const oth = d => other.filter(i => d.c[i.id]).map(i => `${esc(i.name)}${d.c[i.id] > 1 ? ' ×' + arD(String(d.c[i.id])) : ''}`).join('، ');
   const stuT = `<h2 class="section-t">ترتيب الطلاب</h2>
     <div class="toolbar">${famFilter(s, rankFam, 'rankFam')}<span class="count">${I._ap ? 'المجموع = التدوين + المتن + نقاط التحضير' : (M.attPts ? 'المجموع = التدوين + المتن، ونقاط التحضير تُضاف للفصل الحالي بس' : 'المجموع = التدوين + المتن')}</span></div>
-    ${rows.length >= 3 && rows[0].d.tot > 0 ? `<div class="podium">${[1, 0, 2].map(i => { const r = rows[i]; return `<div class="pod p${i + 1}" style="--fc:${r.f && r.f.color || 'var(--line)'}"><span class="pav">${esc(initials(r.x.name))}<em>${arD(String(plc(r)))}</em></span><b>${esc(r.x.name)}</b>${r.f ? famChip(r.f) : ''}<span class="ptot">${arD(String(r.d.tot))}<small> نقطة</small></span><span class="step"></span></div>`; }).join('')}</div>` : ''}
+    ${rows.length >= 3 && rows[0].d.tot > 0 ? `<div class="podium">${[1, 0, 2].map(i => { const r = rows[i]; if (!(r.d.tot > 0)) return '<div></div>'; return `<div class="pod p${i + 1} pl${Math.min(plc(r), 3)}" style="--fc:${r.f && r.f.color || 'var(--line)'}"><span class="pav">${esc(initials(r.x.name))}<em>${arD(String(plc(r)))}</em></span><b>${esc(r.x.name)}</b>${r.f ? famChip(r.f) : ''}<span class="ptot">${arD(String(r.d.tot))}<small> ${nw(r.d.tot, 'pt').replace(/^[٠-٩]+ /, '').replace(/^نقط(ة وحدة|تين)$/, 'نقطة')}</small></span><span class="step"></span></div>`; }).join('')}</div>` : ''}
     <div class="tbl"><table class="rkt"><tr><th>#</th><th>الطالب</th><th>الأسرة</th><th>متميز</th><th>شقردي</th><th>بنود ثانية</th><th>التدوين</th><th>المتن</th>${I._ap ? '<th>التحضير</th>' : ''}<th>المجموع</th></tr>
     ${rows.map(r => `<tr><td><span class="rk r${r.d.tot ? Math.min(plc(r), 4) : 4}">${r.d.tot ? arD(String(plc(r))) : '-'}</span></td><td style="text-align:start"><b>${esc(r.x.name)}</b></td><td>${r.f ? famChip(r.f) : '-'}</td><td>${arD(String(r.d.c.m || 0))}</td><td>${arD(String(r.d.c.s || 0))}</td><td style="text-align:start"><small>${arD(oth(r.d)) || '-'}</small></td><td>${arD(String(r.d.rec))}</td><td>${arD(String(r.d.matn || 0))}</td>${I._ap ? `<td>${arD(String(r.d.att))}</td>` : ''}<td><b class="tot">${arD(String(r.d.tot))}</b></td></tr>`).join('')}</table></div>`;
   return fam + stuT;
@@ -6302,7 +6396,7 @@ function contHtml(s){
     const z = contestRes(s, c), K = kindOf(c.kind), tr = c.trip ? db.trips.find(x => x.id === c.trip) : null;
     const st = z.st === 'inc' ? '<span class="tag near">ترتيبها ناقص، ما تُحسب</span>' : z.st === 'nc' ? '<span class="tag near">رحلتها غير محسوبة</span>' : z.st === 'wait' ? '<span class="tag near">ما تُحسب لين ينتهي</span>' : '<span class="tag ok">محسوبة</span>';
     return `<div class="panel ccard" ${ed ? `onclick="contOpen('${c.id}')"` : ''}><div class="ph" style="margin-bottom:8px"><div><b>${esc(c.name || K.name)}</b> <span class="tag">${esc(K.name)}</span> ${st}<br><small class="mut">${tr ? `رحلة ${wd(tr.date)} ${hTxt(tr.date)}، ${esc(placeOf(tr))}${tr.nc ? ' (غير محسوبة)' : ''}` : c.date ? hTxt(c.date) : ''}</small></div></div>
-      <div class="famrank">${F.slice().sort((a, b) => ((z.r || {})[a.id] || 99) - ((z.r || {})[b.id] || 99)).map(f => `<div class="fr"><span class="pl">${z.r ? arD(String(z.r[f.id])) : '-'}</span>${famChip(f)}<small class="mut">${c.by === 'score' && c.res && c.res[f.id] !== undefined && c.res[f.id] !== '' ? 'النتيجة ' + arD(String(c.res[f.id])) : ''}</small><b class="pts">${z.p ? arD(String(z.p[f.id])) : '-'}</b></div>`).join('')}</div></div>`;
+      <div class="famrank">${F.slice().sort((a, b) => ((z.r || {})[a.id] || 99) - ((z.r || {})[b.id] || 99)).map(f => `<div class="fr"><span class="pl">${z.r ? arD(String(z.r[f.id])) : '-'}</span>${famChip(f)}<small class="mut">${c.res && c.res[f.id] !== undefined && c.res[f.id] !== '' ? (c.by === 'score' ? 'النتيجة ' + arD(String(c.res[f.id])) : z.r ? '' : 'المركز ' + arD(String(c.res[f.id]))) : z.r ? '' : 'ما انكتبت'}</small><b class="pts">${z.p ? arD(String(z.p[f.id])) : '-'}</b></div>`).join('')}</div></div>`;
   };
   return `<div class="toolbar"><span class="count">${cs.length ? cntW(cs.length, 'مسابقة وحدة', 'مسابقتين', 'مسابقات') : ''}</span>${ed ? '<button class="btn btn-main" onclick="contOpen()">مسابقة جديدة</button>' : ''}</div>
     <p class="mut" style="margin-top:-6px">المسابقة اللي ترتيبها ناقص ما تُحسب. والتعادل يشترك في المركز، والمركز اللي بعده يُلغى. ${esc(motCfg().kinds.map(k => `${k.name}: ${(k.pts || []).map(String).join('، ')}`).join('. '))}</p>
@@ -6620,7 +6714,11 @@ window.startKO = function(){
     for (let i = 0; i < G.length; i += 2) { top.push([G[i][0], G[i + 1][1]]); bot.push([G[i + 1][0], G[i][1]]); }
     pairs = top.concat(bot);
   } else for (let k = 0; k < K; k++) G.forEach(q => q[k] && order.push(q[k]));
-  buildKO(L, order, pairs); L.koOn = todayIso(); cupTab('bracket'); save();
+  buildKO(L, order, pairs);
+  /* فريقين من نفس المجموعة ما يتقابلون في أول دور */
+  { const gOf = id => (L.groups.find(g => g.teams.includes(id)) || {}).id, M = L.ko.filter(m => m.r === 0 && !m.t3 && m.a && m.b);
+    M.forEach(m => { if (gOf(m.a) !== gOf(m.b)) return; const o = M.find(x => x !== m && gOf(x.b) !== gOf(m.a) && gOf(m.b) !== gOf(x.a)); if (o) { const z = m.b; m.b = o.b; o.b = z; } }); koSync(L); }
+  L.koOn = todayIso(); cupTab('bracket'); save();
 }
 window.resetKO = function(){ const L = lg(leagueId); if (!confirm('إلغاء الأدوار الإقصائية والرجوع للمجموعات؟ نتائجها بتنمسح.')) return;
   const ids = new Set((L.ko || []).map(m => m.mid).filter(Boolean)); L.matches = L.matches.filter(m => !ids.has(m.id)); L.ko = []; L.koOn = ''; cupTab('groups'); save(); }
@@ -6737,7 +6835,7 @@ function bracketView(L){
   const t3 = L.ko.find(m => m.t3 && !m.void);
   return `<div class="panel br-panel"><div class="br" dir="rtl">${cols.join('')}</div>
     ${t3 ? `<div class="br-third"><div class="br-h">المركز الثالث</div>${brMatch(L, t3)}</div>` : ''}
-    <p class="mut" style="margin:12px 0 0">${canEdit(L) ? 'اضغط على أي مباراة جاهزة عشان تسجل نتيجتها، والفائز ينتقل للدور اللي بعده.' : ''} اسحب يمين ويسار عشان تشوف كل الأدوار.</p>
+    <p class="mut" style="margin:12px 0 0">${canEdit(L) ? 'اضغط على أي مباراة جاهزة عشان تسجل نتيجتها، والفائز ينتقل للدور اللي بعده.' : ''}<span class="swp"> اسحب يمين ويسار عشان تشوف كل الأدوار.</span></p>
     ${fmtOf(L) === 'groups' && canEdit(L) ? `<div class="row" style="margin-top:12px"><button class="btn btn-sm" onclick="startKO()">أعد القرعة من ترتيب المجموعات</button><button class="btn btn-sm btn-del" onclick="resetKO()">ارجع للمجموعات</button></div>` : ''}</div>`;
 }
 function brMatch(L, m){
@@ -6761,7 +6859,7 @@ function groupsView(L){
     <p class="mut">الملوّن يتأهل للأدوار الإقصائية. الفوز 3 نقاط والتعادل نقطة، وعند التساوي: فارق الأهداف ثم الأكثر تسجيلاً ثم المواجهة بينهم.</p>
     ${canEdit(L) && !locked ? `<button class="btn" onclick="cupRegroup()">أعد توزيع المجموعات</button>` : ''}`;
 }
-window.cupMoveG = (tid, gid) => { const L = lg(leagueId); L.groups.forEach(g => g.teams = g.teams.filter(x => x !== tid)); L.groups.find(g => g.id === gid).teams.push(tid); groupFixtures(L); save(); };
+window.cupMoveG = (tid, gid) => { const L = lg(leagueId), fr = L.groups.find(g => g.teams.includes(tid)); if (fr && fr.id !== gid && fr.teams.length <= 2) { alert('لازم يبقى فريقين على الأقل في كل مجموعة. انقل لها فريق ثاني أول.'); render(); return; } L.groups.forEach(g => g.teams = g.teams.filter(x => x !== tid)); L.groups.find(g => g.id === gid).teams.push(tid); groupFixtures(L); save(); };
 window.cupRegroup = () => { const L = lg(leagueId); makeGroups(L, teamsOf(L).map(t => t.id), L.groups.length); groupFixtures(L); save(); };
 
 /* المباريات: جدول المجموعات أو الشجرة + النتائج */
@@ -6807,7 +6905,7 @@ function cupModal(){
   if ($('#modal .cup-res') && $('#hD')) { const k = readH(); if (k) cupD.date = k; }
   const L = lg(leagueId), d = cupD, foot = isFoot(L), ko = d.kind === 'ko';
   const mem = side => (teamsOf(L).find(t => t.id === d[side]) || {members:[]}).members.filter(x => stu(x));
-  const tie = ko && +d.ga === +d.gb;
+  const tie = ko && +d.ga === +d.gb && (d.t || d.w || d.ga > 0);
   const side = s => `<div class="cup-side"><b>${tdotL(L, d[s])}${esc(tnL(L, d[s]))}</b><div class="cup-step"><button type="button" onclick="cupSc('${s}',-1)" aria-label="ناقص">−</button><output>${d['g' + s]}</output><button type="button" onclick="cupSc('${s}',1)" aria-label="زائد">+</button></div></div>`;
   const goals = foot ? d.goals.map((g, i) => `<div class="goal-row"><span class="tag">${esc(tnL(L, d[g.side]))}</span><select onchange="cupD.goals[${i}].s=this.value">${stuOptions(mem(g.side), g.s, 'المسجل')}</select><select onchange="cupD.goals[${i}].as=this.value">${stuOptions(mem(g.side), g.as, 'بدون صناعة')}</select><button class="x" onclick="cupD.goals.splice(${i},1);cupModal()">×</button></div>`).join('') : '';
   const cards = foot ? d.cards.map((g, i) => `<div class="goal-row"><span class="tag"><span class="cd ${g.c}"></span>${esc(tnL(L, d[g.side]))}</span><select onchange="cupD.cards[${i}].s=this.value">${stuOptions(mem(g.side), g.s, 'اللاعب')}</select><button class="x" onclick="cupD.cards.splice(${i},1);cupModal()">×</button></div>`).join('') : '';
@@ -6821,14 +6919,14 @@ function cupModal(){
   openModal('تسجيل النتيجة', body);
 }
 window.cupGoalUp = s => { const n = cupD.goals.filter(g => g.side === s).length; if (cupD['g' + s] < n) cupD['g' + s] = n; };
-window.cupSc = (s, k) => { const d = cupD; d['g' + s] = Math.max(0, (+d['g' + s] || 0) + k); if (+d.ga !== +d.gb) d.w = ''; cupModal(); };
+window.cupSc = (s, k) => { const d = cupD; d.t = 1; d['g' + s] = Math.max(0, (+d['g' + s] || 0) + k); if (+d.ga !== +d.gb) d.w = ''; cupModal(); };
 window.cupSave = () => {
   const L = lg(leagueId), d = cupD, date = $('#hD') ? readH() : d.date;
   if (!date) { alert('التاريخ غير صحيح'); return; }
   const ca = d.goals.filter(g => g.side === 'a').length, cb = d.goals.filter(g => g.side === 'b').length;
   if (ca > d.ga || cb > d.gb) { alert('عدد الأهداف المسجلة بالأسماء أكثر من النتيجة'); return; }
   const ko = d.kind === 'ko', tie = +d.ga === +d.gb;
-  if (ko && tie && !d.w) { alert('النتيجة تعادل، اختر مين فاز بالترجيح'); return; }
+  if (ko && tie && !d.w) { d.t = 1; cupModal(); alert('النتيجة تعادل، اختر مين فاز بالترجيح'); return; }
   const mid = uid(), m = {id:mid, date, a:d.a, b:d.b, ga:+d.ga, gb:+d.gb, goals:d.goals.filter(g => g.s).map(g => ({team:g.side === 'a' ? d.a : d.b, s:g.s, as:g.as || ''})), cards:d.cards.filter(g => g.s).map(g => ({team:g.side === 'a' ? d.a : d.b, s:g.s, c:g.c})), fx:''};
   if (ko) { const k = L.ko.find(x => x.id === d.id); m.ko = k.id; m.w = tie ? d.w : (d.ga > d.gb ? d.a : d.b); if (tie) m.pen = 1; k.mid = mid; k.w = m.w; L.matches.push(m); koSync(L); }
   else { const f = L.fixtures.find(x => x.id === d.id); m.g = f.g; m.fx = f.id; f.done = true; f.mid = mid; L.matches.push(m); }
@@ -6871,7 +6969,7 @@ window.cupShare = async function(){
   x.fillStyle = bg; x.fillRect(0, 0, W, H); x.direction = 'rtl'; x.textBaseline = 'middle';
   x.fillStyle = ye; x.fillRect(0, 0, W, 10);
   try { const img = new Image(); img.src = 'logo.png'; await img.decode(); x.drawImage(img, W - P - 110, 50, 110, 110); } catch (e) {}
-  x.textAlign = 'right'; x.fillStyle = ink; x.font = `700 54px ${F}`; x.fillText(L.name, W - P - 135, 92);
+  x.textAlign = 'right'; x.fillStyle = ink; x.font = `700 54px ${F}`; { let nm = L.name, z = 54; while (z > 34 && x.measureText(nm).width > W - 2 * P - 135) { z -= 2; x.font = `700 ${z}px ${F}`; } while (x.measureText(nm).width > W - 2 * P - 135 && nm.length > 4) nm = nm.slice(0, -2).trimEnd() + '…'; x.fillText(nm, W - P - 135, 92); }
   x.fillStyle = mut; x.font = `500 30px ${F}`; x.fillText(FMT[fm] + '، ' + ar(hTxt(todayIso())) + ' هـ', W - P - 135, 145);
   const ch = cupChamp(L); let y = 200;
   if (ch) { x.fillStyle = ye; x.beginPath(); x.roundRect(P, y, W - 2 * P, 74, 18); x.fill(); x.fillStyle = '#1d1c1b'; x.font = `700 36px ${F}`; x.textAlign = 'center'; x.fillText('البطل: ' + ar(ch.name), W / 2, y + 38); y += 100; } else y += 10;

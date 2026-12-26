@@ -2266,7 +2266,7 @@ window.WTD_portal = ids => {
   // الرحلة اللي مدعوينها ما تحددوا بعد ما تطلع لأحد
   const up = db.trips.filter(t => t.date >= today && t.date <= last && placeOf(t) && !(t.wt && !tripWho(t))).sort((a, b) => a.date.localeCompare(b.date));
   const sr = semRange(s), tueCal = tueWeeks().filter(x => x.w.tue.date >= today && x.w.tue.date <= addDays(today, 34) && !tueOff(x)).map(x => ({d:x.w.tue.date, p:x.w.tue.topic || ''}));
-  const offCal = ((s.plan || {}).weeks || []).filter(w => /إجازة/.test(w.note || '') && !w.tripId).map(w => { const r = weekRange(w); return r && {a:r[0], b:r[1]}; }).filter(Boolean);
+  const offCal = ((s.plan || {}).weeks || []).filter(w => /إجازة/.test(w.note || '') && !w.tripId).map(w => { const r = weekRange(w); return r && {a:r[0], b:r[1]}; }).filter(r => r && r.b >= today);
   ids.forEach(id => {
     const d = M.done[id] || {}, o = I[id] || {c:{}}, f = famOfStu(s, id);
     const mineT = db.trips.filter(t => t.date <= today && !t.nc && (!sr || t.date >= sr[0]) && (!tripWho(t) || tripWho(t).includes(id)) && Object.values(gAtt(t)).some(Boolean));

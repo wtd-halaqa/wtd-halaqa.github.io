@@ -1,0 +1,26 @@
+{
+  // خدمة رسائل واتساب لأولياء الأمور.
+  // هذا الملف عام (المستودع عام)، فما ينحط فيه أي مفتاح ولا بيانات الحساب. القيم السبع في README.md تنكتب في Cloudflare فقط.
+  // وما نشترطها هنا (secrets.required)، لأن النشر الأول يصير قبل ربط الرقم، ومعها يرفض ينتشر. والخدمة نفسها مقفلة إلى أن تكتمل كلها.
+  "name": "watad-rasael",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-26",
+  "workers_dev": true,
+  "preview_urls": false,
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "watad-rasael" }],
+  "ratelimits": [{ "name": "RL", "namespace_id": "7301", "simple": { "limit": 60, "period": 60 } }],
+  "vars": {
+    "ORIGINS": "https://wtd-halaqa.github.io",
+    "FB_URL": "https://firestore.googleapis.com/v1",
+    "FB_PROJECT": "wtd-halaqa",
+    // هذي لشركة Dualhook. وغيرها في جدول README.md
+    "WA_HEAD": "Authorization",
+    "WA_PRE": "Bearer ",
+    "WA_TPL": "ghiyab_1",
+    "WA_LANG": "ar",
+    "DAY_MAX": "120"
+  },
+  // نكتب سطورنا فقط. سجل الطلبات والتتبع مقفلين، لأنهم يكتبون عنوان واتساب السري
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false }, "traces": { "enabled": false } }
+}

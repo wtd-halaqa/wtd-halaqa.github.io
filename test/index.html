@@ -1662,7 +1662,7 @@ function extraChange(e){const t=e.target;if(readOnly)return;
 function applyRestore(v){if(v.trips&&typeof v.trips==='object'&&isFB()&&!readOnly)FBS.doc(HP('app/trips')).set(v.trips).catch(()=>toast('تعذّر استرجاع الرحلات'));let all=v.all||{};if(v.weeks&&!v.all)Object.keys(v.weeks).forEach(k=>all['w'+k]=v.weeks[k]);
   S.cfg=norm(v.cfg);S.students=v.students.map(s=>({id:String(s.id),name:String(s.name),b:String(s.b),phone:s.phone?String(s.phone):'',note:s.note?String(s.note):'',arch:!!s.arch,grad:!!s.grad,f:s.f&&typeof s.f==='object'?s.f:undefined,o:typeof s.o==='number'?s.o:undefined,portal:s.portal?String(s.portal):undefined,hl:s.hl?String(s.hl):undefined,ph2:s.ph2?String(s.ph2):undefined,ph2n:s.ph2n?String(s.ph2n):undefined}));S.bonus=Array.isArray(v.bonus)?v.bonus:[];if(v.cases&&typeof v.cases==='object'){S.cases=v.cases;saveCs()}const gone=Object.keys(S.all).filter(id=>!all[id]);S.all=all;gone.forEach(delWeekDoc);
   saveCfg();saveSt();saveBn();Object.keys(all).forEach(id=>persist('weeks/'+id,()=>S.all[id]));log('استعادة نسخة احتياطية');toast('تمت الاستعادة');render()}
-function delWeekDoc(id){if(db&&!local)db.doc('weeks/'+id).delete().catch(()=>{});else{stampPath('weeks/'+id);lsSave();syncSoon()}}
+function delWeekDoc(id){if(db&&!local)db.doc('weeks/'+id).delete().catch(fbErr);else{stampPath('weeks/'+id);lsSave();syncSoon()}}
 
 /* ---------- batch 3 (Firebase): templates, invites, cloud backups, transfer, activity, platform admin ---------- */
 const TPL={daily:{n:'حلقة تحفيظ يومية',programs:[{id:'halaqa',name:'الحلقة',days:[0,1,2,3,4],tasmee:true}],batches:[{id:'b1',name:'المجموعة الأولى'}]},

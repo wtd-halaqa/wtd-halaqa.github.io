@@ -48,25 +48,38 @@ function opening(sess, conf, now) {
   return ['wait', null, now + WAIT];
 }
 
+const waiting = j => j.st === 'wait' || j.st === 'tap';
+
+/** غايبين الجلسة الحين ورسائلها، و q تلغي المنتظر اللي ما عاد يطابق التحضير */
+async function match(env, sess, now) {
+  const box = await openBox(env.BOX_KEY), absent = sess.live ? sess.absent : [], jobs = await jobsOf(env, sess);
+  await marks(env, box, absent);
+  const here = new Map(absent.map(a => [a.s, a])), idOf = s => `${sess.w}|${sess.k}|${s}`, q = [];
+  for (const j of jobs.values()) {
+    const a = here.get(j.s), why = a ? a.why : 'chg';
+    if (why && waiting(j)) q.push(env.DB.prepare(`UPDATE job SET st='off', why=?, ${CLEAR}, ts=? WHERE id=? AND ${LIVE}`).bind(why, now, idOf(j.s)));
+  }
+  return { box, absent, jobs, idOf, q };
+}
+
+/** إلغاء بس، بدون إضافة. فأي مشرف يفتح الجلسة يوقف رسالة تصحّح غيابها من جهاز ثاني ما كلّمنا */
+export async function tidy(env, sess, now) {
+  const { q } = await match(env, sess, now);
+  if (q.length) await env.DB.batch(q);
+}
+
 /** يطابق الرسائل المنتظرة مع التحضير الحالي، ويرجع الطلاب اللي انضافت رسائلهم. again: طالب أوقفه المشرف ويبغى يرجعه */
 export async function sync(env, sess, conf, now, again) {
-  const box = await openBox(env.BOX_KEY), absent = sess.live ? sess.absent : [], jobs = await jobsOf(env, sess), q = [], add = [];
-  await marks(env, box, absent);
-  const here = new Map(absent.map(a => [a.s, a])), idOf = s => `${sess.w}|${sess.k}|${s}`;
-  for (const j of jobs.values()) {
-    if (j.st !== 'wait' && j.st !== 'tap') continue;
-    const a = here.get(j.s), why = a ? a.why : 'chg';
-    if (why) q.push(env.DB.prepare(`UPDATE job SET st='off', why=?, ${CLEAR}, ts=? WHERE id=? AND ${LIVE}`).bind(why, now, idOf(j.s)));
-  }
+  const { box, absent, jobs, idOf, q } = await match(env, sess, now), add = [];
   const fresh = sess.full && !outside(sess, now), day = dayLabel(sess.date), [st, why, due] = opening(sess, conf, now);
   for (const a of absent) {
     if (a.why) continue;
-    const j = jobs.get(a.s), id = idOf(a.s), waiting = j && (j.st === 'wait' || j.st === 'tap');
-    if (!waiting && !(fresh && (!j || (j.st === 'off' && (j.why !== 'sup' || again === a.s))))) continue;
+    const j = jobs.get(a.s), id = idOf(a.s), old = j && waiting(j);
+    if (!old && !(fresh && (!j || (j.st === 'off' && (j.why !== 'sup' || again === a.s))))) continue;
     const body = await box.lock(id, [a.phone, a.name, sess.program, day]);
-    if (!waiting) add.push(a.s);
+    if (!old) add.push(a.s);
     // المنتظرة نجدد بياناتها فقط (لو تصحّح الاسم أو الرقم)، وموعدها يبقى
-    q.push(waiting ? env.DB.prepare(`UPDATE job SET box=?, pk=? WHERE id=? AND ${LIVE}`).bind(body, a.pk, id)
+    q.push(old ? env.DB.prepare(`UPDATE job SET box=?, pk=? WHERE id=? AND ${LIVE}`).bind(body, a.pk, id)
       : env.DB.prepare(`INSERT INTO job (id, w, k, s, st, why, due, box, pk, ts) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           ON CONFLICT (id) DO UPDATE SET st=excluded.st, why=excluded.why, due=excluded.due, box=excluded.box, pk=excluded.pk, n=0, ts=excluded.ts WHERE job.st='off'`)
         .bind(id, sess.w, sess.k, a.s, st, why, due, body, a.pk, now));

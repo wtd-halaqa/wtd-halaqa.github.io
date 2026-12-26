@@ -191,3 +191,38 @@ test('الموقع يعرف وش اللي انجدول الحين بس، عشا�
   r.mark('s1', 'a');
   assert.deepEqual((await r.sync(at('20:22'))).add, ['s1']);
 });
+
+test('تصحّح الغياب من جهاز ما كلّم الخدمة: تلغى أول ما أي مشرف يفتح الجلسة', async t => {
+  const r = await live(t);
+  await r.sync(at('20:15'));
+  r.mark('s1', 'l');
+  const v = await r.call('/state', { w: W, k: K }, 'view@x.test', at('20:20'));
+  assert.deepEqual(v.list, [{ s: 's2', st: 'wait', why: null, due: at('20:45'), at: null }]);
+  const j = r.job('s1');
+  assert.deepEqual([j.st, j.why, j.box, j.pk], ['off', 'chg', null, null]);
+});
+
+test('فتح الجلسة ما يضيف رسائل، ولا يأخر موعد الموجود', async t => {
+  const r = await live(t);
+  await r.sync(at('20:15'));
+  r.mark('s3', 'a');
+  assert.deepEqual(brief(await r.state(at('20:20'))), { s1: 'wait', s2: 'wait', s3: 'no:new' });
+  assert.equal(r.job('s3'), undefined);
+  assert.equal(r.job('s1').due, at('20:45'));
+});
+
+test('انشالت الجلسة من الجدول: فتحها يلغي رسائلها', async t => {
+  const r = await live(t);
+  await r.sync(at('20:15'));
+  r.docs['weeks/w2'].sched = { halaqa: [0, 1] };
+  await r.state(at('20:20'));
+  assert.deepEqual([r.job('s1').st, r.job('s2').st], ['off', 'off']);
+});
+
+test('قراءة تأخرت كثير ما نعتمدها، لأن التحضير ممكن تصحّح أثناءها', async t => {
+  const r = await live(t);
+  r.env.DB_WAIT = '60';
+  r.fb.slow = 400;
+  assert.deepEqual(await r.sync(at('20:15')), { code: 502, e: 'db' });
+  assert.deepEqual(r.env.DB.rows('SELECT * FROM job'), []);
+});

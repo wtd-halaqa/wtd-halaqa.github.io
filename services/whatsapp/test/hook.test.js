@@ -213,3 +213,9 @@ test('لو تعطلت قاعدة الخدمة: نطلب من واتساب يعي
   assert.equal(await r.hook(text('إيقاف')), 200);
   assert.equal(r.env.DB.rows('SELECT * FROM stop').length, 1);
 });
+
+test('رسالة ناقصة ما توقف الخدمة، وإلا واتساب يعيد إرسالها أيام', async t => {
+  const r = await live(t);
+  for (const x of [{ type: 'text' }, { type: 'text', text: {} }, { type: 'text', text: { body: null } }, {}]) assert.equal(await r.hook({ messages: [{ from: '966500000001', id: 'x', timestamp: '1', ...x }] }), 200, JSON.stringify(x));
+  assert.deepEqual(r.env.DB.rows('SELECT * FROM stop'), []);
+});

@@ -68,8 +68,9 @@ export async function rig(t, change) {
   change?.(docs);
   const fb = { down: false, calls: 0 };
   // نفس رد القاعدة الحقيقية مع قواعد الحماية المنشورة: الغريب ٤٠٣، والدخول الغلط ٤٠١
-  const fire = await listen((q, text) => {
+  const fire = await listen(async (q, text) => {
     fb.calls++;
+    if (fb.slow) await new Promise(ok => setTimeout(ok, fb.slow));
     if (fb.down) return [503, { error: { code: 503 } }];
     if (!q.url.endsWith(':batchGet')) return [404, {}];
     let me;

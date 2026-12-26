@@ -7,7 +7,7 @@
 <script>
 /* تقرير الأعطال: يوصلنا إذا تعطل شي عند مشرف أو ولي أمر. فيه نوع العطل ومكانه في ملفات الموقع والشاشة ونوع الجوال بس.
    ما ينرسل اسم ولا رقم ولا رابط ولا ملاحظة: أي كلام عربي أو أرقام أو نص بين علامات تنصيص ينشال قبل الإرسال. */
-(function(){var DSN='',V='71',KEY='wtd-err',n=0,seen={};
+(function(){var DSN='',V='72',KEY='wtd-err',n=0,seen={};
  function clean(m){m=String(m==null?'':m).slice(0,400);var keep=[];
   m=m.replace(/\((reading|setting) '([A-Za-z_$][A-Za-z_$]{0,20})'\)/g,function(a){keep.push(a);return '\u0001'+(keep.length-1)+'\u0001'});
   m=m.replace(/^(Uncaught )?([\w.]*Error: )?([A-Za-z_$][\w$.]{0,40}) (is not (?:defined|a function|iterable|an object))/,function(a,u,t,i,r){if(/\d/.test(i)&&i.length>10)i='…';keep.push((t||'')+i+' '+r);return '\u0001'+(keep.length-1)+'\u0001'});
@@ -747,7 +747,8 @@ body.tripsOn #undo{display:none!important}
 .mrow b{min-width:9em}.mrow.ok b{color:var(--mut)}.sentb{color:var(--gr,#4fb477);border-color:color-mix(in srgb,#4fb477 50%,transparent)}
 .pwa{margin:0 0 12px;border-color:color-mix(in srgb,var(--te) 45%,var(--line))}.pwa>b{font-size:18px}.pwa p{margin:4px 0 12px;line-height:1.9}#wac .fl .acts{margin-inline-start:auto}
 #waL{display:grid;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}#waL:first-child{margin-top:0;padding-top:0;border-top:0}#waL>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}#waL .wab{color:var(--ink)}
-.wst{font-size:13.5px;color:var(--mut)}.wst.w-sent,.wst.w-got,.wst.w-read{color:var(--gr,#4fb477)}.wst.w-fail{color:var(--rdt)}
+.wst{font-size:13.5px;line-height:1.5;color:var(--mut)}.wst.w-sent,.wst.w-got,.wst.w-read{color:color-mix(in srgb,#4fb477 60%,var(--ink))}.wst.w-fail{color:var(--rdt)}
+.sline>.wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:0 22px;clip-path:inset(-9px -9px 1px)}.wl .swho{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-columns:auto;gap:0 10px;padding:7px 0;border-bottom:1px solid var(--line)}.wl .lnk{grid-area:1/1;justify-self:start}.wl .wst{grid-area:2/1}.wl .xb{grid-row:1/span 2;white-space:nowrap}
 .strk{display:flex;align-items:center;gap:14px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:10px 16px;margin:12px 0}
 .strk>b{font-family:Lalezar,sans-serif;font-weight:400;font-size:38px;line-height:1;color:var(--te)}.strk span{line-height:1.6}.strk small{display:block}
 .bdgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
@@ -1665,7 +1666,7 @@ function extraChange(e){const t=e.target;if(readOnly)return;
 function applyRestore(v){if(v.trips&&typeof v.trips==='object'&&isFB()&&!readOnly)FBS.doc(HP('app/trips')).set(v.trips).catch(()=>toast('تعذّر استرجاع الرحلات'));let all=v.all||{};if(v.weeks&&!v.all)Object.keys(v.weeks).forEach(k=>all['w'+k]=v.weeks[k]);
   S.cfg=norm(v.cfg);S.students=v.students.map(s=>({id:String(s.id),name:String(s.name),b:String(s.b),phone:s.phone?String(s.phone):'',note:s.note?String(s.note):'',arch:!!s.arch,grad:!!s.grad,f:s.f&&typeof s.f==='object'?s.f:undefined,o:typeof s.o==='number'?s.o:undefined,portal:s.portal?String(s.portal):undefined,hl:s.hl?String(s.hl):undefined,ph2:s.ph2?String(s.ph2):undefined,ph2n:s.ph2n?String(s.ph2n):undefined}));S.bonus=Array.isArray(v.bonus)?v.bonus:[];if(v.cases&&typeof v.cases==='object'){S.cases=v.cases;saveCs()}const gone=Object.keys(S.all).filter(id=>!all[id]);S.all=all;gone.forEach(delWeekDoc);
   saveCfg();saveSt();saveBn();Object.keys(all).forEach(id=>persist('weeks/'+id,()=>S.all[id]));log('استعادة نسخة احتياطية');toast('تمت الاستعادة');render()}
-function delWeekDoc(id){if(db&&!local)db.doc('weeks/'+id).delete().catch(fbErr);else{stampPath('weeks/'+id);lsSave();syncSoon()}}
+function delWeekDoc(id){waNote('weeks/'+id);if(db&&!local)db.doc('weeks/'+id).delete().catch(fbErr);else{stampPath('weeks/'+id);lsSave();syncSoon()}}
 
 /* ---------- batch 3 (Firebase): templates, invites, cloud backups, transfer, activity, platform admin ---------- */
 const TPL={daily:{n:'حلقة تحفيظ يومية',programs:[{id:'halaqa',name:'الحلقة',days:[0,1,2,3,4],tasmee:true}],batches:[{id:'b1',name:'المجموعة الأولى'}]},
@@ -1947,7 +1948,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 /* ملخص الجلسة: يطلع أول ما يكتمل تسجيل كل الطلاب، ومنه تراسل الغايب والمتأخر */
 function sumBox(n,s,L){const bar=waBar(n,s);if(!L.length||done(n,s.key)<L.length)return bar&&`<div class="sumb">${bar}</div>`;const r=recOf(n,s.key),g=k=>L.filter(x=>r[x.id]===k),A=g('a'),B=g('l'),C=g('e'),M=g('m'),at=L.filter(x=>ATT.has(r[x.id])).length;
  const who=(x,msg)=>`<span class="swho"><button class="lnk" data-prof="${esc(x.id)}">${esc(x.name)}</button>${msg===absMsg?waTag(n,s,x):''}${waNum(x.phone||'')&&!(msg===absMsg&&waHas(n,s,x))?waA(x,n,s.key,msg(x,n,s),'xb wab',sentOf(n,s.key,x.id)?'انرسل ✓':'أرسل لولي أمره'):''}</span>`;
- const line=(t,X,c,f)=>X.length?`<div class="sline" style="--c:${c}"><b>${t} (${X.length})</b><div>${X.map(f).join('')}</div></div>`:'';
+ const line=(t,X,c,f)=>X.length?`<div class="sline" style="--c:${c}"><b>${t} (${X.length})</b><div${c===STM.a.hex&&waOn()&&waS().on?' class="wl"':''}>${X.map(f).join('')}</div></div>`:'';
  return `<div class="sumb" id="sumb"><div class="sumh"><b>ملخص الجلسة</b><span class="mut">حضر ${at} من ${L.length}${A.length?'':'، وما فيه غياب'}</span></div>
  ${line('الغايبين',A,STM.a.hex,x=>who(x,absMsg))}${line('المتأخرين',B,STM.l.hex,x=>who(x,lateMsg))}${line('المعتذرين',C,STM.e.hex,x=>`<span class="swho"><button class="lnk" data-prof="${esc(x.id)}">${esc(x.name)}</button>${whyOf(n,s.key,x.id)?`<span class="mut">${WHYM[whyOf(n,s.key,x.id)]}</span>`:''}</span>`)}${line('المحرومين',M,STM.m.hex,x=>`<span class="swho">${esc(x.name)}</span>`)}${bar}</div>`}
 const sumSeen={};
@@ -2123,9 +2124,9 @@ const WAC=[['y','وافقوا','موافق','#4fb477'],['no','ما يبغونه�
 function waCons(){if(!waOn())return '';const G=WAC.map(c=>({c,L:AS().filter(st=>waSt(st)===c[0])}));
  return `<section id="wac"><h2>موافقات رسائل الغياب</h2><p class="mut" style="margin:0 0 8px">رسالة الغياب بالواتساب ما تنرسل إلا للي وافق.${WD.ask?'':' السؤال ما يطلع للحين في صفحات أولياء الأمور، ويشغّله المشرف الرئيسي من الإعدادات.'}</p>
  <div class="kpis">${G.filter(g=>g.L.length||g.c[0]==='y').map(g=>`<div class="kpi"><b>${g.L.length}</b>${g.c[1]}</div>`).join('')}</div>
- <details data-wac${ui.wac?' open':''}><summary>كل طالب وجوابه</summary>${readOnly?'':'<p class="mut" style="margin:6px 0 0">لو وافق ولي الأمر برسالة أو بالكلام، سجّلها من هنا.</p>'}<div class="flist">${G.slice(1).concat(G[0]).flatMap(({c,L})=>L.map(st=>`<div class="fl"><span class="dot" style="--c:${c[3]}"></span><button class="lnk" data-prof="${esc(st.id)}">${esc(st.name)}</button><span class="mut">${c[2]}</span>${readOnly?'':`<span class="acts">${c[0]==='y'?'':`<button class="btn g s" data-wa-ok="${esc(st.id)}|y">وافق</button>`}${c[0]==='no'?'':`<button class="btn g s" data-wa-ok="${esc(st.id)}|n">ما يبغاها</button>`}</span>`}</div>`)).join('')}</div></details></section>`}
+ <details data-wac${ui.wac?' open':''}><summary>كل طالب وجوابه</summary>${readOnly?'':'<p class="mut" style="margin:6px 0 0">لو وافق ولي الأمر برسالة أو بالكلام، سجّلها من هنا.</p>'}<div class="flist">${G.slice(1).concat(G[0]).flatMap(({c,L})=>L.map(st=>`<div class="fl"><span class="dot" style="--c:${c[3]}"></span><button class="lnk" data-prof="${esc(st.id)}">${esc(st.name)}</button><span class="mut">${c[2]}</span>${readOnly?'':`<span class="acts">${c[0]==='phone'?`<button class="btn g s" data-prof="${esc(st.id)}" data-wa-ph="1" aria-label="أضف جواله، ${esc(st.name)}">أضف جواله</button></span>`:`${c[0]==='y'?'':`<button class="btn g s" data-wa-ok="${esc(st.id)}|y" aria-label="وافق، ولي أمر ${esc(st.name)}">وافق</button>`}${c[0]==='no'?'':`<button class="btn g s" data-wa-ok="${esc(st.id)}|n" aria-label="ما يبغاها، ولي أمر ${esc(st.name)}">ما يبغاها</button>`}</span>`}`}</div>`)).join('')}</div></details></section>`}
 main.addEventListener('toggle',e=>{if(e.target.matches('[data-wac]'))ui.wac=e.target.open},true);
-main.addEventListener('click',e=>{const t=e.target.closest('[data-wa-ok]');if(!t||readOnly)return;const [id,v]=t.dataset.waOk.split('|'),st=stu(id),p=waP(st);if(v==='y'&&!p){toast('سجّل جوال ولي الأمر أول');return}
+main.addEventListener('click',e=>{const t=e.target.closest('[data-wa-ok]');if(!t||readOnly)return;const [id,v]=t.dataset.waOk.split('|'),st=stu(id),p=waP(st);
  waPut({[id]:{v,t:Date.now(),by:ME,p}});waNote('app/wa');log(st.name+': ولي أمره '+(v==='y'?'موافق على رسائل الغياب':'ما يبغى رسائل الغياب'));render()});
 function waBox(){if(!waOn())return '';waSee('',15000);const A=ROLE==='admin',s=waS(),e=(WJ['']||{}).err;
  return `<section id="waS"><h2>رسائل الغياب بالواتساب</h2><p class="mut" style="margin:0 0 8px">رسالة لولي الأمر إذا غاب ابنه، من نفس رقم الحلقة. وما تنرسل إلا للي وافق.</p>
@@ -2150,7 +2151,7 @@ main.addEventListener('change',e=>{const t=e.target;if(!t.matches('[data-wa-ask]
    الخدمة تقرأ التحضير بنفسها وترد بحالة كل رسالة. وبدون نت تبقى القائمة في الجهاز إلى أن يرجع. */
 let WAW=4000,waT=0,waN=0,waBusy=false,waTry=0,waMem={};const WJ={};
 const waKey=()=>'watad-wa-'+HIDN();
-const waGet=()=>{try{const v=localStorage.getItem(waKey());if(v)waMem=JSON.parse(v)}catch(e){}return waMem};
+const waGet=()=>{try{const v=localStorage.getItem(waKey());if(v)waMem=JSON.parse(v)||{}}catch(e){}return waMem};
 function waKeep(f){waMem=waGet();f(waMem);try{localStorage.setItem(waKey(),JSON.stringify(waMem))}catch(e){try{localStorage.removeItem(waKey())}catch(x){}}}
 const waS=()=>waGet().s||{},waQue=id=>(waGet().q||{})[id];
 // عمر الجلسة بالأيام: اليوم ٠، وأمس ١
@@ -2158,8 +2159,9 @@ function waAge(id,key){const m=/^(?:(.+)-)?w(\d+)$/.exec(id),t=m&&S.cfg.terms.fi
 const waFresh=(id,key)=>{const a=waAge(id,key);return a>=0&&a<3};
 const waRecent=()=>Object.keys(S.all).flatMap(id=>Object.entries(S.all[id].rec||{}).filter(([k,r])=>waFresh(id,k)&&Object.values(r).includes('a')).map(([k])=>id+'|'+k));
 function waAdd(L){if(!L.length)return;waKeep(o=>{o.q=o.q||{};L.forEach(id=>{o.q[id]=Date.now()+'.'+(++waN)})});waSoon()}
-/* تنادى قبل الحفظ، والفرق بين المحفوظ والجديد يقول أي جلسة تغيّرت */
-function waNote(path){if(!waOn()||readOnly)return;if(['app/students','app/config','app/wa'].includes(path)){waAdd(waRecent());return}
+/* تنادى قبل الحفظ، والفرق بين المحفوظ والجديد يقول أي جلسة تغيّرت. وعطل هنا يوصلنا، وما يمنع الحفظ أبداً */
+function waNote(path){if(waOn()&&!readOnly)try{waDiff(path)}catch(e){setTimeout(()=>{throw e})}}
+function waDiff(path){if(['app/students','app/config','app/wa'].includes(path)){waAdd(waRecent());return}
  if(!path.startsWith('weeks/'))return;const id=path.slice(6),w=S.all[id]||{},K=new Set();
  fdiff(BASE[id],flat(w)).forEach(([p])=>{if(['rec','cancel','nc','only','sent'].includes(p[0]))K.add(p[1]);else if(p[0]==='holiday'||p[0]==='sched')Object.keys(w.rec||{}).forEach(k=>K.add(k))});
  waAdd([...K].filter(k=>waFresh(id,k)).map(k=>id+'|'+k))}
@@ -2173,11 +2175,15 @@ async function waSettle(){const dirty=()=>obDirty('app/students')||obDirty('app/
 // رد ولي الأمر من صفحته ينحفظ عندنا قبل الإرسال، لأن الخدمة تشوف المحفوظ بس
 function waTake(){if(!WD.got)return 0;const ok={};AS().forEach(st=>{const a=waAns(st);if(a&&a!==(WD.ok||{})[st.id])ok[st.id]={v:a.v==='y'?'y':'n',t:a.t,by:'p',p:/^\d{4}$/.test(a.p)?a.p:''}});const n=Object.keys(ok).length;if(n)waPut(ok);return n}
 const waReply=()=>{if(waOn()&&!readOnly&&waS().on&&AS().some(st=>waAns(st)!==(WD.ok||{})[st.id]))waNote('app/wa')};
+const waLeft=()=>Object.keys(waGet().q||{}).length;
 async function waFlush(){const q=Object.assign({},waGet().q),L=Object.keys(q);if(!L.length||waBusy||!waOn()||readOnly||!ready||!navigator.onLine)return;waBusy=true;
  try{await waSettle();for(const id of L){const [w,k]=id.split('|');let r=null;try{r=await waCall('/sync',{w,k})}catch(e){if(![400,403,404].includes(e.code))throw e}
    waKeep(o=>{if(o.q&&o.q[id]===q[id])delete o.q[id]});if(r)waGot(id,r)}waTry=0}
- catch(e){waTry++}waBusy=false;render();if(Object.keys(waGet().q||{}).length)waSoon(waTry?Math.min(5000*2**waTry,300000):null)}
+ catch(e){waTry++}waBusy=false;render();if(waLeft())waSoon(waTry?Math.min(5000*2**waTry,300000):document.hidden?0:null)}
 window.addEventListener('online',()=>{waTry=0;waSoon(1500)});
+/* لو صحّح الغياب ثم ترك الموقع والقائمة ما وصلت، ممكن تنرسل رسالة غلط. فنخلّصها أول ما يطلع منه، وقبل ما يخرج من حسابه */
+document.addEventListener('visibilitychange',()=>{if(document.hidden)waFlush()});
+async function waBye(){for(let i=0;i<20&&waTry<2&&navigator.onLine&&(waBusy||waLeft());i++){await waFlush();await new Promise(r=>setTimeout(r,300))}}
 function waGot(id,r){waKeep(o=>{o.s={on:r.on,mode:r.mode,linked:r.linked,pause:r.pause,month:r.month}});if(!r.list)return;WJ[id]={at:Date.now(),list:r.list};
  // طلب «إيقاف» من الواتساب: ينحفظ مثل رفضه من صفحته، ويقدر يوافق منها مرة ثانية
  if(r.add){const ok={};r.list.forEach(j=>{const st=j.why==='stop'&&stu(j.s);if(st)ok[st.id]={v:'n',t:Date.now(),by:'p',p:waP(st)}});if(Object.keys(ok).length)waPut(ok);
@@ -2199,23 +2205,25 @@ const WAP={key:'مفتاح الربط ما عاد يشتغل',pay:'فيه مشك
 const waTxt=j=>({wait:()=>'تنرسل '+waAt(j.due),tap:()=>'جاهزة',sending:()=>'جاري الإرسال',sent:()=>'انرسلت '+waAt(j.at),got:()=>'وصلت',read:()=>'قراها',fail:()=>'ما انرسلت: '+(WAF[j.why]||'مشكلة في الربط'),off:()=>'أوقفتوها'}[j.st]||(()=>WAY[j.why]||''))();
 /* جنب اسم الغايب: حالة رسالته، وزر يوقفها أو يرسلها */
 function waTag(n,s,st){if(!waOn()||!waS().on)return '';const j=waJob(n,s,st),t=j?waTxt(j):waHas(n,s,st)?'نجهّز رسالته':'',v=n+'|'+esc(s.key)+'|'+esc(st.id);if(!t)return '';
- return `<span class="wst${j?' w-'+j.st:''}">${t}</span>${readOnly||!j?'':j.st==='wait'||j.st==='tap'?`<button class="xb" data-wa-hold="${v}">أوقفها</button>`:j.st==='off'?`<button class="xb" data-wa-go="${v}">أرسلها</button>`:''}`}
+ return `<span class="wst${j?' w-'+j.st:''}">${t}</span>${readOnly||!j?'':j.st==='wait'||j.st==='tap'?`<button class="xb" data-wa-hold="${v}" aria-label="أوقفها، رسالة ${esc(st.name)}">أوقفها</button>`:j.st==='off'?`<button class="xb" data-wa-go="${v}" aria-label="أرسلها، رسالة ${esc(st.name)}">أرسلها</button>`:''}`}
 const N_MS=['رسالة وحدة','رسالتين','رسائل','رسالة'],waT1=(n,s)=>n+'|'+esc(s.key);
 /* سطر واحد لكل رسائل الجلسة */
-function waBar(n,s){if(!waOn()||!waS().on)return '';const id=wid(n)+'|'+s.key,J=(WJ[id]||{}).list||[],W=J.filter(j=>j.st==='wait'),T=J.filter(j=>j.st==='tap'),N=J.filter(j=>j.why==='new'),v=waT1(n,s),B=[],P=waS().pause,
+function waBar(n,s){if(!waOn()||!waS().on)return '';const id=wid(n)+'|'+s.key,J=(WJ[id]||{}).list||[],A=J.filter(j=>recOf(n,s.key)[j.s]==='a'),W=A.filter(j=>j.st==='wait'),T=A.filter(j=>j.st==='tap'),N=A.filter(j=>j.why==='new'),X=J.filter(j=>j.st==='wait'&&!A.includes(j)),v=waT1(n,s),B=[],P=waS().pause,
   add=(t,b)=>B.push(`<div><span>${t}</span>${readOnly?'':b||''}</div>`),stop=`<button class="btn g s" data-wa-hold="${v}">${W.length+T.length>1?'أوقفها كلها':'أوقفها'}</button>`,c=nW(W.length||T.length,N_MS);
  if(P)add(`الإرسال واقف: ${WAP[P]||'مشكلة في الربط'}. أرسلها من جوالك إلى أن ينحل.`);
- else if(W.length)add(`<b>${c}</b> ${W.length>1&&W.some(j=>j.due!==W[0].due)?'أولها '+waAt(Math.min(...W.map(j=>j.due))):'تنرسل '+waAt(W[0].due)}`,`<button class="btn s" data-wa-go="${v}">${W.length>1?'أرسلها كلها الحين':'أرسلها الحين'}</button>${stop}`);
+ else if(W.length)add(`<b>${c}</b> ${W.length>1&&W.some(j=>j.due!==W[0].due)?'أولها '+waAt(Math.min(...W.map(j=>j.due))):'تنرسل '+waAt(W[0].due)}`,`<button class="btn g s" data-wa-go="${v}">${W.length>1?'أرسلها كلها الحين':'أرسلها الحين'}</button>${stop}`);
  if(T.length&&!P)add(`<b>${nW(T.length,N_MS)}</b> ${T[0].why==='late'?'فات وقتها، وتنتظر ضغطتك':T[0].why==='cap'?'زادت عن حد اليوم، وتنتظر ضغطتك':'تنتظر ضغطتك'}`,`<button class="btn s" data-wa-go="${v}">أرسل ${nW(T.length,N_MS)}</button>${W.length?'':stop}`);
  if(waQue(id)&&!W.length&&!T.length&&ELIG(n,s.key).some(st=>recOf(n,s.key)[st.id]==='a'&&waSt(st)==='y'&&!waJob(n,s,st)))add(!navigator.onLine?'رسائل الغياب تتجهز أول ما يرجع النت.':waTry>1?'ما قدرنا نجهّز رسائل الغياب الحين، وبنعيد المحاولة لحالنا. وتقدر ترسلها من جوالك.':'نجهّز رسائل الغياب…');
  else if(N.length&&!waQue(id)&&!P)add(N.length>1?nW(N.length,N_ST)+' غايبين ما تجهزت رسائلهم':'طالب غايب ما تجهزت رسالته',`<button class="btn s" data-wa-new="${v}">جهّز رسائل الغياب</button>`);
+ // تصحّح غيابه والخدمة ما درت للحين
+ if(X.length&&waQue(id))add(`<b>${esc(waNames(X))}</b>: ${navigator.onLine?'نوقف '+(X.length>1?'رسائلهم':'رسالته')+'…':(X.length>1?'رسائلهم':'رسالته')+' ما توقفت للحين لأن النت مقطوع. رجّع النت قبل '+waAt(Math.min(...X.map(j=>j.due)))}`);
  J.filter(j=>j.gone&&stu(j.s)&&sentOf(n,s.key,j.s)<=j.at).forEach(j=>{const st=stu(j.s);add(`انرسلت رسالة غياب لولي أمر ${esc(st.name)}، وبعدها تصحّح تحضيره.`,waNum(st.phone||'')?waA(st,n,s.key,fixMsg(st,n,s),'btn g s wab','أرسل له توضيح'):'')});
  return B.length?`<div id="waL">${B.join('')}</div>`:''}
 const fixMsg=(st,n,s)=>{const k=STM[recOf(n,s.key)[st.id]];return ar('السلام عليكم ورحمة الله وبركاته\nولي أمر الطالب '+st.name+' حفظه الله\nوصلتكم منا رسالة بغياب ابنكم عن '+s.pname+' يوم '+DAYS[s.day]+' '+hfull(dayDate(n,s.day))+'، والصحيح أنه '+(k&&k.k!=='a'?k.l:'لم يغب')+'.\nنعتذر منكم، وجزاكم الله خيراً.\n')+hTitle()};
 main.addEventListener('click',async e=>{const t=e.target.closest('[data-wa-go],[data-wa-hold],[data-wa-new]');if(!t||readOnly)return;const go='waGo' in t.dataset,[n,k,sid]=(t.dataset.waGo||t.dataset.waHold||t.dataset.waNew).split('|'),w=wid(+n),id=w+'|'+k;
  if(!navigator.onLine){toast('ما فيه نت الحين، جرّب أول ما يرجع');return}
  if(t.dataset.waNew){waAdd([id]);waSoon(0);render();return}
- const mine=j=>(!sid||j.s===sid)&&(['wait','tap'].includes(j.st)||go&&sid&&j.st==='off'),L=((WJ[id]||{}).list||[]).filter(mine),one=L.length===1;
+ const mine=j=>(!sid||j.s===sid)&&recOf(+n,k)[j.s]==='a'&&(['wait','tap'].includes(j.st)||go&&sid&&j.st==='off'),L=((WJ[id]||{}).list||[]).filter(mine),one=L.length===1;
  if(go&&!await ask(`نرسل رسالة الغياب الحين ${one?'لولي أمر':'لأولياء أمور'}: ${waNames(L)}؟`,one?'أرسلها':'أرسل '+nW(L.length,N_MS)))return;
  t.disabled=true;try{if(go)await waSettle();const r=await waCall(go?'/go':'/hold',Object.assign({w,k},sid?{s:sid}:{}));waGot(id,r);
   const D=L.filter(j=>r.list.some(x=>x.s===j.s&&(go?['sending','sent','got','read']:['off']).includes(x.st)));
@@ -2362,7 +2370,7 @@ async function importXlsx(file){toast('جاري قراءة الملف…');
 document.getElementById('undo').addEventListener('click',doUndo);
 
 /* ---------- events ---------- */
-document.addEventListener('click',e=>{const t=e.target.closest('[data-prof]');if(t){e.preventDefault();openProfile(t.dataset.prof)}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-prof]');if(t){e.preventDefault();openProfile(t.dataset.prof);if(t.dataset.waPh)profGo('par')}});
 main.addEventListener('input',e=>{if(e.target.id==='q'){ui.q=e.target.value;applySearch()}});
 main.addEventListener('click',async e=>{const _b=snap();try{await onMainClick(e)}finally{pushUndo(_b)}});
 async function onMainClick(e){const t=e.target.closest('button,[data-act]');if(!t||t.dataset.prof)return;const D=t.dataset;
@@ -2797,7 +2805,7 @@ let trBusy=()=>false;
 async function unsent(){if(!fbStarted||readOnly)return false;if(trBusy())return true;if(Object.keys(OB).some(p=>ob(p).base!==undefined&&obDirty(p)))return true;
  try{await tmo(FBS.waitForPendingWrites(),4000,'timeout');return false}catch(e){return true}}
 async function signOutClean(){aMsg('جاري الخروج…',1);const f=document.getElementById('tripsF');if(fbStarted){toast('جاري حفظ آخر تعديل…');try{trBusy=()=>{try{return !!f.contentWindow.WTD_flush()}catch(e){return false}};trBusy()}catch(e){}await new Promise(r=>setTimeout(r,900));
-  if(await unsent()&&!await ask('فيه تعديلات ما انحفظت للحين لأن النت ضعيف أو مقطوع. لو خرجت الحين تروح.','خروج بدون حفظ'))return}
+  if(await unsent()&&!await ask('فيه تعديلات ما انحفظت للحين لأن النت ضعيف أو مقطوع. لو خرجت الحين تروح.','خروج بدون حفظ'))return;if(waOn())await tmo(waBye(),8000,'timeout').catch(()=>{})}
  try{const k=S.cfg&&S.cfg.ntf&&S.cfg.ntf.k,rg=k&&'serviceWorker' in navigator&&await navigator.serviceWorker.getRegistration(),sb=rg&&rg.pushManager&&await rg.pushManager.getSubscription();if(sb){await tmo(rly('/s',{g:k,sub:{endpoint:sb.endpoint},off:1}),5000,'timeout').catch(()=>{});await sb.unsubscribe()}}catch(e){}
  wipeKeys();try{await FBA.signOut()}catch(e){try{localStorage.removeItem(WIPE)}catch(x){}toast('ما تم الخروج، جرّب مرة ثانية');return}location.reload()}
 async function wipeIfAsked(){let w=null;try{w=localStorage.getItem(WIPE)}catch(e){}if(!w)return;wipeKeys();try{await tmo(FBS.clearPersistence(),6000,'timeout');localStorage.removeItem(WIPE)}catch(e){}}
@@ -2887,7 +2895,7 @@ async function fbInit(){if(HIDV!=='wtd'){const tp=TPL[(ACC&&ACC.tpl)||'daily']||
 /* ---------- start ---------- */
 /* التخزين اللي يخلي الموقع يفتح بدون نت: يتسجل دايماً، مع الحسابات أو بدونها */
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/\/(test|demo)\//.test(location.pathname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-function afterLoad(){if(ready)return;if(loaded.cfg&&loaded.st&&loaded.wk&&loaded.bn){ready=true;autoWeeks();render();if(isFB()&&!CFGX&&ROLE==='admin')fbInit()}}
+function afterLoad(){if(ready)return;if(loaded.cfg&&loaded.st&&loaded.wk&&loaded.bn){ready=true;autoWeeks();render();if(waOn())waSoon(1500);if(isFB()&&!CFGX&&ROLE==='admin')fbInit()}}
 route();
 (async()=>{const C=window.claude;const safe=p=>p.catch(()=>null);
  [dl,db,U]=C?await Promise.all([safe(C.use('downloads')),safe(C.use('db')),safe(C.use('user'))]):[null,null,null];

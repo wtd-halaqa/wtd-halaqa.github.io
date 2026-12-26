@@ -24,7 +24,8 @@ export async function readSite(env, authorization, paths) {
       method: 'POST',
       headers: { authorization: 'Bearer ' + m[1], 'content-type': 'application/json' },
       body: JSON.stringify({ documents: all.map(p => `${root}/${p}`), mask: { fieldPaths: FIELDS } }),
-      signal: AbortSignal.timeout(10e3),
+      // قراءة أبطأ من كذا ما نعتمدها: ممكن مشرف ثاني صحّح التحضير أثناءها. والموقع يعيد المحاولة
+      signal: AbortSignal.timeout(+env.DB_WAIT || 3e3),
     });
     rows = res.ok ? await res.json() : await res.body?.cancel();
   } catch { throw new Oops(502, 'db'); }

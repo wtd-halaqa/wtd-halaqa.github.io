@@ -32,7 +32,7 @@ async function status({ DB }, box, now, x) {
 }
 
 async function message({ DB }, box, now, x) {
-  const word = x.type === 'text' && plain(x.text.body), stop = STOP.has(word);
+  const word = plain(String(x.text?.body ?? '')), stop = STOP.has(word);
   if (!stop && !START.has(word)) return [];
   // رقمه إذا كان ظاهر، والرقم اللي نعرفه من معرّفه
   const who = x.from ? [await box.mark(x.from)] : [];

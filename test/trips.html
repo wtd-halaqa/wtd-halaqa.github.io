@@ -7299,7 +7299,7 @@ async function wxLoad(t){
 const wxGet = t => { try { return JSON.parse(localStorage.getItem(wxK(t)) || 'null'); } catch (e) { return null; } };
 function wxIn(t){
   const w = wxGet(t); if (!w) return ''; const tips = [w.r >= 40 ? 'احتمال مطر، جهّزوا مكان مسقوف' : '', w.w >= 35 ? 'ريح قوية، انتبهوا للخيام والنار' : '', w.b <= 10 ? 'برد بالليل، ذكّروا الطلاب بلبس ثقيل' : '', w.a >= 40 ? 'حر شديد، زيدوا الموية' : ''].filter(Boolean);
-  return `<div class="wxr"><b>${w.a}° <small>نهاراً</small></b><b>${w.b}° <small>ليلاً</small></b><span>${WXC(w.c)}</span><span>المطر ${w.r}%</span><span>الريح ${w.w} كم/س</span></div>${tips.length ? `<div class="wxt">${tips.join('، ')}</div>` : ''}<small class="mut">${tripLoc(t) ? 'حسب موقع الرحلة' : 'جو الرياض، حدد موقع الرحلة عشان يكون أدق'}، وآخر تحديث ${Date.now() - w.t < 36e5 ? 'قبل شوي' : hTxt(isoOf(new Date(w.t + 108e5)))}</small>`;
+  return `<div class="wxr"><b>${w.a}° <small>نهاراً</small></b><b>${w.b}° <small>ليلاً</small></b><span>${w.c >= 51 && w.r < 30 ? 'غيوم وفرصة مطر بسيطة' : WXC(w.c)}</span><span>المطر ${w.r}%</span><span>الريح ${w.w} كم/س</span></div>${tips.length ? `<div class="wxt">${tips.join('، ')}</div>` : ''}<small class="mut">${tripLoc(t) ? 'حسب موقع الرحلة' : 'جو الرياض، حدد موقع الرحلة عشان يكون أدق'}، وآخر تحديث ${Date.now() - w.t < 36e5 ? 'قبل شوي' : hTxt(isoOf(new Date(w.t + 108e5)))}</small>`;
 }
 function wxHtml(t){ if (!wxOk(t)) return t.date > todayIso() ? '' : ''; const w = wxGet(t); if (!w || Date.now() - w.t > 3 * 36e5) setTimeout(() => wxLoad(t), 0); return `<div class="panel wx no-print"><h3>الجو يوم الرحلة</h3><div id="wx" data-k="${wxK(t)}">${wxIn(t)}</div></div>`; }
 

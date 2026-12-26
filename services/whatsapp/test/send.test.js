@@ -211,6 +211,33 @@ test('الشركة الوسيطة تقول «طلبات كثيرة» بدون ر
   assert.equal(r.wa.sent.length, 3);
 });
 
+// Dualhook: رقم خطأ من عندها للزحمة، وكلمة إذا ما وصّلت الطلب لواتساب أصلاً (dualhook.com/docs/runtime-api-reference)
+for (const [name, reply] of [
+  ['زحمة برقم خطأ منها', [429, { error: { code: 2001, message: 'x' } }]],
+  ['ما وصّلت الطلب', [503, { error: { code: 'temporarily_unavailable', message: 'x' } }]],
+  ['ما وصّلت الطلب، والكلمة برا', [503, { error: { message: 'x' }, code: 'temporarily_unavailable' }]],
+]) {
+  test('الشركة الوسيطة مشغولة، ' + name + ': يعيد المحاولة ويرسلها مرة وحدة', async t => {
+    const r = await live(t, d => { d['weeks/w2'].rec[K].s2 = 'p'; });
+    await r.sync(at('20:15'));
+    r.wa.next = [reply];
+    await r.tick(at('20:45'));
+    assert.deepEqual(statuses(r), { s1: 'wait' });
+    await r.tick(at('20:50'));
+    await r.tick(at('20:55'));
+    assert.deepEqual(statuses(r), { s1: 'sent' });
+    assert.equal(r.wa.sent.length, 2);
+  });
+}
+
+test('الشركة الوسيطة تقول فيه مشكلة دفع: يوقف الإرسال، والسبب الدفع مو المفتاح', async t => {
+  const r = await live(t);
+  await r.sync(at('20:15'));
+  r.wa.next = [[402, { error: { message: 'x' } }], [402, { error: { message: 'x' } }]];
+  await r.tick(at('20:45'));
+  assert.equal((await r.state(at('20:46'))).pause, 'pay');
+});
+
 test('مشرفين ضغطوا «أرسلها الحين» بنفس اللحظة: رسالة وحدة لكل غايب', async t => {
   const r = await live(t), batch = r.env.DB.batch;
   // الثاني قرأ الحالة قبل ما ينجدول شي، وما كتب إلا بعد ما خلص الأول كله

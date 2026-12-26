@@ -46,14 +46,17 @@ async function message({ DB }, box, now, x) {
   ];
 }
 
+/** القيم تنلصق باليد في Cloudflare، فممكن يدخل معها سطر أو مسافة. وبدون هذا تضيع كلمة «إيقاف» وما ندري */
+const pasted = (env, k) => env[k].trim();
+
 async function changes(env, box, text, now) {
   // واتساب يرسل أنواع كثيرة ما تهمنا، فما نفتح إلا اللي فيه رسائل
   if (!text || !/"field"\s*:\s*"messages"/.test(text)) return [];
   let data;
   try { data = JSON.parse(text); } catch { return []; }
-  const q = [], ours = (data.entry || []).filter(e => e.id === env.WA_WABA_ID).flatMap(e => e.changes || []);
+  const q = [], waba = pasted(env, 'WA_WABA_ID'), phone = pasted(env, 'WA_PHONE_ID'), ours = (data.entry || []).filter(e => e.id === waba).flatMap(e => e.changes || []);
   for (const { field, value } of ours) {
-    if (field !== 'messages' || value?.metadata?.phone_number_id !== env.WA_PHONE_ID) continue;
+    if (field !== 'messages' || value?.metadata?.phone_number_id !== phone) continue;
     for (const x of value.statuses || []) q.push(...await status(env, box, now, x));
     for (const x of value.messages || []) q.push(...await message(env, box, now, x));
   }
@@ -61,14 +64,15 @@ async function changes(env, box, text, now) {
 }
 
 export async function hook(req, env, url, now) {
-  if (!linked(env)) throw new Oops(404, 'none');
+  if (!env.WA_HOOK || !env.WA_VERIFY || !env.BOX_KEY) throw new Oops(404, 'none');
   const box = await openBox(env.BOX_KEY), same = async (a, b) => await box.mark(a) === await box.mark(b);
-  if (!(await same(url.pathname.slice('/w/'.length), env.WA_HOOK))) throw new Oops(404, 'none');
+  if (!(await same(url.pathname.slice('/w/'.length), pasted(env, 'WA_HOOK')))) throw new Oops(404, 'none');
   if (req.method === 'GET') {
-    if (!(await same(url.searchParams.get('hub.verify_token') || '', env.WA_VERIFY))) throw new Oops(403, 'word');
+    if (!(await same((url.searchParams.get('hub.verify_token') || '').trim(), pasted(env, 'WA_VERIFY')))) throw new Oops(403, 'word');
     return new Response(url.searchParams.get('hub.challenge'));
   }
-  const q = await changes(env, box, await readText(req, MAX), now);
+  // التأكيد فوق يصير وقت ربط الرقم. واللي يوصل قبل ما يكتمل الربط ما نفتحه
+  const q = linked(env) ? await changes(env, box, await readText(req, MAX), now) : [];
   if (q.length) await env.DB.batch(q);
   return new Response('ok');
 }

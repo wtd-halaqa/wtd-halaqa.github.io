@@ -46,7 +46,10 @@ export async function post(env, id, data) {
   try { out = JSON.parse(out); } catch { out = null; }
   const mid = out?.messages?.[0]?.id, code = out?.error?.code;
   if (res.ok) return mid ? { mid } : { why: 'unk' };
+  if (WHY.has(code)) return { why: WHY.get(code) };
+  // مو من أخطاء واتساب، فالرد من الشركة الوسيطة نفسها. والكلمة معناها إنها ما وصّلت الطلب
+  if (res.status === 429 || [code, out?.code].includes('temporarily_unavailable')) return { why: 'busy' };
+  if (res.status === 402) return { why: 'pay' };
   if (Number.isInteger(code)) return { why: reason(code) };
-  if (res.status === 429) return { why: 'busy' };
   return { why: res.status < 500 ? 'key' : 'unk' };
 }

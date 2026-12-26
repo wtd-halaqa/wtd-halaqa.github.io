@@ -22,6 +22,16 @@ test('واتساب يتأكد من عنوان الخدمة بالكلمة الس
   assert.equal((await r.send('/w/')).status, 404);
 });
 
+test('القيم انلصقت في Cloudflare ومعها سطر أو مسافة: التأكيد والحالات و«إيقاف» تشتغل', async t => {
+  const r = await sent(t);
+  for (const k of ['WA_HOOK', 'WA_VERIFY', 'WA_PHONE_ID', 'WA_WABA_ID']) r.env[k] = ` ${r.env[k]}\n`;
+  assert.equal((await r.send(`/w/${HOOK}?hub.mode=subscribe&hub.challenge=1&hub.verify_token=${VERIFY}`)).status, 200);
+  await r.hook(status(mid(r, 's1'), 'delivered'));
+  assert.deepEqual(state(r), ['got', 'sent']);
+  await r.hook(text('إيقاف'));
+  assert.equal(r.env.DB.rows('SELECT * FROM stop').length, 1);
+});
+
 test('عنوان غلط ما يقبل أي حالة ولا كلمة', async t => {
   const r = await sent(t);
   assert.equal(await r.hook(status(mid(r, 's1'), 'read'), { path: 'guess' }), 404);
@@ -191,6 +201,18 @@ test('قبل ما يكتمل الربط: عنوان واتساب مقفل بأي
   const r = await rig(t);
   delete r.env.WA_HOOK;
   for (const path of ['', 'undefined', HOOK]) assert.equal((await r.send(`/w/${path}?hub.challenge=1&hub.verify_token=${VERIFY}`)).status, 404, path);
+});
+
+// بعض الشركات تطلب العنوان وكلمة التأكيد قبل ربط الرقم، وواتساب يتأكد وقتها ونحن ما نعرف رقم الحساب ولا الجوال
+test('التأكيد يشتغل قبل ما ينربط الرقم، واللي يوصل وقتها ما يسوي شي', async t => {
+  const r = await rig(t), get = word => r.send(`/w/${HOOK}?hub.mode=subscribe&hub.challenge=77123&hub.verify_token=${word}`);
+  for (const k of ['WA_URL', 'WA_KEY', 'WA_PHONE_ID', 'WA_WABA_ID']) r.env[k] = '';
+  const good = await get(VERIFY);
+  assert.deepEqual([good.status, await good.text()], [200, '77123']);
+  assert.equal((await get('wrong')).status, 403);
+  assert.equal(await r.hook(text('إيقاف')), 200);
+  assert.equal(await r.hook({ ...text('إيقاف'), metadata: { phone_number_id: '' } }, { waba: '' }), 200);
+  assert.deepEqual(r.env.DB.rows('SELECT * FROM stop'), []);
 });
 
 test('كلام غير مفهوم أو كبير جداً: يرد تمام بدون ما يسوي شي', async t => {

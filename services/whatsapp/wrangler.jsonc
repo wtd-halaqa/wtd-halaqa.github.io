@@ -1,0 +1,29 @@
+{
+  // خدمة رسائل واتساب لأولياء الأمور.
+  // هذا الملف عام (المستودع عام)، فما ينحط فيه أي مفتاح. المفاتيح في الأسفل بأسمائها فقط، وتنكتب في Cloudflare.
+  "name": "watad-rasael",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-26",
+  "workers_dev": true,
+  "preview_urls": false,
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "watad-rasael" }],
+  "ratelimits": [{ "name": "RL", "namespace_id": "7301", "simple": { "limit": 60, "period": 60 } }],
+  "vars": {
+    "ORIGINS": "https://wtd-halaqa.github.io",
+    "FB_URL": "https://firestore.googleapis.com/v1",
+    "FB_PROJECT": "wtd-halaqa",
+    // تنعبّى بعد الربط. وإلى أن تنعبّى الخدمة مقفلة وما ترسل شي
+    "WA_URL": "",
+    "WA_PHONE_ID": "",
+    "WA_WABA_ID": "",
+    "WA_HEAD": "Authorization",
+    "WA_PRE": "Bearer ",
+    "WA_TPL": "ghiyab_1",
+    "WA_LANG": "ar",
+    "DAY_MAX": "120"
+  },
+  "secrets": { "required": ["WA_KEY", "BOX_KEY", "WA_HOOK", "WA_VERIFY"] },
+  // نكتب سطورنا فقط. سجل الطلبات والتتبع مقفلين، لأنهم يكتبون عنوان واتساب السري
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false }, "traces": { "enabled": false } }
+}

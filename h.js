@@ -9,9 +9,9 @@ document.documentElement.style.cssText='background:#999';document.body.innerHTML
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));window.sleep=sleep;(0,eval)(scen);
 const out=[];
 await Promise.all(C.tiles.map(async(t,i)=>{const f=document.createElement('iframe');f.style.cssText=`border:0;width:${t.w}px;height:${t.h}px;background:#fff;flex:none`;document.body.appendChild(f);const w=f.contentWindow;
- let data=JSON.parse(seed);if(t.seed)data=(await window.SCEN[t.seed](data))||data;
+ let data=JSON.parse(seed);const RP0=data.__rp;delete data.__rp;let H=ixH;if(t.ptok)H=H.replace("const PTOK=location.hash.startsWith('#p-')","const PTOK=1?'"+t.ptok+"':location.hash.startsWith('#p-')");if(RP0)H=H.replace('<head>','<head><script>window.WTD_RLY="https://relay.test";(function(){var f=window.fetch.bind(window),R='+JSON.stringify(RP0).replace(/</g,'\\u003c')+';window.fetch=function(u,o){if(String(u).indexOf("https://relay.test")!==0)return f(u,o);var p=String(u).slice(18),b={};try{b=JSON.parse(o.body)}catch(e){}var x=p==="/r"?{r:R}:p==="/p"?{m:(R[b.t]||{}).m||[]}:{ok:1,k:"x"};return Promise.resolve(new Response(JSON.stringify(x)))}})();<\/script>');if(t.seed)data=(await window.SCEN[t.seed](data))||data;
  const d=f.contentDocument;d.open();w.__TN='#'+i;w.__STORE={data,subs:new Set(),writes:[],warn:[]};w.__USER=t.user||'demo@example.com';w.eval(fb);
- const nw=()=>f.contentWindow;d.write(ixH);d.close();const W=nw();if(!W.firebase)W.eval(fb);
+ const nw=()=>f.contentWindow;d.write(H);d.close();const W=nw();if(!W.firebase)W.eval(fb);
  await sleep(1800);W.location.hash=t.v||'take';await sleep(t.wait||2200);const tf=()=>{const x=W.document.getElementById('tripsF');return x&&x.contentWindow};
  if(t.act){try{for(const a of [].concat(t.act)){const fn=typeof a==='string'?new Function('W','T','sleep','d','return (async()=>{'+a+'})()'):a;await fn(W,tf(),sleep,W.document);await sleep(350)}}catch(e){(window.__ERR=window.__ERR||[]).push('act '+i+' '+e.message)}}
  if(t.y!=null)W.scrollTo(0,t.y);if(C.audit)out.push([t.v,t.w,window.AUDIT(W,tf())]);}));

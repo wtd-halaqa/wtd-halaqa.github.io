@@ -1938,7 +1938,7 @@ function allHTML(st){const L=allTerms(st);if(!L.length)return '<p class="mut">م
 /* ---------- الردود من أولياء الأمور ----------
    خدمة صغيرة مستقلة تستقبل رد ولي الأمر (موافقة رحلة، عذر، فتح الصفحة) بدون أسماء: مفتاحها رابط ولي الأمر نفسه.
    لو ما اشتغلت، أزرار ولي الأمر تفتح الواتساب على رقم المشرف. */
-const RLYU='';
+const RLYU='https://watad-rdood.azz1448.workers.dev';
 const RLY=()=>window.WTD_RLY||RLYU;
 async function rly(path,body){const u=RLY();if(!u||!navigator.onLine)throw new Error('off');const r=await tmo(fetch(u+path,{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify(body)}),12000,'timeout');if(!r.ok)throw new Error('http '+r.status);return r.json()}
 const exDay=d=>DAYS[parse(d).getDay()]+' '+fmt(parse(d));

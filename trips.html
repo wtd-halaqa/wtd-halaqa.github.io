@@ -1019,6 +1019,13 @@ a.btn,a.btn:hover{text-decoration:none}
  .panel,.ticket{break-inside:avoid;box-shadow:none!important}.tbl{overflow:visible!important}
 }
 #wmsg{position:fixed;z-index:200;left:50%;bottom:24px;transform:translate(-50%,20px);width:max-content;max-width:min(560px,calc(100vw - 24px));display:flex;gap:10px;align-items:flex-start;background:var(--panel);color:var(--txt);border:1px solid var(--or);border-radius:14px;padding:12px 14px;box-shadow:0 16px 40px rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s;white-space:pre-line;line-height:1.6}
+/* نافذة السؤال */
+.askbg{position:fixed;inset:0;z-index:180;background:rgba(20,19,18,.72);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
+.askbox{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:22px;width:100%;max-width:440px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:wtdUp .32s var(--spring) both;max-height:calc(100vh - 40px);overflow:auto}
+.askbox p{margin:0 0 18px;font-size:17px;line-height:1.75;white-space:pre-line}
+.askbox input{width:100%;margin:0 0 18px;min-height:46px}
+.askacts{display:flex;gap:10px;flex-wrap:wrap}.askacts .btn{flex:1 1 130px;justify-content:center;min-height:46px}
+@media (prefers-reduced-motion:reduce){.askbox{animation:none}}
 #wmsg.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
 #wmsg button{flex:none;background:none;border:0;color:inherit;font-size:22px;line-height:1;min-width:36px;min-height:36px;margin:-6px;cursor:pointer}
 .mbox:focus{outline:none}
@@ -2414,6 +2421,30 @@ window.alert = m => {
   if (!b) { b = document.createElement('div'); b.id = 'wmsg'; b.setAttribute('role', 'alert'); b.innerHTML = '<span></span><button type="button" aria-label="إغلاق">×</button>'; b.lastChild.onclick = () => { b.className = ''; }; document.body.appendChild(b); }
   b.firstChild.textContent = arD(String(m)); b.className = 'on'; clearTimeout(b._t); b._t = setTimeout(() => { b.className = ''; }, Math.max(4000, String(m).length * 75));
 };
+// أسئلة التأكيد وطلب كلمة: بشكل الموقع بدل نافذة المتصفح
+let askQ = null;
+function askBox(msg, ok, val){
+  if (askQ) askQ(null);
+  return new Promise(res => {
+    const from = document.activeElement, o = document.createElement('div'); o.className = 'askbg'; o.id = 'askbg';
+    const bad = /^(حذف|إزالة|رفض|أرشفة|تصفير|إلغاء|شيله|استبدال|ترجيع|إعادة|القرعة|فيه|إنهاء)/.test(msg), tx = val !== undefined;
+    o.innerHTML = `<div class="askbox" role="${tx ? 'dialog' : 'alertdialog'}" aria-modal="true" aria-labelledby="askT"><p id="askT">${esc(arD(msg))}</p>${tx ? '<input type="text" id="askI" autocomplete="off" aria-labelledby="askT">' : ''}<div class="askacts"><button type="button" class="btn ${bad && !tx ? 'btn-del' : 'btn-main'}" data-k="1"></button><button type="button" class="btn" data-k="0">${tx ? 'إلغاء' : 'لا، خله'}</button></div></div>`;
+    const Y = o.querySelector('[data-k="1"]'), N = o.querySelector('[data-k="0"]'), I = o.querySelector('#askI'); Y.textContent = ok; if (I) I.value = val || '';
+    const end = v => { if (askQ !== end) return; askQ = null; o.remove(); document.removeEventListener('keydown', key, true); if (from && from.isConnected && from.focus) from.focus({preventScroll:true}); res(v); };
+    const yes = () => end(I ? I.value : true);
+    const key = e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(I ? null : false); }
+      else if (e.key === 'Enter' && I && document.activeElement === I) { e.preventDefault(); e.stopPropagation(); yes(); }
+      else if (e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); const L = [I, Y, N].filter(Boolean), i = L.indexOf(document.activeElement); L[(i + (e.shiftKey ? -1 : 1) + L.length) % L.length].focus(); }
+    };
+    askQ = end; Y.onclick = yes; N.onclick = () => end(I ? null : false); o.onclick = e => { if (e.target === o) end(I ? null : false); };
+    document.addEventListener('keydown', key, true); document.body.appendChild(o);
+    if (I) { I.focus(); I.select(); } else (bad ? N : Y).focus({preventScroll:true});
+  });
+}
+const askWord = m => { const w = [['تأكيد سداد', 'تأكيد السداد'], ['حذف', 'احذف'], ['إزالة', 'أزله'], ['رفض', 'ارفض'], ['أرشفة', 'أرشفه'], ['تصفير', 'صفّر'], ['ترجيع', 'رجّع'], ['إلغاء', 'إلغاء الأدوار'], ['شيله', 'شيله'], ['إنهاء', 'أنهِ البطولة'], ['استبدال', 'استبدل'], ['إعادة', 'أعد التوزيع'], ['توزيع', 'وزّع']].find(x => m.startsWith(x[0])); return w ? w[1] : 'متأكد، كمّل'; };
+const askYes = (m, ok) => askBox(String(m), ok || askWord(String(m)));
+const askText = (m, v) => askBox(String(m), 'تمام', v === undefined ? '' : v);
 // كلام انكتب في نافذة وما انحفظ (الخانات اللي تتحفظ لحالها ما تدخل)
 function modalDirty(){
   if (typeof cupD !== 'undefined' && cupD && $('#modal .cup-res') && (cupD.ga || cupD.gb || cupD.goals.length || cupD.cards.length || cupD.w)) return true;
@@ -2530,8 +2561,8 @@ function hudGo(ev, lat, lng){
   ev.preventDefault();
   const c = `${lat}, ${lng}`;
   const done = () => alert('تم نسخ الموقع ✓ افتح هدهد والصقه في البحث');
-  if (navigator.clipboard) navigator.clipboard.writeText(c).then(done, () => prompt('انسخ الموقع والصقه في بحث هدهد', c));
-  else prompt('انسخ الموقع والصقه في بحث هدهد', c);
+  if (navigator.clipboard) navigator.clipboard.writeText(c).then(done, () => askText('انسخ الموقع والصقه في بحث هدهد', c));
+  else askText('انسخ الموقع والصقه في بحث هدهد', c);
   return false;
 }
 const hudA = (p, txt = 'هدهد') => `<a class="keep" href="${hudHref(p)}" onclick="return hudGo(event,${p.lat},${p.lng})">${txt}</a>`;
@@ -2636,8 +2667,8 @@ function openTue(i){
 }
 function rateTueN(i, n){ const tu = curSem().plan.weeks[i].tue; if (!me) return; if (!RO()) readTue(tu); tu.rates = tu.rates || {}; if (n) tu.rates[me] = n; else delete tu.rates[me]; persist(); openTue(i); }
 function saveTue2(i){ readTue(curSem().plan.weeks[i].tue); closeModal(); save(); }
-function delTue(i){
-  if (!confirm('حذف برنامج هذا الثلاثاء؟')) return;
+async function delTue(i){
+  if (!(await askYes('حذف برنامج هذا الثلاثاء؟'))) return;
   const P = curSem().plan, w = P.weeks[i];
   if (!w.thu && !w.tripId && !w.note) P.weeks.splice(i, 1); else w.tue = null;
   closeModal(); save();
@@ -2738,11 +2769,11 @@ function newTripForm(){
     <div style="margin-top:18px"><button class="btn btn-main" onclick="addTrip()">إنشاء الرحلة</button></div>
   </div>`;
 }
-function addTrip(){
+async function addTrip(){
   const date = readH(), restId = $('#fRest').value, place = $('#fPlace').value.trim();
   if (!date) { alert('التاريخ الهجري غير صحيح'); return; }
   if (!restId && !place) { alert('اختر الاستراحة أو اكتب اسم المكان'); return; }
-  if (db.trips.some(x => x.date === date) && !confirm(`فيه رحلة مسجّلة يوم ${wd(date)} ${hTxt(date)}. تضيف رحلة ثانية بنفس اليوم؟`)) return;
+  if (db.trips.some(x => x.date === date) && !(await askYes(`فيه رحلة مسجّلة يوم ${wd(date)} ${hTxt(date)}. تضيف رحلة ثانية بنفس اليوم؟`))) return;
   const t = {id:uid(), date, restId, place: restId ? '' : place, meet:$('#fMeet').value, amir:$('#fAmir').value,
     lesson:{title:$('#fLes').value.trim(), by:$('#fLesBy').value}, comp:{by:$('#fComp').value, idea:$('#fIdea').value}};
   const nt = normalize({trips:[t]}).trips[0], cat = tcats().find(c => c.id === $('#fCat').value);
@@ -2759,9 +2790,9 @@ function linkTripWeek(t){
   const w = P.weeks.find(x => { const r = weekRange(x); return r && t.date >= r[0] && t.date <= isoOf(new Date(toD(r[1]).getTime() + 2 * 864e5)) && (!x.tripId || !db.trips.some(y => y.id === x.tripId)); });
   if (w) w.tripId = t.id;
 }
-function delTrip(){
+async function delTrip(){
   if (!canEdit(T())) return;
-  if (!confirm(`حذف هذه الرحلة نهائياً؟${medOf(T()).length ? ' وتنحذف معها صورها ومقاطعها من الأرشيف.' : ''}`)) return;
+  if (!(await askYes(`حذف هذه الرحلة نهائياً؟${medOf(T()).length ? ' وتنحذف معها صورها ومقاطعها من الأرشيف.' : ''}`))) return;
   medOf(T()).filter(x => !x.u).forEach(x => { photoDel(x.id); photoDel(x.id + 't'); });
   const dt = T(); if (hasCat(dt) && attOn() && !RO()) HQ.att.meta(dt.date, 'wkend', {});
   db.trips = db.trips.filter(t => t.id !== curTrip);
@@ -3538,8 +3569,8 @@ async function loadLive(o, homes){
   LT = lt; LTf = ratios.length ? Math.max(1, ratios[Math.floor(ratios.length / 2)]) : 1; LTat = Date.now();
   return true;
 }
-function setGKey(){
-  const v = prompt('الصق مفتاح الزحمة (TomTom أو قوقل). اتركه فاضي عشان توقف الزحمة', gkey());
+async function setGKey(){
+  const v = (await askText('الصق مفتاح الزحمة (TomTom أو قوقل). اتركه فاضي عشان توقف الزحمة', gkey()));
   if (v === null) return;
   db.archive.gkey = v.trim(); save();
 }
@@ -3726,16 +3757,16 @@ function dropOrder(ids, o){
 async function runPlan(mode, btn){
   const t = T();
   if (t.cars[mode] && t.cars[mode].lock) { alert('التوزيع مثبّت. فك التثبيت أول إذا تبي توزيع جديد.'); return; }
-  if (t.cars[mode] && !confirm('إعادة التوزيع بتلغي التوزيع الحالي والتعديلات اليدوية. متأكد؟')) return;
+  if (t.cars[mode] && !(await askYes('إعادة التوزيع بتلغي التوزيع الحالي والتعديلات اليدوية. متأكد؟'))) return;
   if (mode === 'back' && tripLoc(t)) {
     if (btn) { btn.disabled = true; btn.textContent = 'جاري حساب الطرق…'; }
     const ok = await loadRT([tripLoc(t), ...presentStudents(t).filter(x => x.loc).map(x => x.loc)]);
     if (btn) { btn.disabled = false; }
-    if (!ok && !confirm('ما قدرت أجيب أوقات الطرق الحين (تأكد من الإنترنت). أوزّع حسب المسافة على الخريطة؟')) { render(); return; }
+    if (!ok && !(await askYes('ما قدرت أجيب أوقات الطرق الحين (تأكد من الإنترنت). أوزّع حسب المسافة على الخريطة؟'))) { render(); return; }
     if (gkey()) {
       if (btn) btn.textContent = 'جاري حساب الزحمة…';
       try { await loadLive(tripLoc(t), presentStudents(t).filter(x => x.loc).map(x => x.loc)); }
-      catch(e) { if (!confirm('ما قدرت أجيب الزحمة الحين. أوزّع السيارات بدون ما أحسب الزحمة؟')) { render(); return; } }
+      catch(e) { if (!(await askYes('ما قدرت أجيب الزحمة الحين. أوزّع السيارات بدون ما أحسب الزحمة؟'))) { render(); return; } }
     }
   }
   const p = mode === 'go' ? planGo(t) : planBack(t);
@@ -3743,10 +3774,10 @@ async function runPlan(mode, btn){
   if (mode === 'back') p.live = liveOn() ? Date.now() : 0;
   t.cars[mode] = p; save();
 }
-function clearPlan(mode){
+async function clearPlan(mode){
   const t = T();
   if (t.cars[mode] && t.cars[mode].lock) { alert('التوزيع مثبّت. فك التثبيت أول.'); return; }
-  if (!t.cars[mode] || !confirm(`حذف توزيع ${mode === 'go' ? 'الروحة' : 'الرجعة'}؟ يرجع كل الطلاب بدون سيارة.`)) return;
+  if (!t.cars[mode] || !(await askYes(`حذف توزيع ${mode === 'go' ? 'الروحة' : 'الرجعة'}؟ يرجع كل الطلاب بدون سيارة.`))) return;
   t.cars[mode] = null; save();
 }
 function planBtns(t, cars, o){
@@ -3780,7 +3811,7 @@ function backStart(){
   if (o) activeCars(t).forEach(c => { const L = (p.map[c.id] || []).map(stu).filter(s => s && s.loc); if (L.length) p.exp[c.id] = Math.round(bestRoute(o, L).tm); });
   save();
 }
-function backReset(){ const p = T().cars.back; if (!p || !confirm('تصفير وقت الانطلاق ووصول السيارات؟')) return; delete p.start; delete p.done; delete p.exp; save(); }
+async function backReset(){ const p = T().cars.back; if (!p || !(await askYes('تصفير وقت الانطلاق ووصول السيارات؟'))) return; delete p.start; delete p.done; delete p.exp; save(); }
 function carArrived(cid, v){ const p = T().cars.back; if (!p || !p.start) return; p.done = p.done || {}; if (v) p.done[cid] = Date.now(); else delete p.done[cid]; save(); }
 function arrBtn(t, cid){
   const p = t.cars.back; if (carMode !== 'back' || !p || !p.start || !(p.map[cid] || []).length) return '';
@@ -3879,7 +3910,7 @@ function attHtml(t){
 }
 function setAtt(s, sid, v){ const t = T(); if (s === 'التجمع' && attOn() && HQ.att.slot(t.date, 'wkend')) { attWrite(t.date, 'wkend', {[sid]: v ? 'p' : null}); return; } t.att[s] = t.att[s] || {}; t.att[s][sid] = v; save(); }
 function allStage(){ const t = T(); if (attOn() && HQ.att.slot(t.date, 'wkend')) { const r = HQ.att.get(t.date, 'wkend') || {}, ch = {}; elig(t).forEach(x => { if (!HQ.att.PRES.includes(r[x.id])) ch[x.id] = 'p'; }); attWrite(t.date, 'wkend', ch); return; } t.att['التجمع'] = Object.fromEntries(elig(t).map(s => [s.id, true])); save(); }
-function resetAtt(){ const lk = attOn() && HQ.att.slot(T().date, 'wkend'); if (!confirm(lk ? 'تصفير الركوب والوصول والعودة والنزول؟ تحضير التجمع ما يتصفّر لأنه نفسه تحضير برنامج نهاية الأسبوع، وتمسحه من صفحة التحضير إذا تبي.' : 'تصفير كشف الحضور لهذه الرحلة؟')) return; T().att = {}; save(); }
+async function resetAtt(){ const lk = attOn() && HQ.att.slot(T().date, 'wkend'); if (!(await askYes(lk ? 'تصفير الركوب والوصول والعودة والنزول؟ تحضير التجمع ما يتصفّر لأنه نفسه تحضير برنامج نهاية الأسبوع، وتمسحه من صفحة التحضير إذا تبي.' : 'تصفير كشف الحضور لهذه الرحلة؟'))) return; T().att = {}; save(); }
 // الأغراض مجمّعة حسب القسم، ورقم كل غرض هو مكانه الأصلي في القائمة
 const supGroupNames = L => { const k = SUP_BASE.map(x => x[0]); L.forEach(x => { const g = x.g || ''; if (!k.includes(g)) k.push(g); }); return k; };
 function supRows(L, row){
@@ -3898,11 +3929,11 @@ function supplyHtml(t){
 let supG = SUP_BASE[0][0];
 function addSupply(){ const v = $('#newSup').value.trim(); if (RO()) return; if (!v) { alert('اكتب اسم الغرض أول'); return; } T().supplies.push({t:v, g:$('#newSupG').value, done:false}); save(); $('#newSup').focus(); }
 function toggleSupply(i){ const t = T(); t.supplies[i].done = !t.supplies[i].done; save(); }
-function delSupply(i){ const x = T().supplies[i]; if (!x || !confirm(`حذف «${x.t}» من أغراض هذي الرحلة؟`)) return; T().supplies.splice(i, 1); save(); }
-function resetSupplies(){ if (!confirm('ترجيع القائمة الأساسية؟ ستُحذف تعديلاتك على أغراض هذي الرحلة.')) return; T().supplies = supBase(db); save(); }
-function baseSupplies(){
+async function delSupply(i){ const x = T().supplies[i]; if (!x || !(await askYes(`حذف «${x.t}» من أغراض هذي الرحلة؟`))) return; T().supplies.splice(i, 1); save(); }
+async function resetSupplies(){ if (!(await askYes('ترجيع القائمة الأساسية؟ ستُحذف تعديلاتك على أغراض هذي الرحلة.'))) return; T().supplies = supBase(db); save(); }
+async function baseSupplies(){
   const L = T().supplies; if (RO() || !L.length) return;
-  if (!confirm('تصير هذي القائمة هي الأساسية لكل رحلة جديدة؟ الرحلات الموجودة ما تتغير.')) return;
+  if (!(await askYes('تصير هذي القائمة هي الأساسية لكل رحلة جديدة؟ الرحلات الموجودة ما تتغير.'))) return;
   db.archive.sup = L.map(x => ({t:x.t, g:x.g || ''})); save();
 }
 
@@ -4154,16 +4185,16 @@ function famApprove(){
   s.famOk = {at:todayIso(), by:me || ''};
   famDraft = null; closeModal(); save();
 }
-function clearFamilies(sid){
+async function clearFamilies(sid){
   const s = semOf(sid);
-  if (!confirm('حذف توزيع الطلاب على الأسر؟ الأسر وأسماؤها ومشرفوها يبقون، والطلاب يصيرون بدون أسرة.')) return;
+  if (!(await askYes('حذف توزيع الطلاب على الأسر؟ الأسر وأسماؤها ومشرفوها يبقون، والطلاب يصيرون بدون أسرة.'))) return;
   s.families.forEach(f => { f.members = []; f.head = ''; f.deputy = ''; }); delete s.famOk;
   save();
 }
 function addFamily(sid){ const s = semOf(sid); s.families.push({id:uid(), name:'الأسرة ' + (s.families.length + 1), sup:'', head:'', deputy:'', members:[]}); save(); }
-function delSemester(sid){
+async function delSemester(sid){
   const sm = semOf(sid) || {}, nM = items(sm.meets).length, nF = items(sm.money).length;
-  if (!confirm('حذف هذا الفصل وأسره؟ دوري الأسر المرتبط فيه بيفقد فرقه.' + (nM || nF ? ` وتنحذف معه اجتماعاته (${arD(nM)}) وحركاته المالية (${arD(nF)}).` : ''))) return;
+  if (!(await askYes('حذف هذا الفصل وأسره؟ دوري الأسر المرتبط فيه بيفقد فرقه.' + (nM || nF ? ` وتنحذف معه اجتماعاته (${arD(nM)}) وحركاته المالية (${arD(nF)}).` : '')))) return;
   db.semesters = db.semesters.filter(s => s.id !== sid);
   if (db.curSem === sid) db.curSem = (db.semesters[db.semesters.length - 1] || {}).id || '';
   semView = db.curSem; save();
@@ -4229,7 +4260,7 @@ function newLeague(){
   db.leagues.push(L); leagueId = L.id; leagueTab = L.fixtures.length ? 'matches' : 'table'; showLeagueForm = false; mDraft = null;
   save();
 }
-function delLeague(){ if (!confirm('حذف البطولة بكل مبارياتها؟')) return; db.leagues = db.leagues.filter(l => l.id !== leagueId); leagueId = null; save(); }
+async function delLeague(){ if (!(await askYes('حذف البطولة بكل مبارياتها؟'))) return; db.leagues = db.leagues.filter(l => l.id !== leagueId); leagueId = null; save(); }
 function leagueTable(L){
   const st = standings(L);
   if (!st.length) return `<div class="panel">${empty('ما فيه فرق في هذي البطولة')}</div>`;
@@ -4265,18 +4296,18 @@ function drawFixtures(L){
   return out;
 }
 function setPer(v){ const L = lg(leagueId); L.times = Math.max(1, Math.min(10, +v || 1)); save(); }
-function doDraw(){
+async function doDraw(){
   const L = lg(leagueId);
-  if ((L.fixtures || []).some(f => !f.done) && !confirm('القرعة الحالية ستُمسح وتُعمل قرعة جديدة (المباريات اللي لُعبت تبقى). متأكد؟')) return;
+  if ((L.fixtures || []).some(f => !f.done) && !(await askYes('القرعة الحالية ستُمسح وتُعمل قرعة جديدة (المباريات اللي لُعبت تبقى). متأكد؟'))) return;
   L.fixtures = (L.fixtures || []).filter(f => f.done).concat(drawFixtures(L));
   if (!L.fixtures.some(f => !f.done)) alert('كل فريق لعب العدد المطلوب من المباريات');
   save();
 }
 function pickFx(id){ const L = lg(leagueId), f = L.fixtures.find(x => x.id === id); const dt = mDraft && $('#mDate #hD') ? readH() : ''; mDraft = newDraft(); if (dt) mDraft.date = dt; mDraft.a = f.a; mDraft.b = f.b; mDraft.fx = id; render(); scrollTo({top:0, behavior:'smooth'}); }
 function delFx(id){ const L = lg(leagueId); L.fixtures = L.fixtures.filter(f => f.id !== id); save(); }
-function endLeague(){
+async function endLeague(){
   const L = lg(leagueId);
-  if (!confirm('إنهاء البطولة؟ ما يمدي أحد يضيف مباريات بعدها، وتقدر تعيد فتحها إذا احتجت.')) return;
+  if (!(await askYes('إنهاء البطولة؟ ما يمدي أحد يضيف مباريات بعدها، وتقدر تعيد فتحها إذا احتجت.'))) return;
   L.ended = todayIso(); save();
 }
 function reopenLeague(){ lg(leagueId).ended = ''; save(); }
@@ -4319,7 +4350,7 @@ function saveMatch(){
   if (d.fx) { const f = (L.fixtures || []).find(x => x.id === d.fx); if (f) { f.done = true; f.mid = mid; } }
   mDraft = null; save();
 }
-function delMatch(id){ if (!confirm('حذف المباراة؟')) return; const L = lg(leagueId); L.matches = L.matches.filter(m => m.id !== id); (L.fixtures || []).forEach(f => { if (f.mid === id) { f.done = false; f.mid = ''; } }); save(); }
+async function delMatch(id){ if (!(await askYes('حذف المباراة؟'))) return; const L = lg(leagueId); L.matches = L.matches.filter(m => m.id !== id); (L.fixtures || []).forEach(f => { if (f.mid === id) { f.done = false; f.mid = ''; } }); save(); }
 function leagueMatches(L){
   const teams = teamsOf(L), tn = id => (teams.find(t => t.id === id) || {}).name || 'فريق محذوف';
   if (!mDraft) mDraft = newDraft(); else if ($('#mDate #hD')) { const k = readH(); if (k) mDraft.date = k; }
@@ -4388,9 +4419,9 @@ function leagueTeams(L){
       <div class="gb">${t.members.map(id => `<div class="stu"><span class="nm">${esc(stuName(id))}</span><select onchange="moveTeam('${id}',this.value)">${opts(t.id)}</select></div>`).join('')}</div></div>`).join('')}</div>`;
 }
 function moveTeam(sid, tid){ const L = lg(leagueId); L.teams.forEach(t => t.members = t.members.filter(x => x !== sid)); if (tid) L.teams.find(t => t.id === tid).members.push(sid); save(); }
-function rebalanceTeams(){
+async function rebalanceTeams(){
   const L = lg(leagueId);
-  if (L.matches.length && !confirm('فيه مباريات مسجلة، وإعادة التوزيع بتغير اللاعبين في الفرق. متأكد؟')) return;
+  if (L.matches.length && !(await askYes('فيه مباريات مسجلة، وإعادة التوزيع بتغير اللاعبين في الفرق. متأكد؟'))) return;
   const groups = balance(db.students, L.teams.length, {skills:['ball'], pairs:new Set(), grade:false});
   L.teams.forEach((t, i) => t.members = (groups[i] || []).map(s => s.id));
   save();
@@ -4401,8 +4432,8 @@ function rebalanceTeams(){
    ========================================================= */
 const nameKey = s => norm(s).replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s/g, '');
 const kunyaKey = s => nameKey(s).replace(/^ابو/, '');
-function importPlan(silent){
-  if (db.imported[PLAN_KEY] && !silent && !confirm('الخطة مستوردة قبل. تبي تستوردها مرة ثانية؟ الطلاب والمشرفون والرحلات الموجودة ما تتكرر.')) return;
+async function importPlan(silent){
+  if (db.imported[PLAN_KEY] && !silent && !(await askYes('الخطة مستوردة قبل. تبي تستوردها مرة ثانية؟ الطلاب والمشرفون والرحلات الموجودة ما تتكرر.'))) return;
   const P = PLAN, report = [];
   // المشرفون (المطابقة بالكنية)
   const supIdx = {};
@@ -4528,9 +4559,9 @@ function addWeekTrip(w){
   db.trips.push(t); w.tripId = t.id; delete w.noTrip;
 }
 function weekTrip(i){ const w = curSem().plan.weeks[i]; addWeekTrip(w); save(); }
-function weekNoTrip(i){
+async function weekNoTrip(i){
   const w = curSem().plan.weeks[i], t = db.trips.find(x => x.id === w.tripId);
-  if (t && !confirm(`حذف رحلة ${wd(t.date)} ${hTxt(t.date)}؟${medOf(t).length ? ' وتنحذف معها صورها ومقاطعها من الأرشيف.' : ''}`)) return;
+  if (t && !(await askYes(`حذف رحلة ${wd(t.date)} ${hTxt(t.date)}؟${medOf(t).length ? ' وتنحذف معها صورها ومقاطعها من الأرشيف.' : ''}`))) return;
   if (t) { medOf(t).forEach(x => { if (!x.u) { photoDel(x.id); photoDel(x.id + 't'); } }); if (hasCat(t) && attOn() && !RO()) HQ.att.meta(t.date, 'wkend', {}); db.trips = db.trips.filter(x => x !== t); }
   w.tripId = ''; w.noTrip = true; save();
 }
@@ -4544,11 +4575,11 @@ function setLes(id, k, v){ const l = (curSem().plan.les || []).find(x => x.id ==
 function delLes(id){ const P = curSem().plan; P.les = (P.les || []).filter(x => x.id !== id); save(); }
 const amirOrder = () => db.supervisors.slice().sort((a, b) => (a.rank || 999) - (b.rank || 999) || (b.age || 0) - (a.age || 0) || a.name.localeCompare(b.name, 'ar'));
 function moveRank(id, dir){ const o = amirOrder(), i = o.findIndex(x => x.id === id), j = i + dir; if (i < 0 || j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; o.forEach((x, k) => { x.rank = k + 1; }); persist(); render(); }
-function autoRoles(){
+async function autoRoles(){
   const P = curSem().plan, today = todayIso(), all = semTrips(P), fut = all.filter(t => t.date >= today), sups = db.supervisors;
   if (sups.length < 3) { alert('تحتاج ٣ مشرفين على الأقل عشان ما يصير عند أحد مهمتين بنفس الرحلة.'); return; }
   if (!fut.length) { alert('ما فيه رحلات قادمة. جهّز الرحلات من الخطوة الأولى.'); return; }
-  if (fut.some(t => t.amir || t.lesson.title || t.comp.by) && !confirm(`توزيع المهام على الرحلات القادمة (${arD(fut.length)})؟ المهام اللي فيها الحين بتتبدل. الرحلات اللي راحت ما تتغير.`)) return;
+  if (fut.some(t => t.amir || t.lesson.title || t.comp.by) && !(await askYes(`توزيع المهام على الرحلات القادمة (${arD(fut.length)})؟ المهام اللي فيها الحين بتتبدل. الرحلات اللي راحت ما تتغير.`))) return;
   const order = amirOrder(), past = all.filter(t => t.date < today);
   const last = past[past.length - 1];
   let k = 0; const lastAmir = past.filter(t => t.amir).pop();
@@ -4695,7 +4726,7 @@ function editSpec(i){
       <label class="field">الطريقة<input id="spM" list="spModes" value="${esc(sp.mode)}"><datalist id="spModes"><option value="درس مشرف"><option value="استضافة"><option value="درس الثلاثاء"></datalist></label>
       <label class="field wide">المحاور (كل محور في سطر)<textarea id="spP" rows="5">${esc(sp.points.join('\n'))}</textarea></label>
     </div>
-    <div class="mfoot">${i >= 0 ? `<button class="btn btn-del" onclick="if(confirm('حذف؟')){curPlan().specs.splice(${i},1);persist();closeModal()}">حذف</button>` : '<span></span>'}<button class="btn btn-main" onclick="saveSpec(${i})">حفظ</button></div>`);
+    <div class="mfoot">${i >= 0 ? `<button class="btn btn-del" onclick="askYes('حذف هذا الموعد؟').then(y=>{if(y){curPlan().specs.splice(${i},1);persist();closeModal()}})">حذف</button>` : '<span></span>'}<button class="btn btn-main" onclick="saveSpec(${i})">حفظ</button></div>`);
 }
 function saveSpec(i){
   const title = $('#spT').value.trim(); if (!title) return;
@@ -4765,9 +4796,9 @@ function rateCom(id, n){ if (!me || RO() || !planSem().crateOpen) return; const 
 function noteCom(id, v){ if (!me || RO() || !planSem().crateOpen) return; const sm = planSem(); sm.crates = sm.crates || {}; const m = sm.crates[id] = sm.crates[id] || {}; m[me] = Object.assign({}, m[me] || {}, {n:v.trim()}); persist(); }
 function assignTask(id, to){ const t = migrateTasks(curPlan()).pool.find(x => x.id === id); if (t) { t.sup = to; save(); } }
 function renameTask(id, v){ v = v.trim(); const t = migrateTasks(curPlan()).pool.find(x => x.id === id); if (t && v) { t.name = v; persist(); } }
-function delTask(id){ const T_ = migrateTasks(curPlan()); if (!confirm('حذف المهمة؟')) return; T_.pool = T_.pool.filter(x => x.id !== id); save(); }
+async function delTask(id){ const T_ = migrateTasks(curPlan()); if (!(await askYes('حذف المهمة؟'))) return; T_.pool = T_.pool.filter(x => x.id !== id); save(); }
 function addTask(){ const v = $('#newTask').value.trim(); if (!v) return; migrateTasks(curPlan()).pool.push({id:uid(), name:v, sup:''}); save(); $('#newTask').focus(); }
-function resetTasks(){ if (!confirm('ترجيع كل المهام لغير موزعة؟')) return; migrateTasks(curPlan()).pool.forEach(t => t.sup = ''); save(); }
+async function resetTasks(){ if (!(await askYes('ترجيع كل المهام لغير موزعة؟'))) return; migrateTasks(curPlan()).pool.forEach(t => t.sup = ''); save(); }
 function planCal(P){
   const today = todayIso();
   if (!(P.calendar || []).length) return `<div class="panel">${empty('ما فيه تقويم دراسي مسجل لهذا الفصل')}</div>`;
@@ -4890,9 +4921,9 @@ async function addAhdPhotos(id, files){
   for (const f of files) { try { const d = await compress(f); const pid = 'p' + uid(); photoPut(pid, d); ahd(id).photos.push(pid); } catch(e) { badPic(); } }
   persist(); $('#aPhotos').innerHTML = ahdPhotos(id);
 }
-function delAhdPhoto(id, pid){ if (!confirm('حذف الصورة؟')) return; const c = ahd(id); c.photos = c.photos.filter(p => p !== pid); photoDel(pid); persist(); $('#aPhotos').innerHTML = ahdPhotos(id); }
-function delAhd(id){
-  if (!confirm('حذف العهدة وصورها وسجلها؟')) return;
+async function delAhdPhoto(id, pid){ if (!(await askYes('حذف الصورة؟'))) return; const c = ahd(id); c.photos = c.photos.filter(p => p !== pid); photoDel(pid); persist(); $('#aPhotos').innerHTML = ahdPhotos(id); }
+async function delAhd(id){
+  if (!(await askYes('حذف العهدة وصورها وسجلها؟'))) return;
   ahd(id).photos.forEach(photoDel);
   db.custody = db.custody.filter(c => c.id !== id);
   closeModal(); save();
@@ -5038,9 +5069,9 @@ function savePlanMeets(){
   if (!k) { alert('هذي الأيام فيها اجتماعات من قبل'); return; }
   meetWhen = 'up'; persist(); closeModal();
 }
-function delMeet(id){
+async function delMeet(id){
   const r = findIn('meets', id), A = meetActs(r.x);
-  if (!confirm(`حذف ${meetName(r.x)}${A.length ? ` ومعه ${nw(A.length, 'agr')} من سجل المتفق عليه` : ''}؟`)) return;
+  if (!(await askYes(`حذف ${meetName(r.x)}${A.length ? ` ومعه ${nw(A.length, 'agr')} من سجل المتفق عليه` : ''}؟`))) return;
   A.forEach(a => delete r.s.acts[a.id]); delete r.s.meets[id];
   curMeet = null; persist(); closeModal();
 }
@@ -5138,14 +5169,14 @@ function stSet(id, sid, k){
 }
 function stPick(id, k){ const v = $('#ad-st').value; if (!v) { alert('اختر الطالب أول'); return; } stSet(id, v, k); }
 function stNote(id, sid, v){ const m = mt(id), e = m && (m.st || {})[sid]; if (e) { e.n = v; persist(); } }
-function stOff(id, sid){ const m = mt(id), e = m && (m.st || {})[sid]; if (!e || RO() || ((e.n || '').trim() && !confirm('شيله من المراجعة مع ملاحظته؟'))) return; delete m.st[sid]; save(); }
+async function stOff(id, sid){ const m = mt(id), e = m && (m.st || {})[sid]; if (!e || RO() || ((e.n || '').trim() && !(await askYes('شيله من المراجعة مع ملاحظته؟')))) return; delete m.st[sid]; save(); }
 const mt = id => (findIn('meets', id) || {}).x;
 function refocus(id){ setTimeout(() => { const i = $(id); if (i) i.focus(); }, 50); }
 function mtSum(id, v){ const m = mt(id); if (m) { m.sum = v; persist(); } }
 function mtWho(id, sid, on){ const m = mt(id); if (!m) return; if (on) box(m, 'who')[sid] = 1; else delete box(m, 'who')[sid]; persist(); }
 function mtSet(id, b, iid, f, v){ const m = mt(id), i = m && box(m, b)[iid]; if (i) { i[f] = v; persist(); } }
 function mtAdd(id, b){ const m = mt(id), t = $('#ad-' + b).value.trim(); if (!m || !t) return; const k = uid(); box(m, b)[k] = {id:k, t, o:Date.now()}; save(); refocus('#ad-' + b); }
-function mtDel(id, b, iid){ const m = mt(id), i = m && box(m, b)[iid]; if (!i) return; if ((i.t || i.r || i.n) && !confirm('حذف هذا البند؟')) return; delete m[b][iid]; save(); }
+async function mtDel(id, b, iid){ const m = mt(id), i = m && box(m, b)[iid]; if (!i) return; if ((i.t || i.r || i.n) && !(await askYes('حذف هذا البند؟'))) return; delete m[b][iid]; save(); }
 function newAct(s, o){ const k = uid(); return box(s, 'acts')[k] = Object.assign({id:k, t:'', agr:1, meet:'', com:'', by:'', due:'', st:'open', d:todayIso(), o:Date.now()}, o); }
 function mtAct(id){ const r = findIn('meets', id), t = $('#ad-act').value.trim(); if (!r || !t) return; newAct(r.s, {t, meet:id}); save(); refocus('#ad-act'); }
 function negAct(id, iid){
@@ -5205,7 +5236,7 @@ function saveAct(id, agr){
   if (r) { v.dn = v.st === 'done' ? r.x.dn || todayIso() : ''; Object.assign(r.x, v); } else newAct(curSem(), Object.assign(v, {agr, dn:v.st === 'done' ? todayIso() : ''}));
   persist(); closeModal();
 }
-function delAct(id){ const r = findIn('acts', id); if (!r || !confirm('حذفها نهائياً؟ لو ما عاد نعمل بها يكفي تخلي حالتها «ملغي».')) return; delete r.s.acts[id]; persist(); closeModal(); }
+async function delAct(id){ const r = findIn('acts', id); if (!r || !(await askYes('حذفها نهائياً؟ لو ما عاد نعمل بها يكفي تخلي حالتها «ملغي».'))) return; delete r.s.acts[id]; persist(); closeModal(); }
 const actsBase = () => inSems('acts', meetSem).filter(({x}) => x.agr && (!actWho || x.by === actWho) && has(actQ, x.t, byName(x.by))).sort((a, b) => actDate(b.x).localeCompare(actDate(a.x)) || (b.x.o || 0) - (a.x.o || 0));
 const actsShown = () => actsBase().filter(r => !actF || (r.x.st || 'open') === actF);
 function actsView(){
@@ -5283,9 +5314,9 @@ function monRows(){
   return L.map(x => `<button class="m-row" onclick="openMon('${x.id}')"><span><b>${esc(x.t || x.cat || 'بدون بيان')}</b><small>${[hTxt(x.date), x.k === 'in' ? (x.src ? 'من ' + esc(x.src) : '') : esc(x.cat || ''), x.k !== 'in' && supName(x.by) ? 'صرفها ' + esc(supName(x.by)) : '', x.own ? (x.paid ? 'تسددت له' : '<span class="late">من جيبه وما تسددت</span>') : '', (x.ph || []).length ? 'معها فاتورة' : ''].filter(Boolean).join('، ')}</small></span><span class="amt ${x.k === 'in' ? 'in' : ''}">${x.k === 'in' ? 'دخل ' : ''}${riyal(+x.amt || 0)}</span></button>`).join('') || empty(all.length ? 'ما فيه حركات هنا' : 'ما فيه حركات بعد. ابدأ بالمبلغ الموجود الحين من «مبلغ داخل»');
 }
 function monCarry(sid, pid){ const s = semOf(sid), p = semOf(pid), k = uid(); box(s, 'money')[k] = {id:k, k:'in', amt:Math.round(monSum(p).cash * 100) / 100, t:'رصيد ' + p.name, cat:MCAT_PREV, src:'', date:todayIso(), o:Date.now(), added:me || ''}; save(); }
-function monPay(sid, by){
+async function monPay(sid, by){
   const s = semOf(sid), L = monSum(s).own.filter(x => (x.by || '-') === by);
-  if (!L.length || !confirm(`تأكيد سداد ${riyal(sumA(L))} لـ${supName(by) || 'المشرف'} من الصندوق؟`)) return;
+  if (!L.length || !(await askYes(`تأكيد سداد ${riyal(sumA(L))} لـ${supName(by) || 'المشرف'} من الصندوق؟`))) return;
   L.forEach(x => { x.paid = todayIso(); }); save();
 }
 const monPhotos = () => draft.ph.filter(p => needPhoto(p)).map(p => `<div class="photo"><img src="${photos[p]}" alt="الفاتورة" onclick="showPhoto('${p}')"><button class="x" aria-label="حذف الصورة" onclick="draft.ph=draft.ph.filter(p=>p!=='${p}');$('#mnP').innerHTML=monPhotos()">×</button></div>`).join('');
@@ -5329,7 +5360,7 @@ function saveMon(){
   else { const k = uid(); M[k] = Object.assign({id:k, o:Date.now(), added:me || ''}, v); }
   persist(); closeModal();
 }
-function delMon(id){ const r = findIn('money', id); if (!r || !confirm(`حذف ${riyal(+r.x.amt || 0)}${r.x.t ? ' «' + r.x.t + '»' : ''}؟`)) return; (r.x.ph || []).forEach(photoDel); delete r.s.money[id]; persist(); closeModal(); }
+async function delMon(id){ const r = findIn('money', id); if (!r || !(await askYes(`حذف ${riyal(+r.x.amt || 0)}${r.x.t ? ' «' + r.x.t + '»' : ''}؟`))) return; (r.x.ph || []).forEach(photoDel); delete r.s.money[id]; persist(); closeModal(); }
 function monText(){
   const s = monOf(), M = monSum(s), c = {}, o = {}; monList(s).filter(x => x.k !== 'in').forEach(x => { const k = x.cat || 'بدون تصنيف'; c[k] = (c[k] || 0) + (+x.amt || 0); }); M.own.forEach(x => { o[x.by] = (o[x.by] || 0) + (+x.amt || 0); });
   const L = (h, m, f) => Object.keys(m).length ? `\n\n*${h}*\n` + Object.entries(m).sort((a, b) => b[1] - a[1]).map(([k, n]) => `- ${f(k)}: ${riyal(n)}`).join('\n') : '';
@@ -5366,7 +5397,7 @@ function archLessons(){
       <div style="margin-top:14px"><button class="btn btn-main" onclick="addArchLesson()">إضافة</button></div></div>`;
 }
 function addArchLesson(){ const t = $('#alT').value.trim(); if (!t) return; db.archive.lessons.push({id:uid(), title:t, by:'', byTxt:$('#alB').value.trim(), semId:$('#alS').value, notes:$('#alN').value.trim()}); save(); }
-function delArch(k, id){ if (!confirm('حذف؟')) return; db.archive[k] = db.archive[k].filter(x => x.id !== id); save(); }
+async function delArch(k, id){ if (!(await askYes('حذف؟'))) return; db.archive[k] = db.archive[k].filter(x => x.id !== id); save(); }
 function archIdeas(type){
   const list = db.archive.ideas.filter(i => i.type === type);
   const used = id => db.trips.filter(t => t.comp.idea === id).map(t => t.date).sort().map(hTxt);
@@ -5418,9 +5449,9 @@ async function addPhotos(id, files){
   for (const f of files) { try { const d = await compress(f); const pid = 'p' + uid(); photoPut(pid, d); restOf(id).photos.push(pid); } catch(e) { badPic(); } }
   persist(); $('#rPhotos').innerHTML = restPhotos(id);
 }
-function delPhoto(id, pid){ if (!confirm('حذف الصورة؟')) return; const r = restOf(id); r.photos = r.photos.filter(p => p !== pid); photoDel(pid); persist(); $('#rPhotos').innerHTML = restPhotos(id); }
-function delRest(id){
-  if (!confirm('حذف الاستراحة وصورها؟ الرحلات اللي كانت فيها تبقى باسم المكان.')) return;
+async function delPhoto(id, pid){ if (!(await askYes('حذف الصورة؟'))) return; const r = restOf(id); r.photos = r.photos.filter(p => p !== pid); photoDel(pid); persist(); $('#rPhotos').innerHTML = restPhotos(id); }
+async function delRest(id){
+  if (!(await askYes('حذف الاستراحة وصورها؟ الرحلات اللي كانت فيها تبقى باسم المكان.'))) return;
   const r = restOf(id);
   r.photos.forEach(photoDel);
   db.trips.forEach(t => { if (t.restId === id) { t.restId = ''; t.place = r.name; } });
@@ -5507,8 +5538,8 @@ function medClip(){
   box(t, 'med')['v' + uid()] = {u, t:n, o:Date.now()}; persist(); albDraw();
 }
 function medAlbum(v){ const t = tripBy(albId); if (!t || !canMed()) return; v = v.trim(); if (v && !/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v; if (v && !safeUrl(v)) { alert('الرابط غير صحيح'); return; } t.album = v; persist(); albDraw(); }
-function medDel(pid){
-  const t = tripBy(albId), x = t && medOf(t).find(y => y.id === pid); if (!x || !canMedDel(t) || !confirm(x.u ? 'حذف المقطع من الأرشيف؟' : 'حذف الصورة نهائياً؟')) return;
+async function medDel(pid){
+  const t = tripBy(albId), x = t && medOf(t).find(y => y.id === pid); if (!x || !canMedDel(t) || !(await askYes(x.u ? 'حذف المقطع من الأرشيف؟' : 'حذف الصورة نهائياً؟'))) return;
   delete t.med[pid]; if (!x.u) { photoDel(pid); photoDel(pid + 't'); } persist(); albDraw();
 }
 /* الصورة على كامل الشاشة، والتنقل بين صور الرحلة */
@@ -5601,7 +5632,7 @@ function studentsViewHQ(){
   <p class="mut">الدفعات وترتيبها وترقيتها لسنة جديدة من «الإعدادات».</p>`;
 }
 async function delStuHQ(id){ closeModal(); if (await HQ.stu.del(id)) { db.students.forEach(x => x.noWith = x.noWith.filter(y => y !== id)); db.semesters.forEach(sm => sm.families.forEach(f => { f.members = f.members.filter(y => y !== id); if (f.head === id) f.head = ''; if (f.deputy === id) f.deputy = ''; })); db.leagues.forEach(l => l.teams.forEach(t => t.members = t.members.filter(y => y !== id))); persist(); } }
-function archStuHQ(id){ if (!confirm('أرشفة الطالب؟ ما يطلع في التحضير والرحلات، ويبقى سجله وتقدر ترجعه.')) return; closeModal(); HQ.stu.arch(id); }
+async function archStuHQ(id){ if (!(await askYes('أرشفة الطالب؟ ما يطلع في التحضير والرحلات، ويبقى سجله وتقدر ترجعه.'))) return; closeModal(); HQ.stu.arch(id); }
 function studentsView(){
   if (HQ && HQ.stu) return studentsViewHQ();
   const sem = curSem();
@@ -5670,16 +5701,16 @@ function addZone(){
   if (!v) { alert('اكتب اسم الحي أول'); return; }
   save();
 }
-function delZone(z){
+async function delZone(z){
   const n = db.students.filter(x => (x.zone || '').trim() === z).length;
-  if (!confirm(n ? `حذف «${z}»؟ الطلاب اللي فيه (${arD(String(n))}) يصيرون بدون حي.` : `حذف «${z}»؟`)) return;
+  if (!(await askYes(n ? `حذف «${z}»؟ الطلاب اللي فيه (${arD(String(n))}) يصيرون بدون حي.` : `حذف «${z}»؟`))) return;
   db.archive.zones = (db.archive.zones || []).filter(x => x !== z);
   db.students.forEach(x => { if ((x.zone || '').trim() === z) x.zone = ''; });
   save();
 }
-function zoneSel(id, sel){
+async function zoneSel(id, sel){
   if (sel.value === '__new') {
-    const v = addZoneName(prompt('اسم الحي، مثال: حي الياسمين'));
+    const v = addZoneName((await askText('اسم الحي، مثال: حي الياسمين')));
     if (!v) { sel.value = stu(id).zone || ''; return; }
     stu(id).zone = v; persist();
     sel.innerHTML = zoneOpts(v);
@@ -5746,10 +5777,10 @@ function zoneBox(t){
     ${zs.length ? `<div class="chips">${zs.map(z => `<span class="tag">${esc(z)} (${arD(String(zoneCnt(z)))})</span>`).join(' ')}</div>` : '<p class="mut" style="margin:0">ما فيه طلاب لهم حي مكتوب، فالتوزيع حسب مواقع البيوت بس.</p>'}
     ${zs.length && noZ ? `<p class="mut" style="margin:8px 0 0">${nw(noZ, 'st')} بدون حي، والتوزيع لهم حسب موقع البيت.</p>` : ''}</div>`;
 }
-function renameZone(old, el){
+async function renameZone(old, el){
   const v = String(el.value || '').trim().replace(/\s+/g, ' ');
   if (!v || v === old) { el.value = old; return; }
-  if (zonesList().includes(v) && !confirm(`فيه حي اسمه «${v}». ندمجهم؟`)) { el.value = old; return; }
+  if (zonesList().includes(v) && !(await askYes(`فيه حي اسمه «${v}». ندمجهم؟`))) { el.value = old; return; }
   db.archive.zones = db.archive.zones || [];
   const i = db.archive.zones.indexOf(old);
   if (zonesList().includes(v)) db.archive.zones = db.archive.zones.filter(z => z !== old);
@@ -5787,8 +5818,8 @@ function toggleNoWith(a, b, on){
   if (on) { A.noWith.push(b); B.noWith.push(a); }
   persist();
 }
-function delStudent(id){
-  if (!confirm('حذف الطالب من كل مكان؟')) return;
+async function delStudent(id){
+  if (!(await askYes('حذف الطالب من كل مكان؟'))) return;
   db.students = db.students.filter(s => s.id !== id);
   db.students.forEach(s => s.noWith = s.noWith.filter(x => x !== id));
   db.semesters.forEach(s => s.families.forEach(f => { f.members = f.members.filter(x => x !== id); if (f.head === id) f.head = ''; if (f.deputy === id) f.deputy = ''; }));
@@ -5821,7 +5852,7 @@ async function addAccFor(id){
   if (accList().some(a => a.email === e) && db.supervisors.some(x => x.email === e && x.id !== id)) { alert('هذا الإيميل مربوط بمشرف ثاني'); return; }
   await HQ.accSet(e, r, sup(id).name); sup(id).email = e; persist(); openSup(id);
 }
-async function rmAcc(email){ if (!confirm('إزالة حساب ' + email + '؟ ما يقدر يدخل الموقع بعدها.')) return; await HQ.accDel(email); db.supervisors.forEach(x => { if (x.email === email) x.email = ''; }); save(); }
+async function rmAcc(email){ if (!(await askYes('إزالة حساب ' + email + '؟ ما يقدر يدخل الموقع بعدها.'))) return; await HQ.accDel(email); db.supervisors.forEach(x => { if (x.email === email) x.email = ''; }); save(); }
 function reqPanel(){
   const R = (HQ && HQ.REQS) || [];
   if (!isAdmin() || !R.length) return '';
@@ -5829,7 +5860,7 @@ function reqPanel(){
     ${R.map(q => `<div class="lrow"><div class="info"><b>${esc(q.name || 'بدون اسم')}</b><small class="mut" style="display:block" dir="ltr">${esc(q.email)}</small></div>
       <select id="rq_${esc(q.email).replace(/[^a-z0-9]/gi, '_')}">${roleOpts('editor')}</select>
       <button class="btn btn-sm btn-main" onclick="HQ.reqOk('${esc(q.email)}',$('#rq_${esc(q.email).replace(/[^a-z0-9]/gi, '_')}').value)">موافقة</button>
-      <button class="btn btn-sm btn-del" onclick="if(confirm('رفض الطلب؟'))HQ.reqNo('${esc(q.email)}')">رفض</button></div>`).join('')}</div>`;
+      <button class="btn btn-sm btn-del" onclick="askYes('رفض الطلب؟').then(y=>{if(y)HQ.reqNo('${esc(q.email)}')})">رفض</button></div>`).join('')}</div>`;
 }
 function supView(){
   const linkPanel = FBM() ? (() => {
@@ -5860,10 +5891,10 @@ function supTasks(id){
   const P = (curSem() || {}).plan; if (!P) return [];
   return [...famsOfSup(id).map(f => 'مشرف أسرة ' + f.name), ...migrateTasks(P).pool.filter(t => t.sup === id).map(t => t.name)];
 }
-function addSup(){
+async function addSup(){
   const n = $('#supName').value.trim();
   if (!n) { alert('اكتب اسم المشرف أول'); $('#supName').focus(); return; }
-  if (db.supervisors.some(x => fnorm(x.name) === fnorm(n)) && !confirm(`«${n}» موجود من قبل في المشرفين. تضيفه مرة ثانية؟`)) return;
+  if (db.supervisors.some(x => fnorm(x.name) === fnorm(n)) && !(await askYes(`«${n}» موجود من قبل في المشرفين. تضيفه مرة ثانية؟`))) return;
   db.supervisors.push({id:uid(), name:n, phone:$('#supPhone').value.trim(), car:$('#supCar').value.trim(), seats:Math.max(0, +$('#supSeats').value || 0)});
   if (!me && !FBM()) setMe(db.supervisors[0].id);
   save();
@@ -5886,8 +5917,8 @@ function openSup(id){
       <div class="add"><input id="newAcc" type="email" dir="ltr" placeholder="الإيميل"><select id="newAccR">${roleOpts('editor')}</select><button class="btn btn-main" onclick="addAccFor('${id}')">إضافة</button></div></div>` : ''}
     <div class="mfoot"><button class="btn btn-del" onclick="delSup('${id}')">حذف المشرف</button><button class="btn btn-main" onclick="closeModal()">تم</button></div>`);
 }
-function delSup(id){
-  if (!confirm('حذف المشرف؟')) return;
+async function delSup(id){
+  if (!(await askYes('حذف المشرف؟'))) return;
   db.supervisors = db.supervisors.filter(s => s.id !== id);
   db.trips.forEach(t => {
     t.absent = t.absent.filter(x => x !== id);
@@ -6277,9 +6308,9 @@ function critSave(i){
   if (i == null) motCfg().crit.push(c);
   closeModal(); save();
 }
-function critDel(i){
+async function critDel(i){
   const c = motCfg().crit[i]; if (!c || !motEdit()) return;
-  if (!confirm(`حذف البند «${critTxt(c)}»؟ تقدر بدل الحذف توقفه مؤقتاً.`)) return;
+  if (!(await askYes(`حذف البند «${critTxt(c)}»؟ تقدر بدل الحذف توقفه مؤقتاً.`))) return;
   motCfg().crit.splice(i, 1); closeModal(); save();
 }
 
@@ -6429,9 +6460,9 @@ function contSave(id){
   Object.assign(c, {name:$('#ctN').value.trim(), kind:$('#ctK').value, by:$('#ctBy').value, res, trip:tr, date:trip ? trip.date : (c.date || todayIso()), ended:!!($('#ctE') && $('#ctE').checked)});
   s.contests[c.id] = c; closeModal(); save();
 }
-function contDel(id){
+async function contDel(id){
   const s = semMot(motSem()); if (!s || !s.contests[id] || !motEdit()) return;
-  if (!confirm('حذف هذه المسابقة ونتائجها؟')) return;
+  if (!(await askYes('حذف هذه المسابقة ونتائجها؟'))) return;
   delete s.contests[id]; closeModal(); save();
 }
 function khSet(i, k, v){ const K = motCfg().matnKh[i]; if (!K || !motEdit()) return; if (k === 'pts') K.pts = Math.max(0, +v || 0); else if (norm(v)) K.name = norm(v); save(); }
@@ -6452,11 +6483,11 @@ function setHtml(){
 }
 const numsOf = v => String(v).replace(/[٠-٩]/g, d => AR_D.indexOf(d)).split(/[,،\s]+/).filter(Boolean).map(Number).filter(n => !isNaN(n));
 function itemSet(i, k, v){ const it = motCfg().items[i]; if (!it || !motEdit()) return; if (k === 'name') { v = v.trim(); if (!v || it.fix) return; } if (k === 'pts') v = Math.max(0, +v || 0); it[k] = v; save(); }
-function itemAdd(){ if (!motEdit()) return; const n = prompt('اسم البند (مثال: الارتجال)'); if (!n || !n.trim()) return; const p = +String(prompt('كم نقطة لكل مرة؟', '5') || '').replace(/[٠-٩]/g, d => AR_D.indexOf(d)) || 0; motCfg().items.push({id:uid(), name:n.trim(), pts:p}); save(); }
-function itemDel(i){ const it = motCfg().items[i]; if (!it || it.fix || !motEdit()) return; if (!confirm(`حذف البند «${it.name}»؟ اللي كُتب فيه يبقى محفوظ بس ما يُحسب.`)) return; motCfg().items.splice(i, 1); save(); }
+async function itemAdd(){ if (!motEdit()) return; const n = (await askText('اسم البند (مثال: الارتجال)')); if (!n || !n.trim()) return; const p = +String((await askText('كم نقطة لكل مرة؟', '5')) || '').replace(/[٠-٩]/g, d => AR_D.indexOf(d)) || 0; motCfg().items.push({id:uid(), name:n.trim(), pts:p}); save(); }
+async function itemDel(i){ const it = motCfg().items[i]; if (!it || it.fix || !motEdit()) return; if (!(await askYes(`حذف البند «${it.name}»؟ اللي كُتب فيه يبقى محفوظ بس ما يُحسب.`))) return; motCfg().items.splice(i, 1); save(); }
 function kindSet(i, k, v){ const K = motCfg().kinds[i]; if (!K || !motEdit()) return; if (k === 'name') { v = v.trim(); if (!v) return; } if (k === 'pts') { v = numsOf(v); if (!v.length) { alert('اكتب نقاط المراكز مثل: ٤٠، ٣٠، ٢٠، ١٠'); render(); return; } } if (k === 'wait') v = v ? 1 : 0; K[k] = v; save(); }
-function kindAdd(){ if (!motEdit()) return; const n = prompt('اسم النوع'); if (!n || !n.trim()) return; const p = numsOf(prompt('نقاط المراكز مفصولة بفاصلة', '40، 30، 20، 10') || ''); motCfg().kinds.push({id:uid(), name:n.trim(), pts:p.length ? p : [40, 30, 20, 10]}); save(); }
-function kindDel(i){ if (!motEdit()) return; const K = motCfg().kinds[i]; if (!K || !confirm(`حذف نوع «${K.name}»؟`)) return; motCfg().kinds.splice(i, 1); save(); }
+async function kindAdd(){ if (!motEdit()) return; const n = (await askText('اسم النوع')); if (!n || !n.trim()) return; const p = numsOf((await askText('نقاط المراكز مفصولة بفاصلة', '40، 30، 20، 10')) || ''); motCfg().kinds.push({id:uid(), name:n.trim(), pts:p.length ? p : [40, 30, 20, 10]}); save(); }
+async function kindDel(i){ if (!motEdit()) return; const K = motCfg().kinds[i]; if (!K || !(await askYes(`حذف نوع «${K.name}»؟`))) return; motCfg().kinds.splice(i, 1); save(); }
 
 function motView(){
   motCfg();
@@ -6571,11 +6602,11 @@ async function exportData(){
 function importData(file){
   if (!file) return;
   const r = new FileReader();
-  r.onload = () => {
+  r.onload = async () => {
     try {
       const j = JSON.parse(r.result);
       let d = j.data || j;
-      if (!confirm('استبدال كل بيانات الرحلات الحالية بهذا الملف؟')) return;
+      if (!(await askYes('استبدال كل بيانات الرحلات الحالية بهذا الملف؟'))) return;
       if (HQ) {
         // أرقام الطلاب في الملف تتبدل بأرقامهم في التحضير حسب الاسم
         let txt = JSON.stringify(d), miss = [];
@@ -6702,10 +6733,10 @@ function grpStand(L, g){
   return Object.values(r).map(x => ({...x, pts:x.w * 3 + x.d, gd:x.gf - x.ga})).sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf || h2h(b.t.id, a.t.id) - h2h(a.t.id, b.t.id));
 }
 const groupsDone = L => (L.fixtures || []).filter(f => f.g).every(f => f.done);
-window.startKO = function(){
+window.startKO = async function(){
   const L = lg(leagueId);
-  if (!groupsDone(L) && !confirm('فيه مباريات مجموعات ما لُعبت. تبي تبدأ الأدوار الإقصائية بالترتيب الحالي؟')) return;
-  if ((L.ko || []).some(m => m.mid) && !confirm('فيه نتائج مسجلة في الأدوار الإقصائية وبتنمسح. متأكد؟')) return;
+  if (!groupsDone(L) && !(await askYes('فيه مباريات مجموعات ما لُعبت. تبي تبدأ الأدوار الإقصائية بالترتيب الحالي؟'))) return;
+  if ((L.ko || []).some(m => m.mid) && !(await askYes('فيه نتائج مسجلة في الأدوار الإقصائية وبتنمسح. متأكد؟'))) return;
   if ((L.ko || []).some(m => m.mid)) { const ids = new Set(L.ko.map(m => m.mid)); L.matches = L.matches.filter(m => !ids.has(m.id)); }
   const K = Math.max(1, +L.adv || 2), G = L.groups.map(g => grpStand(L, g).slice(0, K).map(x => x.t.id));
   let pairs = null, order = [];
@@ -6720,7 +6751,7 @@ window.startKO = function(){
     M.forEach(m => { if (gOf(m.a) !== gOf(m.b)) return; const o = M.find(x => x !== m && gOf(x.b) !== gOf(m.a) && gOf(m.b) !== gOf(x.a)); if (o) { const z = m.b; m.b = o.b; o.b = z; } }); koSync(L); }
   L.koOn = todayIso(); cupTab('bracket'); save();
 }
-window.resetKO = function(){ const L = lg(leagueId); if (!confirm('إلغاء الأدوار الإقصائية والرجوع للمجموعات؟ نتائجها بتنمسح.')) return;
+window.resetKO = async function(){ const L = lg(leagueId); if (!(await askYes('إلغاء الأدوار الإقصائية والرجوع للمجموعات؟ نتائجها بتنمسح.'))) return;
   const ids = new Set((L.ko || []).map(m => m.mid).filter(Boolean)); L.matches = L.matches.filter(m => !ids.has(m.id)); L.ko = []; L.koOn = ''; cupTab('groups'); save(); }
 
 /* ---------- إنشاء بطولة ---------- */
@@ -6932,15 +6963,15 @@ window.cupSave = () => {
   else { const f = L.fixtures.find(x => x.id === d.id); m.g = f.g; m.fx = f.id; f.done = true; f.mid = mid; L.matches.push(m); }
   cupD = null; $('#modal').hidden = true; $('#modal').innerHTML = ''; save();
 };
-window.cupDel = id => {
+window.cupDel = async id => {
   const L = lg(leagueId), m = L.matches.find(x => x.id === id); if (!m) return;
   if (m.ko) {
     const k = L.ko.find(x => x.id === m.ko), later = k && koAfter(L, k).filter(x => x.mid);
-    if (later && later.length) { if (!confirm('فيه مباريات بعدها انبنت على هذي النتيجة، ونتايجها بتنمسح معها. متأكد؟')) return; }
-    else if (!confirm('حذف النتيجة؟')) return;
+    if (later && later.length) { if (!(await askYes('فيه مباريات بعدها انبنت على هذي النتيجة، ونتايجها بتنمسح معها. متأكد؟'))) return; }
+    else if (!(await askYes('حذف النتيجة؟'))) return;
     const clear = x => { L.matches = L.matches.filter(y => y.id !== x.mid); x.mid = ''; x.w = ''; };
     if (k) { (later || []).forEach(clear); clear(k); koSync(L); }
-  } else { if (!confirm('حذف النتيجة؟')) return; L.matches = L.matches.filter(y => y.id !== id); (L.fixtures || []).forEach(f => { if (f.mid === id) { f.done = false; f.mid = ''; } }); }
+  } else { if (!(await askYes('حذف النتيجة؟'))) return; L.matches = L.matches.filter(y => y.id !== id); (L.fixtures || []).forEach(f => { if (f.mid === id) { f.done = false; f.mid = ''; } }); }
   save();
 };
 
@@ -7020,5 +7051,73 @@ if (window.__cupTest) window.__cupTest = {buildKO, koSync, koChampion, koAt, koR
 })();
 
 </script>
+<!--kit-->
+<style id="kitCss">
+input[type=time]{display:none!important}
+.kt{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;min-width:104px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2,var(--card));color:inherit;font:inherit;cursor:pointer;width:100%}
+.kt i{font-style:normal;opacity:.65}.kt:disabled{opacity:.6;cursor:default}
+.kpop{position:fixed;z-index:400;background:var(--panel,var(--card));color:var(--txt,var(--ink));border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:6px;overflow:auto;overscroll-behavior:contain;animation:kin .14s ease-out}
+@keyframes kin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.kpop{animation:none}}
+.kpop [role=option]{display:flex;gap:10px;align-items:center;justify-content:space-between;width:100%;padding:10px 12px;min-height:42px;border-radius:10px;cursor:pointer;font:inherit;font-size:15px;line-height:1.4;box-sizing:border-box}
+.kpop [role=option].k{background:var(--panel2,rgba(127,127,127,.18))}
+.kpop [role=option][aria-selected=true]{color:#F7941D;font-weight:700}
+.kpop [role=option][aria-selected=true]::after{content:"✓"}
+.kpop [role=option][aria-disabled=true]{opacity:.45;cursor:default}
+.kpop .kg{padding:8px 12px 4px;font-size:13px;opacity:.7}
+.kclk{width:min(300px,calc(100vw - 24px));padding:14px}
+.kclk .kr{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0 12px}
+.kclk .kr.two{grid-template-columns:1fr 1fr}
+.kclk .kr button{min-height:42px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.kclk .kr button[aria-pressed=true]{background:#F7941D;border-color:#F7941D;color:#1B1A19;font-weight:700}
+.kclk .kb{display:flex;gap:8px}.kclk .kb button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.kclk .kb .ok{background:#F7941D;border-color:#F7941D;color:#1B1A19;font-weight:700}
+.kclk small{opacity:.75}
+</style>
+<script>
+/* القوائم وخانات الوقت بشكل الموقع بدل شكل الجهاز */
+(function(){
+var D=document,pop=null,own=null,AR=function(s){return String(s).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})};
+function close(f){if(!pop)return;pop.remove();pop=null;var o=own;own=null;if(o){o.setAttribute('aria-expanded','false');if(f&&o.isConnected)o.focus({preventScroll:true})}}
+function place(el,p,w){var r=el.getBoundingClientRect(),H=innerHeight,W=innerWidth,dn=H-r.bottom-12,up=r.top-12;p.style.minWidth=Math.min(W-16,Math.max(r.width,w||0))+'px';p.style.maxWidth=(W-16)+'px';
+ var h=p.offsetHeight,below=dn>=Math.min(h,260)||dn>=up;p.style.maxHeight=Math.max(140,below?dn:up)+'px';h=Math.min(h,below?dn:up);p.style.top=(below?r.bottom+6:Math.max(8,r.top-6-h))+'px';
+ var x=r.right-p.offsetWidth;p.style.left=Math.max(8,Math.min(x,W-8-p.offsetWidth))+'px'}
+function openSel(s){if(s.disabled||s.multiple)return;close();own=s;var p=D.createElement('div');p.className='kpop';p.setAttribute('role','listbox');p.dir=getComputedStyle(s).direction;
+ var L=[];[].forEach.call(s.children,function(c){var os=c.tagName==='OPTGROUP'?(function(){var g=D.createElement('div');g.className='kg';g.textContent=AR(c.label);p.appendChild(g);return c.children})():[c];
+  [].forEach.call(os,function(o){if(o.hidden)return;var b=D.createElement('div');b.setAttribute('role','option');b.setAttribute('aria-selected',o.selected?'true':'false');if(o.disabled)b.setAttribute('aria-disabled','true');b.textContent=AR(o.textContent.trim())||'بدون';b._o=o;p.appendChild(b);L.push(b)})});
+ D.body.appendChild(p);pop=p;s.setAttribute('aria-expanded','true');place(s,p);var k=Math.max(0,L.findIndex(function(b){return b._o.selected})),q='',qt=0;
+ function mark(i){if(!L.length)return;if(L[k])L[k].classList.remove('k');k=(i+L.length)%L.length;L[k].classList.add('k');var t=L[k].offsetTop,b=t+L[k].offsetHeight;if(t<p.scrollTop)p.scrollTop=t-6;else if(b>p.scrollTop+p.clientHeight)p.scrollTop=b-p.clientHeight+6}
+ function pick(b){if(!b||b._o.disabled)return;var ch=!b._o.selected;close(true);if(ch){b._o.selected=true;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}}
+ mark(k);p.addEventListener('mousemove',function(e){var b=e.target.closest('[role=option]'),i=L.indexOf(b);if(i>=0&&i!==k){L[k]&&L[k].classList.remove('k');k=i;b.classList.add('k')}});
+ p.addEventListener('mousedown',function(e){e.preventDefault()});p.addEventListener('click',function(e){pick(e.target.closest('[role=option]'))});
+ p._key=function(e){var K=e.key;if(K==='Escape'){close(true)}else if(K==='ArrowDown')mark(k+1);else if(K==='ArrowUp')mark(k-1);else if(K==='Home')mark(0);else if(K==='End')mark(L.length-1);else if(K==='Enter'||K===' ')pick(L[k]);else if(K==='Tab'){close();return false}
+  else if(K.length===1&&!e.ctrlKey&&!e.metaKey){var n=Date.now();q=(n-qt>900?'':q)+K;qt=n;var i=L.findIndex(function(b){return b.textContent.indexOf(AR(q))===0});if(i>=0)mark(i)}return true}}
+/* فتح القائمة: ماوس، لمس، كيبورد */
+function selOf(t){return t&&t.closest&&t.closest('select:not([multiple]):not([size]):not([data-native])')}
+D.addEventListener('mousedown',function(e){var s=selOf(e.target);if(s&&e.button===0){e.preventDefault();s.focus({preventScroll:true});own===s&&pop?close():openSel(s);return}if(pop&&!pop.contains(e.target)&&!(own&&own.contains(e.target)))close()},true);
+var ty=0,tx=0,tm=0;D.addEventListener('touchstart',function(e){var t=e.touches[0];ty=t.clientY;tx=t.clientX;tm=0;if(pop&&!pop.contains(e.target)&&!(own&&own.contains(e.target)))close()},{passive:true,capture:true});
+D.addEventListener('touchmove',function(e){var t=e.touches[0];if(Math.abs(t.clientY-ty)>8||Math.abs(t.clientX-tx)>8)tm=1},{passive:true,capture:true});
+D.addEventListener('touchend',function(e){var s=selOf(e.target);if(s&&!tm&&e.cancelable){e.preventDefault();own===s&&pop?close():openSel(s)}},{passive:false,capture:true});
+D.addEventListener('keydown',function(e){if(pop){if(pop._key&&pop._key(e)!==false){e.preventDefault();e.stopImmediatePropagation()}return}var s=selOf(D.activeElement);if(s&&D.activeElement===s&&(e.key==='Enter'||e.key===' '||(e.altKey&&/^Arrow(Up|Down)$/.test(e.key))||e.key==='F4')){e.preventDefault();e.stopImmediatePropagation();openSel(s)}},true);
+D.addEventListener('scroll',function(e){if(pop&&!(e.target.nodeType===1&&pop.contains(e.target)))close()},true);addEventListener('resize',function(){close()});
+/* الوقت */
+function tTxt(v){var m=/^(\d{1,2}):(\d{2})/.exec(v||'');if(!m)return 'اختر الوقت';var h=+m[1];return AR((h%12||12)+':'+m[2])+(h<12?' ص':' م')}
+function openTime(b,i){if(own===b&&pop){close();return}close();own=b;var m=/^(\d{1,2}):(\d{2})/.exec(i.value||''),h=m?+m[1]:17,n=m?+m[2]:0,pm=h>=12;h=h%12||12;
+ var p=D.createElement('div');p.className='kpop kclk';p.dir='rtl';p.setAttribute('role','dialog');p.setAttribute('aria-label','اختر الوقت');
+ function bt(t,on,f){var x=D.createElement('button');x.type='button';x.textContent=AR(t);x.setAttribute('aria-pressed',on?'true':'false');x.onclick=function(e){e.stopPropagation();f();draw(t)};return x}
+ function set(v){close(true);if(i.value!==v){i.value=v;b.firstChild.textContent=tTxt(v);i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))}}
+ function draw(foc){p.innerHTML='';var a=D.createElement('div');a.className='kr two';a.append(bt('ص',!pm,function(){pm=false}),bt('م',pm,function(){pm=true}));
+  var l1=D.createElement('small');l1.textContent='الساعة';var H=D.createElement('div');H.className='kr';for(var x=1;x<=12;x++)(function(x){H.appendChild(bt(x,x===h,function(){h=x}))})(x);
+  var l2=D.createElement('small');l2.textContent='الدقيقة';var M=D.createElement('div');M.className='kr';var ms=[];for(var y=0;y<60;y+=5)ms.push(y);if(n%5)ms.push(n);ms.sort(function(a,b){return a-b}).forEach(function(y){M.appendChild(bt((y<10?'0':'')+y,y===n,function(){n=y}))});
+  var B=D.createElement('div');B.className='kb';var ok=D.createElement('button');ok.type='button';ok.className='ok';ok.onclick=function(e){e.stopPropagation();set((function(){var q=h%12+(pm?12:0);return (q<10?'0':'')+q+':'+(n<10?'0':'')+n})())};
+  ok.textContent='تم، '+AR(h+':'+(n<10?'0':'')+n)+(pm?' م':' ص');var cl=D.createElement('button');cl.type='button';cl.textContent='بدون وقت';cl.onclick=function(e){e.stopPropagation();set('')};B.append(ok,cl);
+  p.append(a,l1,H,l2,M,B);if(foc!==undefined){var z=[].find.call(p.querySelectorAll('.kr button'),function(q){return q.textContent===AR(foc)&&q.getAttribute('aria-pressed')==='true'});z&&z.focus({preventScroll:true})}}
+ draw();D.body.appendChild(p);pop=p;b.setAttribute('aria-expanded','true');place(b,p,280);p.querySelector('.kr button[aria-pressed=true]').focus({preventScroll:true});
+ p._key=function(e){if(e.key==='Escape'){close(true);return true}if(e.key==='Tab'){var L=[].slice.call(p.querySelectorAll('button')),q=L.indexOf(D.activeElement);L[(q+(e.shiftKey?-1:1)+L.length)%L.length].focus();return true}return false}}
+function dress(r){var L=r.matches&&r.matches('input[type=time]')?[r]:r.querySelectorAll?r.querySelectorAll('input[type=time]'):[];[].forEach.call(L,function(i){if(i._kt&&i._kt.isConnected)return;var b=D.createElement('button');b.type='button';b.className='kt';b.disabled=i.disabled;var t=D.createElement('span');t.textContent=tTxt(i.value);var c=D.createElement('i');c.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';b.append(t,c);if(i.getAttribute('aria-label'))b.setAttribute('aria-label',i.getAttribute('aria-label')+' '+tTxt(i.value));b.setAttribute('aria-haspopup','dialog');b.onclick=function(e){e.preventDefault();openTime(b,i)};i._kt=b;i.parentNode.insertBefore(b,i)})}
+new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){n.nodeType===1&&dress(n)})})}).observe(D.documentElement,{childList:true,subtree:true});dress(D);
+})();
+</script>
+<!--/kit-->
 </body>
 </html>

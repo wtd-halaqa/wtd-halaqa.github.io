@@ -78,6 +78,23 @@ test('إلغاء الجلسة أو تحويلها إجازة يلغي رسائل
   assert.deepEqual(r.env.DB.rows('SELECT DISTINCT st, why, box FROM job'), [{ st: 'off', why: 'chg', box: null }]);
 });
 
+test('لو انشال يوم الجلسة من الأسبوع: تلغى رسائلها', async t => {
+  const r = await live(t);
+  await r.sync();
+  r.docs['weeks/w2'].sched = { halaqa: [0, 1, 2] };
+  const v = await r.sync();
+  assert.deepEqual([v.date, v.live, v.list], [null, false, []]);
+  assert.deepEqual(r.env.DB.rows('SELECT DISTINCT st, why, box FROM job'), [{ st: 'off', why: 'chg', box: null }]);
+});
+
+test('لو أرسلها المشرف بنفسه من جواله: ما تنرسل مرة ثانية', async t => {
+  const r = await live(t);
+  await r.sync();
+  r.docs['weeks/w2'].sent = { [K]: { s1: 1766500000000 } };
+  assert.deepEqual(brief(await r.sync()), { s1: 'no:man', s2: 'wait' });
+  assert.equal(r.job('s1').box, null);
+});
+
 test('آخر الليل ما ينجدول إرسال تلقائي، ينتظر المشرف', async t => {
   const r = await live(t);
   assert.deepEqual(brief(await r.sync(at('22:30'))), { s1: 'wait', s2: 'wait' });

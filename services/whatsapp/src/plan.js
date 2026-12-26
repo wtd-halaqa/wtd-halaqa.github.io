@@ -24,7 +24,8 @@ function dateOf(config, w, day) {
   return term ? addDays(term.start, 7 * (m[2] - 1) + day) : null;
 }
 
-function whyNot(phone, ok) {
+function whyNot(phone, ok, byHand) {
+  if (byHand) return 'man';
   if (!phone) return 'phone';
   if (!ok || !ok.v) return 'ask';
   if (ok.v !== 'y') return 'no';
@@ -41,7 +42,7 @@ export function readSession(db, w, k) {
   if (!program || !((week.sched || {})[pid] || program.days || []).includes(day)) return null;
   const date = dateOf(config, w, day);
   if (!date) return null;
-  const only = (week.only || {})[k], rec = (week.rec || {})[k] || {}, ok = (db.wa || {}).ok || {};
+  const only = (week.only || {})[k], rec = (week.rec || {})[k] || {}, sent = (week.sent || {})[k] || {}, ok = (db.wa || {}).ok || {};
   const list = ((db.students || {}).list || []).filter(s => !s.arch && (!only?.length || only.includes(s.id)));
   return {
     w, k, date,
@@ -50,7 +51,7 @@ export function readSession(db, w, k) {
     full: list.length > 0 && list.every(s => rec[s.id]),
     absent: list.filter(s => rec[s.id] === 'a').map(s => {
       const phone = phoneOf(s.phone), o = ok[s.id];
-      return { s: s.id, name: firstName(s.name), phone, why: whyNot(phone, o), okAt: o?.t || 0, okBy: o?.by || '' };
+      return { s: s.id, name: firstName(s.name), phone, why: whyNot(phone, o, sent[s.id]), okAt: o?.t || 0, okBy: o?.by || '' };
     }),
   };
 }

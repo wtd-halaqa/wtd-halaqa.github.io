@@ -73,6 +73,11 @@ export async function sync(env, sess, conf, now, again) {
   if (q.length) await env.DB.batch(q);
 }
 
+/** الجلسة انشالت من الجدول كله: ما يبقى لها رسالة تنتظر */
+export async function drop(env, { w, k }, now) {
+  await env.DB.prepare(`UPDATE job SET st='off', why='chg', ${CLEAR}, ts=? WHERE w=? AND k=? AND ${LIVE}`).bind(now, w, k).run();
+}
+
 export async function hold(env, sess, now, s) {
   await env.DB.prepare(`UPDATE job SET st='off', why='sup', ${CLEAR}, ts=? WHERE w=? AND k=? AND ${LIVE} AND (? IS NULL OR s=?)`).bind(now, sess.w, sess.k, s ?? null, s ?? null).run();
 }

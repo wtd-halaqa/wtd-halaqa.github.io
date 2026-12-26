@@ -745,6 +745,7 @@ body.tripsOn #undo{display:none!important}
 .wab{display:inline-flex;align-items:center;text-decoration:none!important;color:var(--ink)!important}
 .nxt{display:grid;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px}.nxt .btn{justify-self:start;display:inline-flex;align-items:center;text-decoration:none!important}.nxt .mut{font-size:13.5px}
 .mrow b{min-width:9em}.mrow.ok b{color:var(--mut)}.sentb{color:var(--gr,#4fb477);border-color:color-mix(in srgb,#4fb477 50%,transparent)}
+.pwa{margin:0 0 12px;border-color:color-mix(in srgb,var(--te) 45%,var(--line))}.pwa>b{font-size:18px}.pwa p{margin:4px 0 12px;line-height:1.9}#wac .fl .acts{margin-inline-start:auto}
 .strk{display:flex;align-items:center;gap:14px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:10px 16px;margin:12px 0}
 .strk>b{font-family:Lalezar,sans-serif;font-weight:400;font-size:38px;line-height:1;color:var(--te)}.strk span{line-height:1.6}.strk small{display:block}
 .bdgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
@@ -1406,7 +1407,7 @@ function pDataAll(list){const keep=ui.term;ui.term=S.cfg.cur;try{const C=pCal(),
    const it=[];active(n).forEach(s=>{const k=recOf(n,s.key)[st.id];if(k)it.push({p:s.pname,d:s.day,k,v:s.tasmee&&ATT.has(k)?(tasOf(n,s.key)[st.id]||''):''})});
    if(it.length)weeks.push({n,f:fmt(dayDate(n,0)),t:fmt(dayDate(n,6)),it})}
   const ph=waNum(st.phone||''),sibs=ph?S.students.filter(x=>x!==st&&!x.arch&&x.portal&&waNum(x.phone||'')===ph).map(x=>({t:x.portal,n:x.name})):[];
-  return {sibs,hid:HIDN(),sid:st.id,name:st.name,batch:batchName(st.b),title:hTitle(),logo:S.cfg.logo||'',term:TERM().name,pct:r.pct==null?null:r.pct,c,ty:r.ty||0,tn:r.tn||0,pts:r.pts||0,bp:r.bp||0,weeks,news:S.cfg.pnews?{x:S.cfg.pnews.x||'',t:S.cfg.pnews.t||0}:null,wa:S.cfg.pwa||'',cal:C,stk:streakOf(st.id)}})}finally{ui.term=keep}}
+  return {sibs,hid:HIDN(),sid:st.id,name:st.name,batch:batchName(st.b),title:hTitle(),logo:S.cfg.logo||'',term:TERM().name,pct:r.pct==null?null:r.pct,c,ty:r.ty||0,tn:r.tn||0,pts:r.pts||0,bp:r.bp||0,weeks,news:S.cfg.pnews?{x:S.cfg.pnews.x||'',t:S.cfg.pnews.t||0}:null,wa:S.cfg.pwa||'',cal:C,stk:streakOf(st.id),...(waOn()?{wq:waQ(st)}:{})}})}finally{ui.term=keep}}
 // المتن والتحفيزي والرحلة القادمة من صفحة الرحلات. لو ما فتحت بعد يرجع null ويبقى آخر شي محفوظ
 async function pExt(list){if(!tripsWin())ensureTrips();for(let i=0;i<20;i++){const w=tripsWin();try{const x=w&&w.WTD_portal&&w.WTD_portal(list.map(s=>s.id));if(x)return JSON.parse(JSON.stringify(x))}catch(e){return null}await new Promise(r=>setTimeout(r,500))}return null}
 function pExtHTML(x,d){if(!x)return '';const td=iso(new Date()),t=(x.trips||[]).find(y=>y.d>=td),m=x.matn,o=x.mot||{};let h='';
@@ -1414,7 +1415,7 @@ function pExtHTML(x,d){if(!x)return '';const td=iso(new Date()),t=(x.trips||[]).
  if(m){const pc=Math.round(m.k/m.n*100);h+=`<h2>${esc(m.name)}</h2><div class="panel" style="margin-top:0"><div>أنجز ${m.k} من ${m.n} (${pc}%)</div><div class="bar" style="height:10px"><i style="width:${pc}%"></i></div>${(m.kh||[]).length?`<div class="sum">${m.kh.map(({n,c})=>`<span class="pill">${esc(n)}${c>1?' ×'+c:''}</span>`).join('')}</div>`:''}</div>`}
  h+=`<h2>التحفيزي</h2><div class="kpis"><div class="kpi"><b>${num(o.tot||0)}</b>نقاط التحفيزي</div><div class="kpi"><b>${o.m||0}</b>مرات المتميز</div><div class="kpi"><b>${o.s||0}</b>مرات الشقردي</div></div>${x.fam?`<p class="mut" style="margin:8px 0 0">أسرته: ${esc(x.fam)}</p>`:''}`;return h}
 function portalHTML(d,preview){const lg=d.logo||(d.hid==='wtd'?'logo.png':'');const tas=d.ty+d.tn;
- let h=`<div class="portal">${preview?'<div class="note">معاينة: هذي الصفحة اللي يشوفها ولي الأمر لما يفتح رابطه الخاص.</div>':''}${pNews(d)}
+ let h=`<div class="portal">${preview?'<div class="note">معاينة: هذي الصفحة اللي يشوفها ولي الأمر لما يفتح رابطه الخاص.</div>':''}${pNews(d)}${pGhyab(d,true)}
  <div class="phero">${lg?`<img src="${esc(lg)}" alt="">`:''}<div><div class="mut">${esc(d.title)} · ${esc(d.term||'')}</div><h1>${esc(d.name)}</h1><div class="mut">${esc(d.batch||'')}</div></div></div>
  <div class="kpis"><div class="kpi"><b>${pctT(d.pct)}</b>نسبة الحضور</div><div class="kpi"><b>${num(d.pts||0)}</b>نقاط الحضور</div>${tas?`<div class="kpi"><b>${d.ty}/${tas}</b>مرات التسميع</div>`:''}</div>${pStk(d)}
  <div class="sum">${ST.map(x=>`<span class="pill" style="--c:${x.hex};background:var(--card)"><span class="dot"></span>${x.l}: ${(d.c||{})[x.k]||0}</span>`).join('')}</div>${(d.sibs||[]).length?`<div class="note tip"><span>إخوانه في الحلقة:</span><span class="acts">${d.sibs.map(x=>`<a class="btn g s" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(location.pathname)}#p-${esc(x.t)}">${esc(x.n)}</a>`).join('')}</span></div>`:''}${d.x?pExtHTML(d.x,d):pExc(d)+pCalHTML(d)}<h2>السجل أسبوعاً بأسبوع</h2>`;
@@ -1422,7 +1423,7 @@ function portalHTML(d,preview){const lg=d.logo||(d.hid==='wtd'?'logo.png':'');co
  (d.weeks||[]).forEach(w=>{h+=`<div class="wk"><b>الأسبوع ${w.n} <span class="mut">${esc(w.f||'')} – ${esc(w.t||'')}</span></b>`;
   if(w.hol)h+='<span class="mut">إجازة</span>';else (w.it||[]).forEach(({p,d:dy,k,v:tv})=>{const x=STM[k]||{l:'—',hex:'#999'};h+=`<span class="sc"><span class="dot" style="--c:${x.hex}"></span>${esc(p)} ${DAYS[dy]||''}: ${x.l}${tv&&TASM[tv]?' · '+TASM[tv].l:''}</span>`});
   h+='</div>'});
- h+=`<p class="mut" style="margin-top:18px">${d.updated?'آخر تحديث: '+hfull(new Date(d.updated))+' · ':''}هذي الصفحة خاصة بولي أمر الطالب، تتحدّث تلقائياً مع كل تحضير.</p></div>`;return h}
+ h+=pGhyab(d,false)+`<p class="mut" style="margin-top:18px">${d.updated?'آخر تحديث: '+hfull(new Date(d.updated))+' · ':''}هذي الصفحة خاصة بولي أمر الطالب، تتحدّث تلقائياً مع كل تحضير.</p></div>`;return h}
 function pView(h){PORTALV=h;{const sm=document.querySelector('.brand small');if(sm)sm.textContent='صفحة ولي الأمر'}document.body.classList.add('pmode');render()}
 function portalLocal(){const st=S.students.find(x=>x.id===PTOK||x.portal===PTOK);if(st)PD=Object.assign(pDataAll([st])[0],{_pv:true});pView(st?portalHTML(PD,true):'<div class="empty">الرابط غير صالح.</div>')}
 async function portalFB(){window.__wtdOK=true;pView('<div class="empty">جاري التحميل…</div>');
@@ -1740,7 +1741,7 @@ function vSettings(){const d=readOnly?' disabled':'',t=TERM();
  if(!readOnly)h+='<div class="acts" style="margin-top:10px"><button class="btn g" data-act="addprog">+ برنامج جديد</button></div>';if(HIDN()==='wtd')h+=vBatchSec();
  h+=`<h2>التنبيهات</h2><div class="ptsg"><label>غياب متتالٍ (عدد المرات)<input type="text" inputmode="numeric" value="${ar(+S.cfg.alerts.streak)}" data-al="streak"${d}></label><label>نسبة حضور أقل من (%)<input type="text" inputmode="numeric" value="${ar(+S.cfg.alerts.pct)}" data-al="pct"${d}></label><label>أعذار خلال ٣٠ يوماً (عدد)<input type="text" inputmode="numeric" value="${ar(+S.cfg.alerts.exc)}" data-al="exc"${d}></label></div>
  <p class="mut">اكتب ٠ لإيقاف أي تنبيه. النسبة تبدأ بعد ٣ جلسات مسجّلة للطالب.</p>
- ${ntfBox()}<h2>الفصول الدراسية</h2>`;if(HIDN()==='wtd')h+='<p class="mut" style="margin:0 0 8px">هذي الفصول نفسها فصول الخطة والأسر وبرامج الثلاثاء. لما تبدأ فصل جديد هنا، تبدأ خطته في «الخطة» تلقائياً وتوزّع أسره من «الأسر».</p>';
+ ${ntfBox()+waBox()}<h2>الفصول الدراسية</h2>`;if(HIDN()==='wtd')h+='<p class="mut" style="margin:0 0 8px">هذي الفصول نفسها فصول الخطة والأسر وبرامج الثلاثاء. لما تبدأ فصل جديد هنا، تبدأ خطته في «الخطة» تلقائياً وتوزّع أسره من «الأسر».</p>';
  S.cfg.terms.forEach(x=>{h+=`<div class="srow trow"><input type="text" value="${esc(x.name)}" data-tren="${esc(x.id)}" aria-label="اسم الفصل"${d}><span class="mut">${nW(x.weeks,N_WK)} · من ${esc(hlong(parse(x.start)))}${x.id===S.cfg.cur?' · الحالي':''}</span>${x.id===t.id?'<span class="tag">معروض</span>':`<button class="btn g s" data-tview="${esc(x.id)}">عرض</button>`}</div>`});
  if(!readOnly)h+=`<details class="edit" style="margin-top:8px"><summary>بداية فصل جديد</summary><div class="form" style="grid-template-columns:minmax(0,1fr)"><input type="text" id="ntName" aria-label="اسم الفصل الجديد" placeholder="اسم الفصل، مثلاً: الفصل الثاني"><div class="lbl" style="margin:4px 0 0">تاريخ البداية</div>${hpick('nts',today0(),'')}<label class="af">عدد أسابيع الفصل<input type="number" id="ntW" min="1" max="30" value="18"></label><label class="chk" style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" id="ntPro"> ترقية الدفعات معه وتخريج الدفعة الأعلى (بداية سنة جديدة)</label><button class="btn" data-act="newterm">بدء</button></div><p class="mut">الفصل الحالي ينتقل للأرشيف ويبقى سجله كامل. بعدها يفتح لك «تجهيز الفصل» في صفحة الخطة: رحلة وبرنامج لكل أسبوع مع تنبيه الإجازات، وقائمة الدروس، وتوزيع المهام على المشرفين.</p></details>`;
  h+=`<h2>أسابيع «${esc(t.name)}»</h2><div class="ptsg"><div style="grid-column:1/-1"><div class="lbl" style="margin-top:0">بداية الأسبوع الأول (يُضبط على الأحد)</div>${hpick('start',parse(t.start),d)}${readOnly?'':'<div class="acts" style="margin-top:8px"><button class="btn g s" data-act="savestart">حفظ تاريخ البداية</button></div>'}<div class="mut">يوافق الأحد ${hlong(parse(t.start))}</div></div>
@@ -2015,7 +2016,7 @@ function vParents(){rpLoad(true);const N=S.cfg.pnews||{},d=readOnly?' disabled':
  const X=excL(),tr=(()=>{try{return tripsWin().WTD_aprs()}catch(e){ensureTrips();return []}})();
  h+=`<h2>الأعذار اللي وصلت</h2>${X.length?`<div class="panel exb" style="margin-top:0">${X.map(exLine).join('')}</div>`:`<p class="mut">ما وصل عذر من ولي أمر في آخر عشرة أيام.</p>`}`;
  h+=`<h2>موافقات الرحلات القادمة</h2>`+(!on?'<p class="mut">تطلع هنا بعد تشغيل خدمة الردود.</p>':tr.length?tr.map(t=>{const A=t.ids.map(stu).filter(Boolean),g=v=>A.filter(st=>aprOf(st,t.id)===v),y=g('y'),n=g('n'),z=g('').filter(st=>st.portal);const nm=(l,T,c)=>T.length?`<div class="sline" style="--c:${c}"><b>${l} (${T.length})</b><div>${T.map(st=>`<span class="swho">${esc(st.name)}</span>`).join('')}</div></div>`:'';
-  return `<div class="sumb"><div class="sumh"><b>${esc(t.p)}</b><span class="mut">${esc(t.dt)}</span></div>${nm('موافق',y,'#4fb477')}${nm('ما يقدر يروح',n,STM.a.hex)}${nm('ما ردوا',z,'var(--line2)')}</div>`}).join(''):'<p class="mut">ما فيه رحلة قادمة تنتظر موافقة.</p>');
+  return `<div class="sumb"><div class="sumh"><b>${esc(t.p)}</b><span class="mut">${esc(t.dt)}</span></div>${nm('موافق',y,'#4fb477')}${nm('ما يقدر يروح',n,STM.a.hex)}${nm('ما ردوا',z,'var(--line2)')}</div>`}).join(''):'<p class="mut">ما فيه رحلة قادمة تنتظر موافقة.</p>')+waCons();
  h+=`<h2>إعلان لكل أولياء الأمور</h2><p class="mut" style="margin:0 0 8px">يطلع فوق في صفحة كل ولي أمر لين تحذفه.</p>${readOnly?(N.x?`<div class="panel" style="margin-top:0;white-space:pre-line">${esc(N.x)}</div>`:'<p class="mut">ما فيه إعلان.</p>'):`<div class="panel" style="margin-top:0"><textarea id="pnX" maxlength="600" style="min-height:90px;width:100%" aria-label="نص الإعلان" placeholder="مثلاً: ما فيه حلقة يوم الأربعاء القادم، ونرجع الأحد إن شاء الله.">${esc(N.x||'')}</textarea><div class="acts" style="margin-top:8px"><button class="btn" data-pnews="1">${N.x?'تحديث الإعلان':'نشر الإعلان'}</button>${N.x?'<button class="btn dg" data-pnews="0">حذف الإعلان</button>':''}</div>${N.x?`<p class="mut" style="margin:8px 0 0">منشور من ${hfull(new Date(N.t||Date.now()))}${N.by&&whoN(N.by)?'، نشره '+esc(whoN(N.by)):''}</p>`:''}</div>`}`;
  h+=`<h2>آخر مرة فتح ولي الأمر الصفحة</h2>`;
  if(!on)h+='<p class="mut">تبدأ تنحسب بعد تشغيل خدمة الردود.</p>';
@@ -2057,8 +2058,9 @@ function pCalHTML(d){const td=iso(new Date()),C=(d.cal||[]).filter(x=>x.d>=td),x
  return `<h2>الجلسات والإجازات القادمة</h2>${W.slice(0,2).map(wk).join('')}${W.length>2?`<details><summary>الأسابيع اللي بعدها</summary>${W.slice(2).map(wk).join('')}</details>`:''}`}
 const pStk=d=>d.stk&&d.stk.cur>=3?`<div class="strk"><b>${d.stk.cur}</b><span>${strkT(d.stk.cur).replace(/^[٠-٩]+ /,'')}</span></div>`:'';
 const pDraw=()=>{if(PD)pView(portalHTML(PD,PD._pv))};
+const pSup=()=>{try{return Object.keys(localStorage).some(k=>k.indexOf('wtd-seen-')===0)}catch(e){return false}};
 async function pStart(){if(!RLY()||PD._pv)return;const K='wtd-pm-'+PTOK;try{PM=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}if(PM)pDraw();
- /* لو فتح الرابط مشرف من جهازه ما تنحسب فتحة لولي الأمر */let sup=false;try{sup=Object.keys(localStorage).some(k=>k.indexOf('wtd-seen-')===0)}catch(e){}
+ /* لو فتح الرابط مشرف من جهازه ما تنحسب فتحة لولي الأمر */const sup=pSup();
  try{const r=sup?{m:((await rly('/r',{t:[PTOK]})).r[PTOK]||{}).m}:await rly('/p',{t:PTOK,k:'seen'});PM=r.m||[];try{localStorage.setItem(K,JSON.stringify(PM))}catch(e){}pDraw()}catch(e){PM=PM||[];}}
 async function pSend(b,msg){try{const r=await rly('/p',Object.assign({t:PTOK},b));PM=r.m||[];try{localStorage.setItem('wtd-pm-'+PTOK,JSON.stringify(PM))}catch(e){}pDraw();toast(msg);return true}catch(e){toast(PD.wa?'ما انرسل، يمكن النت ضعيف. جرّب مرة ثانية أو راسل المشرف':'ما انرسل، تأكد من النت وجرّب مرة ثانية');return false}}
 document.addEventListener('click',async e=>{if(!PORTALV||!PD)return;const t=e.target.closest('[data-ptrip],[data-pex],[data-pexdel]');if(!t)return;const xi=$('#pfX');if(xi)PF.x=xi.value.trim();
@@ -2100,6 +2102,40 @@ function ntfSync(){if(!RLY()||!isFB()||readOnly||!ready||stale||!(S.cfg.ntf||{})
   const k=JSON.stringify(days);if(k===ntfLast)return;const was=ntfLast;ntfLast=k;rly('/d',{g:S.cfg.ntf.k,days}).catch(()=>{ntfLast=was})},3000)}
 main.addEventListener('click',e=>{const t=e.target.closest('[data-ntf]');if(t&&!ntB){t.disabled=true;ntfSet(t.dataset.ntf==='1')}});
 main.addEventListener('change',e=>{if(e.target.id!=='ntfH'||readOnly)return;S.cfg.ntf=Object.assign({},S.cfg.ntf||{},{h:+e.target.value});saveCfg();log('وقت تنبيه التحضير: '+hrT(+e.target.value));toast('وقت التنبيه صار '+hrT(+e.target.value));ntfSync()});
+
+/* ---------- رسائل الغياب بالواتساب ----------
+   خدمة مستقلة (services/whatsapp) ترسل رسالة الغياب من رقم الحلقة للي وافق من أولياء الأمور.
+   العنوان فاضي = الميزة كلها مخفية، والموقع ما يتصل بالخدمة أبداً.
+   app/wa: ask يطلع السؤال في صفحات أولياء الأمور، و ok لكل طالب {v: y أو n، t: متى، by: p يعني ولي الأمر نفسه أو إيميل المشرف، p: آخر أربع أرقام من الجوال وقتها} */
+const WAU='';
+const WA=()=>window.WTD_WA||WAU,waOn=()=>!!WA()&&isFB()&&HIDV==='wtd';
+let WD={};const waP=st=>waNum(st.phone||'').slice(-4);
+// الأحدث: المحفوظ عندنا، أو رد ولي الأمر من صفحته
+const waAns=st=>{const o=(WD.ok||{})[st.id],r=(rpOf(st).m||[]).find(x=>x.k==='trip'&&x.d==='wa_ok');return r&&(!o||r.ts>o.t)?{v:r.v,t:r.ts,by:'p',p:r.x}:o};
+const waSt=st=>{const a=waAns(st),p=waP(st);return !p?'phone':!a?'ask':a.v!=='y'?'no':a.p===p?'y':'num'};
+const waPut=ok=>{WD.ok=Object.assign(WD.ok||{},ok);FBS.doc(HP('app/wa')).set({ok},{merge:true}).catch(fbErr)};
+// اللي تشوفه صفحة ولي الأمر: آخر أربع أرقام، وجوابه إذا كان لنفس الرقم
+function waQ(st){const p=waP(st),o=(WD.ok||{})[st.id];return p&&(WD.ask||o&&o.v==='y')?{p,v:o&&(o.v==='n'||o.p===p)?o.v:'',t:o?o.t:0}:null}
+const WAC=[['y','وافقوا','موافق','#4fb477'],['no','ما يبغونها','ما يبغاها',STM.a.hex],['num','تغيّر رقمهم','تغيّر رقمه، أكّد موافقته',STM.e.hex],['ask','ما ردوا','ما رد','var(--line2)'],['phone','بدون جوال','ما له جوال','var(--line2)']];
+function waCons(){if(!waOn())return '';const G=WAC.map(c=>({c,L:AS().filter(st=>waSt(st)===c[0])}));
+ return `<section id="wac"><h2>موافقات رسائل الغياب</h2><p class="mut" style="margin:0 0 8px">رسالة الغياب بالواتساب ما تنرسل إلا للي وافق.${WD.ask?'':' السؤال ما يطلع للحين في صفحات أولياء الأمور، ويشغّله المشرف الرئيسي من الإعدادات.'}</p>
+ <div class="kpis">${G.filter(g=>g.L.length||g.c[0]==='y').map(g=>`<div class="kpi"><b>${g.L.length}</b>${g.c[1]}</div>`).join('')}</div>
+ <details data-wac${ui.wac?' open':''}><summary>كل طالب وجوابه</summary>${readOnly?'':'<p class="mut" style="margin:6px 0 0">لو وافق ولي الأمر برسالة أو بالكلام، سجّلها من هنا.</p>'}<div class="flist">${G.slice(1).concat(G[0]).flatMap(({c,L})=>L.map(st=>`<div class="fl"><span class="dot" style="--c:${c[3]}"></span><button class="lnk" data-prof="${esc(st.id)}">${esc(st.name)}</button><span class="mut">${c[2]}</span>${readOnly?'':`<span class="acts">${c[0]==='y'?'':`<button class="btn g s" data-wa-ok="${esc(st.id)}|y">وافق</button>`}${c[0]==='no'?'':`<button class="btn g s" data-wa-ok="${esc(st.id)}|n">ما يبغاها</button>`}</span>`}</div>`)).join('')}</div></details></section>`}
+main.addEventListener('toggle',e=>{if(e.target.matches('[data-wac]'))ui.wac=e.target.open},true);
+main.addEventListener('click',e=>{const t=e.target.closest('[data-wa-ok]');if(!t||readOnly)return;const [id,v]=t.dataset.waOk.split('|'),st=stu(id),p=waP(st);if(v==='y'&&!p){toast('سجّل جوال ولي الأمر أول');return}
+ waPut({[id]:{v,t:Date.now(),by:ME,p}});log(st.name+': ولي أمره '+(v==='y'?'موافق على رسائل الغياب':'ما يبغى رسائل الغياب'));render()});
+function waBox(){if(!waOn())return '';const A=ROLE==='admin';
+ return `<h2>رسائل الغياب بالواتساب</h2><p class="mut" style="margin:0 0 8px">رسالة لولي الأمر إذا غاب ابنه، من نفس رقم الحلقة. وما تنرسل إلا للي وافق.</p>
+ <label class="chk"><input type="checkbox" data-wa-ask${WD.ask?' checked':''}${A?'':' disabled'}> نسأل أولياء الأمور عن موافقتهم في صفحاتهم</label>`}
+main.addEventListener('change',e=>{const t=e.target;if(!t.matches('[data-wa-ask]')||ROLE!=='admin')return;WD.ask=t.checked;FBS.doc(HP('app/wa')).set({ask:t.checked},{merge:true}).catch(fbErr);
+ log(t.checked?'سؤال أولياء الأمور عن رسائل الغياب':'إيقاف سؤال أولياء الأمور عن رسائل الغياب');toast(t.checked?'السؤال يطلع الحين في صفحات أولياء الأمور':'ما عاد يطلع السؤال في صفحات أولياء الأمور');render()});
+/* في صفحة ولي الأمر: السؤال فوق إلى أن يجاوب، وجوابه بعدها يطلع تحت ويقدر يغيّره */
+let pwTop=null;const pwAns=d=>{const q=d.wq,r=pRow('trip','wa_ok');return r&&r.ts>=q.t&&(r.v==='n'||r.x===q.p)?r.v:q.v};
+function pGhyab(d,top){if(!d.wq||!RLY()||!PM&&!d.wq.v&&!d._pv)return '';const v=pwAns(d),no=`<b class="lat" dir="ltr">${ar(d.wq.p)}</b>`;if(pwTop===null)pwTop=!v;if(pwTop!==top)return '';
+ return `<div class="panel pwa"><b>${v==='y'?'سجّلنا موافقتك':v==='n'?'ما راح ترسل لك الحلقة رسائل غياب':'رسالة واتساب إذا غاب ابنك'}</b><p>${v==='n'?'لو غيّرت رأيك، وافق من هنا.':(v==='y'?`توصلك من «${esc(d.title)}» رسالة واتساب إذا غاب ابنك، على رقمك اللي آخره ${no}.`:`توافق توصلك من «${esc(d.title)}» رسالة واتساب إذا غاب ابنك؟ رسالة وحدة لكل غياب، على رقمك اللي آخره ${no}.`)+' وتوقفها متى ما تبغى لو رديت عليها بكلمة: إيقاف.'}</p><div class="acts">${v==='y'?'':'<button class="btn" data-pwa="y">موافق</button>'}${v==='n'?'':`<button class="btn g" data-pwa="n">${v?'أوقفوا الرسائل':'ما أبغاها'}</button>`}</div></div>`}
+document.addEventListener('click',async e=>{const t=PORTALV&&PD&&e.target.closest('[data-pwa]');if(!t)return;const v=t.dataset.pwa;
+ if(PD._pv||pSup()){toast('هذي صفحة ولي الأمر. سجّل موافقته من صفحة «أولياء الأمور»');return}
+ t.disabled=true;if(!await pSend({k:'trip',d:'wa_ok',v,x:PD.wq.p},v==='y'?'سجّلنا موافقتك، جزاك الله خير':'أبشر، ما راح ترسل لك الحلقة رسائل غياب'))t.disabled=false});
 
 /* ---------- undo ---------- */
 let UNDO=[];
@@ -2784,6 +2820,7 @@ function subscribe(){const timer=setTimeout(()=>{if(!ready){stale=true;render()}
    if(pending('weeks/'+id))return;
    if(ch.type==='removed')delete S.all[id];else S.all[id]=clone(ch.doc.data())});
   if(!q.metadata.fromCache){loaded.wk=true;afterLoad()}rer()},err);
+ if(waOn())db.doc('app/wa').onSnapshot(s=>{WD=(s.exists&&clone(s.data()))||{};if(ready)render()},()=>{});
  db.collection('log').orderBy('d','desc').limit(14).onSnapshot(q=>{q.docs.forEach(d=>{const it=(d.data().items)||[];LG[d.id]=clone(it);const ids=new Set(it.map(x=>x.id));
    if(LOCALLOG[d.id]&&!pending('log/'+d.id))LOCALLOG[d.id]=LOCALLOG[d.id].filter(x=>!ids.has(x.id))});if(ui.view==='settings'&&ready)render()},()=>{});
 }

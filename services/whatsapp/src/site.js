@@ -1,7 +1,7 @@
 // قراءة بيانات الموقع من فايربيس بدخول المشرف نفسه، فقواعد الحماية هي اللي تسمح أو ترفض
 import { Oops } from './oops.js';
 
-const FIELDS = ['admins', 'editors', 'viewers', 'programs', 'terms', 'list', 'ok', 'rec', 'only', 'cancel', 'nc', 'holiday', 'sched'];
+const FIELDS = ['admins', 'editors', 'viewers', 'programs', 'terms', 'list', 'ok', 'rec', 'only', 'cancel', 'nc', 'holiday', 'sched', 'sent'];
 
 function value(v) {
   if ('mapValue' in v) return fields(v.mapValue.fields);

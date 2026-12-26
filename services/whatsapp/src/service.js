@@ -2,7 +2,7 @@ import { hook } from './hook.js';
 import { Oops, readText } from './oops.js';
 import { readSite } from './site.js';
 import { readSession } from './plan.js';
-import { change, hold, linked, settings, sync, view } from './jobs.js';
+import { change, drop, hold, linked, settings, sync, view } from './jobs.js';
 import { go } from './send.js';
 
 const LEVEL = { viewer: 1, editor: 2, admin: 3 };
@@ -13,7 +13,7 @@ const setting = b => (b.on === undefined || typeof b.on === 'boolean') && [undef
 
 const ROUTES = {
   '/state': { need: 'viewer', ok: b => !Object.keys(b).length || session(b), async run() {} },
-  '/sync': { need: 'editor', ok: session, run: ({ env, conf, now, sess }) => conf.on && sess && sync(env, sess, conf, now) },
+  '/sync': { need: 'editor', ok: session, run: ({ env, conf, now, sess, body }) => conf.on && (sess ? sync(env, sess, conf, now) : drop(env, body, now)) },
   '/hold': { need: 'editor', ok: session, run: ({ env, now, sess, body }) => sess && hold(env, sess, now, body.s) },
   '/go': { need: 'editor', ok: session, run: ({ env, conf, now, sess, body }) => go(env, sess, conf, now, body.s) },
   '/set': {

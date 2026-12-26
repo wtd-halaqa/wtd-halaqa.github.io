@@ -1078,6 +1078,11 @@ a.btn,a.btn:hover{text-decoration:none}
 <div class="lb" id="lb" hidden onclick="lbClose()"><img id="lbImg" alt=""><div class="lb-n" id="lbN" hidden onclick="event.stopPropagation()"><button class="keep" aria-label="السابقة" onclick="lbGo(-1)">‹</button><span id="lbC"></span><button class="keep" aria-label="التالية" onclick="lbGo(1)">›</button></div></div>
 
 <script>
+/* أعطال هذي الصفحة تروح لتقرير الأعطال في الصفحة الرئيسية، بنفس التنظيف من الأسماء */
+addEventListener('error',function(e){try{parent!==window&&parent.WTD_err&&parent.WTD_err(e.error||{name:'Error',message:e.message},'trips')}catch(x){}});
+addEventListener('unhandledrejection',function(e){try{parent!==window&&e.reason&&parent.WTD_err(e.reason,'trips','promise')}catch(x){}});
+</script>
+<script>
 /* =========================================================
    خطة الفصل الأول 1448 هـ (من ملف الخطة التربوية المعتمدة)
    ========================================================= */
@@ -1683,6 +1688,8 @@ async function pushFB(){
   }
 }
 let pushFails = 0;
+// قبل تسجيل الخروج: يرسل اللي ينتظر، ويرجّع هل فيه شي ما انحفظ
+window.WTD_flush = () => { if (saveTimer) { clearTimeout(saveTimer); pushFB(); } return pushFails > 0; };
 function keepEdits(cur, was){
   const now = flatTop(serialize(db)), base = Object.assign({}, lastSent); let ch = false;
   [...new Set([...Object.keys(cur), ...Object.keys(was)])].forEach(k => {
@@ -1848,7 +1855,7 @@ async function boot(){
     };
     setTimeout(() => { if (!db) $('#main').innerHTML = '<div class="empty">الرحلات تأخرت في التحميل. تأكد من الإنترنت وأعد فتح الصفحة، وإذا تكررت المشكلة صوّر لي الشاشة.</div>'; }, 15000);
     // تغييرات الجهاز الثاني اللي وصلت وعندنا شي ما انرسل: تنقرأ أول ما يخلص الإرسال
-    tripRef.onSnapshot({includeMetadataChanges:true}, snap => { try { tripSnap(snap); } catch (err) { console.error(err); if (!db) $('#main').innerHTML = '<div class="empty">صار خطأ وقت تحميل الرحلات: ' + esc(String((err && err.message) || err)) + '</div>'; else throw err; } }, e => { $('#main').innerHTML = '<div class="empty">تعذر تحميل الرحلات' + (e && e.code === 'permission-denied' ? ': ما عندك صلاحية' : '، تأكد من الإنترنت') + '</div>'; });
+    tripRef.onSnapshot({includeMetadataChanges:true}, snap => { try { tripSnap(snap); } catch (err) { console.error(err); try { parent.WTD_err(err, 'trips', 'load'); } catch (x) {} if (!db) $('#main').innerHTML = '<div class="empty">صار خطأ وقت تحميل الرحلات: ' + esc(String((err && err.message) || err)) + '</div>'; else throw err; } }, e => { $('#main').innerHTML = '<div class="empty">تعذر تحميل الرحلات' + (e && e.code === 'permission-denied' ? ': ما عندك صلاحية' : '، تأكد من الإنترنت') + '</div>'; });
     return;
   }
   let d = null;
@@ -6644,7 +6651,9 @@ if (HQ) {
   view = h0 === 'students' || h0 === 'tstudents' ? 'students' : (['me','meet','money','trips','plan','fam','league','mot','arch','ahd','sup'].includes(h0) ? h0 : 'trips');
 }
 // ننتظر موقع التحضير يجهز (الحساب والطلاب) قبل ما نبدأ
+/* ونبدأ بعد ما تكتمل الصفحة كلها: قبلها ممكن توصل البيانات وباقي أجزاء الصفحة ما نزلت، فيوقف العرض على «جاري التحميل» */
 (function waitParent(n){
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', () => waitParent(n), {once:true}); return; }
   if (!HQ || (HQ.ready && (!HQ.isFB() || HQ.FBS))) { boot(); return; }
   if (n > 300) { boot(); return; }
   setTimeout(() => waitParent(n + 1), 100);
@@ -7438,5 +7447,50 @@ new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(fu
 })();
 </script>
 <!--/kit-->
+<style id="oldPhones">/* الجوالات القديمة (آيفون ١٥ وأقل) ما تعرف خلط الألوان: ألوان ثابتة قريبة، عشان ما تطلع القوائم شفافة */
+@supports not (color:color-mix(in srgb,red,blue)){
+.tk-cd.te{background:rgba(45,191,201,0.18)}
+.tue-next{background:linear-gradient(135deg,var(--panel),var(--panel) 60%)}
+.tue-next::after{background:radial-gradient(circle,rgba(45,191,201,0.22),transparent 70%)}
+.fr::before{background:linear-gradient(90deg,transparent,rgba(140,135,130,0.26));background:linear-gradient(to left,rgba(140,135,130,0.30),rgba(140,135,130,0.08))}
+.pod.p1{border-color:var(--ye)}
+.pav{background:var(--fc)}
+.tot{background:rgba(247,148,31,0.16)}
+.fam-card:hover{box-shadow:0 20px 44px -26px var(--fc)}
+.fam-card .gh{background:linear-gradient(160deg,var(--panel),var(--panel) 85%);border-bottom:1px solid var(--line)}
+.fam-card .gh .av{box-shadow:0 0 0 3px rgba(140,135,130,0.30)}
+.fam-card .gh .who small{background:rgba(140,135,130,0.22)}
+.mav{background:var(--panel2)}
+.rnd.cur{box-shadow:0 0 0 3px rgba(247,148,31,0.15)}
+tr.top1 td{background:rgba(252,190,20,0.10)}
+.plan-hero{background:linear-gradient(135deg,var(--panel),var(--panel) 55%,var(--panel));border-color:var(--line)}
+.plan-hero::after{background:radial-gradient(circle,rgba(252,190,20,0.22),transparent 70%)}
+.week.now .wn{box-shadow:0 0 0 4px rgba(247,148,31,0.25)}
+.week.now .wbox{border-color:var(--or)}
+.wbox.tue{background:linear-gradient(to left,var(--panel),var(--panel) 60%)}
+.wbox.trip{background:linear-gradient(to left,var(--panel),var(--panel) 60%)}
+.stk span{background:rgba(45,191,201,0.14)}
+.smeta .warn{border-color:var(--or)}
+.panel > .lrow + .lrow{border-top-color:var(--line)}
+.tag.big{background:rgba(247,148,31,0.16)}
+.empty::before{background:rgba(247,148,31,0.14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F6941F' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13h5l1.5 3h5L16 13h5'/%3E%3Cpath d='M5.5 6h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z'/%3E%3C/svg%3E") center/24px no-repeat}
+.mhead{background:linear-gradient(180deg,var(--panel),var(--panel))}
+.mhead .x:hover{background:rgba(229,83,60,0.18)}
+.tv-k{background:linear-gradient(180deg,var(--c),#161413)}
+.tv-r > div::before{background:linear-gradient(to left,var(--c),rgba(140,135,130,0.45))}
+.tv-g > div{background:linear-gradient(180deg,var(--c),#161413)}
+.cup-fmt.on{background:var(--bg)}
+.cup-head .cup-title>svg{background:rgba(45,191,201,0.16)}
+.cup-champ{background:linear-gradient(135deg,var(--panel),var(--panel));border:1px solid rgba(252,190,20,0.55)}
+.br-m.ready{border-color:rgba(45,191,201,0.70)}
+.br-t.w{background:rgba(252,190,20,0.10)}
+.br-cup.on{background:rgba(252,190,20,0.10)}
+tr.q td{background:rgba(45,191,201,0.09)}
+.cup-tie{background:rgba(252,190,20,0.10)}
+.cup-next{background:var(--panel)}
+.wxt{background:rgba(252,190,20,0.14)}
+.bmt{background:linear-gradient(135deg,var(--panel2),var(--panel2));border:1px solid var(--ye)}
+.chr i{background:rgba(252,190,20,0.18)}
+}</style>
 </body>
 </html>

@@ -182,3 +182,12 @@ test('إعداد غلط ينرفض', async t => {
   const r = await rig(t);
   for (const b of [{}, { on: 'yes' }, { mode: 'fast' }]) assert.deepEqual(await r.set(b), { code: 400, e: 'bad' }, JSON.stringify(b));
 });
+
+test('الموقع يعرف وش اللي انجدول الحين بس، عشان ما يكرره في السجل', async t => {
+  const r = await live(t);
+  assert.deepEqual((await r.sync(at('20:15'))).add, ['s1', 's2']);
+  assert.deepEqual((await r.sync(at('20:20'))).add, []);
+  r.mark('s1', 'l'); await r.sync(at('20:21'));
+  r.mark('s1', 'a');
+  assert.deepEqual((await r.sync(at('20:22'))).add, ['s1']);
+});

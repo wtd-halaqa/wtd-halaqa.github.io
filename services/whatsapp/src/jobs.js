@@ -48,9 +48,9 @@ function opening(sess, conf, now) {
   return ['wait', null, now + WAIT];
 }
 
-/** يطابق الرسائل المنتظرة مع التحضير الحالي. again: طالب أوقفه المشرف ويبغى يرجعه */
+/** يطابق الرسائل المنتظرة مع التحضير الحالي، ويرجع الطلاب اللي انضافت رسائلهم. again: طالب أوقفه المشرف ويبغى يرجعه */
 export async function sync(env, sess, conf, now, again) {
-  const box = await openBox(env.BOX_KEY), absent = sess.live ? sess.absent : [], jobs = await jobsOf(env, sess), q = [];
+  const box = await openBox(env.BOX_KEY), absent = sess.live ? sess.absent : [], jobs = await jobsOf(env, sess), q = [], add = [];
   await marks(env, box, absent);
   const here = new Map(absent.map(a => [a.s, a])), idOf = s => `${sess.w}|${sess.k}|${s}`;
   for (const j of jobs.values()) {
@@ -64,6 +64,7 @@ export async function sync(env, sess, conf, now, again) {
     const j = jobs.get(a.s), id = idOf(a.s), waiting = j && (j.st === 'wait' || j.st === 'tap');
     if (!waiting && !(fresh && (!j || (j.st === 'off' && (j.why !== 'sup' || again === a.s))))) continue;
     const body = await box.lock(id, [a.phone, a.name, sess.program, day]);
+    if (!waiting) add.push(a.s);
     // المنتظرة نجدد بياناتها فقط (لو تصحّح الاسم أو الرقم)، وموعدها يبقى
     q.push(waiting ? env.DB.prepare(`UPDATE job SET box=?, pk=? WHERE id=? AND ${LIVE}`).bind(body, a.pk, id)
       : env.DB.prepare(`INSERT INTO job (id, w, k, s, st, why, due, box, pk, ts) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -71,6 +72,7 @@ export async function sync(env, sess, conf, now, again) {
         .bind(id, sess.w, sess.k, a.s, st, why, due, body, a.pk, now));
   }
   if (q.length) await env.DB.batch(q);
+  return add;
 }
 
 /** الجلسة انشالت من الجدول كله: ما يبقى لها رسالة تنتظر */

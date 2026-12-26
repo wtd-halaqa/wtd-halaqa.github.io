@@ -38,8 +38,8 @@ async function api(req, env, path, now) {
   const { role, docs } = await readSite(env, req.headers.get('authorization'), body.k ? ['app/config', 'app/students', 'app/wa', 'weeks/' + body.w] : []);
   if (LEVEL[role] < LEVEL[route.need]) throw new Oops(403, 'role');
   const sess = body.k && readSession({ config: docs['app/config'], students: docs['app/students'], wa: docs['app/wa'], week: docs['weeks/' + body.w] }, body.w, body.k);
-  await route.run({ env, body, now, sess, conf: await settings(env) });
-  return view(env, await settings(env), now, sess);
+  const add = await route.run({ env, body, now, sess, conf: await settings(env) });
+  return { ...(await view(env, await settings(env), now, sess)), ...(add && { add }) };
 }
 
 export async function handle(req, env, now) {

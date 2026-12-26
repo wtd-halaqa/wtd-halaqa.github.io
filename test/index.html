@@ -2783,7 +2783,7 @@ window.WTD={setHid,find:{add:f=>FINDERS.push(f),open:openFind},get S(){return S}
   health(id,v){const s=stu(id);v=(v||'').trim().slice(0,200);if(s&&v!==(s.hl||'')){if(v)s.hl=v;else delete s.hl;saveSt();log('بيانات صحية لـ'+s.name);render()}},
   phone2(id,v,n){const s=stu(id);if(!s)return;v=toL(v||'').trim();n=(n||'').trim();if(v===(s.ph2||'')&&n===(s.ph2n||''))return;if(v)s.ph2=v;else delete s.ph2;if(n)s.ph2n=n;else delete s.ph2n;saveSt();log('رقم طوارئ '+s.name);render()},
   extra(id){const s=stu(id)||{};return {hl:s.hl||'',ph2:s.ph2||'',ph2n:s.ph2n||'',img:phOf(id)}},
-  apr(tid){const o={};AS().forEach(s=>{if(s.portal)o[s.id]=aprOf(s,tid)});return o},get aprOn(){return !!RLY()},
+  apr(tid){rpLoad();const o={};AS().forEach(s=>{if(s.portal)o[s.id]=aprOf(s,tid)});return o},get aprOn(){return !!RLY()},
   profile(id){openProfile(id)},reports(id){termReports(id)},
   order(id,dir){const st=stu(id);const g=grouped(AS()).find(x=>x.items.includes(st));if(!g)return;const it=g.items,i=it.indexOf(st),j=i+(+dir);if(j<0||j>=it.length)return;it.forEach((x,k)=>x.o=k);const o2=it[j];const tmp=st.o;st.o=o2.o;o2.o=tmp;saveSt();render()},
   get archived(){return S.students.filter(s=>s.arch).map(s=>({id:s.id,name:s.name,b:s.b,grad:!!s.grad}))},

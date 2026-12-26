@@ -29,3 +29,6 @@ self.addEventListener("fetch",function(e){var r=e.request;if(r.method!=="GET")re
  var net=fetch(r).then(function(res){if(res&&(res.ok||res.type==="opaque")){var cp=res.clone();caches.open(C).then(function(c){c.put(r,cp);});}return res;});
  e.respondWith(new Promise(function(ok){var done=false;var t=setTimeout(function(){cached().then(function(m){if(m&&!done){done=true;ok(m);}});},3500);
   net.then(function(res){if(!done){done=true;clearTimeout(t);ok(res);}},function(){clearTimeout(t);cached().then(function(m){if(!done){done=true;ok(m||Response.error());}});});}));});
+/* إشعار التحضير: يوصل بدون أي بيانات، والنص ثابت */
+self.addEventListener("push",function(e){e.waitUntil(self.registration.showNotification("التحضير",{body:"جلسة اليوم ما تحضّرت للحين. اضغط وحضّرها.",icon:"./icon-192.png",badge:"./icon-192.png",dir:"rtl",lang:"ar",tag:"tahdeer"}));});
+self.addEventListener("notificationclick",function(e){e.notification.close();var u=abs("./#take");e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(function(L){for(var i=0;i<L.length;i++){if(L[i].url.indexOf(self.registration.scope)===0&&"focus" in L[i]){if("navigate" in L[i])L[i].navigate(u).catch(function(){});return L[i].focus();}}return self.clients.openWindow(u);}));});

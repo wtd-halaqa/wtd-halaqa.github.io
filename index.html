@@ -702,6 +702,7 @@ main details.edit>summary,main details.panel>summary,details.alerts summary{list
 .exl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:8px 0;border-top:1px solid var(--line)}.exl:first-child{border-top:0;padding-top:0}.note.exb{display:block!important}.note.exb>b{display:block;margin-bottom:6px}
 .pnew{background:color-mix(in srgb,var(--ye) 12%,var(--card));border:1px solid color-mix(in srgb,var(--ye) 45%,var(--line));border-radius:18px;padding:14px 18px;margin:0 0 12px}.pnew b{color:var(--ye)}.pnew p{margin:4px 0;white-space:pre-line;font-size:17px;line-height:1.8}
 .papr{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;display:grid;gap:8px}main .papr .btn.on{background:var(--te);border-color:var(--te);color:#1B1A19}main .papr a.btn{display:inline-flex;align-items:center;text-decoration:none;color:#1B1A19}main .papr a.btn.g{color:var(--ink)}
+body.tripsOn #undo{display:none!important}
 /* إضافات: سبب العذر، الرسائل ورا بعض، ملخص الجلسة، الأوسمة */
 .why{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .wy{min-height:36px;padding:4px 14px;border-radius:10px;border:1px dashed color-mix(in srgb,var(--ye) 60%,var(--line2));background:transparent;color:var(--ink);font-size:14px;cursor:pointer}
@@ -1002,7 +1003,7 @@ function render(){if(ready)bkSoon();if(tripsSync())return;if(PORTALV){main.inner
  if(readOnly)h+='<div class="note">وضع القراءة فقط: لا تملك صلاحية التعديل.</div>';
  if(stale)h+=navigator.onLine?'<div class="note">تعذّر الوصول للبيانات حالياً، قد تكون غير محدّثة.</div>':'<div class="note">ما فيه نت الحين. تقدر تحضّر عادي، والتحضير ينحفظ في الجوال ويوصل لحاله أول ما يرجع النت.</div>';
  if(HIDL.includes('take')&&navOf(ui.view)==='take')h+=`<div class="hol"><b>التحضير</b><p class="mut">${HIDW?'هذي الخانة عند '+esc(HIDW):''}</p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#me">مهامي</a></div>`;else h+=subTabs()+({take:vTake,stats:vStats,cmp:vCmp,cases:vCases,parents:vParents,students:vStudents,settings:vSettings,help:vHelp,platform:vPlatform}[ui.view])();
- const keep=takeKeep();if(!(keep.same&&h===takeH&&main.querySelector('.wtd-take'))){main.innerHTML=h;takeBack(keep)}takeH=h;main.classList.toggle('locked',ui.view==='take'&&!!ui.week&&isLocked(ui.week));showUndo();applySearch();if(ui.view==='take')main.querySelectorAll('.strip .chip.on').forEach(c=>{const st=c.parentElement;st.scrollLeft+=c.getBoundingClientRect().left-st.getBoundingClientRect().left-(st.clientWidth-c.clientWidth)/2});if(ui.prof)drawProfile();if(ui.view==='settings')resolveNames(allLogs().slice(0,300).map(x=>x.u));portalSoon();regSync();}
+ const keep=takeKeep();if(!(keep.same&&h===takeH&&main.querySelector('.wtd-take'))){main.innerHTML=h;takeBack(keep)}takeH=h;main.classList.toggle('locked',ui.view==='take'&&!!ui.week&&isLocked(ui.week));showUndo();applySearch();if(ui.view==='take')main.querySelectorAll('.strip .chip.on').forEach(c=>{const st=c.parentElement;st.scrollLeft+=c.getBoundingClientRect().left-st.getBoundingClientRect().left-(st.clientWidth-c.clientWidth)/2});if(ui.prof)drawProfile();if(ui.view==='settings')resolveNames(allLogs().slice(0,300).map(x=>x.u));portalSoon();regSync();ntfSync();}
 
 /* التحضير ينرسم من جديد مع كل ضغطة: نكمّل شكله قبل ما يظهر عشان ما تتحرك بقية الأسماء، ونثبّت مكان الصفحة والقوائم المفتوحة */
 let takeKey='',takeH='';
@@ -1684,7 +1685,7 @@ function vSettings(){const d=readOnly?' disabled':'',t=TERM();
  if(!readOnly)h+='<div class="acts" style="margin-top:10px"><button class="btn g" data-act="addprog">+ برنامج جديد</button></div>';if(HIDN()==='wtd')h+=vBatchSec();
  h+=`<h2>التنبيهات</h2><div class="ptsg"><label>غياب متتالٍ (عدد المرات)<input type="text" inputmode="numeric" value="${ar(+S.cfg.alerts.streak)}" data-al="streak"${d}></label><label>نسبة حضور أقل من (%)<input type="text" inputmode="numeric" value="${ar(+S.cfg.alerts.pct)}" data-al="pct"${d}></label><label>أعذار خلال ٣٠ يوماً (عدد)<input type="text" inputmode="numeric" value="${ar(+S.cfg.alerts.exc)}" data-al="exc"${d}></label></div>
  <p class="mut">اكتب ٠ لإيقاف أي تنبيه. النسبة تبدأ بعد ٣ جلسات مسجّلة للطالب.</p>
- <h2>الفصول الدراسية</h2>`;if(HIDN()==='wtd')h+='<p class="mut" style="margin:0 0 8px">هذي الفصول نفسها فصول الخطة والأسر وبرامج الثلاثاء. لما تبدأ فصل جديد هنا، تبدأ خطته في «الخطة» تلقائياً وتوزّع أسره من «الأسر».</p>';
+ ${ntfBox()}<h2>الفصول الدراسية</h2>`;if(HIDN()==='wtd')h+='<p class="mut" style="margin:0 0 8px">هذي الفصول نفسها فصول الخطة والأسر وبرامج الثلاثاء. لما تبدأ فصل جديد هنا، تبدأ خطته في «الخطة» تلقائياً وتوزّع أسره من «الأسر».</p>';
  S.cfg.terms.forEach(x=>{h+=`<div class="srow trow"><input type="text" value="${esc(x.name)}" data-tren="${esc(x.id)}" aria-label="اسم الفصل"${d}><span class="mut">${nW(x.weeks,N_WK)} · من ${esc(hlong(parse(x.start)))}${x.id===S.cfg.cur?' · الحالي':''}</span>${x.id===t.id?'<span class="tag">معروض</span>':`<button class="btn g s" data-tview="${esc(x.id)}">عرض</button>`}</div>`});
  if(!readOnly)h+=`<details class="edit" style="margin-top:8px"><summary>بداية فصل جديد</summary><div class="form" style="grid-template-columns:minmax(0,1fr)"><input type="text" id="ntName" aria-label="اسم الفصل الجديد" placeholder="اسم الفصل، مثلاً: الفصل الثاني"><div class="lbl" style="margin:4px 0 0">تاريخ البداية</div>${hpick('nts',today0(),'')}<label class="af">عدد أسابيع الفصل<input type="number" id="ntW" min="1" max="30" value="18"></label><label class="chk" style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" id="ntPro"> ترقية الدفعات معه وتخريج الدفعة الأعلى (بداية سنة جديدة)</label><button class="btn" data-act="newterm">بدء</button></div><p class="mut">الفصل الحالي ينتقل للأرشيف ويبقى سجله كامل. بعدها يفتح لك «تجهيز الفصل» في صفحة الخطة: رحلة وبرنامج لكل أسبوع مع تنبيه الإجازات، وقائمة الدروس، وتوزيع المهام على المشرفين.</p></details>`;
  h+=`<h2>أسابيع «${esc(t.name)}»</h2><div class="ptsg"><div style="grid-column:1/-1"><div class="lbl" style="margin-top:0">بداية الأسبوع الأول (يُضبط على الأحد)</div>${hpick('start',parse(t.start),d)}${readOnly?'':'<div class="acts" style="margin-top:8px"><button class="btn g s" data-act="savestart">حفظ تاريخ البداية</button></div>'}<div class="mut">يوافق الأحد ${hlong(parse(t.start))}</div></div>
@@ -2013,6 +2014,36 @@ document.addEventListener('click',async e=>{if(!PORTALV||!PD)return;const t=e.ta
   if(a==='wa'){window.open(pWa(PD,'ولي أمر '+PD.name+': يعتذر عن الحضور '+exDay(PF.d)+'، السبب: '+WHYM[PF.w]+(PF.x?'. '+PF.x:'')),'_blank');return}
   t.disabled=true;if(await pSend({k:'exc',d:PF.d,v:PF.w,x:PF.x},'وصل العذر للمشرفين، الله يعافيه')){PF={};pDraw()}else t.disabled=false;return}
  pDraw()});
+
+/* ---------- إشعار على الجوال إذا فاتت جلسة بدون تحضير ----------
+   الجهاز يسجّل نفسه، والموقع يرسل مواعيد الجلسات وهل انحضّرت (تاريخ ووقت بس)، والخدمة تنبّه إذا جا الوقت وما انحضّرت */
+const NTK=()=>'watad-ntf-'+HIDN();let ntB=false;
+const ntfOn=()=>{try{return localStorage.getItem(NTK())==='1'}catch(e){return false}};
+const ntfCan=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const ntfH=()=>{const h=+((S.cfg.ntf||{}).h);return h>=12&&h<=23?h:21};
+const hrT=h=>(h%12||12)+(h<12?' ص':' م');
+function ntfBox(){if(!RLY()||!isFB())return '';const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent),stand=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true,on=ntfOn()&&ntfCan()&&Notification.permission==='granted';
+ let h='<h2>إشعار التحضير على الجوال</h2><p class="mut" style="margin:0 0 8px">يوصلك إشعار لو جا الوقت وجلسة اليوم ما تحضّرت. كل مشرف يشغّله من جواله.</p><div class="ptsg"><div style="grid-column:1/-1">';
+ if(!ntfCan())h+=ios&&!stand?'<div class="note">على الآيفون لازم تضيف الموقع للشاشة الرئيسية أول: من سفاري «مشاركة» ثم «إضافة إلى الشاشة الرئيسية»، وافتحه من هناك وشغّل الإشعار.</div>':'<div class="note">المتصفح هذا ما يدعم الإشعارات. جرّب كروم أو سفاري.</div>';
+ else if(Notification.permission==='denied')h+='<div class="note">الإشعارات مقفلة لهذا الموقع من إعدادات الجوال. اسمح بها من هناك وارجع هنا.</div>';
+ else h+=`<div class="acts"><button class="btn${on?' g':''}" data-ntf="${on?0:1}"${ntB?' disabled':''}>${on?'إيقافه على هذا الجهاز':'تشغيله على هذا الجهاز'}</button>${on?'<span class="tag">شغّال على هذا الجهاز</span>':''}</div>`;
+ h+=`</div><label>وقت التنبيه (لكل المشرفين)<select id="ntfH"${readOnly?' disabled':''}>${[14,15,16,17,18,19,20,21,22,23].map(x=>`<option value="${x}"${x===ntfH()?' selected':''}>${hrT(x)}</option>`).join('')}</select></label></div>`;return h}
+async function ntfSet(on){ntB=true;try{const reg=await tmo(navigator.serviceWorker.ready,8000,'timeout');let sub=await reg.pushManager.getSubscription();
+  if(!on){try{localStorage.setItem(NTK(),'0')}catch(e){}if(sub){await rly('/s',{g:S.cfg.ntf&&S.cfg.ntf.k,sub:{endpoint:sub.endpoint},off:1}).catch(()=>{});await sub.unsubscribe()}toast('توقف الإشعار على هذا الجهاز');return}
+  if(await Notification.requestPermission()!=='granted'){toast('ما انسمح بالإشعارات');return}
+  if(!(S.cfg.ntf||{}).k){if(readOnly){toast('لازم مشرف يشغّلها أول مرة');return}S.cfg.ntf=Object.assign({h:21},S.cfg.ntf||{},{k:ptok()+ptok()});saveCfg()}
+  const r=await tmo(fetch(RLY()+'/v'),12000,'timeout'),k=(await r.json()).k,key=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  if(sub&&sub.options&&sub.options.applicationServerKey&&btoa(String.fromCharCode(...new Uint8Array(sub.options.applicationServerKey)))!==btoa(String.fromCharCode(...key))){await sub.unsubscribe();sub=null}
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+  await rly('/s',{g:S.cfg.ntf.k,sub:{endpoint:sub.endpoint}});localStorage.setItem(NTK(),'1');ntfLast='';ntfSync();toast('اشتغل الإشعار على هذا الجهاز')}
+ catch(e){toast('ما اشتغل الإشعار، تأكد من النت وجرّب مرة ثانية')}finally{ntB=false;render()}}
+let ntfLast='',ntfT=0;
+function ntfSync(){if(!RLY()||!isFB()||readOnly||!ready||stale||!(S.cfg.ntf||{}).k)return;clearTimeout(ntfT);ntfT=setTimeout(()=>{const days={},t0=today0(),H=ntfH();
+  inT(S.cfg.cur,()=>{const pw=TERM().pw||0;for(let i=0;i<14;i++){const d=addD(t0,i),n=Math.floor((d-parse(TERM().start))/864e5/7)+1;if(n<1||(pw&&n>pw&&n>NW()))continue;const L=isHol(n)?[]:sessions(n).filter(s=>!s.cx&&s.day===d.getDay()),due=new Date(d);due.setHours(H,0,0,0);
+   days[iso(d)]={due:+due,ok:!L.length||L.every(s=>Object.keys(recOf(n,s.key)).length)?1:0}}});
+  const k=JSON.stringify(days);if(k===ntfLast)return;const was=ntfLast;ntfLast=k;rly('/d',{g:S.cfg.ntf.k,days}).catch(()=>{ntfLast=was})},3000)}
+main.addEventListener('click',e=>{const t=e.target.closest('[data-ntf]');if(t&&!ntB){t.disabled=true;ntfSet(t.dataset.ntf==='1')}});
+main.addEventListener('change',e=>{if(e.target.id!=='ntfH'||readOnly)return;S.cfg.ntf=Object.assign({},S.cfg.ntf||{},{h:+e.target.value});saveCfg();log('وقت تنبيه التحضير: '+hrT(+e.target.value));toast('وقت التنبيه صار '+hrT(+e.target.value));ntfSync()});
 
 /* ---------- undo ---------- */
 let UNDO=[];
@@ -2354,12 +2385,20 @@ async function openExport(spec,name){toast('جاري تجهيز الصورة…'
   if(x==='png'){const b=await new Promise(r=>cv.toBlob(r,'image/png'));save(name+'.png',b)}
   if(x==='pdf'){try{await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf);save(name+'.pdf',makePdf(cv))}catch(err){toast('تعذّر إنشاء ملف PDF. يحتاج إنترنت أول مرة')}}});
  document.body.appendChild(o)}
-function makePdf(cv){const {jsPDF}=window.jspdf,k=cv._k,pw=cv.width,ph=Math.round(pw*1.414);
- if(cv.height<=ph*1.15){const d=new jsPDF({orientation:'p',unit:'pt',format:[pw*k,cv.height*k]});d.addImage(cv.toDataURL('image/png'),'PNG',0,0,pw*k,cv.height*k);return d.output('blob')}
+function makePdf(cv,raw){const {jsPDF}=window.jspdf,k=cv._k,pw=cv.width,ph=Math.round(pw*1.414);
+ if(cv.height<=ph*1.15){const d=new jsPDF({orientation:'p',unit:'pt',format:[pw*k,cv.height*k]});d.addImage(cv.toDataURL('image/png'),'PNG',0,0,pw*k,cv.height*k);return raw?d:d.output('blob')}
  const d=new jsPDF({orientation:'p',unit:'pt',format:[pw*k,ph*k]});const pc=document.createElement('canvas');pc.width=pw;
  for(let y=0,i=0,e;y<cv.height;y=e,i++){e=Math.min(cv.height,y+ph);if(e<cv.height){const b=(cv._br||[]).filter(v=>v>y+ph*.5&&v<=e).pop();if(b)e=Math.round(b)}const h=e-y;pc.height=ph;const g=pc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,pw,ph);g.drawImage(cv,0,y,pw,h,0,0,pw,h);
   if(i)d.addPage([pw*k,ph*k],'p');d.addImage(pc.toDataURL('image/jpeg',.92),'JPEG',0,0,pw*k,ph*k)}
- return d.output('blob')}
+ return raw?d:d.output('blob')}
+/* تقرير مالي: صفحات الجدول، وبعدها كل فاتورتين في صفحة */
+async function finPdf(spec,name,imgs){await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf);const cv=await drawReport(spec),doc=makePdf(cv,true),W=1240,H=1754;
+ for(let i=0;i<imgs.length;i+=2){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.direction='rtl';x.textAlign='right';x.textBaseline='middle';
+  for(let j=0;j<2&&imgs[i+j];j++){const it=imgs[i+j],y=50+j*850;x.fillStyle='#1B1A19';x.font='700 30px "Readex Pro",Rubik,sans-serif';x.fillText(fit(x,it.cap,W-120),W-60,y+20);
+   let im=null;if(it.d)try{im=await new Promise((r,q)=>{const a=new Image();a.onload=()=>r(a);a.onerror=q;a.src=it.d})}catch(e){}
+   if(im){const k=Math.min((W-120)/im.width,770/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(W-w)/2,y+52+(770-h)/2,w,h)}else{x.fillStyle='#8a8580';x.fillText('ما قدرنا نجيب صورة هذي الفاتورة',W-60,y+120)}}
+  doc.addPage([595,842],'p');doc.addImage(c.toDataURL('image/jpeg',.8),'JPEG',0,0,595,842)}
+ await save(name+'.pdf',doc.output('blob'))}
 function loadLib(src,has){if(has())return Promise.resolve();return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 async function expXlsx(){toast('جاري تجهيز ملف إكسل…');
  try{await loadLib('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',()=>window.XLSX)}catch(e){toast('ملف الإكسل يحتاج إنترنت، تأكد من الاتصال وجرّب مرة ثانية');return}
@@ -2727,6 +2766,7 @@ window.WTD={setHid,find:{add:f=>FINDERS.push(f),open:openFind},get S(){return S}
  accDel:e=>accSave(A=>{accRm(A,e);delete A.names[e]},'أُزيل '+e),
  reqOk:async(e,r)=>{const q=(REQS||[]).find(x=>x.email===e)||{};await accSave(A=>{accRm(A,e);A[r+'s'].push(e);if(q.name)A.names[e]=q.name},'وافقت على '+(q.name||e));try{await FBS.doc(HP('requests/'+e)).delete()}catch(x){}},
  reqNo:async e=>{try{await FBS.doc(HP('requests/'+e)).delete();toast('رُفض الطلب')}catch(x){toast('تعذّر الرفض')}},
+ finPdf:(spec,name,imgs)=>finPdf(spec,name,imgs),
  get terms(){return (S.cfg&&S.cfg.terms)||[]},
  order:()=>grouped(AS()).flatMap(g=>g.items.map(x=>x.id)),get sortMode(){return S.cfg.sort||'batch'},
  stu:{
@@ -2756,6 +2796,8 @@ window.WTD={setHid,find:{add:f=>FINDERS.push(f),open:openFind},get S(){return S}
   /* حضور وتسميع كل طالب بين تاريخين (to ما يدخل)، من كل الفصول. لمراجعة الطلاب في الاجتماع */
   range(from,to){const o={};if(!S.cfg)return o;const k0=ui.term;try{S.cfg.terms.forEach(t=>{ui.term=t.id;for(let n=1;n<=NW();n++){if(iso(dayDate(n,6))<from||iso(dayDate(n,0))>=to)continue;active(n).forEach(s=>{const d=iso(dayDate(n,s.day));if(d<from||d>=to)return;const r=recOf(n,s.key),z=tasOf(n,s.key);
    for(const id in r){const k=r[id];if(!STM[k])continue;const x=o[id]||(o[id]={n:0,a:0,ab:0,e:0,ty:0,tn:0});x.n++;if(ATT.has(k)){x.a++;if(s.tasmee&&z[id])x['t'+z[id]]++}else if(k==='a')x.ab++;else if(k==='e')x.e++}})}})}finally{ui.term=k0}return o},
+  /* نقاط كل طالب بين تاريخين (to ما يدخل) بنفس حساب الإحصائيات */
+  ptsRange(from,to){const o={},add=(id,p)=>{o[id]=(o[id]||0)+p};if(!S.cfg)return o;const k0=ui.term;try{S.cfg.terms.forEach(t=>{ui.term=t.id;for(let n=1;n<=NW();n++){if(iso(dayDate(n,6))<from||iso(dayDate(n,0))>=to)continue;active(n).forEach(s=>{const d=iso(dayDate(n,s.day));if(d<from||d>=to)return;const r=recOf(n,s.key),z=tasOf(n,s.key);for(const id in r)if(STM[r[id]])add(id,ptsOf(r[id],s.pid)+(s.tasmee&&ATT.has(r[id])?tasPts(z[id]):0))})}})}finally{ui.term=k0}(S.bonus||[]).forEach(b=>{if(b.date&&b.date>=from&&b.date<to)add(b.sid,+b.pts||0)});return o},
   slot(date,kind){if(!S.cfg||!date)return null;const nm=kind==='tue'?'الثلاثاء':'نهاية الأسبوع';
    const p=S.cfg.programs.find(x=>x.id===kind)||S.cfg.programs.find(x=>x.id===(kind==='tue'?'tue':'wkend'))||S.cfg.programs.find(x=>(x.name||'').includes(nm));if(!p)return null;
    const d=parse(date);const t=S.cfg.terms.find(t=>{const a=parse(t.start);return d>=a&&d<addD(a,7*t.weeks)});if(!t)return null;

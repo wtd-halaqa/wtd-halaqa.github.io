@@ -1945,7 +1945,7 @@ const exDay=d=>DAYS[parse(d).getDay()]+' '+fmt(parse(d));
 let RP=null,rpAt=0,rpErr=false;const rpKey=()=>'watad-rp-'+HIDN();
 const rpGet=()=>RP||(RP=(()=>{try{return JSON.parse(localStorage.getItem(rpKey())||'{}')}catch(e){return {}}})());
 async function rpLoad(force){if(!RLY()||readOnly&&!isFB()||!ready||Date.now()-rpAt<(force?15000:240000))return;const T=S.students.filter(x=>x.portal).map(x=>x.portal);if(!T.length)return;rpAt=Date.now();
- try{const o={};for(let i=0;i<T.length;i+=60){const r=await rly('/r',{t:T.slice(i,i+60)});Object.assign(o,r.r||{})}rpErr=false;const ch=JSON.stringify(o)!==JSON.stringify(rpGet());RP=o;try{localStorage.setItem(rpKey(),JSON.stringify(o))}catch(e){}if(ch){render();try{tripsWin().WTD_onChange()}catch(e){}}}catch(e){const w=rpErr;rpErr=true;if(!w&&ui.view==='parents')render()}}
+ try{const o={};for(let i=0;i<T.length;i+=60){const r=await rly('/r',{t:T.slice(i,i+60)});Object.assign(o,r.r||{})}rpErr=false;const ch=JSON.stringify(o)!==JSON.stringify(rpGet());RP=o;try{localStorage.setItem(rpKey(),JSON.stringify(o))}catch(e){}if(ch){render();try{tripsWin().WTD_onReply()}catch(e){}}}catch(e){const w=rpErr;rpErr=true;if(!w&&ui.view==='parents')render()}}
 setInterval(()=>{if(document.visibilityState==='visible')rpLoad()},60000);
 const rpOf=st=>(st&&st.portal&&rpGet()[st.portal])||{};
 // أعذار أولياء الأمور من عشرة أيام ورا إلى قدام، مع جلسات اليوم نفسه

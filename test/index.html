@@ -7,7 +7,7 @@
 <script>
 /* تقرير الأعطال: يوصلنا إذا تعطل شي عند مشرف أو ولي أمر. فيه نوع العطل ومكانه في ملفات الموقع والشاشة ونوع الجوال بس.
    ما ينرسل اسم ولا رقم ولا رابط ولا ملاحظة: أي كلام عربي أو أرقام أو نص بين علامات تنصيص ينشال قبل الإرسال. */
-(function(){var DSN='',V='70',KEY='wtd-err',n=0,seen={};
+(function(){var DSN='',V='71',KEY='wtd-err',n=0,seen={};
  function clean(m){m=String(m==null?'':m).slice(0,400);var keep=[];
   m=m.replace(/\((reading|setting) '([A-Za-z_$][A-Za-z_$]{0,20})'\)/g,function(a){keep.push(a);return '\u0001'+(keep.length-1)+'\u0001'});
   m=m.replace(/^(Uncaught )?([\w.]*Error: )?([A-Za-z_$][\w$.]{0,40}) (is not (?:defined|a function|iterable|an object))/,function(a,u,t,i,r){if(/\d/.test(i)&&i.length>10)i='…';keep.push((t||'')+i+' '+r);return '\u0001'+(keep.length-1)+'\u0001'});
@@ -1662,6 +1662,7 @@ function extraChange(e){const t=e.target;if(readOnly)return;
 function applyRestore(v){if(v.trips&&typeof v.trips==='object'&&isFB()&&!readOnly)FBS.doc(HP('app/trips')).set(v.trips).catch(()=>toast('تعذّر استرجاع الرحلات'));let all=v.all||{};if(v.weeks&&!v.all)Object.keys(v.weeks).forEach(k=>all['w'+k]=v.weeks[k]);
   S.cfg=norm(v.cfg);S.students=v.students.map(s=>({id:String(s.id),name:String(s.name),b:String(s.b),phone:s.phone?String(s.phone):'',note:s.note?String(s.note):'',arch:!!s.arch,grad:!!s.grad,f:s.f&&typeof s.f==='object'?s.f:undefined,o:typeof s.o==='number'?s.o:undefined,portal:s.portal?String(s.portal):undefined,hl:s.hl?String(s.hl):undefined,ph2:s.ph2?String(s.ph2):undefined,ph2n:s.ph2n?String(s.ph2n):undefined}));S.bonus=Array.isArray(v.bonus)?v.bonus:[];if(v.cases&&typeof v.cases==='object'){S.cases=v.cases;saveCs()}const gone=Object.keys(S.all).filter(id=>!all[id]);S.all=all;gone.forEach(delWeekDoc);
   saveCfg();saveSt();saveBn();Object.keys(all).forEach(id=>persist('weeks/'+id,()=>S.all[id]));log('استعادة نسخة احتياطية');toast('تمت الاستعادة');render()}
+function delWeekDoc(id){if(db&&!local)db.doc('weeks/'+id).delete().catch(fbErr);else{stampPath('weeks/'+id);lsSave();syncSoon()}}
 
 /* ---------- batch 3 (Firebase): templates, invites, cloud backups, transfer, activity, platform admin ---------- */
 const TPL={daily:{n:'حلقة تحفيظ يومية',programs:[{id:'halaqa',name:'الحلقة',days:[0,1,2,3,4],tasmee:true}],batches:[{id:'b1',name:'المجموعة الأولى'}]},
@@ -1700,9 +1701,9 @@ async function cloudBackup(manual){if(!isFB()||ROLE!=='admin')return;const ix=FB
  try{const x=await ix.get();L=(x.exists&&x.data().list)||[]}catch(e){if(manual)toast('تعذّر الوصول للنسخ');return}
  if(!manual&&L.length&&iso(new Date(L[0].t))===iso(new Date()))return;
  let tr=null;try{const x=await FBS.doc(HP('app/trips')).get();if(x.exists)tr=x.data()}catch(e){if(manual)toast('تعذّر حفظ النسخة');else bkDay='';return}
- const data=JSON.stringify({cfg:S.cfg,students:S.students,all:S.all,bonus:S.bonus,cases:S.cases||{},trips:tr}),id=iso(new Date())+'-'+uid().slice(0,4),CH=300000,parts=Math.ceil(data.length/CH);
+ const data=JSON.stringify({cfg:S.cfg,students:S.students,all:S.all,bonus:S.bonus,cases:S.cases||{},trips:tr}),id=iso(new Date())+'-'+uid().slice(-4),CH=300000,parts=Math.ceil(data.length/CH);
  try{for(let i=0;i<parts;i++)await FBS.doc(HP('backups/'+id+'_'+i)).set({d:data.slice(i*CH,(i+1)*CH)});
-  L.unshift({id,t:Date.now(),parts,by:ME,size:data.length});const keep=bkKeep(L),old=L.filter(x=>!keep.includes(x));L=keep;await ix.set({list:L});
+  L.unshift({id,t:Date.now(),parts,by:ME,size:data.length});const keep=bkKeep(L),old=L.filter(x=>!keep.some(k=>k.id===x.id));L=keep;await ix.set({list:L});
   old.forEach(o=>{for(let i=0;i<o.parts;i++)FBS.doc(HP('backups/'+o.id+'_'+i)).delete().catch(()=>{})});
   ui.bks=L;if(manual){toast('تم حفظ نسخة سحابية');render()}}catch(e){if(manual)toast('تعذّر حفظ النسخة')}}
 async function cloudRestore(id){const x=(ui.bks||[]).find(y=>y.id===id);if(!x)return;

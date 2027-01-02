@@ -993,6 +993,55 @@ input[placeholder^="بحث"],input.srch{background-image:url("data:image/svg+xml
 .m-bar{padding:7px 0}
 .m-bar > span{display:flex;justify-content:space-between;gap:10px;font-size:14.5px}
 .m-bar i{display:block;height:8px;border-radius:5px;margin-top:5px;background:linear-gradient(to left,var(--or) var(--w),var(--panel2) var(--w))}
+/* الاجتماع في الفصل الجديد */
+.mt-tm{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:16px}
+.mt-tm > div{flex:1 1 150px;min-width:0}
+.mt-tm b{display:block;font:400 28px/1.25 var(--disp);font-variant-numeric:tabular-nums}
+.mt-tm small{display:block;color:var(--mut);font-size:13px;line-height:1.6}
+.mt-tm.on{border-color:var(--te)}
+.mt-tm.on b{color:var(--te)}
+.mt-h{margin:0;font-size:17px;color:var(--txt)}
+.mt-no{margin:10px 0 0;font-size:13.5px}
+.mt-rv{padding:10px 0;font-size:14.5px}
+.mt-rv + .mt-rv{border-top:1px solid var(--line)}
+.mt-rv .lnk-b{padding:0;line-height:1.6}
+.mt-rv small{display:block;color:var(--mut);font-size:13px}
+.mt-rt{display:flex;align-items:center;gap:2px 10px;flex-wrap:wrap;margin-top:4px;font-size:13.5px}
+.mt-bl{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.mt-bl h4{display:flex;align-items:center;gap:8px;margin:0;font-size:15px;font-weight:600;color:var(--txt)}
+.mt-bl h4::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--b)}
+.mt-bl .mt-add{margin-top:8px}
+.mt-ab{display:flex;align-items:center;gap:8px;flex:none;font-weight:400}
+#mtAx > .mt-ax:first-child{padding-top:0}
+.mt-in{display:block;color:var(--mut);font-size:13px;line-height:1.6;margin-bottom:6px}
+.mt-cr{margin-bottom:8px;border-inline-start:3px solid var(--or);padding-inline-start:10px}
+.mt-cr .mt-tag{margin:0;color:var(--or)}
+.mt-cr small{display:block;color:var(--mut);font-size:13px;line-height:1.6;margin-top:2px;overflow-wrap:anywhere}
+.mt-pv{margin-bottom:10px}
+.mt-pv summary{cursor:pointer;color:var(--mut);font-size:14px;padding:10px 0}
+.mt-sh{margin-bottom:8px;flex-wrap:nowrap;align-items:center}
+.mt-sn{width:100%;margin-top:14px}
+.lv{display:flex;gap:6px;flex-wrap:wrap}
+.lv .btn[aria-pressed=true]{background:var(--lc);border-color:var(--lc);color:#1d1c1b}
+.st-r small.late{color:var(--re)}
+/* رابط أو كلمة طويلة في ملاحظة ما تطلّع السطر برا البطاقة */
+.mt-rv,.mt-in,#mtAx .mt-ax > b > span:first-child,[id^=sx-]{min-width:0;overflow-wrap:anywhere}
+[id^=sx-] .st-r{grid-template-columns:minmax(0,1fr)}
+[id^=sx-] h3 + .st-r{padding-top:0}
+[id^=sx-] .me-row{width:calc(100% + 16px);margin-inline:-8px}
+@media(min-width:700px){[id^=sx-] .lv-r{grid-template-columns:minmax(0,1fr) auto;align-items:center}[id^=sx-] .lv-r > :nth-child(n+3){grid-column:1/-1}}
+.pm-f{grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
+.pm-f > :last-child{grid-column:span 2}
+#pmTW[hidden] ~ :last-child{grid-column:span 3}
+.pm-f select,.pm-f input,.pm-f .kt{min-height:46px}
+@media(max-width:640px){.pm-f{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}.pm-f > :last-child{grid-column:1/-1}#pmTW[hidden] ~ :last-child{grid-column:auto}}
+.mt-more{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 16px;font-size:14px}
+.pm-r{display:flex;align-items:center;gap:12px;padding:9px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.pm-r.fix{cursor:default}
+.pm-r > i{flex:none;width:24px;text-align:center;font-style:normal;color:var(--te)}
+.pm-r input{flex:none;width:22px;height:22px}
+.pm-r b{display:block;font-weight:600}
+.pm-r small{display:block;color:var(--mut);font-size:13px}
 .ck{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;font-size:14.5px;color:var(--txt);cursor:pointer}
 .ck[hidden]{display:none!important}
 .ck input{width:20px;height:20px;flex:none}
@@ -1977,8 +2026,8 @@ function splitAt(p){
   if (k === 'semesters' && f === 'matn') return p.length === 5 && p[3] === 'done';
   // متابعة الطالب وتقريره الشهري: كل خانة لحالها، فواحد يكتب الملاحظة والثاني يعلّم «أُرسل» وما يضيع شي
   if (k === 'semesters' && (f === 'sonr' || f === 'reps')) return p.length === 5;
-  // الاجتماع: كل إيجابية وسلبية ومحور لحاله
-  if (k === 'semesters' && f === 'meets') return p.length === 5 ? ['who', 'ax', 'pos', 'neg', 'st'].includes(p[4]) : p.length === 6 && p[4] !== 'who';
+  // الاجتماع: كل إيجابية وسلبية وتوصية ومحور ولجنة وخانة لحالها
+  if (k === 'semesters' && f === 'meets') return p.length === 5 ? ['who', 'ax', 'pos', 'neg', 'st', 'rec', 'cr', 'sx'].includes(p[4]) : p.length === 6 && p[4] !== 'who';
   return false;
 }
 /* خانات يضيف فيها كل مشرف لحاله (حضور، تعليم، اجتماعات، متن…): اللي يشيل آخر وحدة فيها يشيلها هي بس، وما تنحذف الخانة كاملة،
@@ -2803,13 +2852,15 @@ const navKey = x => x.view + '|' + (x.curTrip || '');
 function navTrack(){
   // الصفحة تتجهز في الخلفية وهي مخفية، وما تنحسب زيارة
   try { if (window.frameElement && window.frameElement.hidden) return; } catch(e) {}
-  const x = {view, curTrip:view === 'trips' ? curTrip : null}, top = navStack[navStack.length - 1];
-  if (top && navKey(top) === navKey(x)) return;
+  // m: الاجتماع المفتوح (من الفصل الجديد)، عشان اللي يروح منه لرحلة أو للخطة يرجع له نفسه
+  const x = {view, curTrip:view === 'trips' ? curTrip : null, m:view === 'meet' && (mt(curMeet) || {}).tp ? curMeet : null}, top = navStack[navStack.length - 1];
+  if (top && navKey(top) === navKey(x)) { top.m = x.m; return; }
   if (top) top.y = window.scrollY;
   navStack.push(x); if (navStack.length > 30) navStack.shift();
 }
 function navLabel(x){
   if (x.curTrip) { const t = db.trips.find(y => y.id === x.curTrip); return t ? 'رحلة ' + placeOf(t) : 'الرحلات'; }
+  if (x.m) return 'الاجتماع';
   const b = document.querySelector(`#nav button[data-v="${x.view}"]`); return b ? b.textContent.trim().replace(/ون$/, 'ين') : x.view === 'reps' ? 'تقارير الأهالي' : 'الصفحة السابقة';
 }
 function navBar(){
@@ -2819,7 +2870,7 @@ function navBar(){
 function goBack(){
   if (navStack.length < 2) return;
   navStack.pop(); const x = navStack[navStack.length - 1];
-  view = x.view; curTrip = x.curTrip; if (x.curTrip) tab = 'prog';
+  view = x.view; curTrip = x.curTrip; if (x.curTrip) tab = 'prog'; if (x.m) curMeet = x.m;
   render(); window.scrollTo(0, x.curTrip ? 0 : x.y || 0);
   if (HQ) try { if (parent.location.hash.slice(1) !== view) parent.location.hash = view; } catch (e) {}
 }
@@ -2967,12 +3018,13 @@ function meSplit(L){
 const bkNeed = t => typeof needBk !== 'function' || needBk(t);
 /* إدارة الاجتماع على أمير الرحلة القادمة. يوم الاجتماع ما هو ثابت (ممكن يتناوب بين يومين)، فالتذكير يمشي على الاجتماع المجدول نفسه.
    ولو ما تجدول اجتماع قبل رحلته، نذكّره يحدد موعده */
-const meetWho = m => typeof meetLead === 'function' ? meetLead(m) : m.lead || leadFor(m.date);
+const meetWho = m => m.tp ? meetLead(m) : m.lead || leadFor(m.date);
 const meetEnd = m => typeof meetDone === 'function' && !!meetDone(m);
 function meetTodo(id){
   const today = todayIso(), far = addDays(today, ME_FAR), M = allMeets().map(r => r.x), L = [];
   M.filter(m => m.date >= today && m.date <= far && !meetEnd(m) && meetWho(m) === id).forEach(m => L.push({d:m.date, t:'عليك إدارة اجتماع المشرفين', s:[`${wd(m.date)} ${hTxt(m.date)}`, m.time ? fmtTime(m.time) : '', m.place].filter(Boolean).join('، '), on:`openMeet('${m.id}')`}));
-  const t = nextTrip(); if (!t || t.amir !== id || t.date > far) return L;
+  // وإذا مجدولة فالجدول يقول متى، فما ينطلب موعد لأسبوع ما فيه اجتماع
+  const t = nextTrip(); if (!t || t.amir !== id || t.date > far || ((curSem() || {}).mtc || {}).a) return L;
   const prev = db.trips.reduce((a, x) => x.date < t.date && x.date > a ? x.date : a, ''), a = addDays(t.date, -10), from = prev > a ? prev : a;
   if (!M.some(m => m.date >= from && m.date <= t.date)) L.push({d:t.date, now:t.date <= addDays(today, 7), nd:1, t:'حدد موعد اجتماع المشرفين', s:`إدارته عليك لأنك أمير الرحلة القادمة: ${tripAt(t)}`, on:`editMeet('','${today}')`});
   return L;
@@ -3819,7 +3871,7 @@ const FINDERS = [
     list:() => inSems('acts').filter(({x}) => x.agr).map(({x, s}) => { const r = x.meet && findIn('meets', x.meet), c = comOf(s, x.com); return {id:x.id, d:actDate(x), t:x.t, tag:ACT_ST[x.st] || '', low:x.st === 'x',
       s:[byName(x.by), c ? c.name : '', r ? meetName(r.x) : ''].filter(Boolean).join('، '), q:'قرار اتفاق المتفق عليه'}; })},
   {k:'meet', t:'الاجتماعات', c:'var(--te)', open:id => openMeet(id),
-    list:() => allMeets().map(({x}) => ({id:x.id, d:x.date, ic:hp(x.date).d, t:meetName(x), s:(x.sum || '').slice(0, 90), q:['اجتماع', gTxt(x.date), supName(x.lead), x.sum].filter(Boolean).join(' ')}))},
+    list:() => allMeets().map(({x}) => ({id:x.id, d:x.date, ic:hp(x.date).d, t:meetName(x), s:(x.sum || '').slice(0, 90), q:['اجتماع', gTxt(x.date), supName(meetLead(x)), x.sum].filter(Boolean).join(' ')}))},
   {k:'gift', t:'مقترحات الجوائز', c:'var(--or)', open:id => { go('gift'); spot('#gft-' + id); },
     list:() => inSems('gifts').map(({x}) => ({id:x.id, d:x.d, t:norm(x.t), s:[riyal(x.amt), supName(x.by) ? 'أضافها ' + supName(x.by) : ''].filter(Boolean).join('، '), q:'جائزة جوائز هدية'}))}
 ];
@@ -6401,7 +6453,117 @@ function ownPanel(){
 }
 const meetWeek = (s, d) => +(((s.plan || {}).weeks || []).find(w => { const r = weekRange(w); return r && d >= r[0] && d <= r[1]; }) || {}).n || 0;
 const meetName = m => `اجتماع ${wd(m.date)} ${hTxt(m.date)}`;
-const allMeets = sid => inSems('meets', sid).filter(r => r.x.date).sort((a, b) => b.x.date.localeCompare(a.x.date) || (b.x.at || 0) - (a.x.at || 0));
+// mtVoid: مجدول في فصل انتهى وما انعقد ولا انكتب فيه شي (الجدول كان أطول من الفصل)
+const mtVoid = (m, s) => !!m.pm && s.id !== db.curSem && mtBlank(m, s);
+const allMeets = sid => inSems('meets', sid).filter(r => r.x.date && !mtVoid(r.x, r.s)).sort((a, b) => b.x.date.localeCompare(a.x.date) || (b.x.at || 0) - (a.x.at || 0));
+/* ---- اجتماعات الفصل الجديد (اللي فيها tp) ----
+   نموذجان يتبدلون: أ معه مراجعة سير الطلاب، وب معه مراجعة سير اللجان. واللي قبلها ما فيها tp وتبقى بشكلها القديم كما هي.
+   المسؤول أمير الرحلة القادمة ويتغير معه لحاله، إلى أن يبدأ الاجتماع (t0 أو ms) أو ينكتب فيه يومه (ld) أو يختار أحد غيره (lm). */
+const mtAfter = (a, b) => a.date > b.date || (a.date === b.date && (a.at || 0) > (b.at || 0));
+// انكتب فيه شي وقت الاجتماع (held) أو تحضّر له شي قبله (used)
+const mtHeld = m => !!(m.t0 || m.ms || m.th || (m.sum || '').trim() || ['who', 'pos', 'neg', 'rec', 'st', 'cr'].some(k => Object.keys(m[k] || {}).length));
+const mtUsed = (m, s) => mtHeld(m) || items(m.ax).some(i => (i.n || '').trim() || i.mv) || Object.values(m.sx || {}).some(x => x && (x.mv || (x.n || '').trim())) || Object.values(s.acts || {}).some(a => a && a.meet === m.id) || ((s.plan || {}).weeks || []).some(w => w.tue && w.tue.rm === m.id);
+// فات يومه وما انكتب فيه شي: ما انعقد. فما ينحسب سابق ولا أول اجتماع، والمرحّل يتخطاه للقادم
+const mtSkip = (m, s) => !!m.tp && m.date < todayIso() && !mtUsed(m, s);
+const semMeets = s => items(s.meets).filter(x => x.date).sort((a, b) => mtAfter(a, b) ? 1 : -1);
+// اللي قبل الاجتماع في نفس الفصل، الأقرب أول
+const semPrev = (m, s) => semMeets(s).filter(x => x.id !== m.id && mtAfter(m, x) && !mtSkip(x, s)).reverse();
+const prevMeet = m => (allMeets().find(({x, s}) => x.id !== m.id && mtAfter(m, x) && !mtSkip(x, s)) || {}).x;
+const nextMeet = m => (allMeets().filter(({x, s}) => x.id !== m.id && mtAfter(x, m) && !mtSkip(x, s)).pop() || {}).x;
+const tpNext = tp => tp === 'a' ? 'b' : 'a';
+const tpFor = (m, s) => { const p = semPrev(m, s).find(x => x.tp); return p ? tpNext(p.tp) : 'a'; };
+const nextTp = (d, s) => { const r = s && semRange(s); return db.trips.filter(t => t.date >= d && (!r || t.date < r[1])).sort((a, b) => a.date.localeCompare(b.date))[0]; };
+const amirFor = (d, s) => { const t = nextTp(d, s); return t && sup(t.amir) ? t.amir : ''; };
+function meetLead(m){ if (!m) return ''; const r = m.tp && !m.lm && !m.ld && !m.t0 && !m.ms && findIn('meets', m.id); return r ? amirFor(m.date, r.s) : m.lead || ''; }
+// انكتب فيه شي يوم الاجتماع أو بعده (ld): يثبت مسؤوله، فلو تغيرت الرحلات بعدها ما يتغير
+function mtLk(m){ if (!m || !m.tp || m.lm || m.ld || m.t0 || m.ms || m.date > todayIso()) return; const l = meetLead(m); if (l) { m.lead = l; m.ld = 1; } }
+const meetDone = m => !!m && !m.t0 && m.ms > 0;
+/* الترحيل: المحور يبقى في اجتماعه وعليه علامة (mv)، والاجتماع اللي بعده يقراه منه. فلو تغير موعد أو انضاف اجتماع بينهم يظهر في القادم الصحيح.
+   وما ينكتب في الاجتماع القادم إلا إذا كتبوا فيه، بنفس رقمه. was: كل اللي انكتب فيه من قبل بالترتيب */
+function axOf(m){
+  const L = items(m.ax).map(i => ({i})), P = prevMeet(m);
+  if (P && P.tp && items(P.ax).some(i => i.mv)) axOf(P).filter(r => r.i.mv).forEach(r => {
+    const c = {m:P, i:r.i, was:(r.c ? r.c.was : []).concat((r.i.n || '').trim() ? {m:P, n:r.i.n.trim()} : [])};
+    const h = L.find(x => !x.c && x.i.id === r.i.id) || L.find(x => !x.c && nameKey(x.i.t) === nameKey(r.i.t));
+    if (h) h.c = c; else L.push({i:{id:r.i.id, t:r.i.t, n:'', o:0}, c});
+  });
+  return L.sort((a, b) => (a.i.o || 0) - (b.i.o || 0) || String(a.i.id).localeCompare(b.i.id));
+}
+const axAt = (m, iid) => { const r = m && axOf(m).find(x => x.i.id === iid); return r && {r, i:() => box(m, 'ax')[iid] || (m.ax[iid] = r.i)}; };
+function axNote(id, iid, v){ const a = axAt(mt(id), iid); if (a) { a.i().n = v; if (v.trim()) mtLk(mt(id)); persist(); } }
+function mtMove(id, iid){
+  const m = mt(id), a = !RO() && axAt(m, iid); if (!a) return;
+  const i = a.i(); if (!i.mv) i.mv = 1; else if (a.r.c && !i.b && !(i.n || '').trim()) delete m.ax[iid]; else delete i.mv;
+  save();
+}
+async function axDel(id, iid){
+  const m = mt(id), a = !RO() && axAt(m, iid); if (!a) return;
+  if (!(await askYes(`حذف «${String(a.r.i.t || '').trim().slice(0, 70)}»؟${a.r.c ? ' لن يبقى مرحّلاً إلى هذا الاجتماع، وما كُتب فيه من قبل يبقى في اجتماعه.' : ''}`))) return;
+  const o = a.r.c && (a.r.c.m.ax || {})[a.r.c.i.id]; if (m.ax) delete m.ax[iid]; if (o) delete o.mv; save();
+}
+/* خانات المراجعة: كل خانة لها متى تظهر (on) ووش فيها (html). وأي قسم ثاني يضيف خانته بـ MT_SEC.push.
+   sx[الخانة] = {id, n:ملاحظة عامة, mv:مرحّلة للقادم, on:انضافت باليد, off:انشالت باليد} */
+const MT_SEC = [
+  {k:'st', t:'أبناء المشرفين: مراجعة سير الطلاب وتحسنهم', c:'var(--sel,var(--or))', ph:'ملاحظة عامة على سير الطلاب', on:m => m.tp === 'a', has:m => !!Object.keys(m.st || {}).length, html:(m, s, live) => stBody(m, live), brief:m => stBody(m, false, true)},
+  {k:'com', t:'مراجعة سير اللجان وأدائهم', c:'var(--te)', ph:'ملاحظة عامة على سير اللجان', tx:1, on:m => m.tp === 'b', has:m => !!Object.keys(m.cr || {}).length, html:(m, s, live) => comHtml(m, s, live), brief:(m, s) => comHtml(m, s, false, true)},
+  {k:'ahd', t:'العهد', c:'var(--ye)', ph:'ماذا تقرر بشأن العهد', tx:1, on:(m, s) => !!ahdMeet(m, s), html:(m, s) => ahdHtml(m, s)}
+];
+const secX = (m, k) => (m.sx || {})[k] || {};
+const secFrom = (m, k) => { const p = prevMeet(m); return p && secX(p, k).mv ? p : null; };
+const secOf = (m, s) => MT_SEC.map(S => { const x = secX(m, S.k), c = secFrom(m, S.k), h = !!(x.n || '').trim() || !!(S.has && S.has(m)); return {S, x, c, h, on:!x.off && !!(x.on || c || h || S.on(m, s))}; });
+// الاجتماعات اللي قبله في نفس الفصل وانعملت فيها هذي المراجعة، الأقرب أول: المدة تنحسب من آخرها
+const secLast = (m, s, k) => semPrev(m, s).filter(x => x.tp && secOf(x, s).some(y => y.S.k === k && y.on && !y.x.mv));
+const secAt = (m, k) => box(m, 'sx')[k] || (m.sx[k] = {id:k});
+function secNote(id, k, v){ const m = mt(id); if (m) { secAt(m, k).n = v; if (v.trim()) mtLk(m); persist(); } }
+function secMv(id, k){ const m = mt(id); if (!m || RO()) return; const x = secAt(m, k); if (x.mv) delete x.mv; else x.mv = 1; save(); }
+// الأزرار تحت كل الخانات، والخانة تنضاف فوقها: نروح لأولها، وإلا لقى المشرف نفسه في نص خانة طويلة
+function secOn(id, k){ const r = findIn('meets', id); if (!r || RO()) return; const x = secAt(r.x, k); delete x.off; if (!secOf(r.x, r.s).some(y => y.S.k === k && y.on)) x.on = 1; save(); spot('#sx-' + k); }
+async function secOff(id, k){
+  const r = findIn('meets', id), y = r && !RO() && secOf(r.x, r.s).find(y => y.S.k === k); if (!y) return;
+  if (y.h && !(await askYes(`إزالة «${y.S.t}» من هذا الاجتماع؟ ما كُتب فيها يبقى محفوظاً، ويرجع إذا أضفتها مرة ثانية.`))) return;
+  const x = secAt(r.x, k); x.off = 1; delete x.on; delete x.mv; save();
+}
+// العهد في أول اجتماع في الفصل وآخره. والأخير هو آخر اجتماع في الجدول. وبدون جدول: اللي ما بعده اجتماع ونهاية الفصل قريبة، مو آخر اجتماع انضاف
+// نهايته من خطته، أو من المدة المكتوبة في الإعدادات (pw). و weeks هناك هو الأسبوع اللي وصلناه بس ويزيد لحاله، فما ينحسب إلا إذا عدّى الخطة
+const semEnd = s => {
+  const t = s && s.termId && HQ && (HQ.terms || []).find(x => x.id === s.termId), p = ((((s || {}).plan || {}).weeks) || []).flatMap(w => [w.tue && w.tue.date, w.thu]).filter(Boolean).sort().pop();
+  const n = t && t.start ? Math.max(+t.weeks || 0, p ? 0 : +t.pw || 0) : 0;
+  return [p && addDays(calSun(p), 6), n && addDays(t.start, n * 7 - 1)].filter(Boolean).sort().pop() || '';
+};
+// وش يراجع الاجتماع في «الماضي»: من الاجتماع اللي قبله في نفس الفصل. درس يوم الاجتماع داخل فيه، وإذا ما تقيّم فيه يظهر في اللي بعده كذلك (يمكن الاجتماع كان قبل الدرس). ورحلة يومه للي بعده لأنها لسه ما صارت
+function pastOf(m, s){
+  const P = semPrev(m, s)[0], a = P ? P.date : '', r = semRange(s), by = (x, y) => x.date.localeCompare(y.date);
+  return {P, les:((s.plan || {}).weeks || []).filter(w => { const u = w.tue; return u && u.date && (u.date > a || (u.date === a && u.rm !== P.id)) && u.date <= m.date && !tueOff({w}) && (u.topic || u.guest || (u.by || []).length); }).map(w => w.tue).sort(by),
+    trip:db.trips.filter(t => t.date && t.date >= (a || (r && r[0]) || '') && t.date < m.date).sort(by)};
+}
+// تقييم الدرس: واحد لكل درس، يتفقون عليه في الاجتماع. 0 يمسحه. rm: الاجتماع اللي تقيّم فيه
+function mtRate(id, d, n){
+  const r = findIn('meets', id), w = r && !RO() && ((r.s.plan || {}).weeks || []).find(w => w.tue && w.tue.date === d); if (!w || d > todayIso() || ![0, 1, 2, 3, 4, 5].includes(n)) return;
+  if (n) { w.tue.rate = n; w.tue.rm = id; mtLk(r.x); } else { delete w.tue.rate; delete w.tue.rm; } save();
+}
+/* عداد مدة الاجتماع: t0 وقت البداية و ms اللي انحسب قبل. ما ينحفظ شي وهو يمشي، فيشتغل بدون نت ويطلع عند كل المشرفين */
+Object.assign(NW, {hr:['ساعة واحدة', 'ساعتين', 'ساعات', 'ساعة'], task:['مهمة واحدة', 'مهمتين', 'مهام', 'مهمة']});
+const mtDur = m => (+m.ms || 0) + (m.t0 ? Math.max(0, Date.now() - m.t0) : 0);
+const mtClock = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), z = n => String(n).padStart(2, '0'); return arD((h ? h + ':' : '') + z(Math.floor(s / 60) % 60) + ':' + z(s % 60)); };
+const durTxt = ms => { const t = Math.round(ms / 6e4), h = Math.floor(t / 60), n = t % 60; return ms < 6e4 ? 'أقل من دقيقة' : [h === 1 ? 'ساعة' : h ? nw(h, 'hr', 1) : '', n === 1 ? 'دقيقة' : n ? nw(n, 'min', 1) : ''].filter(Boolean).join(' و'); };
+// اجتماع بدأ في الليل وعدّى ١٢ يبقى بتاريخ ليلته
+const mtToday = m => m.date === todayIso() || (new Date().getHours() < 5 && m.date === addDays(todayIso(), -1));
+async function mtStart(id){
+  let m = mt(id); if (!m || RO() || m.t0) return;
+  if (!m.ms && !mtToday(m)) {
+    if (!(await askYes(`موعد هذا الاجتماع ${wd(m.date)} ${hDM(m.date)}. هل تريد أن تبدأه الآن وتجعل موعده اليوم؟`, 'ابدأه اليوم'))) return;
+    m = mt(id); if (!m || m.t0) return; pmOff(m, findIn('meets', id).s, todayIso()); m.od = m.date; m.date = todayIso();
+  }
+  m.lead = meetLead(m); m.t0 = Date.now(); save();
+}
+// أقل من دقيقة يعني ضغطة بالغلط، فيرجع كأنه ما بدأ: ولو انتقل لليوم يرجع لموعده (od) وأسبوعه يرجع للجدول
+function mtStop(id){
+  const r = findIn('meets', id), m = r && r.x; if (!m || RO() || !m.t0) return;
+  const t = mtDur(m), d = m.od, C = r.s.mtc; m.ms = t < 6e4 ? 0 : t; m.t0 = 0; delete m.od;
+  if (!m.ms && d) { const w = calSun(d); m.date = d; if (m.pm && C && (C.x || {})[w] === false) C.x = Object.assign({}, C.x, {[w]:true}); }
+  save(); if (!m.ms && d) say(`رجع الاجتماع إلى موعده ${wd(d)} ${hDM(d)}`);
+}
+function ahdMeet(m, s){ const e = semEnd(s); return !semPrev(m, s).length ? 'first' : !semMeets(s).some(x => mtAfter(x, m)) && ((s.mtc || {}).a || (e && addDays(m.date, 14) > e)) ? 'last' : ''; }
 const meetActs = m => { const r = findIn('meets', m.id); return r ? items(r.s.acts).filter(a => a.agr && a.meet === m.id) : []; };
 const actLate = a => a.st === 'open' && a.due && a.due < todayIso();
 const actDate = a => { const r = a.meet && findIn('meets', a.meet); return r ? r.x.date : a.d || ''; };
@@ -6436,19 +6598,24 @@ function openMeet(id){
    في «الاجتماعات» اللي ما انتقل، وفي «الأرشيف» كلها */
 const mtAll = sid => allMeets(sid).filter(r => view === 'arch' || !arcI(r.x));
 function meetList(){
-  return `<div class="toolbar"><button class="btn btn-main" onclick="editMeet('')">اجتماع جديد</button><div class="row"><button class="btn" onclick="planMeets()">جدولة القادمة</button><button class="btn" onclick="editAxes()">المحاور الأساسية</button></div></div>
+  const s = curSem(), nw1 = newSem(s);
+  return `<div class="toolbar"><button class="btn btn-main" onclick="editMeet('')">اجتماع جديد</button><div class="row"><button class="btn" onclick="planMeets()">${nw1 ? 'جدولة الاجتماعات' : 'جدولة القادمة'}</button><button class="btn" onclick="editAxes()">المحاور الأساسية</button></div></div>${nw1 && !(s.mtc || {}).a && !RO() && !semMeets(s).some(m => m.date > todayIso()) ? `
+    <div class="info-box">لم يُحدَّد يوم الاجتماع لهذا الفصل بعد. متى اتفقتم عليه فاضغط «جدولة الاجتماعات» واختر اليوم، أو يومين مختلفين بالتناوب. وحتى ذلك الوقت يمكنكم بدء أي اجتماع من «اجتماع جديد».</div>` : ''}
     ${mtAll().length ? `<div class="mt-flt"><label class="field">بحث<input value="${esc(meetQ)}" class="srch" placeholder="كل الاجتماعات" oninput="meetQ=this.value;$('#mtL').innerHTML=meetRows()"></label>${semPick(meetSem, 'meetSem=this.value;render()')}</div>` : ''}
     <div id="mtL">${meetRows()}</div>${view === 'arch' ? '' : arcLk('meets', 'meet', 'اجتماعات')}`;
 }
 function meetRows(){
   const today = todayIso();
-  const L = mtAll(meetSem).filter(({x}) => has(meetQ, meetName(x), x.sum, x.place, supName(x.lead), ...items(x.pos).map(i => i.t), ...items(x.neg).flatMap(i => [i.t, i.r]), ...items(x.ax).flatMap(i => [i.t, i.n]), ...meetActs(x).map(a => a.t), ...Object.values(x.st || {}).flatMap(e => [e && e.id && stu(e.id) ? stu(e.id).name : '', (e || {}).n])));
+  const L = mtAll(meetSem).filter(({x}) => has(meetQ, meetName(x), x.sum, x.place, supName(meetLead(x)), ...items(x.rec).map(i => i.t), ...Object.values(x.cr || {}).flatMap(e => e ? [e.t, e.n] : []), ...Object.values(x.sx || {}).map(e => (e || {}).n), ...items(x.pos).map(i => i.t), ...items(x.neg).flatMap(i => [i.t, i.r]), ...items(x.ax).flatMap(i => [i.t, i.n]), ...meetActs(x).map(a => a.t), ...Object.values(x.st || {}).flatMap(e => [e && e.id && stu(e.id) ? stu(e.id).name : '', (e || {}).n])));
   if (!L.length) return `<div class="panel">${empty(mtAll().length ? 'لا يوجد اجتماع بهذا البحث' : 'لا توجد اجتماعات بعد. اضغط «اجتماع جديد»، ويمكنك إضافة الاجتماعات القديمة بتاريخها وملخصها')}</div>`;
   const card = ({x, s}) => {
-    const A = meetActs(x), np = items(x.pos).length, nn = items(x.neg).length, nst = Object.keys(x.st || {}).length, w = meetWeek(s, x.date);
-    return `<button class="mt-card keep" onclick="openMeet('${x.id}')"><h3>${esc(meetName(x))}${x.date >= today ? `<span class="tk-cd" style="margin-inline-start:10px">${wtdCd(x.date)}</span>` : ''}</h3>
-      <span class="mt-meta">${[w ? 'الأسبوع ' + w : '', s.id !== db.curSem ? esc(s.name) : '', x.lead && sup(x.lead) ? 'المسؤول ' + esc(supName(x.lead)) : '', np ? nw(np, 'pos', 1) : '', nn ? nw(nn, 'neg', 1) : '', A.length ? nw(A.length, 'agr', 1) : '', nst ? 'مراجعة ' + nw(nst, 'st') : ''].filter(Boolean).map(t => `<span>${t}</span>`).join('')}</span>
-      ${x.sum ? `<p>${esc(x.sum)}</p>` : A.length ? `<ul>${A.slice(0, 3).map(a => `<li>${esc(a.t)}</li>`).join('')}</ul>${A.length > 3 ? `<span class="mut">و${nw(A.length - 3, 'agr', 1)} غيرها</span>` : ''}` : x.date >= today ? (items(x.ax).length ? `<p class="mut">المحاور: ${items(x.ax).map(i => esc(i.t)).join('، ')}</p>` : '') : '<p class="mut">لم يُكتب فيه ملخص ولا اتفاقات</p>'}</button>`;
+    const A = meetActs(x), np = items(x.pos).length, nn = items(x.neg).length, nst = Object.keys(x.st || {}).length, w = meetWeek(s, x.date), ld = supName(meetLead(x));
+    const Y = x.tp ? secOf(x, s).filter(y => y.on) : [], X = x.tp ? axOf(x) : [], ncr = Object.keys(x.cr || {}).length;
+    // الجديد: المحاور المعتادة نفسها كل أسبوع، فنكتب اللي يميزه بس: خاناته والمحاور المضافة والمرحّل إليه
+    const ax = x.tp ? Y.filter(y => !y.c).map(y => y.S.t).concat(X.filter(r => !r.c && !r.i.b).map(r => r.i.t)) : items(x.ax).map(i => i.t), mv = X.filter(r => r.c).map(r => r.i.t).concat(Y.filter(y => y.c).map(y => y.S.t));
+    return `<button class="mt-card keep" onclick="openMeet('${x.id}')"><h3>${esc(meetName(x))}${x.t0 ? '<span class="tk-cd" style="margin-inline-start:10px">جارٍ الآن</span>' : x.date >= today && !meetDone(x) ? `<span class="tk-cd" style="margin-inline-start:10px">${wtdCd(x.date)}</span>` : ''}</h3>
+      <span class="mt-meta">${[x.tp ? `<b>${mtTp(x.tp)}</b>` : '', w ? 'الأسبوع ' + w : '', s.id !== db.curSem ? esc(s.name) : '', ld ? 'المسؤول ' + esc(ld) : '', x.tp && meetDone(x) ? 'المدة ' + durTxt(x.ms) : '', np ? nw(np, 'pos', 1) : '', nn ? nw(nn, 'neg', 1) : '', A.length ? nw(A.length, 'agr', 1) : '', nst ? 'مراجعة ' + nw(nst, 'st') : '', ncr ? `مراجعة اللجان: ${ncr}` : ''].filter(Boolean).map(t => `<span>${t}</span>`).join('')}</span>
+      ${x.sum ? `<p>${esc(x.sum)}</p>` : A.length ? `<ul>${A.slice(0, 3).map(a => `<li>${esc(a.t)}</li>`).join('')}</ul>${A.length > 3 ? `<span class="mut">و${nw(A.length - 3, 'agr', 1)} غيرها</span>` : ''}` : x.date >= today ? (ax.length ? `<p class="mut">${x.tp ? '' : 'المحاور: '}${ax.map(esc).join('، ')}</p>` : '') + (mv.length ? `<p class="mut">مرحّل إليه: ${mv.map(esc).join('، ')}</p>` : '') : '<p class="mut">لم يُكتب فيه ملخص ولا اتفاقات</p>'}</button>`;
   };
   const up = L.filter(r => r.x.date >= today).reverse(), old = L.filter(r => r.x.date < today), G = new Map();
   old.forEach(r => { if (!G.has(r.s.name)) G.set(r.s.name, []); G.get(r.s.name).push(r); });
@@ -6457,11 +6624,15 @@ function meetRows(){
     + (meetWhen === 'old' ? '' : up.length ? `<h2 class="section-t">اليوم والقادم</h2>${up.map(card).join('')}` : meetWhen ? none('لا توجد اجتماعات قادمة. جدولها من «جدولة القادمة»') : '')
     + (meetWhen === 'up' ? '' : [...G].map(([k, R]) => `<h2 class="section-t">${G.size > 1 ? esc(k) : 'الاجتماعات السابقة'}</h2>${R.map(card).join('')}`).join('') || (meetWhen ? none('لا توجد اجتماعات سابقة') : ''));
 }
-// مسؤول الاجتماع هو أمير الرحلة القادمة (من ضوابط الخطة)
-const leadFor = d => (db.trips.filter(t => t.date >= d && t.amir).sort((a, b) => a.date.localeCompare(b.date))[0] || {}).amir || '';
+// مسؤول الاجتماع هو أمير الرحلة القادمة (من ضوابط الخطة). وفي الفصل الجديد أول رحلة بالضبط، ولو ما تحدد أميرها يبقى فاضي
+const leadFor = d => { const s = meetSemOf(d); return newSem(s) ? amirFor(d, s) : (db.trips.filter(t => t.date >= d && t.amir).sort((a, b) => a.date.localeCompare(b.date))[0] || {}).amir || ''; };
+// فصل الاجتماع من تاريخه. خطة الفصل الماضي يمكن تكون أطول من اللي صار، فلو دخل اليوم في خطتين فهو للفصل الجديد. وكذلك فصل جديد انضاف من هنا وخطته لسه فاضية
+const meetSemOf = d => { const L = liveSems().filter(x => !x.past && meetWeek(x, d)), c = curSem(); return L.filter(newSem).pop() || (newSem(c) && !c.termId && d >= (c.created || '') ? c : L[0]) || c; };
 // d = يوم من جدول الفصل: يضيف الاجتماع ويبقى في الجدول
+let mtL0 = '';
 function editMeet(id, d){
-  const m = id ? findIn('meets', id).x : {date:d || todayIso(), lead:leadFor(d || todayIso()), place:''};
+  const r = id && findIn('meets', id); if (r ? r.x.tp || newSem(r.s) : newSem(meetSemOf(d || todayIso()))) return editMt(r, d);
+  const m = id ? findIn('meets', id).x : {date:d || todayIso(), lead:leadFor(d || todayIso()), place:''}; mtL0 = m.lead;
   openModal(id ? 'بيانات الاجتماع' : 'اجتماع جديد', `<div class="field">التاريخ${hPicker(m.date)}</div>
     <div class="form" style="margin-top:14px"><label class="field">مسؤول الاجتماع<select id="mtLd">${supOptions(m.lead, 'بدون')}</select></label>
       <label class="field">الوقت<input type="time" id="mtH" value="${esc(m.time || '')}"></label>
@@ -6474,16 +6645,89 @@ function saveMeet(id, stay){
   const d = readH(); if (!d) { alert('هذا اليوم غير موجود في الشهر الذي اخترته. غيّر اليوم أو الشهر.'); return; }
   const v = {date:d, lead:$('#mtLd').value, time:$('#mtH').value, place:$('#mtP').value.trim()};
   if (id) { Object.assign(findIn('meets', id).x, v); persist(); closeModal(); return; }
-  const m = addMeet(v); persist(); if (stay) closeModal(); else openMeet(m.id);
+  // النموذج القديم انفتح، والتاريخ اللي اختاره من الفصل الجديد: المسؤول اللي اختاره بيده يبقى
+  const m = addMeet(v); if (m.tp && v.lead && v.lead !== mtL0) m.lm = 1; persist(); if (stay) closeModal(); else openMeet(m.id);
 }
-function addMeet(v){
+// رقم المحور الأساسي من اسمه: لو جهازين جدولوا نفس الفصل (أو واحد بدون نت) ينحفظ مرة وحدة، مو مرتين
+const h36 = t => [...t].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36), axId = t => 'b' + h36(nameKey(t));
+function addMeet(v, s = meetSemOf(v.date)){
   const m = Object.assign({id:uid(), sum:'', who:{}, ax:{}, pos:{}, neg:{}, at:Date.now(), added:me || ''}, v);
-  if (v.date >= todayIso()) baseAxes().forEach((t, i) => { const k = uid(); m.ax[k] = {id:k, t, n:'', o:i + 1}; });
-  const s = liveSems().find(x => !x.past && meetWeek(x, v.date)) || curSem();
+  if (newSem(s) && !m.tp) m.tp = tpFor(m, s);
+  if (m.tp) baseAxes(s).forEach((t, i) => { const k = axId(t); m.ax[k] = {id:k, t, n:'', o:i + 1, b:1}; });
+  else if (v.date >= todayIso()) baseAxes().forEach((t, i) => { const k = uid(); m.ax[k] = {id:k, t, n:'', o:i + 1}; });
   return box(s, 'meets')[m.id] = m;
+}
+/* ---- بيانات اجتماع في الفصل الجديد: المسؤول لحاله من أمير الرحلة القادمة إلا إذا اختاروا غيره، والنموذج عكس اللي قبله إلا إذا اختاروه ---- */
+const mtAuto = (d, s) => `أمير الرحلة القادمة${supName(amirFor(d, s)) ? ': ' + supName(amirFor(d, s)) : ' (لم يُحدَّد)'}`;
+function editMt(r, d){
+  const m = r ? r.x : {date:d || todayIso(), place:''}, s = r ? r.s : meetSemOf(m.date), tp = m.tp || tpFor(Object.assign({at:9e15}, m), s), by = m.lm || m.ld || m.t0 || m.ms || (r && !m.tp) ? m.lead : '';
+  openModal(r ? 'بيانات الاجتماع' : 'اجتماع جديد', `<div class="field" onchange="mtForm(${r ? 1 : 0})">التاريخ${hPicker(m.date)}</div>
+    <div class="form" style="margin-top:14px"><label class="field">النموذج<select id="mtTp" onchange="this.dataset.h=1"><option value="a" ${tp === 'a' ? 'selected' : ''}>نموذج أ: أبناء المشرفين وسير الطلاب</option><option value="b" ${tp === 'b' ? 'selected' : ''}>نموذج ب: سير اللجان</option></select></label>
+      <label class="field">مسؤول الاجتماع<select id="mtLd" onchange="delete this.dataset.ld" ${m.ld && !m.lm && !m.t0 && !m.ms ? `data-ld="${esc(m.lead)}"` : ''}>${supOptions(by, esc(mtAuto(m.date, s)))}</select></label>
+      <label class="field">الوقت<input type="time" id="mtH" value="${esc(m.time || '')}"></label>
+      <label class="field">المكان<input id="mtP" value="${esc(m.place || '')}" placeholder="اختياري"></label>
+      ${r && !m.t0 && (m.ms || m.date <= todayIso()) ? `<label class="field">مدة الاجتماع بالدقائق<input type="number" id="mtM" min="0" max="900" inputmode="numeric" value="${m.ms ? Math.max(1, Math.round(m.ms / 6e4)) : ''}" placeholder="اختياري"></label>` : ''}</div>
+    <div class="mfoot">${r ? `<button class="btn btn-del" onclick="delMeet('${m.id}')">حذف الاجتماع</button>` : '<span></span>'}<button class="btn btn-main" onclick="saveMt('${r ? m.id : ''}'${d ? ', 1' : ''})">${r ? 'حفظ' : 'أضف الاجتماع'}</button></div>`);
+  hHint();
+}
+// data-ld: المسؤول اللي تسجل يوم الاجتماع وما لمسوا اختياره. يبقى للتاريخ اللي مضى، ولو انتقل لقدام صار تلقائي
+function mtForm(old){
+  const d = readH(), t = $('#mtTp'); if (!d || !t) return;
+  const s = meetSemOf(d), L = $('#mtLd'); L.options[0].text = mtAuto(d, s); if (L.dataset.ld) L.value = d > todayIso() ? '' : L.dataset.ld; if (!old && !t.dataset.h) t.value = tpFor({date:d, at:9e15}, s);
+}
+function saveMt(id, stay){
+  const d = readH(), by = $('#mtLd').value, M = $('#mtM'); if (RO()) return;
+  if (!d) { alert('هذا اليوم غير موجود في الشهر الذي اخترته. غيّر اليوم أو الشهر.'); return; }
+  const r = id && findIn('meets', id); if (id && !r) return closeModal();
+  const s = r ? r.s : meetSemOf(d), v = {date:d, time:$('#mtH').value, place:$('#mtP').value.trim()};
+  // تاريخ من الفصل الماضي يبقى اجتماع بشكله القديم
+  if (newSem(s)) { v.tp = $('#mtTp').value; v.lead = by || amirFor(d, s); } else v.lead = by || leadFor(d);
+  if (r) {
+    const m = r.x, min = M ? Math.round(+M.value || 0) : 0, was = m.ms ? Math.max(1, Math.round(m.ms / 6e4)) : 0;
+    mtSaveV(id, v); if (!by) { delete m.lm; delete m.ld; } else if (by !== $('#mtLd').dataset.ld) m.lm = 1;
+    if (M && min !== was && min >= 0) m.ms = Math.min(min, 900) * 6e4;
+    if (!m.tp) delete m.lm; persist(); closeModal(); return;
+  }
+  const m = addMeet(v); if (by && m.tp) m.lm = 1; persist(); if (stay) closeModal(); else openMeet(m.id);
+}
+/* نافذة الجدولة. المعاينة تتغير مع كل اختيار، وما ينحفظ شي إلا بزر الحفظ */
+let pmS = null;
+const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+function planTerm(){
+  const s = curSem(), S = pmS = pmOpen(s), day = (v, no) => `<option value="">${no}</option>${DAYS.map((d, i) => `<option value="${i}" ${v === String(i) ? 'selected' : ''}>${d}</option>`).join('')}`;
+  openModal('جدولة اجتماعات الفصل', `<p class="mut" style="margin-top:0">اختر يوم الاجتماع، وتُضاف الاجتماعات إلى نهاية الفصل: أسبوع أ لمتابعة أبناء المشرفين، وأسبوع ب لمتابعة سير اللجان. وإذا تغيّر اليوم لاحقاً فارجع إلى هنا وغيّره، وتنتقل الاجتماعات القادمة بما فيها.</p>
+    <div class="form pm-f"><label class="field">يوم أسبوع أ<select id="pmA" onchange="pmSet('a',this.value)">${day(S.a, 'لم يُحدَّد بعد')}</select></label>
+      <label class="field">يوم أسبوع ب<select id="pmB" onchange="pmSet('b',this.value)">${day(S.b, 'مثل أسبوع أ')}</select></label>
+      <label class="field">الوقت<input type="time" id="pmTA" value="${esc(S.ta)}" onchange="pmS.ta=this.value"></label>
+      <label class="field" id="pmTW" ${S.b === '' ? 'hidden' : ''}>وقت أسبوع ب، إذا اختلف<input type="time" id="pmTB" value="${esc(S.tb)}" onchange="pmS.tb=this.value"></label>
+      <label class="field">أول اجتماع قادم<select id="pmF" onchange="pmSet('f',this.value)"><option value="a">نموذج أ</option><option value="b" ${pmF1() === 'b' ? 'selected' : ''}>نموذج ب</option></select></label>
+      <label class="field">التكرار<select id="pmE" onchange="pmSet('ev',+this.value)"><option value="1">كل أسبوع</option><option value="2" ${S.ev === 2 ? 'selected' : ''}>كل أسبوعين</option></select></label>
+      <label class="field">المكان<input id="pmPl" value="${esc(S.pl)}" placeholder="اختياري" oninput="pmS.pl=this.value.trim()"></label></div>
+    <div id="pmR">${pmRows()}</div>
+    <div class="mfoot"><b id="pmN">${pmCnt()}</b><button class="btn btn-main" onclick="savePm()">احفظ الجدول</button></div>`);
+}
+const pmCnt = () => { const n = pmPlan(curSem(), pmS).filter(r => r.on || r.fix || r.kp).length; return pmS.a === '' ? '' : n ? nw(n, 'meet', 1) : 'لا يوجد اجتماع محدد'; };
+const pmF1 = () => pmS.f || (pmPlan(curSem(), pmS).find(r => r.on) || {}).tp || 'a';
+const pmDraw = () => { $('#pmR').innerHTML = pmRows(); $('#pmN').textContent = pmCnt(); $('#pmF').value = pmF1(); };
+function pmSet(k, v){ flip(() => { pmS[k] = v; const t = $('#pmTW'); if (t) t.hidden = pmS.b === ''; pmDraw(); }); }
+function pmTick(w, on){ flip(() => { pmS.x = Object.assign({}, pmS.x, {[w]:on}); pmDraw(); }); }
+function pmRows(){
+  const s = curSem(), R = pmPlan(s, pmS), D = pmDrop(s, R);
+  if (pmS.a === '') return `<p class="mut" style="margin:16px 0 0">${D.length || (s.mtc || {}).a ? `إذا حفظت بدون يوم فسيُلغى الجدول${D.length ? `، وتُحذف اجتماعاته الفارغة (${D.length})` : ''}. وما كُتب فيه شيء يبقى.` : 'اختر يوم أسبوع أ لتظهر لك المواعيد قبل حفظها.'}</p>`;
+  if (!R.length) return `<p class="mut" style="margin:16px 0 0">لا يوجد أسبوع باقٍ في هذا الفصل.</p>`;
+  const note = r => r.fix ? 'مسجل من قبل، ويبقى على موعده' : r.kp ? (mtUsed(r.ex, s) ? 'كُتب فيه شيء' : 'عُدّل باليد') + '، فيبقى على موعده. لحذفه افتح الاجتماع ثم «تعديل البيانات»' : r.hol ? r.hol.title : r.ex && r.ex.date !== r.d ? `كان ${wd(r.ex.date)} ${hDM(r.ex.date)}` : '', by = r => supName(r.fix ? meetLead(r.fix) : r.ex && r.ex.lm ? r.ex.lead : amirFor(r.d, s));
+  const row = r => { const t = `<span><b>${wd(r.d)} ${hDM(r.d)}</b><small>${[!r.hol && r.tp && (r.on || r.fix || r.kp) || r.on ? mtTp(r.tp) : '', r.on || r.fix ? by(r) ? 'المسؤول ' + esc(by(r)) : 'لم يُحدَّد أمير الرحلة القادمة' : '', esc(note(r))].filter(Boolean).join('، ')}</small></span>`;
+    return r.fix ? `<div class="pm-r fix" data-id="${r.fix.id}"><i>✓</i>${t}</div>` : `<label class="pm-r" data-id="${r.w}"><input type="checkbox" ${r.on ? 'checked' : ''} onchange="pmTick('${r.w}',this.checked)">${t}</label>`; };
+  return `<h3 style="margin:20px 0 4px">المواعيد إلى نهاية الفصل</h3><p class="mut" style="margin:0 0 6px">أزل العلامة عن الأسبوع الذي ليس فيه اجتماع.${D.length ? ` وعند الحفظ تُحذف الاجتماعات الفارغة التي لم يعد لها موعد (${D.length}).` : ''}</p>${R.map(row).join('')}`;
+}
+function savePm(){
+  if (RO()) return; const s = curSem(), R = pmPlan(s, pmS);
+  if (!R.some(r => r.on) && !pmDrop(s, R).length && (pmS.a !== '' || !(s.mtc || {}).a)) { alert(pmS.a === '' ? 'اختر يوم الاجتماع أولاً' : 'لم تحدد أي أسبوع'); return; }
+  pmSave(s, pmS); meetWhen = 'up'; persist(); closeModal();
 }
 /* جدولة الاجتماعات القادمة مرة وحدة */
 function planMeets(){
+  if (newSem(curSem())) return planTerm();
   openModal('جدولة الاجتماعات القادمة', `<p class="mut" style="margin-top:0">اختر أول اجتماع وعدد الاجتماعات بعده، وتُضاف كلها إلى الأرشيف بمحاورها. مسؤول كل اجتماع هو أمير الرحلة التي بعده، ويمكنك تعديل أي اجتماع.</p>
     <div class="field">أول اجتماع${hPicker(todayIso())}</div>
     <div class="form" style="margin-top:14px"><label class="field">كم اجتماعاً<select id="pmN">${[1, 2, 3, 4, 5, 6, 8, 10, 12].map(n => `<option value="${n}" ${n === 4 ? 'selected' : ''}>${nw(n, 'meet', 1)}</option>`).join('')}</select></label>
@@ -6500,22 +6744,97 @@ function savePlanMeets(){
   if (!k) { alert('في هذه الأيام اجتماعات من قبل'); return; }
   meetWhen = 'up'; persist(); closeModal();
 }
+/* ---- جدولة اجتماعات الفصل الجديد ----
+   يوم لأسبوع أ ويوم لأسبوع ب (نفسه أو غيره)، إلى نهاية الفصل. المجدول عليه pm: لو تغير اليوم ينتقل هو نفسه بكل ما فيه، وما ينضاف غيره.
+   واللي انعقد، أو انضاف باليد، أو تغير موعده باليد يبقى على موعده هو واللي معه في أسبوعه، والجدول يكمل بعده.
+   والنموذج يتبدل مع كل اجتماع، فالأسبوع الملغى ما ياكل دور نموذجه. وفتح الجدول وحفظه بدون تغيير ما يغير شي.
+   S = {a,b:اليوم 0 إلى 6, ta,tb:الوقت, ev:كل كم أسبوع, f:أول نموذج لو اختاروه, pl:المكان, x:{أسبوع: محدد أو لا}}، وتنحفظ في الفصل (mtc) للمرة الجاية، ومعها z آخر أسبوع في الجدول.
+   وكل سطر في الخطة: fix مسجل ويبقى مكانه، أو on مجدول (ex اجتماعه لو كان موجود)، أو kp ما عاد له يوم وفيه كلام فيبقى */
+// كلام عزام في خطة الفصل: «أهم شي مافيه شي بالعشر الأواخر». وتُقترح بدون اجتماع ولو انحذفت إجازة العيد من التقويم
+const pmTen = d => { const h = hp(d); return h.m === 9 && h.d > 20 ? {title:'العشر الأواخر من رمضان'} : null; };
+// فاضي: ما انكتب فيه شي ولا غيّروا فيه شي بيدهم. واللي انكتب وانمسح، أو ترحّل وانشال ترحيله، ما ينحسب (o:0 محور وصل من اللي قبله)
+const mtBlank = (m, s) => !mtUsed(m, s) && !m.lm && !Object.values(m.sx || {}).some(x => x && (x.on || x.off)) && items(m.ax).every(i => i.b || i.o === 0);
+// مجدول وللحين ينتقل مع الجدول: واللي انكتب فيه وجاء يومه يبقى عليه
+const pmOwn = (m, s) => !!m.pm && !mtHeld(m) && calSun(m.date) >= calSun(todayIso()) && !(m.date <= todayIso() && mtUsed(m, s));
+function pmPlan(s, S){
+  const r = semSpan(s), today = todayIso(), e = semEnd(s) || addDays(calSun(today), 18 * 7 - 1), from = [today, (r && r.own && r.own[0]) || ''].sort().pop(), w0 = calSun(from), L = semMeets(s), H = calHols(), C = s.mtc || {}, out = [];
+  if (S.a === '') return out;
+  // نفس الأيام والتكرار اللي انحفظت: كل أسبوع يبقى على حاله، والفاضي فاضي، والجديد بس اللي بعد آخر أسبوع كان في الجدول وقت حفظه (زادت مدة الفصل)
+  const same = !!C.a && S.a === String(C.a) && S.b === String(C.b || '') && S.ev === (+C.ev || 1), z = same ? C.z || L.filter(m => m.pm).map(m => calSun(m.date)).pop() || '' : '';
+  // النموذج يكمل من آخر اجتماع انعقد، والتكرار يكمل من آخر موعد ولو ما انعقد
+  const B = L.filter(m => calSun(m.date) < w0), g = B[B.length - 1], p = B.filter(m => !mtSkip(m, s)).pop(); let pt = p && p.tp, tp = pt ? tpNext(pt) : 'a', f = S.f, st = 0, gap = g ? Math.round((toD(w0) - toD(calSun(g.date))) / 6048e5) - 1 : 9;
+  for (let w = w0; w <= e; w = addDays(w, 7)) {
+    const W = L.filter(m => calSun(m.date) === w), ex = W[0]; gap++;
+    if (W.some(m => !pmOwn(m, s))) { W.forEach(m => { out.push({w, d:m.date, tp:m.tp, fix:m}); if (m.tp && !mtSkip(m, s)) tp = tpNext(pt = m.tp); }); gap = 0; continue; }
+    // أول أسبوع: اللي اختاروه، أو نموذج المجدول فيه من قبل. واللي تغير نموذجه باليد (fx) يبقى عليه. ولو اليوم الجديد فات هذا الأسبوع يبقى اجتماعه على موعده
+    const q = f || (ex && (ex.fx || !st) ? ex.tp : tp), D = addDays(w, +(q === 'b' && S.b !== '' ? S.b : S.a)), d = D < from && ex && ex.date >= today ? ex.date : D, ok = d >= from && d <= e, hol = calHol(H, d) || pmTen(d), on = ok && (w in S.x ? !!S.x[w] : !hol && (ex && same ? ex.date >= today : gap >= S.ev && w > z));
+    if (!on && ex && ex.date >= today && !mtBlank(ex, s)) { out.push({w, d:ex.date, tp:ex.tp, kp:1, ex}); tp = tpNext(ex.tp); gap = 0; st = 1; continue; }
+    if (ok) out.push({w, d, tp:q, hol, on, ex}); if (on) { tp = tpNext(q); gap = 0; f = ''; st = 1; continue; }
+    if ((S.x[w] === false && gap >= S.ev) || (ex && ex.date < today)) gap = 0;
+    if (ex && ex.date >= today) { if (!st && !ex.fx && !pt) tp = ex.tp; st = 1; }
+  }
+  return out;
+}
+function pmOpen(s){
+  const c = s.mtc || {}, x = {}; Object.keys(c.x || {}).forEach(w => { if (w >= calSun(todayIso())) x[w] = c.x[w]; });
+  const day = v => /^[0-6]$/.test(v) ? String(v) : ''; return {a:day(c.a), b:day(c.b), ta:c.ta || '', tb:c.tb || '', ev:+c.ev === 2 ? 2 : 1, pl:c.pl || '', f:'', x};
+}
+const pmDrop = (s, R) => semMeets(s).filter(m => m.tp && pmOwn(m, s) && m.date >= todayIso() && !R.some(r => (r.on && r.ex === m) || r.fix === m) && mtBlank(m, s));
+function pmSave(s, S){
+  const R = pmPlan(s, S), D = pmDrop(s, R), C = s.mtc || {}, tm = (c, tp) => (tp === 'b' && (c.b || '') !== '' && c.tb) || c.ta || '';
+  // وقت أو مكان انكتب باليد (يعني مو اللي حطه الجدول) يبقى
+  const own = (v, was, now) => v && v !== (was || '') ? v : now;
+  R.filter(r => r.on).forEach(r => {
+    const time = tm(S, r.tp), m = r.ex;
+    // رقمه من فصله وأسبوعه، لنفس السبب
+    if (!m) { const k = 'mw' + r.w.replace(/-/g, '') + h36(s.id); addMeet({id:(s.meets || {})[k] ? uid() : k, date:r.d, tp:r.tp, time, place:S.pl, lead:amirFor(r.d, s), pm:1}, s); return; }
+    if (r.tp !== m.tp) delete m.fx;
+    Object.assign(m, {date:r.d, time:own(m.time, tm(C, m.tp), time), place:own(m.place, C.pl, S.pl), tp:r.tp}); if (!m.lm) { m.lead = amirFor(r.d, s); delete m.ld; }
+  });
+  // اللي بقى على موعده لأن فيه كلام طلع من الجدول، فما ينقله بعدها
+  R.filter(r => r.kp).forEach(r => delete r.ex.pm); D.forEach(m => delete s.meets[m.id]);
+  // علامات الأسابيع اللي طلعت في الجدول بس: أسبوع فات يومه ما يرجع من علامة قديمة
+  s.mtc = {a:S.a, b:S.b, ta:S.ta, tb:S.tb, ev:S.ev, pl:S.pl, x:Object.fromEntries(R.filter(r => r.w in S.x).map(r => [r.w, S.x[r.w]])), z:(R[R.length - 1] || {}).w || ''};
+}
+// أسبوع طلع منه اجتماعه المجدول (انحذف، أو انتقل إلى d في أسبوع ثاني): يبقى بدون اجتماع لو انفتح الجدول مرة ثانية
+function pmOff(m, s, d){ const w = calSun(m.date); if (m.pm && s.mtc && !(d && calSun(d) === w)) s.mtc = Object.assign({}, s.mtc, {x:Object.assign({}, s.mtc.x, {[w]:false})}); }
+// تعديل بيانات اجتماع باليد. اللي تغير موعده ما يرجعه الجدول لمكانه القديم، واللي تغير نموذجه يبقى عليه
+function mtSaveV(id, v){ const {x:m, s} = findIn('meets', id); if (v.date && v.date !== m.date) { pmOff(m, s, v.date); delete m.pm; delete m.od; } if (m.pm && v.tp && v.tp !== m.tp) m.fx = 1; Object.assign(m, v); }
 async function delMeet(id){
   const r = findIn('meets', id), A = meetActs(r.x);
   if (!(await askYes(`حذف ${meetName(r.x)}${A.length ? ` ومعه ${nw(A.length, 'agr', 1)} من سجل المتفق عليه` : ''}؟`))) return;
   A.forEach(a => delete r.s.acts[a.id]); delete r.s.meets[id];
+  ((r.s.plan || {}).weeks || []).forEach(w => { if (w.tue && w.tue.rm === id) delete w.tue.rm; });
+  pmOff(r.x, r.s);
   curMeet = null; persist(); closeModal();
 }
 /* المحاور الأساسية: تنزل لحالها في كل اجتماع جديد */
-const baseAxes = () => { const s = [curSem(), ...db.semesters.slice().reverse()].find(x => x && Array.isArray(x.meetAx)); return s ? s.meetAx : AX_DEF; };
+// الفصل الجديد ياخذ محاور اللي قبله، واسم برنامج الثلاثاء فيها صار «الدرس الأسبوعي»
+const baseAxes = (s = curSem()) => { const x = [s, ...db.semesters.slice().reverse()].find(x => x && Array.isArray(x.meetAx)), L = x ? x.meetAx : AX_DEF; return newSem(s) && x !== s ? L.map(t => String(t).replace(/برنامج الثلاثاء/g, 'الدرس الأسبوعي')) : L; };
 function editAxes(){
+  if (newSem(curSem())) return openModal('المحاور الأساسية', `<p class="mut" style="margin-top:0">تظهر هذه المحاور في «الحاضر والمستقبل» في كل اجتماع جديد. ومعها في نموذج أ «أبناء المشرفين وسير الطلاب»، وفي نموذج ب «سير اللجان»، وفي أول اجتماع في الفصل وآخر اجتماع «العهد».</p>
+    <label class="field">كل محور في سطر<textarea id="axT" rows="7">${esc(baseAxes().join('\n'))}</textarea></label>
+    <label class="ck" style="margin-top:14px"><input type="checkbox" id="axU" checked>غيّرها أيضاً في الاجتماعات القادمة التي لم تبدأ</label>
+    <div class="mfoot"><span></span><button class="btn btn-main" onclick="axSave(curSem(),$('#axT').value.split('\\n').map(x=>x.trim()).filter(Boolean),$('#axU').checked);persist();closeModal()">حفظ</button></div>`);
   openModal('المحاور الأساسية', `<p class="mut" style="margin-top:0">تُضاف هذه المحاور تلقائياً إلى كل اجتماع جديد، ومعها «الماضي» و«مراجعة الطلاب» و«المتفق عليه» ثابتة في كل اجتماع. ولا تتغير الاجتماعات المسجلة.</p>
     <label class="field">كل محور في سطر<textarea id="axT" rows="7">${esc(baseAxes().join('\n'))}</textarea></label>
     <div class="mfoot"><span></span><button class="btn btn-main" onclick="curSem().meetAx=$('#axT').value.split('\\n').map(x=>x.trim()).filter(Boolean);persist();closeModal()">حفظ</button></div>`);
 }
 
+// upd: المحاور تتغير في الاجتماعات القادمة اللي لسه ما بدأت، إلا محور انكتب فيه أو انضاف باليد
+function axSave(s, T, upd){
+  if (RO()) return;
+  const L = T.filter((t, i) => T.findIndex(x => nameKey(x) === nameKey(t)) === i); s.meetAx = L;
+  if (upd) semMeets(s).filter(m => m.tp && m.date >= todayIso() && !mtHeld(m)).forEach(m => {
+    const A = box(m, 'ax');
+    items(A).filter(i => i.b && !(i.n || '').trim() && !i.mv && !L.some(t => nameKey(t) === nameKey(i.t))).forEach(i => delete A[i.id]);
+    L.forEach((t, n) => { const e = items(A).filter(i => nameKey(i.t) === nameKey(t)), h = e.find(i => i.b), k = h ? h.id : axId(t); if (h || !e.length) A[k] = Object.assign(h || {id:k, n:'', b:1}, {t, o:n + 1}); });
+  });
+}
+
 /* ---- صفحة الاجتماع ---- */
 function meetPage(m, s){
+  if (m.tp) return meetPg(m, s);
   const w = meetWeek(s, m.date), A = meetActs(m), who = box(m, 'who');
   const ta = (b, i, f, ph) => `<textarea class="gr" rows="1" placeholder="${ph}" aria-label="${ph}" oninput="grow(this);mtSet('${m.id}','${b}','${i.id}','${f}',this.value)">${esc(i[f] || '')}</textarea>`;
   const del = (b, i) => `<button class="x" aria-label="حذف" onclick="mtDel('${m.id}','${b}','${i.id}')">×</button>`;
@@ -6545,7 +6864,7 @@ const ST_K = {up:'متحسن', at:'يحتاج إلى انتباه'};
 const meetsBefore = m => allMeets().map(r => r.x).filter(x => x.id !== m.id && (x.date < m.date || (x.date === m.date && (x.at || 0) < (m.at || 0))));
 function stSpan(m){
   const next = addDays(todayIso(), 1), to = m.date < next ? m.date : next;
-  const B = [...new Set(meetsBefore(m).map(x => x.date))].filter(d => d < to), from = B[0] || addDays(to, -14);
+  const s = m.tp && findIn('meets', m.id).s, B = [...new Set((s ? secLast(m, s, 'st') : meetsBefore(m)).map(x => x.date))].filter(d => d < to), from = B[0] || (s ? [addDays(to, -14), (semRange(s) || [''])[0]].sort().pop() : addDays(to, -14));
   const days = Math.max(7, Math.round((toD(to) - toD(from)) / 864e5));
   return {from, to, pf:B[0] === from && B[1] ? B[1] : addDays(from, -days), prev:B[0] === from};
 }
@@ -6573,7 +6892,10 @@ function stCarry(m, s){
   return o;
 }
 const NTH = ['', 'أول', 'ثاني', 'ثالث', 'رابع', 'خامس', 'سادس', 'سابع', 'ثامن', 'تاسع', 'عاشر'];
-function stRevHtml(m, live){
+const stRevHtml = (m, live) => `<div class="panel mt-sec" id="stRev" style="--c:var(--sel,var(--or))"><h2 style="margin-top:0">مراجعة الطلاب</h2>
+    ${stBody(m, live)}</div>`;
+// brief: المكتوب فقط (خانة مرحّلة للقادم). K: المشرفون وطلاب كل واحد، في الفصل الجديد
+function stBody(m, live, brief){
   const r = findIn('meets', m.id), s = r.s, C = stCarry(m, s), X = live ? stStats(m, s) : {}, sp = stSpan(m), J = Object.values(m.st || {}).filter(e => e && e.id && stu(e.id)).sort((a, b) => (a.o || 0) - (b.o || 0)), inn = new Set(J.map(e => e.id));
   const nm = id => HQ && HQ.stu ? `<button class="lnk-b keep" onclick="HQ.stu.profile('${id}')">${esc(stu(id).name)}</button>` : esc(stu(id).name);
   const btn = (id, k, l, main) => `<button class="btn btn-sm ${main ? 'btn-main' : ''}" onclick="stSet('${m.id}','${id}','${k}')">${l}</button>`;
@@ -6584,36 +6906,191 @@ function stRevHtml(m, live){
   const old = live ? db.students.filter(x => !inn.has(x.id) && C[x.id] && C[x.id].last.e.k === 'at') : [], oldS = new Set(old.map(x => x.id));
   const sug = k => live ? db.students.filter(x => !inn.has(x.id) && !oldS.has(x.id) && X[x.id][k].length) : [], sA = sug('at'), sU = sug('up');
   const sugRow = (x, k) => `<div class="st-r sg"><div class="st-t"><div><b>${nm(x.id)}</b><small>${esc(arD(X[x.id][k].join('، ')))}</small></div><div class="row">${btn(x.id, k, k === 'at' ? 'أضفه: يحتاج إلى انتباه' : 'أضفه: متحسن')}</div></div></div>`;
-  return `<div class="panel mt-sec" id="stRev" style="--c:var(--sel,var(--or))"><h2 style="margin-top:0">مراجعة الطلاب</h2>
-    <span class="mut">${live ? `${sp.prev ? 'من الاجتماع الماضي' : 'آخر أسبوعين'}: ${hTxt(sp.from)} إلى ${hTxt(addDays(sp.to, -1))}، مقارنة بالمدة السابقة` : 'المتحسنون والذين يحتاجون إلى انتباه وقت الاجتماع'}</span>
+  if (brief) return sec('up', 'المتحسنون') + sec('at', 'يحتاجون إلى انتباه');
+  const K = m.tp && live ? stSons(s) : [], V = K.find(k => k.id === mtSon), when = `${sp.prev ? m.tp ? 'من آخر مراجعة للطلاب' : 'من الاجتماع الماضي' : m.tp ? 'المدة' : 'آخر أسبوعين'}: ${hTxt(sp.from)} إلى ${hTxt(addDays(sp.to, -1))}، مقارنة بالمدة السابقة`;
+  const chips = K.length ? `<div class="stu-chips" style="margin:14px 0 4px"><button class="${V ? '' : 'on'}" onclick="mtSon='';render()">الكل</button>${K.map(k => `<button class="${k === V ? 'on' : ''}" onclick="mtSon='${k.id}';render()">${esc(k.n)}<b>${arD(String(k.L.length))}</b></button>`).join('')}</div>` : '';
+  if (V) return `<span class="mut">${when}</span>${chips}${V.L.map(id => stSonRow(m, s, id, C[id], X[id], nm(id))).join('')}`;
+  return `<span class="mut">${live ? when : 'المتحسنون والذين يحتاجون إلى انتباه وقت الاجتماع'}</span>${chips}
     ${old.length ? `<h3>متابعة من الاجتماعات الماضية (${arD(String(old.length))})</h3>${old.map(x => { const c = C[x.id].last; return `<div class="st-r sg"><div class="st-t"><div><b>${nm(x.id)}</b><small>${esc(meetName(c.m))}: ${esc(arD(c.e.n || c.e.w || 'يحتاج إلى انتباه'))}</small><small>الآن: ${esc(X[x.id].now)}</small></div><div class="row">${btn(x.id, 'up', 'تحسّن', true)}${btn(x.id, 'at', 'ما زال يحتاج')}</div></div></div>`; }).join('')}` : ''}
     ${sec('up', 'المتحسنون')}${sec('at', 'يحتاجون إلى انتباه')}
     ${sA.length + sU.length ? `<details open style="margin-top:14px"><summary style="cursor:pointer"><b>اقتراحات من التحضير والمتن (${arD(String(sA.length + sU.length))})</b></summary>${sU.length ? `<h3>تحسنوا</h3>${sU.map(x => sugRow(x, 'up')).join('')}` : ''}${sA.length ? `<h3>قد يحتاجون إلى انتباه</h3>${sA.map(x => sugRow(x, 'at')).join('')}` : ''}</details>` : ''}
     ${!J.length && !old.length && !(sA.length + sU.length) ? `<p class="mut" style="margin:10px 0 0">${live ? 'لا يوجد تغيّر واضح في التحضير والمتن. يمكنك إضافة طالب بنفسك.' : 'لم يُكتب فيه أحد'}</p>` : ''}
-    <div class="mt-add st-add"><select id="ad-st" aria-label="أضف طالباً للمراجعة"><option value="">أضف طالباً بنفسك</option>${db.students.filter(x => !inn.has(x.id)).map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><div class="row"><button class="btn" onclick="stPick('${m.id}','up')">متحسن</button><button class="btn" onclick="stPick('${m.id}','at')">يحتاج إلى انتباه</button></div></div></div>`;
+    <div class="mt-add st-add"><select id="ad-st" aria-label="أضف طالباً للمراجعة"><option value="">أضف طالباً بنفسك</option>${db.students.filter(x => !inn.has(x.id)).map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><div class="row"><button class="btn" onclick="stPick('${m.id}','up')">متحسن</button><button class="btn" onclick="stPick('${m.id}','at')">يحتاج إلى انتباه</button></div></div>`;
 }
 function stSet(id, sid, k){
   const r = findIn('meets', id); if (!r || RO() || !ST_K[k]) return;
   const S = box(r.x, 'st'), e = S[sid], z = stStats(r.x, r.s)[sid];
   if (e) e.k = k; else S[sid] = {id:sid, k, w:z ? z[k].join('، ') || z.now : '', n:'', o:Date.now()};
-  save();
+  mtLk(r.x); save();
 }
 function stPick(id, k){ const v = $('#ad-st').value; if (!v) { alert('اختر الطالب أولاً'); return; } stSet(id, v, k); }
-function stNote(id, sid, v){ const m = mt(id), e = m && (m.st || {})[sid]; if (e) { e.n = v; persist(); } }
+function stNote(id, sid, v){ const m = mt(id), e = m && (m.st || {})[sid]; if (e) { e.n = v; if (v.trim()) mtLk(m); persist(); } }
 async function stOff(id, sid){ const m = mt(id), e = m && (m.st || {})[sid]; if (!e || RO() || ((e.n || '').trim() && !(await askYes(`إزالة ${stuName(sid) || 'الطالب'} من المراجعة مع ملاحظته؟`)))) return; delete m.st[sid]; save(); }
 const mt = id => (findIn('meets', id) || {}).x;
 function refocus(id){ setTimeout(() => { const i = $(id); if (i) i.focus(); }, 50); }
-function mtSum(id, v){ const m = mt(id); if (m) { m.sum = v; persist(); } }
-function mtWho(id, sid, on){ const m = mt(id); if (!m) return; if (on) box(m, 'who')[sid] = 1; else delete box(m, 'who')[sid]; persist(); }
-function mtSet(id, b, iid, f, v){ const m = mt(id), i = m && box(m, b)[iid]; if (i) { i[f] = v; persist(); } }
+function mtSum(id, v){ const m = mt(id); if (m) { m.sum = v; if (v.trim()) mtLk(m); persist(); } }
+function mtWho(id, sid, on){ const m = mt(id); if (!m) return; if (on) { box(m, 'who')[sid] = 1; mtLk(m); } else delete box(m, 'who')[sid]; persist(); }
+function mtSet(id, b, iid, f, v){ const m = mt(id), i = m && box(m, b)[iid]; if (i) { i[f] = v; if (v.trim()) mtLk(m); persist(); } }
 function mtAdd(id, b){ const m = mt(id), t = $('#ad-' + b).value.trim(); if (!m || !t) return; const k = uid(); box(m, b)[k] = {id:k, t, o:Date.now()}; save(); refocus('#ad-' + b); }
 async function mtDel(id, b, iid){ const m = mt(id), i = m && box(m, b)[iid]; if (!i) return; if ((i.t || i.r || i.n) && !(await askYes(`حذف «${String(i.t || i.r || i.n).trim().slice(0, 70)}»؟`))) return; delete m[b][iid]; save(); }
 function newAct(s, o){ const k = uid(); return box(s, 'acts')[k] = Object.assign({id:k, t:'', agr:1, meet:'', com:'', by:'', due:'', st:'open', d:todayIso(), o:Date.now()}, o); }
-function mtAct(id){ const r = findIn('meets', id), t = $('#ad-act').value.trim(); if (!r || !t) return; newAct(r.s, {t, meet:id}); save(); refocus('#ad-act'); }
+function mtAct(id){ const r = findIn('meets', id), t = $('#ad-act').value.trim(); if (!r || !t) return; delete mtDr[id + 'act']; newAct(r.s, {t, meet:id}); mtLk(r.x); save(); refocus('#ad-act'); }
 function negAct(id, iid){
   const r = findIn('meets', id), i = r && box(r.x, 'neg')[iid]; if (!i) return;
   if (!(i.r || '').trim()) { alert('اكتب التوصية أولاً'); return; }
   i.act = newAct(r.s, {t:i.r.trim(), meet:id}).id; save();
+}
+/* =========================================================
+   صفحة الاجتماع في الفصل الجديد: «الماضي» للدرس والرحلة، ثم «الحاضر والمستقبل» ومعه خانات المراجعة، ثم المتفق عليه
+   ========================================================= */
+let mtSon = '', mtTm = 0;
+// كلام انكتب في خانة إضافة وما انضاف: يبقى لو انرسمت الصفحة من جديد (وصل تعديل من غيره، أو انضغط شي ثاني)
+const mtDr = {};
+const mtNm = m => `اجتماع ${wd(m.date)} ${hDM(m.date)}`, mtTp = tp => 'نموذج ' + (tp === 'b' ? 'ب' : 'أ');
+const MT_P = {les:'الدرس الأسبوعي', trip:'الرحلة الأسبوعية'}, MT_B = {pos:['الإيجابيات', 'إيجابية', 'var(--te)'], neg:['السلبيات', 'سلبية', 'var(--re)'], rec:['التوصيات', 'توصية', 'var(--ye)']};
+const CR_K = {hi:['ممتاز', 'var(--te)'], ok:['جيد', 'var(--ye)'], at:['يحتاج إلى متابعة', 'var(--re)']};
+const mtNew = (m, k, ph, call, l, main) => `<div class="mt-add"><input id="ad-${k}" value="${esc(mtDr[m.id + k] || '')}" placeholder="${ph}" aria-label="${l || ph}" oninput="mtDr['${m.id + k}']=this.value" onkeydown="if(event.key==='Enter')${call}"><button class="btn ${main ? 'btn-main' : ''}" onclick="${call}">إضافة</button></div>`;
+function mtPut(id, b, p){
+  const m = mt(id), k = b + (p ? '-' + p : ''), e = $('#ad-' + k), t = e ? e.value.trim() : ''; if (!m || !t || RO()) return;
+  const i = uid(); box(m, b)[i] = Object.assign({id:i, t, o:Date.now()}, p ? {p} : {n:''}); if (p) mtLk(m); delete mtDr[id + k]; save(); refocus('#ad-' + k);
+}
+function mtTh(id, on){ const m = mt(id); if (!m || RO()) return; if (on) { m.th = 1; mtLk(m); } else delete m.th; persist(); }
+// العداد: الأرقام تتحرك على الشاشة بس، وما ينحفظ إلا وقت البداية ووقت الإيقاف
+function mtTick(){
+  const e = $('#mtClk'), m = curMeet && mt(curMeet); if (!e || !m || !m.t0) { clearInterval(mtTm); mtTm = 0; return; }
+  const t = mtClock(mtDur(m)); if (e.textContent !== t) e.textContent = t;
+}
+function mtTimer(m){
+  const ro = RO(), d = new Date(m.t0 || 0); if (m.t0 && !mtTm) mtTm = setInterval(mtTick, 500);
+  if (m.t0) return `<div class="mt-tm on"><div><b id="mtClk">${mtClock(mtDur(m))}</b><small>${mtDur(m) > 144e5 ? 'العداد يعمل منذ وقت طويل. إذا نسيتم إيقافه فأوقفه الآن، ثم صحّح المدة من «تعديل البيانات».' : 'بدأ الاجتماع الساعة ' + fmtTime(`${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`)}</small></div>${ro ? '' : `<button class="btn" onclick="mtStop('${m.id}')">أوقف العداد</button>`}</div>`;
+  if (m.ms) return `<div class="mt-tm"><div><small>مدة الاجتماع</small><b>${durTxt(m.ms)}</b></div>${ro || !mtToday(m) ? '' : `<button class="btn btn-sm" onclick="mtStart('${m.id}')">استئناف</button>`}</div>`;
+  return ro || m.date < addDays(todayIso(), -6) ? '' : `<div class="mt-tm"><div><small>اضغط عند بداية الاجتماع ليُحسب وقته.</small></div><button class="btn btn-main" onclick="mtStart('${m.id}')">ابدأ الاجتماع</button></div>`;
+}
+/* ---- الماضي ---- */
+function pastHtml(m, s, p){
+  const R = pastOf(m, s), id = m.id, today = todayIso();
+  const les = u => { const n = +u.rate || 0; return `<div class="mt-rv"><button class="lnk-b keep" onclick="calTue('${s.id}|${u.date}')"><b>${esc(tueT(u) || 'درس لم يُكتب موضوعه')}</b></button><small>${wd(u.date)} ${hDM(u.date)}${tueWho(u) ? '، يقدمه ' + esc(tueWho(u)) : ''}</small>
+      ${u.date > today ? '<small>يُقيَّم بعد تقديمه</small>' : `<div class="mt-rt"><span class="mut">التقييم</span><div class="stars sm">${[1, 2, 3, 4, 5].map(k => `<button class="star ${n >= k ? 'on' : ''}" aria-label="${k} من 5" aria-pressed="${n === k}" onclick="mtRate('${id}','${u.date}',${k})">★</button>`).join('')}</div>${n ? `<button class="btn btn-sm" onclick="mtRate('${id}','${u.date}',0)">مسح</button>` : ''}</div>`}</div>`; };
+  const trip = t => `<div class="mt-rv"><button class="lnk-b keep" onclick="openTrip('${t.id}')"><b>${esc(placeOf(t) || 'رحلة لم يُكتب مكانها')}</b></button><small>${wd(t.date)} ${hDM(t.date)}${supName(t.amir) ? '، أمير الرحلة ' + esc(supName(t.amir)) : ''}</small></div>`;
+  const L = p === 'les' ? R.les.map(les) : R.trip.map(trip), no = (p === 'les' ? 'لا يوجد درس' : 'لا توجد رحلة') + (R.P ? ' منذ الاجتماع الماضي' : ' قبل هذا الاجتماع');
+  const item = (b, i) => `<div class="mt-it" data-id="${i.id}"><div class="mt-f"><textarea class="gr" rows="1" aria-label="${MT_B[b][1]}" oninput="grow(this);mtSet('${id}','${b}','${i.id}','t',this.value)">${esc(i.t || '')}</textarea>${b !== 'rec' ? (i.r || '').trim() ? `<small>التوصية: ${esc(i.r)}</small>` : '' : i.act && (s.acts || {})[i.act] ? '<small>مضافة في المتفق عليه</small>' : `<button class="btn btn-sm" style="justify-self:start" onclick="recAct('${id}','${i.id}')">أضفها إلى المتفق عليه</button>`}</div><button class="x" aria-label="حذف ${MT_B[b][1]}" onclick="mtDel('${id}','${b}','${i.id}')">×</button></div>`;
+  return `<section><div class="panel mt-sec" id="pa-${p}" style="--c:${p === 'les' ? 'var(--te)' : 'var(--or)'}"><h3 class="mt-h">${MT_P[p]}</h3>${L.join('') || `<p class="mut mt-no">${no}</p>`}
+      ${Object.keys(MT_B).map(b => `<div class="mt-bl" style="--b:${MT_B[b][2]}"><h4>${MT_B[b][0]}</h4>${items(m[b]).filter(i => (i.p || 'les') === p).map(i => item(b, i)).join('')}${mtNew(m, b + '-' + p, 'اكتب ' + MT_B[b][1], `mtPut('${id}','${b}','${p}')`, `${MT_B[b][1]} في ${MT_P[p]}`)}</div>`).join('')}</div></section>`;
+}
+function recAct(id, iid){ const r = findIn('meets', id), i = r && !RO() && (r.x.rec || {})[iid]; if (!i) return; if (!(i.t || '').trim()) { alert('اكتب التوصية أولاً'); return; } i.act = newAct(r.s, {t:i.t.trim(), meet:id}).id; save(); }
+/* ---- الحاضر والمستقبل ---- */
+// سطر صغير تحت المحور: ما هو الدرس القادم والرحلة القادمة بالضبط
+function axInfo(m, s, t){
+  const k = nameKey(t); if (!/القادم/.test(k)) return '';
+  const u = /درس/.test(k) && (((s.plan || {}).weeks || []).filter(w => w.tue && w.tue.date > m.date && !tueOff({w})).map(w => w.tue).sort((a, b) => a.date.localeCompare(b.date))[0]), x = !u && /رحل/.test(k) && nextTp(m.date, s);
+  if (u) return `${wd(u.date)} ${hDM(u.date)}: ${tueT(u) || 'لم يُحدَّد موضوعه'}، ${tueWho(u) ? 'يقدمه ' + tueWho(u) : 'ولم يُحدَّد من يقدمه'}`;
+  return x ? `${wd(x.date)} ${hDM(x.date)}: ${placeOf(x) || 'لم يُحدَّد المكان'}، ${supName(x.amir) ? 'أمير الرحلة ' + supName(x.amir) : 'ولم يُحدَّد أمير الرحلة'}` : '';
+}
+const mtTo = (m, f) => { const n = nextMeet(m); return `<div class="mt-cr"><span class="mt-tag">مرحّل${f} إلى ${n ? mtNm(n) : 'الاجتماع القادم متى أُضيف'}</span></div>`; };
+const mtMv = (on, t, call) => `<button class="btn btn-sm" aria-label="${on ? 'إلغاء الترحيل' : 'ترحيل إلى الاجتماع القادم'}: ${esc(t)}" onclick="${call}">${on ? 'إلغاء الترحيل' : 'ترحيل'}</button>`;
+// الأمور المتفق عليها من قبل لمراجعتها: الباقي والمتأخر أول، ثم اللي خلص من الاجتماع الماضي إلى الآن
+function prevActs(m){
+  const P = prevMeet(m), from = P ? P.date : addDays(m.date, -14), L = inSems('acts').filter(({x}) => x.agr && x.meet !== m.id && actDate(x) <= m.date);
+  return {op:L.filter(r => r.x.st === 'open').sort((a, b) => !!actLate(b.x) - !!actLate(a.x)), dn:L.filter(r => r.x.st === 'done' && (r.x.dn || '') >= from)};
+}
+function prevHtml(m){
+  const {op, dn} = prevActs(m), L = op.concat(dn), lt = op.filter(r => actLate(r.x)).length, row = r => actRow(r.x, r.s);
+  if (!L.length) return '<p class="mut mt-no" style="margin:0 0 8px">لا يوجد اتفاق سابق يحتاج إلى مراجعة.</p>';
+  return `<div class="mt-pv"><small class="mt-in">${[op.length ? `الباقي ${op.length}` : 'لم يبق شيء', lt ? `المتأخر ${lt}` : '', dn.length ? `المنجز منذ الاجتماع الماضي ${dn.length}` : ''].filter(Boolean).join('، ')}</small>${L.slice(0, 8).map(row).join('')}${L.length > 8 ? `<details><summary>عرض الباقي (${L.length - 8})</summary>${L.slice(8).map(row).join('')}</details>` : ''}</div>`;
+}
+const axPrev = m => (axOf(m).find(r => /متفق/.test(nameKey(r.i.t))) || {i:{}}).i.id;
+function axHtml(m, s, live){
+  const pv = live && axPrev(m); return axOf(m).map(({i, c}) => { const q = `'${m.id}','${i.id}'`, inf = axInfo(m, s, i.t); return `<div class="mt-ax" data-id="${i.id}"><b><span>${esc(i.t)}</span><span class="mt-ab">${mtMv(i.mv, i.t, `mtMove(${q})`)}<button class="x" aria-label="حذف المحور: ${esc(i.t)}" onclick="axDel(${q})">×</button></span></b>
+      ${inf ? `<small class="mt-in">${esc(inf)}</small>` : ''}${c ? `<div class="mt-cr"><span class="mt-tag">مرحّل من ${mtNm(c.m)}</span>${c.was.map(w => `<small>${c.was.length > 1 ? hDM(w.m.date) + ': ' : ''}${esc(w.n)}</small>`).join('')}</div>` : ''}${i.mv ? mtTo(m, '') : ''}${i.id === pv ? prevHtml(m) : ''}
+      <textarea class="gr" rows="1" placeholder="ماذا دار فيه" aria-label="ماذا دار في: ${esc(i.t)}" oninput="grow(this);axNote(${q},this.value)">${esc(i.n || '')}</textarea></div>`; }).join('');
+}
+function secHtml(m, s, y, live){
+  const {S, x, c} = y, q = `'${m.id}','${S.k}'`, was = c ? (secX(c, S.k).n || '').trim() : '';
+  return `<div class="panel mt-sec" id="sx-${S.k}" style="--c:${S.c || 'var(--line)'}"><div class="ph mt-sh"><h3 class="mt-h">${S.t}</h3><span class="mt-ab">${mtMv(x.mv, S.t, `secMv(${q})`)}<button class="x" aria-label="إزالة «${S.t}» من هذا الاجتماع" onclick="secOff(${q})">×</button></span></div>
+    ${c ? `<div class="mt-cr"><span class="mt-tag">مرحّلة من ${mtNm(c)}</span>${was ? `<small>${esc(was)}</small>` : ''}</div>` : ''}${x.mv ? mtTo(m, 'ة') : ''}
+    ${x.mv ? (S.brief ? S.brief(m, s) : '') : S.html(m, s, live)}
+    ${x.mv && !(x.n || '').trim() ? '' : `<textarea class="gr mt-sn" rows="1" placeholder="${S.ph || 'ملاحظة عامة'}" aria-label="${S.ph || 'ملاحظة عامة'}" oninput="grow(this);secNote(${q},this.value)">${esc(x.n || '')}</textarea>`}</div>`;
+}
+/* ---- مراجعة سير الطلاب: «الكل» مثل أول، أو طلاب كل مشرف لحاله ---- */
+function stSons(s){
+  if (typeof sonsOf !== 'function') return [];
+  const K = db.supervisors.map(v => ({id:v.id, n:v.name, L:(sonsOf(v.id, s) || []).filter(stu)})).filter(k => k.L.length); if (!K.length) return K;
+  const left = db.students.filter(x => !K.some(k => k.L.includes(x.id))).map(x => x.id); return left.length ? K.concat({id:'-', n:'بدون مشرف', L:left}) : K;
+}
+function stTap(id, sid, k){ const e = ((mt(id) || {}).st || {})[sid]; if (e && e.k === k) stOff(id, sid); else stSet(id, sid, k); }
+function stSonRow(m, s, id, c, z, name){
+  const e = (m.st || {})[id], k = e && e.k, was = c && c.last, sg = z ? z.at.concat(z.up) : [], nt = typeof sonNote === 'function' ? sonNote(id, s) : null, K3 = {up:ST_K.up, ok:'ثابت', at:ST_K.at};
+  const b = (v, col) => `<button class="btn btn-sm" style="--lc:${col}" aria-pressed="${k === v}" onclick="stTap('${m.id}','${id}','${v}')">${ST_K[v]}</button>`;
+  return `<div class="st-r lv-r" data-id="${id}"><div><b>${name}</b><small>${esc(arD(z ? z.now : ''))}</small>${sg.length ? `<small class="${z.at.length ? 'late' : ''}">${esc(arD(sg.join('، ')))}</small>` : ''}${was ? `<small>${esc(mtNm(was.m))}: ${esc(arD([ST_K[was.e.k], was.e.n].filter(Boolean).join('، ')))}</small>` : ''}${nt ? `<small>ملاحظة مشرفه${nt.d ? ' ' + hDM(nt.d) : ''}: ${esc(arD([K3[nt.k], nt.t].filter(Boolean).join('، ')))}</small>` : ''}</div>
+    <div class="lv">${b('up', 'var(--te)')}${b('at', 'var(--re)')}</div>${e ? `<textarea class="gr" rows="1" placeholder="${k === 'at' ? 'ماذا نفعل معه؟' : 'ملاحظة'}" aria-label="ملاحظة عن ${esc(stuName(id))}" oninput="grow(this);stNote('${m.id}','${id}',this.value)">${esc(e.n || '')}</textarea>` : ''}</div>`;
+}
+/* ---- مراجعة سير اللجان ----
+   cr[اللجنة] = {id, t:اسمها وقتها, k:hi أو ok أو at, n:ملاحظة, act:الاتفاق اللي انضاف منها}. والمنجز ينحسب من آخر مراجعة للجان في الفصل */
+function comHtml(m, s, live, brief){
+  const pool = comPool(s), R = m.cr || {}, B = secLast(m, s, 'com'), from = B[0] ? B[0].date : '', A = items(s.acts).filter(a => a.st !== 'x');
+  const last = id => B.map(x => ({m:x, e:(x.cr || {})[id]})).find(r => r.e && (r.e.k || r.e.n)), today = todayIso();
+  const T = liveTrips().filter(t => t.date).sort((a, b) => a.date.localeCompare(b.date)), next = T.find(t => t.date >= today), past = T.filter(t => t.date < today).pop();
+  const row = (id, c) => {
+    const e = R[id] || {}, mine = A.filter(a => a.com === id), op = mine.filter(a => a.st === 'open').sort((a, b) => !!actLate(b) - !!actLate(a)), lt = op.filter(actLate), dn = mine.filter(a => a.st === 'done' && (a.dn || '') >= from), w = last(id);
+    const job = live && c ? comJobs(c).map(k => { const t = k === 'alb' ? past : next; return t ? `${esc(jobSt(k, t).t)} (${wd(t.date)} ${hDM(t.date)})` : ''; }).filter(Boolean) : [];
+    const info = live ? [[dn.length && `المنجز ${dn.length}`, op.length && `الباقي ${op.length}`, lt.length && `<span class="late">المتأخر ${lt.length}</span>`].filter(Boolean).join('، '), op.slice(0, 3).map(a => esc(a.t)).join('، ') + (op.length > 3 ? ` و${nw(op.length - 3, 'task')} غيرها` : '')].concat(job) : [];
+    return {n:lt.length ? 0 : w && w.e.k === 'at' ? 1 : op.length ? 2 : 3, h:`<div class="st-r lv-r" data-id="${id}"><div><b>${esc(c ? c.name : e.t || 'لجنة محذوفة')}</b><small>${[c ? (c.sup === 'all' ? 'لجميع المشرفين' : supName(c.sup) ? 'المسؤول ' + esc(supName(c.sup)) : 'لم يُحدَّد لها مسؤول') : '', info.shift()].filter(Boolean).join('، ')}</small>${info.filter(Boolean).map(t => `<small>${t}</small>`).join('')}${w ? `<small>${esc(mtNm(w.m))}: ${esc([(CR_K[w.e.k] || [])[0], w.e.n].filter(Boolean).join('، '))}</small>` : ''}</div>
+      <div class="lv">${Object.entries(CR_K).map(([k, [l, col]]) => `<button class="btn btn-sm" style="--lc:${col}" aria-pressed="${e.k === k}" onclick="crSet('${m.id}','${id}','${k}')">${l}</button>`).join('')}</div>
+      ${e.id ? `<textarea class="gr" rows="1" placeholder="${e.k === 'at' ? 'ما المطلوب منها؟' : 'ملاحظة'}" aria-label="ملاحظة عن ${esc(c ? c.name : e.t || '')}" oninput="grow(this);crNote('${m.id}','${id}',this.value)">${esc(e.n || '')}</textarea>${e.act && (s.acts || {})[e.act] ? '<small>مضافة في المتفق عليه</small>' : e.k === 'hi' && !(e.n || '').trim() ? '' : `<button class="btn btn-sm" style="justify-self:start" onclick="crAct('${m.id}','${id}')">أضفها إلى المتفق عليه</button>`}` : ''}</div>`};
+  };
+  const gone = Object.keys(R).filter(id => R[id] && R[id].id && !pool.some(c => c.id === id)).map(id => row(id, null)), L = pool.filter(c => live && !brief || (R[c.id] && R[c.id].id)).map(c => row(c.id, c)), done = pool.filter(c => R[c.id] && R[c.id].k).length;
+  if (brief) return L.concat(gone).map(r => r.h).join('');
+  if (!pool.length && !gone.length) return '<p class="mut mt-no">لا توجد لجان في خطة هذا الفصل. أضفها من «الخطة» ← «المهام».</p>';
+  return `<span class="mut">${live ? (from ? `المنجز من ${mtNm(B[0])}` : 'المنجز من بداية الفصل') + `. رُوجعت ${done} من ${pool.length}` : 'ما كُتب وقت الاجتماع'}</span>${L.concat(gone).sort((a, b) => a.n - b.n).map(r => r.h).join('') || '<p class="mut mt-no">لم تُراجَع فيه أي لجنة</p>'}`;
+}
+// الضغطة الثانية على نفس التقييم تشيله، والملاحظة تبقى
+function crSet(id, cid, k){
+  const r = findIn('meets', id), c = r && comOf(r.s, cid); if (!r || RO() || !CR_K[k]) return;
+  const R = box(r.x, 'cr'), e = R[cid];
+  if (!e || !e.id) R[cid] = {id:cid, t:c ? c.name : '', k, n:'', o:Date.now()}; else if (e.k !== k) e.k = k; else if ((e.n || '').trim()) e.k = ''; else delete R[cid];
+  mtLk(r.x); save();
+}
+function crNote(id, cid, v){ const m = mt(id), e = m && (m.cr || {})[cid]; if (e) { e.n = v; if (v.trim()) mtLk(m); persist(); } }
+function crAct(id, cid){ const r = findIn('meets', id), e = r && !RO() && (r.x.cr || {})[cid]; if (!e) return; if (!(e.n || '').trim()) { alert('اكتب المطلوب أولاً'); return; } e.act = newAct(r.s, {t:e.n.trim(), meet:id, com:cid}).id; save(); }
+/* ---- العهد: أول اجتماع وآخر اجتماع ---- */
+function ahdHtml(m, s){
+  const k = ahdMeet(m, s), top = `<span class="mut">${k === 'first' ? 'أول اجتماع في الفصل: تأكدوا من كل عهدة وعند من هي.' : k === 'last' ? 'آخر اجتماع في الفصل: تأكدوا من كل عهدة قبل نهايته.' : 'كل عهدة وعند من هي.'}</span>`;
+  if (!canSee('ahd')) return `${top}<p class="mut mt-no">قائمة العهد لدى ${esc(nmJ(ownNames('ahd')) || 'المشرف الرئيسي')}</p>`;
+  const L = db.custody.filter(c => !blankAhd(c)).sort((a, b) => !!sup(a.holder) - !!sup(b.holder) || supName(a.holder).localeCompare(supName(b.holder), 'ar') || a.name.localeCompare(b.name, 'ar'));
+  return top + (L.length ? `<div style="margin-top:8px">${L.map(c => `<button class="me-row keep" onclick="openAhd('${c.id}')"><span><b>${esc(c.name)}</b><small>${sup(c.holder) ? `عند ${esc(nmJ(supName(c.holder)))}${c.since ? ' منذ ' + hTxt(c.since) + ' هـ' : ''}` : 'ليست عند أحد'}</small></span>${c.qty > 1 ? `<span class="tag">العدد ${c.qty}</span>` : ''}</button>`).join('')}</div>` : '<p class="mut mt-no">لا توجد عهد مسجلة. أضفها من «العهد».</p>');
+}
+function meetPg(m, s){
+  const id = m.id, w = meetWeek(s, m.date), A = meetActs(m), who = box(m, 'who'), ld = supName(meetLead(m)), today = todayIso();
+  // آخر اجتماع انعقد يبقى مفتوح للمراجعة ولو فات بعده موعد ما انعقد
+  const B = allMeets().filter(r => r.x.date <= today), live = m.date >= today || [B[0], B.find(r => !mtSkip(r.x, r.s))].some(r => r && r.x.id === id);
+  // المتفق عليه من قبل مكانه داخل محور «متابعة المتفق عليه السابق». ولو انشال المحور يطلع هنا لحاله
+  const prev = live && !axPrev(m) ? prevActs(m).op : [], Y = secOf(m, s), more = Y.filter(y => !y.on);
+  return `<div class="toolbar"><button class="btn keep" onclick="closeMeet()">كل الاجتماعات</button><div class="row"><button class="btn keep" onclick="textModal('رسالة ملخص الاجتماع',meetText('${id}'))">رسالة للمشرفين</button><button class="btn" onclick="editMeet('${id}')">تعديل البيانات</button></div></div>
+    <div class="panel"><div class="ph" style="margin-bottom:14px"><div><h2>${esc(meetName(m))}</h2><span class="mut">${[w ? 'الأسبوع ' + w : '', gTxt(m.date) + ' م', m.time ? 'الساعة ' + fmtTime(m.time) : '', ld ? 'المسؤول ' + esc(ld) : m.date >= today ? 'المسؤول أمير الرحلة القادمة، ولم يُحدَّد' : '', esc(m.place || '')].filter(Boolean).join('، ')}</span></div><span class="tag big">${mtTp(m.tp)}</span></div>
+      ${mtTimer(m)}
+      <span class="mut">الحضور</span><div class="chips who" style="margin:6px 0 14px">${db.supervisors.map(x => `<label><input type="checkbox" ${who[x.id] ? 'checked' : ''} onchange="mtWho('${id}','${x.id}',this.checked)">${esc(x.name)}</label>`).join('')}</div>
+      <label class="ck"><input type="checkbox" ${m.th ? 'checked' : ''} onchange="mtTh('${id}',this.checked)">تمت قراءة التعاهد</label></div>
+    ${prev.length ? `<details class="panel" ${prev.length <= 5 ? 'open' : ''}><summary style="cursor:pointer"><b>متفق عليه من قبل ولم يكتمل (${prev.length})</b></summary><div style="margin-top:8px">${prev.map(r => actRow(r.x, r.s)).join('')}</div></details>` : ''}
+    <h2 class="section-t">الماضي</h2><div class="me-cols">${pastHtml(m, s, 'les')}${pastHtml(m, s, 'trip')}</div>
+    <h2 class="section-t">الحاضر والمستقبل</h2>
+    <div class="panel mt-sec" id="mtAx" style="--c:var(--ye)">${axHtml(m, s, live)}${mtNew(m, 'ax', 'محور جديد لهذا الاجتماع', `mtPut('${id}','ax')`)}<p class="mut mt-no">المحور الذي لم يكتمل اضغط «ترحيل» لينتقل إلى الاجتماع القادم.</p></div>
+    ${Y.filter(y => y.on).map(y => secHtml(m, s, y, live)).join('')}
+    ${more.length ? `<div class="mt-more" id="mtMore"><span class="mut">أضف خانة إلى هذا الاجتماع</span>${more.map(y => `<button class="btn btn-sm" onclick="secOn('${id}','${y.S.k}')">${y.S.t}</button>`).join('')}</div>` : ''}
+    <div class="panel mt-sec" style="--c:var(--or)"><div class="ph" style="margin-bottom:4px"><div><h2>المتفق عليه</h2><span class="mut">يُضاف تلقائياً إلى السجل الموحد. اضغط على الاتفاق لتحديد المسؤول واللجنة والموعد.</span></div><button class="btn btn-sm keep" onclick="goMeet('acts')">السجل الموحد</button></div>
+      ${A.map(a => actRow(a, s, true)).join('')}${mtNew(m, 'act', 'اكتب ما اتفقتم عليه', `mtAct('${id}')`, '', 1)}</div>
+    <div class="panel"><h2 style="margin:0 0 10px">الملخص</h2><textarea class="gr" rows="3" style="width:100%" placeholder="ملخص الاجتماع في سطرين أو ثلاثة، ويظهر في الأرشيف" oninput="grow(this);mtSum('${id}',this.value)">${esc(m.sum || '')}</textarea></div>`;
+}
+// رسالة الملخص: ما يخص الفصل الجديد. أسماء الطلاب وملاحظات مراجعتهم ما تطلع فيها
+function mtTxt(m, s, sec, one){
+  const R = pastOf(m, s), F = (b, p) => items(m[b]).filter(i => (i.p || 'les') === p && (i.t || '').trim()).map(i => '▫️ ' + one(i.t) + ((i.r || '').trim() ? '\n      💡 ' + one(i.r) : ''));
+  [['les', '📖', R.les.map(u => one(tueT(u) || tueWho(u)) + (+u.rate ? `، التقييم ${u.rate} من 5` : ''))], ['trip', '🚌', R.trip.map(t => one(placeOf(t) || '')).filter(Boolean)]].forEach(([p, ic, about]) => {
+    const L = [['🌟 الإيجابيات', F('pos', p)], ['🔧 يحتاج إلى تحسين', F('neg', p)], ['💡 التوصيات', F('rec', p)]].filter(x => x[1].length).map(([h, l]) => h + '\n' + l.join('\n'));
+    if (L.length || (p === 'les' && R.les.some(u => +u.rate))) sec(`${ic} *${MT_P[p]}*`, about.concat(L));
+  });
+  const Y = secOf(m, s).filter(y => y.on), X = axOf(m), C = Object.values(m.cr || {}).filter(e => e && e.id && (e.k || (e.n || '').trim()));
+  sec('💬 *الحاضر والمستقبل*', X.filter(r => (r.i.n || '').trim()).map(r => `▫️ *${one(r.i.t)}:* ${one(r.i.n)}`).concat(Y.filter(y => y.S.tx && (y.x.n || '').trim()).map(y => `▫️ *${y.S.t}:* ${one(y.x.n)}`)));
+  if (Y.some(y => y.S.k === 'com')) sec('🏷️ *سير اللجان*', C.map(e => `▫️ ${one((comOf(s, e.id) || {}).name || e.t)}: ${[(CR_K[e.k] || [])[0], one(e.n)].filter(Boolean).join('، ')}`));
+  sec('↪️ *مرحّل إلى الاجتماع القادم*', X.filter(r => r.i.mv).map(r => '▫️ ' + one(r.i.t)).concat(Y.filter(y => y.x.mv).map(y => '▫️ ' + y.S.t)));
 }
 // رسالة الواتساب: المتفق عليه أول شي وأوضح شي، والباقي مختصر تحته
 function meetText(id){
@@ -6621,7 +7098,7 @@ function meetText(id){
   const sec = (h, L, gap = '\n') => { if (L.length) P.push(`${h}\n${L.join(gap)}`); };
   const who = db.supervisors.filter(x => (m.who || {})[x.id]).map(x => x.name), one = t => norm(t);
   const act = (a, n) => { const c = comOf(s, a.com), e = [a.by && byName(a.by) ? '👤 ' + byName(a.by) : '', c ? '🏷️ ' + c.name : '', a.due ? `⏰ ${wd(a.due)} ${hTxt(a.due)}` : ''].filter(Boolean); return `${n} ${one(a.t)}` + (e.length ? '\n      ' + e.join('  ') : ''); };
-  P.push(['السلام عليكم ورحمة الله وبركاته 🌿', '', `📋 *ملخص ${meetName(m)}*`, m.place ? '📍 ' + m.place : '', m.lead && sup(m.lead) ? '🎙️ المسؤول: ' + supName(m.lead) : '', who.length ? '👥 الحضور: ' + who.join('، ') : ''].filter((x, i) => x || i === 1).join('\n'));
+  P.push(['السلام عليكم ورحمة الله وبركاته 🌿', '', `📋 *ملخص ${meetName(m)}*`, m.place ? '📍 ' + m.place : '', sup(meetLead(m)) ? '🎙️ المسؤول: ' + supName(meetLead(m)) : '', m.tp && meetDone(m) ? '⏱️ المدة: ' + durTxt(m.ms) : '', who.length ? '👥 الحضور: ' + who.join('، ') : ''].filter((x, i) => x || i === 1).join('\n'));
   if ((m.sum || '').trim()) P.push(m.sum.trim());
   const todo = A.filter(a => a.st === 'open'), rule = A.filter(a => a.st === 'rule'), done = A.filter(a => a.st === 'done');
   if (todo.length || rule.length || done.length) P.push(`${HR}\n🤝 *المتفق عليه*`);
@@ -6629,9 +7106,12 @@ function meetText(id){
   sec('🔁 *نلتزم به دائماً*', rule.map(a => act(a, '▫️')));
   sec('✅ *اكتمل*', done.map(a => act(a, '▫️')));
   const rest = P.length;
-  sec('🌟 *الإيجابيات*', items(m.pos).map(i => '▫️ ' + one(i.t)));
-  sec('🔧 *يحتاج إلى تحسين*', items(m.neg).map(i => '▫️ ' + one(i.t) + ((i.r || '').trim() ? '\n      💡 ' + one(i.r) : '')));
-  sec('💬 *محاور ناقشناها*', items(m.ax).filter(i => (i.n || '').trim()).map(i => `▫️ *${one(i.t)}:* ${one(i.n)}`));
+  if (m.tp) mtTxt(m, s, sec, one);
+  else {
+    sec('🌟 *الإيجابيات*', items(m.pos).map(i => '▫️ ' + one(i.t)));
+    sec('🔧 *يحتاج إلى تحسين*', items(m.neg).map(i => '▫️ ' + one(i.t) + ((i.r || '').trim() ? '\n      💡 ' + one(i.r) : '')));
+    sec('💬 *محاور ناقشناها*', items(m.ax).filter(i => (i.n || '').trim()).map(i => `▫️ *${one(i.t)}:* ${one(i.n)}`));
+  }
   if (P.length > rest) P[rest] = HR + '\n' + P[rest];
   P.push(`${HR}\nالله يعطيكم العافية ويبارك في جهودكم 🤍`);
   return P.join('\n\n');
@@ -8736,7 +9216,7 @@ function uMark(){ uDb = db; uBase = uFlat(); }
    ينكتب في سجل التعديلات بكلمتين (وين، ولمن)، ويتجمع لين يوقف المشرف ٢٠ ثانية أو يطلع من الموقع.
    المالية بدون أي تفصيل، لأن السجل مشترك */
 const ACT_T = {att:'كشف الحضور', absent:'كشف الحضور', mk:'نقاط التحفيزي', mi:'نقاط التحفيزي', excel:'المتميزون', pr:'الأذان والصلاة', prayT:'الأذان والصلاة', prayD:'الأذان والصلاة', med:'الصور', album:'الصور', crev:'مراجعة اللجان', cars:'السيارات', sched:'الجدول', lesson:'الدرس', lrate:'تقييم الدرس', comp:'المسابقة', supplies:'الأغراض', rating:'التقييم', notes:'الملاحظات', soc:'جدول الكرماء', amir:'الأمير', annSent:'إعلان الأهالي', place:'المكان', restId:'المكان', pk:'المكان', mx:'المكان', loc:'المكان', bk:'الحجز', date:'الموعد', meetAt:'مكان التجمع', meetTxt:'مكان التجمع', meet:'مكان التجمع', clip:'مقطع السيارة'},
-  ACT_M = {ax:'المحاور', pos:'الإيجابيات', neg:'السلبيات', st:'مراجعة الطلاب', who:'الحضور', sum:'الملخص', date:'الموعد', place:'المكان', lead:'المسؤول'},
+  ACT_M = {ax:'المحاور', pos:'الإيجابيات', neg:'السلبيات', rec:'التوصيات', st:'مراجعة الطلاب', cr:'سير اللجان', sx:'خانات الاجتماع', who:'الحضور', th:'قراءة التعاهد', t0:'وقت الاجتماع', ms:'وقت الاجتماع', sum:'الملخص', date:'الموعد', od:'الموعد', time:'الموعد', pm:'الموعد', tp:'النموذج', fx:'النموذج', place:'المكان', lead:'المسؤول', lm:'المسؤول'},
   ACT_P = {weeks:'الأسابيع', lessons:'الدروس', les:'الدروس', tasks:'اللجان والمهام', calendar:'التقويم', goals:'الأهداف', rules:'الضوابط', days:'البرنامج الأسبوعي', sch:'المواعيد', ser:'الدرس المستمر'},
   ACT_A = {lessons:'الدروس السابقة', ideas:'أفكار المسابقات', rests:'الاستراحات', zones:'الأحياء', bank:'بنك الأسئلة', tcat:'أنواع الرحلات', sup:'قائمة الأغراض'},
   ACT_S = {acts:['المتفق عليه', 't'], gifts:['الجوائز', 't'], evs:['مواعيد الجدول', 't'], contests:['مسابقات التحفيزي', 'name']};
@@ -8744,7 +9224,10 @@ let ACTS = new Map(), actT = null, act0 = 0;
 // وش اللي تغيّر: قائمة [العنوان، الاسم]
 function actOf(b, a){
   const out = [], J = v => { try { return v === undefined ? undefined : JSON.parse(v); } catch(e) { return undefined; } }, val = k => J(a[k]) || J(b[k]), q = n => String(n || '').trim().replace(/\s+/g, ' ').slice(0, 50),
-    Q = n => n ? ` «${q(n)}»` : '', made = {}, one = (p, n) => p.slice(0, n).join(SEP);
+    Q = n => n ? ` «${q(n)}»` : '', made = {}, one = (p, n) => p.slice(0, n).join(SEP), bare = o => { o = Object.assign({}, o); ['rate', 'rm', 'rates', 'x'].forEach(k => delete o[k]); return o; };
+  // أكثر من اجتماعين دفعة وحدة: جدولة (أو محاور أساسية انضافت لها كلها)، فيكفيها سطر واحد
+  const mK = Object.keys(a).map(k => k.split(SEP)).filter(p => p[2] === 'meets'), mN = new Set(mK.map(p => p[3])).size, mAll = mN < 3 ? '' : mK.every(p => p[4] === 'ax') ? 'المحاور الأساسية للاجتماعات' : 'جدولة الاجتماعات';
+  const noRate = v => stable([].concat(J(v) || []).map(w => w && w.tue ? Object.assign({}, w, {tue:bare(w.tue)}) : w));
   // شي أُضيف أو انحذف كامل: يكفي سطره، بدون خاناته
   Object.keys(a).forEach(k => { if (k.endsWith(SEP + 'id') && (a[k] === undefined) !== (b[k] === undefined)) made[k.slice(0, -3)] = a[k] === undefined ? 'حذف' : 'إضافة'; });
   Object.keys(a).forEach(k => {
@@ -8771,8 +9254,13 @@ function actOf(b, a){
     if (f === 'sons') return out.push(['توزيع أبناء المشرفين', q(stuName(x))]);
     if (f === 'sonr') return out.push(['متابعة أبناء المشرفين', q(stuName(x))]);
     if (f === 'reps') return out.push(y === '_end' ? ['إنهاء تقارير الشهر', ''] : ['تقارير الأهالي الشهرية', q(stuName(y))]);
-    if (f === 'plan') return out.push(['خطة الفصل', ACT_P[x] || 'البيانات']);
+    if (f === 'plan') return out.push(x === 'weeks' && noRate(a[k]) === noRate(b[k]) ? ['تقييم الدرس', ''] : ['خطة الفصل', ACT_P[x] || 'البيانات']);
+    if (f === 'meetAx') return out.push(['المحاور الأساسية للاجتماعات', '']);
+    if (f === 'mtc') return mN && !mAll && stable(bare(J(a[k]))) === stable(bare(J(b[k]))) ? 0 : out.push(['جدولة الاجتماعات', '']);
     const it = one(p, 4), m4 = made[it] || (p.length === 4 && f === 'contests' && (a[k] === undefined ? 'حذف' : b[k] === undefined ? 'إضافة' : ''));
+    if (f === 'meets' && mAll) return out.push([mAll, '']);
+    // المسؤول يثبت من نفسه مع أول كتابة (ld)، والخانة الفاضية اللي بقت فاضية: مو تعديل من أحد
+    if (f === 'meets' && !m4 && (y === 'ld' || (y === 'lead' && a[it + SEP + 'ld'] && !(it + SEP + 'lm' in a)) || (!J(a[k]) && !J(b[k])))) return;
     if (f === 'meets') { const d = (((db.semesters.find(s => s.id === id) || {}).meets || {})[x] || {}).date || val(it + SEP + 'date'), n = d ? meetName({date:d}) : 'اجتماع'; return out.push(m4 ? [`${m4} ${n}`, ''] : [n, ACT_M[y] || 'البيانات']); }
     const S = ACT_S[f]; if (!S) return out.push(['بيانات الفصل', '']);
     const o = ((db.semesters.find(s => s.id === id) || {})[f] || {})[x] || {}, v = p.length === 4 ? val(k) || {} : {[S[1]]:val(it + SEP + S[1])};
@@ -8981,7 +9469,7 @@ function icsList(all){
   const today = todayIso(), R = meRoles(me), L = [], role = d => R.filter(x => x.d === d).map(x => x.t);
   db.trips.filter(t => t.date >= today).forEach(t => { const r = role(t.date); if (!all && !r.length) return; L.push({id:'trip-' + t.id, d:t.date, time:t.meet, h:8, t:arD(`رحلة ${placeOf(t) || ''}`.trim() + (r.length ? `، دورك: ${r.join('، ')}` : '')), p:[placeOf(t), t.meetAt ? 'التجمع: ' + t.meetAt : ''].filter(Boolean).join('، '), n:t.lesson.title ? 'الدرس: ' + t.lesson.title : ''}); });
   tueWeeks().filter(x => x.w.tue.date >= today && !tueOff(x)).forEach(({w}) => { const r = (w.tue.by || []).includes(me), res = !r && w.tue.res === me; if (!all && !r && !res) return; L.push({id:'tue-' + w.tue.date, d:w.tue.date, t:`${lesN()}${w.tue.topic ? ': ' + tueT(w.tue) : ''}${r ? '، تقدمه أنت' : res ? '، أنت المسؤول' : ''}`, p:w.tue.place || ''}); });
-  allMeets().filter(r => r.x.date >= today).forEach(({x}) => { if (!all && x.lead !== me) return; L.push({id:'meet-' + x.id, d:x.date, time:x.time, t:'اجتماع المشرفين' + (x.lead === me ? '، أنت المسؤول' : ''), p:x.place || ''}); });
+  allMeets().filter(r => r.x.date >= today).forEach(({x}) => { const mine = meetLead(x) === me; if (!all && !mine) return; L.push({id:'meet-' + x.id, d:x.date, time:x.time, t:'اجتماع المشرفين' + (mine ? '، أنت المسؤول' : ''), p:x.place || ''}); });
   return L.sort((a, b) => a.d.localeCompare(b.d));
 }
 function openIcs(){ const a = icsList(false).length, b = icsList(true).length;
@@ -9345,7 +9833,7 @@ function calAll(){
     T[u.date] = 1;
     L.push({k:'tue', id:s.id + '|' + u.date, d:u.date, tm:'', lab:lesN(s), t:tueT(u) || 'لم يُحدَّد الموضوع', s:u.guest ? 'الضيف ' + u.guest : '', gs:!!(u.ser && u.guest), p:u.place || '', by:sup(u.res) ? [u.res] : by, who:'المسؤول', role:me && by.includes(me) ? 'المقدم' : '', ed:!RO(), on:`calTue('${s.id}|${u.date}')`});
   }));
-  allMeets().filter(r => !arcI(r.x)).forEach(({x}) => L.push({k:'meet', id:x.id, d:x.date, tm:x.time || '', lab:'اجتماع', t:'اجتماع المشرفين', s:'', p:x.place || '', by:sup(x.lead) ? [x.lead] : [], who:'المسؤول', ed:!RO(), on:`openMeet('${x.id}')`}));
+  allMeets().filter(r => !arcI(r.x)).forEach(({x}) => L.push({k:'meet', id:x.id, d:x.date, tm:x.time || '', lab:'اجتماع', t:'اجتماع المشرفين', s:'', p:x.place || '', by:sup(meetLead(x)) ? [meetLead(x)] : [], who:'المسؤول', ed:!RO(), on:`openMeet('${x.id}')`}));
   const K = Object.keys(CAL_N);
   return calOk(L).concat(calCups(), calEvs()).map(x => Object.assign(x, {no:!x.by.length && !x.pl && !x.gs && calEnd(x) >= today, my:calMine(x) || !!x.role})).sort((a, b) => a.d.localeCompare(b.d) || (a.tm || '99').localeCompare(b.tm || '99') || K.indexOf(a.k) - K.indexOf(b.k) || String(a.id).localeCompare(b.id));
 }
@@ -9494,7 +9982,7 @@ function calSet(k, id, v){
   if (k === 'trip') { const t = tripById(id); if (!t || !canEdit(t)) return; t.amir = v; }
   else if (k === 'tue') { const u = calTueOf(id); if (!u) return; if (u.guest) u.res = v; else u.by = [v]; }
   else if (k === 'cup') { const [l, r] = id.split('|'), L = calLg(l), c = L && (L.sc || {})[r]; if (!c || !calCupEd(L)) return; c.by = v; }
-  else { const r = findIn(k === 'meet' ? 'meets' : 'evs', id); if (!r) return; r.x[k === 'meet' ? 'lead' : 'by'] = v; }
+  else { const r = findIn(k === 'meet' ? 'meets' : 'evs', id); if (!r) return; r.x[k === 'meet' ? 'lead' : 'by'] = v; if (r.x.tp) r.x.lm = 1; }
   save();
 }
 

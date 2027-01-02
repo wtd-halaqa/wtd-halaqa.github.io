@@ -7,7 +7,7 @@
 <script>
 /* تقرير الأعطال: يوصلنا إذا تعطل شي عند مشرف أو ولي أمر. فيه نوع العطل ومكانه في ملفات الموقع والشاشة ونوع الجوال بس.
    ما ينرسل اسم ولا رقم ولا رابط ولا ملاحظة: أي كلام عربي أو أرقام أو نص بين علامات تنصيص ينشال قبل الإرسال. */
-(function(){var DSN='https://81ff33a4d9eb6f90fa38129f10e56c04@o4512668607905792.ingest.de.sentry.io/4512669270933584',V='77',KEY='wtd-err',n=0,seen={};
+(function(){var DSN='https://81ff33a4d9eb6f90fa38129f10e56c04@o4512668607905792.ingest.de.sentry.io/4512669270933584',V='78',KEY='wtd-err',n=0,seen={};
  function clean(m){m=String(m==null?'':m).slice(0,400);var keep=[];
   m=m.replace(/\((reading|setting) '([A-Za-z_$][A-Za-z_$]{0,20})'\)/g,function(a){keep.push(a);return '\u0001'+(keep.length-1)+'\u0001'});
   m=m.replace(/^(Uncaught )?([\w.]*Error: )?([A-Za-z_$][\w$.]{0,40}) (is not (?:defined|a function|iterable|an object))/,function(a,u,t,i,r){if(/\d/.test(i)&&i.length>10)i='…';keep.push((t||'')+i+' '+r);return '\u0001'+(keep.length-1)+'\u0001'});
@@ -2155,7 +2155,8 @@ function contactBtns(){const w=waNum(PINFO.wa||''),e=(PINFO.email||'').trim();if
 function contactBox(){if(!isFB()||isOwner())return '';const c=contactBtns();return c?`<h2>تواصل مع صاحب المنصة</h2><p class="mut">لأي مشكلة أو اقتراح.</p>${c}`:''}
 const HELP=[
  ['ثلاثة تحاضير مستقلة','في أعلى صفحة «التحضير» ثلاث خانات: الحلقة، ووسط الأسبوع، والخميس. لكل واحدة أيامها وتنبيهاتها ونسبتها، والنقطة الحمراء تعني أن فيها جلسة لم تُحضَّر.'],
- ['مهامي','تجمع لك صفحة «مهامي» ما يحتاج إلى تصرّف منك، وأدوارك في الرحلات والثلاثاء، ولجانك وأسرتك والعهد التي عندك. ويجب أن يكون حسابك مربوطاً باسمك من «المشرفون».'],
+ ['مهامي','تجمع لك صفحة «مهامي» ما عليك خلال أسبوعين: «تحتاج إلى تصرّفك الآن» للمتأخر ولما موعده خلال ثلاثة أيام، و«قريباً» لما بعده. وفيها أدوارك ولجانك وأسرتك والعهد التي عندك. ويجب أن يكون حسابك مربوطاً باسمك من «المشرفون».'],
+ ['الجدول الاجتماعي','قبل كل رحلة أو درس أسبوعي بيوم يظهر لمسؤول رقم المرحلة في «مهامي» تنبيه بإرسال الجدول، وهو نفسه من يرسل إعلان الرحلة. وقبل ذلك بيوم يظهر لمسؤول اللجنة الاجتماعية ليعدّل فيه ما يحتاج ثم يضغط «جاهز للإرسال». الرسالة جاهزة باسم «جدول الكرماء»: ينسخها ويرسلها للأهالي ثم يضغط «أرسلته»، ويكتب اسم كل من تكفّل بصنف فتتحدث الرسالة وحدها. وإذا امتلأت القائمة ظهرت له رسالة الاكتمال. والبرنامج الذي لا يحتاج جدولاً له زر يلغي التنبيه.'],
  ['شاشة العرض للطلاب','من «التحفيزي» ← «الترتيب» ← «شاشة العرض للطلاب». افتحها على جهاز موصول بالتلفاز، وتتنقل تلقائياً بين ترتيب الأسر والأوائل ونجوم آخر رحلة.'],
  ['الرحلات وبرامج الثلاثاء','صفحة «الرحلات» فيها برامج الثلاثاء، وبعدها الرحلات. اضغط على أي برنامج أو رحلة لفتح تفاصيلها. أمير الرحلة يرتب جدولها وسياراتها ومستلزماتها.'],
  ['جدول الفصل','«جدول الفصل» يجمع الرحلات وبرامج الثلاثاء والاجتماعات ومواعيد البطولات في تقويم واحد، ومع كل موعد مسؤوله. والنقطة الحمراء تعني موعداً بدون مسؤول. ومن «موعد جديد» تضيف أي موعد آخر، مثل الحفل الختامي.'],
@@ -2519,7 +2520,7 @@ function fileTrips(X){const T=tripCount(X);let h=`<h2>الرحلات</h2>`;
  return h}
 function tripsWin(){try{const f=document.getElementById('tripsF'),w=f&&f.contentWindow;return w&&w.WTD_stuTrips?w:null}catch(e){return null}}
 /* رقم النسخة يتغيّر مع كل نشر. sw.js يقراه من هنا عشان يحفظ صفحة الرحلات اللي تناسب هذي الصفحة */
-const TRV='trips.html?v=1798400077';
+const TRV='trips.html?v=1798900078';
 function tripsNew(tv,hide){const f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.hidden=!!hide;f.addEventListener('load',()=>{try{['pointerdown','keydown'].forEach(k=>f.contentWindow.addEventListener(k,()=>{lastUse=Date.now()},true))}catch(e){}});f.src=TRV+'#'+tv;document.body.appendChild(f);return f}
 function ensureTrips(){if(!document.getElementById('tripsF'))tripsNew('trips',true)}
 function termRange(){const t=TERM();if(!t)return ['',''];const a=parse(t.start);return [iso(a),iso(addD(a,7*t.weeks-1))]}

@@ -192,10 +192,9 @@ details.more[open] > summary{margin-bottom:10px}
 .prog .panel .field + .field,.prog .panel .field + .hint{margin-top:14px}
 .prog h3{margin-top:0}
 .navbar{margin:0 0 12px}
-.prog .p-ann{border-top-color:var(--te)}.prog .p-ex{border-top-color:var(--ye)}.prog .p-alb{border-top-color:var(--or)}
+.prog .p-ann{border-top-color:var(--te)}.prog .p-alb{border-top-color:var(--or)}
 .prog textarea.msgbox{width:100%;min-height:210px;box-sizing:border-box;font:inherit;line-height:1.7}
 .eve{border-top:4px solid var(--ye);margin-bottom:16px}.eve .sup{padding:6px 0}
-.exrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.exrow small{flex:1 1 auto;color:var(--mut)}
 
 
 /* أشخاص */
@@ -3965,7 +3964,7 @@ function tripView(){
 
 /* ---------- تصانيف الرحلات ---------- */
 // التصنيف يحدد من يحضر الرحلة وهل تُحسب في التحفيزي. تُحفظ نسخة منه في الرحلة وقت الاختيار، فتعديل التصنيف بعدين ما يغيّر الرحلات اللي قبل
-const WHO = {all:'كل الطلاب', ex:'المتميزون (من «اقتراح المتميزين» في الرحلة)', b:'طلاب دفعة معينة', pick:'طلاب يختارهم أمير الرحلة'};
+const WHO = {all:'كل الطلاب', ex:'المتميزون (من أنجز الشروط، تلقائياً)', b:'طلاب دفعة معينة', pick:'طلاب يختارهم أمير الرحلة'};
 function defCats(){
   const b6 = ((HQ && HQ.S.cfg.batches) || []).find(b => /سادس/.test(b.name));
   return [{id:'ex', name:'رحلة المتميزين', who:'ex', b:[], nc:false}, {id:'bt', name:'رحلة الدفعة', who:'b', b:b6 ? [b6.id] : [], nc:false},
@@ -3973,10 +3972,25 @@ function defCats(){
 }
 const tcats = () => Array.isArray(db.archive.tcat) ? db.archive.tcat : defCats();
 const hasCat = t => !!t && ('wt' in t || !!t.nc);
+/* المتميزون في الرحلة = من أنجز كل شروط «المتميزون» في التحفيزي، بدون اختيار. تتغيّر القائمة مع التحضير والمتن إلى يوم الرحلة، ثم تثبت:
+   exKeep يحفظها في exl، فتحضير الرحلة نفسها وما بعدها ما يغيّر من حضرها. و excel أسماء الرحلات القديمة اللي اعتمدها المشرفون باليد، ما تُمس */
+let exM = null;
+const exOpen = t => t.date > todayIso() || (t.date === todayIso() && !t.exl);
+function exEval(s){
+  if (!exM) { exM = new Map(); setTimeout(() => { exM = null; }, 0); }
+  const k = s ? s.id : ''; if (!exM.has(k)) { const E = xlEval(s); exM.set(k, E.has ? E.list.filter(r => r.ok).map(r => r.s.id) : null); }
+  return exM.get(k);
+}
+const exIds = t => (exOpen(t) && exEval(tripSem(t))) || t.exl || (t.date < todayIso() && t.excel) || [];
+function exKeep(){
+  let ch = false; exM = null;
+  db.trips.forEach(t => { if ((t.wt !== 'ex' && !t.annNames) || !exOpen(t)) return; const L = exEval(tripSem(t)); if (L && JSON.stringify(L.slice().sort()) !== JSON.stringify(t.exl)) { t.exl = L.slice().sort(); ch = true; } });
+  if (ch) autoPersist();
+}
 // المدعوين للرحلة، و null = كل الطلاب
 function tripWho(t){
   if (!t) return null;
-  if (t.wt === 'ex') return (t.excel || []).length ? t.excel.slice() : null;
+  if (t.wt === 'ex') { const L = exIds(t); return L.length ? L.slice() : null; }
   if (t.wt === 'b' || t.wt === 'pick') return (t.who || []).length ? t.who.slice() : null;
   return null;
 }
@@ -3999,6 +4013,7 @@ const metaOk = () => !!db && !pend && attOn() && !RO() && !!HQ.att.meta && !onCa
 let metaSig = '';
 function metaAll(){
   if (!metaOk()) return;
+  exKeep();
   const dt = daysT(); if (daysDue || (dt && dt.start !== daysAt)) tellDays();
   const now = todayIso(), D = [...new Set(db.trips.filter(t => t.date >= now && hasCat(t)).map(t => t.date))].map(d => [d, dayMeta(d)]);
   const k = JSON.stringify([HQ.S.cfg.terms.map(x => [x.id, x.start, x.weeks]), D]); if (k === metaSig) return;
@@ -4026,7 +4041,7 @@ function catField(t){
   const w = tripWho(t), n = w ? elig(t).length : 0;
   let who = '';
   if (cur && !('wt' in t) && cur.who !== 'all') who = `<span class="note">هذه الرحلة سُجّلت قبل التصنيفات، فيحضرها كل الطلاب.</span><button class="btn btn-sm" style="align-self:flex-start" onclick="setCat('${cur.id}')">طبّق «${esc(cur.name)}»</button>`;
-  else if (t.wt === 'ex') who = `<span class="hint">${n ? `يحضرها ${cntW(n, 'طالب واحد', 'طالبين', 'طلاب', 1)}: المتميزون الذين في «اقتراح المتميزين» أدناه، ولا يُحسب على الباقين غياب.` : 'لم تختر المتميزين بعد من «اقتراح المتميزين» أدناه، فتظهر الآن لكل الطلاب.'}</span>`;
+  else if (t.wt === 'ex') who = `<span class="hint">${n ? `يحضرها ${cntW(n, 'طالب واحد', 'طالبين', 'طلاب', 1)} من المتميزين، ولا يُحسب على الباقين غياب.${exOpen(t) ? ' تتحدد القائمة تلقائياً ممن أنجز الشروط، وتثبت يوم الرحلة.' : ''}` : exOpen(t) ? 'لم ينجز أي طالب شروط المتميزين حتى الآن، فتظهر الرحلة لكل الطلاب.' : 'لم تُسجّل أسماء المتميزين في هذه الرحلة، فتظهر لكل الطلاب.'}</span>${n ? `<span class="mut">${elig(t).map(x => esc(x.name)).join('، ')}</span>` : ''}<button class="btn btn-sm keep" style="align-self:flex-start" onclick="motTab='xl';go('mot')">شروط المتميزين</button>`;
   else if (t.wt === 'b' || t.wt === 'pick') who = `<span class="hint">${n ? `يحضرها ${cntW(n, 'طالب واحد', 'طالبين', 'طلاب', 1)} فقط، ولا يُحسب على الباقين غياب.` : 'لم تختر الطلاب بعد، فتظهر الآن لكل الطلاب.'}</span><button class="btn btn-sm" style="align-self:flex-start" onclick="whoOpen()">${n ? 'تعديل من يحضر' : 'اختر الطلاب'}</button>`;
   return `<label class="field">تصنيف الرحلة${sel}</label>
       ${who ? `<div class="field">${who}</div>` : ''}
@@ -4195,35 +4210,22 @@ function annMessage(t){
   if (sc.ret) L.push(`- ${out ? 'الخروج من ' + out : 'نهاية البرامج'}: ${annT(sc.ret)} 🌃`);
   const bring = (t.bring || '').split('\n').map(x => x.trim()).filter(Boolean);
   if (bring.length) L.push('', 'لا تنسَ إحضار🎒:', ...bring.map(x => '- ' + x));
-  const ex = (t.excel || []).map(stu).filter(Boolean);
+  const ex = t.annNames ? exIds(t).map(stu).filter(Boolean) : [];
   if (t.annNames && ex.length) L.push('', 'الطلاب المتميزون🌟:', ...ex.map(x => '- ' + x.name));
   L.push('', 'نتمنى منكم تأكيد الحضور أو الاعتذار على الخاص💐');
   return L.map(x => /https?:\/\//.test(x) ? x : arD(x)).join('\n');
 }
 function waSend(id){ const v = $('#' + id).value; window.open('https://wa.me/?text=' + encodeURIComponent(v), '_blank', 'noopener'); }
-function suggestEx(){ if (!canEdit(T())) return; const t = T(); t.excel = excelRank(tripSem(t)).list.filter(r => r.ok).map(r => r.s.id); save(); syncMeta(t); }
-function addEx(id){ if (!canEdit(T())) return; const t = T(); t.excel = (t.excel || []).filter(x => x !== id).concat(id); save(); syncMeta(t); }
-function delEx(id){ if (!canEdit(T())) return; const t = T(); t.excel = (t.excel || []).filter(x => x !== id); save(); syncMeta(t); }
 function annPanels(t){
-  const ex = (t.excel || []).map(stu).filter(Boolean), RK = excelRank(tripSem(t)), chosen = new Set(t.excel || []);
-  const okN = RK.list.filter(r => r.ok).length, more = RK.list.filter(r => !chosen.has(r.s.id) && (r.near || r.ok)).slice(0, 10);
   return `<div class="panel p-ann">
       <h3>رسالة الإعلان للأهالي</h3>
       <label class="field">مكان التجمع<input value="${esc(t.meetAt || '')}" placeholder="مثال: الجامع" onchange="setTF('meetAt',this.value.trim())"></label>
       <label class="field">وقت التجمع كتابةً (اختياري)<input value="${esc(t.meetTxt || '')}" placeholder="مثال: بعد صلاة الفجر" onchange="setTF('meetTxt',this.value.trim())"></label>
       <label class="field">ما يُحضره الطالب (كل شيء في سطر)<textarea rows="3" onchange="setTF('bring',this.value)">${esc(t.bring || '')}</textarea></label>
       <label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" ${annProg(t) ? 'checked' : ''} onchange="setTF('annProg',this.checked)">اذكر برامج اللقاء (من جدول الرحلة)</label>
-      <label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" ${t.annNames ? 'checked' : ''} onchange="setTF('annNames',this.checked)">اذكر أسماء المتميزين</label>
+      <label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" ${t.annNames ? 'checked' : ''} onchange="setTF('annNames',this.checked)">اذكر أسماء المتميزين (من أنجز الشروط)</label>
       <textarea class="msgbox" id="annMsg" aria-label="نص الرسالة" readonly>${esc(annMessage(t))}</textarea>
       <div class="row" style="margin-top:10px"><button class="btn btn-main" id="annCopy" onclick="copyBox('annMsg','annCopy')">نسخ الرسالة</button><button class="btn" onclick="waSend('annMsg')">فتح واتساب</button></div>
-    </div>
-    <div class="panel p-ex">
-      <h3>اقتراح المتميزين</h3>
-      <div><span class="hint">الشروط: ${esc(RK.crit.map(critTxt).join('، ')) || 'لا توجد شروط'}</span></div>
-      <div class="row" style="margin:8px 0"><button class="btn btn-sm" onclick="motTab='xl';go('mot')">${RO() ? 'جدول المتميزين' : 'تعديل الشروط'}</button></div>
-      ${RK.has ? `<div class="row" style="margin:10px 0"><button class="btn btn-main btn-sm" onclick="suggestEx()">اعتمد كل من تنطبق عليه الشروط (${arD(String(okN))})</button></div>` : '<p class="note">يحتاج إلى بيانات التحضير، افتح الموقع الرئيسي.</p>'}
-      ${ex.length ? ex.map(x => { const r = RK.list.find(y => y.s.id === x.id); return `<div class="exrow"><b>${esc(x.name)}</b><small>${r ? esc(exWhy(r)) : ''}</small><button class="x" title="إزالته من المتميزين" aria-label="إزالة ${esc(x.name)} من المتميزين" onclick="delEx('${x.id}')">×</button></div>`; }).join('') : '<p class="mut">لم تختر متميزين بعد</p>'}
-      ${more.length ? `<h3 style="margin-top:14px">قريبون من الشروط</h3>${more.map(r => `<div class="exrow"><span>${esc(r.s.name)}</span><small>${esc(exWhy(r))}</small><button class="btn btn-sm" onclick="addEx('${r.s.id}')">أضف</button></div>`).join('')}` : ''}
     </div>
     <div class="panel p-alb">
       <h3>ألبوم صور الرحلة</h3>
@@ -7453,7 +7455,7 @@ const PROGS = () => [['hal', 'الحلقة'], ['tue', newSem(curSem()) ? lesN() 
 const progNm = k => (PROGS().find(x => x[0] === k) || [, k])[1];
 let motTab = 'rank', recTrip = '', rankFam = '', matnFam = '', xlFam = '';
 function MOT_DEF(){
-  // البنود الأولى حسب آخر إعدادات اقتراح المتميزين في الرحلات
+  // البنود الأولى حسب آخر إعدادات المتميزين في الرحلات
   const lt = db.trips.filter(t => t.exH || t.exT || t.exExc === false).sort((a, b) => b.date.localeCompare(a.date))[0] || {};
   const exc = lt.exExc === false ? 'a' : 'p';
   return {
@@ -7787,22 +7789,19 @@ function excelRank(s){
   E.list.sort((a, b) => (b.ok - a.ok) || (b.near - a.near) || a.s.name.localeCompare(b.s.name, 'ar'));
   return E;
 }
-function exWhy(r){
-  return r.res.length ? arD(r.res.map(z => `${critShort(z.c)} ${z.txt}`).join('، ')) : '';
-}
 function xlHtml(){
   const s = motSem(), E = excelRank(), ed = motEdit();
   const rows = xlFam && s ? E.list.filter(r => { const f = famOfStu(s, r.s.id); return f && f.id === xlFam; }) : E.list;
   const ok = rows.filter(r => r.ok), crit = E.crit;
-  const critBox = `<div class="panel"><div class="ph"><div><h2>شروط المتميزين</h2><span class="mut">تنطبق على اقتراح المتميزين في كل رحلة. يمكنك تعديل أي بند أو إيقافه أو إضافة بنود جديدة.</span></div>${ed ? '<button class="btn btn-main" onclick="critOpen()">أضف بند</button>' : ''}</div>
+  const critBox = `<div class="panel"><div class="ph"><div><h2>شروط المتميزين</h2><span class="mut">من أنجزها كلها فهو من المتميزين تلقائياً، وبها تتحدد رحلة المتميزين. يمكنك تعديل أي بند أو إيقافه أو إضافة بنود جديدة.</span></div>${ed ? '<button class="btn btn-main" onclick="critOpen()">أضف بند</button>' : ''}</div>
     ${motCfg().crit.map((c, i) => `<div class="crow ${c.on === false ? 'off' : ''}"><span>${esc(critTxt(c))}${c.on === false ? ' <span class="tag">موقوف</span>' : ''}</span>${ed ? `<span class="row"><button class="btn btn-sm" onclick="critOpen(${i})">تعديل</button><button class="btn btn-sm" onclick="critToggle(${i})">${c.on === false ? 'تشغيل' : 'إيقاف'}</button></span>` : ''}</div>`).join('') || '<p class="mut">لا توجد شروط</p>'}</div>`;
   if (!E.has) return critBox + '<div class="panel"><p class="note">يحتاج إلى بيانات التحضير، افتح الموقع الرئيسي.</p></div>';
   const head = `<tr><th>الطالب</th>${crit.map(c => `<th>${esc(critShort(c))}</th>`).join('')}<th>النتيجة</th></tr>`;
-  const body = rows.map(r => `<tr><td><b>${esc(r.s.name)}</b></td>${r.res.map(z => z.man ? ed ? `<td class="ckc"><label class="tc"><input type="checkbox" aria-label="${esc(r.s.name)}، ${esc(critShort(z.c))}" ${z.ok ? 'checked' : ''} onchange="xmanSet('${z.c.id}','${r.s.id}',this.checked)"></label></td>` : `<td>${z.ok ? '✓' : '✗'}</td>` : `<td class="${z.ok ? 'okc' : 'noc'}">${z.ok ? '✓' : '✗'} <small${/،/.test(z.txt) ? ' class="lg"' : ''}>${esc(z.txt)}</small></td>`).join('')}<td>${r.ok ? '<span class="tag ok">مستحق</span>' : r.near ? '<span class="tag near">قريب</span>' : '<span class="mut">-</span>'}</td></tr>`).join('');
+  const body = rows.map(r => `<tr><td><b>${esc(r.s.name)}</b></td>${r.res.map(z => z.man ? ed ? `<td class="ckc"><label class="tc"><input type="checkbox" aria-label="${esc(r.s.name)}، ${esc(critShort(z.c))}" ${z.ok ? 'checked' : ''} onchange="xmanSet('${z.c.id}','${r.s.id}',this.checked)"></label></td>` : `<td>${z.ok ? '✓' : '✗'}</td>` : `<td class="${z.ok ? 'okc' : 'noc'}">${z.ok ? '✓' : '✗'} <small${/،/.test(z.txt) ? ' class="lg"' : ''}>${esc(z.txt)}</small></td>`).join('')}<td>${r.ok ? '<span class="tag ok">متميز</span>' : r.near ? '<span class="tag near">قريب</span>' : '<span class="mut">-</span>'}</td></tr>`).join('');
   const names = ok.map(r => r.s.name).join('\n');
-  return critBox + `<div class="toolbar">${famFilter(s, xlFam, 'xlFam')}<span class="count">المستحقون: ${arD(String(ok.length))} من ${arD(String(rows.length))}</span></div>
+  return critBox + `<div class="toolbar">${famFilter(s, xlFam, 'xlFam')}<span class="count">المتميزون: ${arD(String(ok.length))} من ${arD(String(rows.length))}</span></div>
     <div class="tbl"><table class="xl">${head}${body}</table></div>
-    ${ok.length ? `<div class="panel" style="margin-top:16px"><div class="ph"><h2>أسماء المستحقين</h2><button class="btn btn-main keep" id="xlCopy" onclick="copyBox('xlNames','xlCopy')">نسخ الرسالة</button></div><textarea id="xlNames" aria-label="أسماء المستحقين" class="msg" rows="${Math.min(ok.length + 1, 14)}" readonly>${esc(names)}</textarea></div>` : ''}`;
+    ${ok.length ? `<div class="panel" style="margin-top:16px"><div class="ph"><h2>أسماء المتميزين</h2><button class="btn btn-main keep" id="xlCopy" onclick="copyBox('xlNames','xlCopy')">نسخ الرسالة</button></div><textarea id="xlNames" aria-label="أسماء المتميزين" class="msg" rows="${Math.min(ok.length + 1, 14)}" readonly>${esc(names)}</textarea></div>` : ''}`;
 }
 function xmanSet(cid, sid, on){ const s = semMot(motSem()); if (!s || !motEdit()) return; const m = Object.assign({}, s.xman[cid] || {}); if (on) m[sid] = 1; else delete m[sid]; s.xman[cid] = m; save(); }
 function critToggle(i){ if (!motEdit()) return; const c = motCfg().crit[i]; c.on = c.on === false; save(); }

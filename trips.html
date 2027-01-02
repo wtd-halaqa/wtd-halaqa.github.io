@@ -8851,8 +8851,8 @@ FINDERS.push({k:'ev', t:'مواعيد أخرى', c:'var(--mut)', open:id => { go
 .sn-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:12px;margin-bottom:16px}
 .sn-c{display:flex;flex-direction:column;gap:12px;width:100%;text-align:start;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px 16px;color:var(--txt);font:inherit;cursor:pointer;transition:border-color .2s}
 .sn-c:hover{border-color:var(--mut)}
-.sn-h{display:flex;align-items:center;gap:11px;width:100%}
-.sn-h > span:nth-child(2){flex:1;min-width:0}
+.sn-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 11px;width:100%}
+.sn-h > span:nth-child(2){flex:1 1 7.5em;min-width:0}
 .sn-h b{display:block;font-weight:600;font-size:17px;line-height:1.4;overflow-wrap:anywhere}
 .sn-h small{display:block;color:var(--mut);font-size:13.5px}
 .sn-k{display:inline-flex;align-items:center;gap:6px;flex:none;color:var(--c);font-weight:600;font-size:13.5px;line-height:1.5}
@@ -8967,6 +8967,7 @@ table.sn-t{width:100%;border-collapse:collapse;font-size:15.5px}
 .rp-q p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .rp-pn{display:flex;justify-content:space-between;gap:8px;margin-bottom:14px}
 .rp-pn .btn{min-height:42px}
+.rp-pn .btn:disabled,.sn-ft .btn:disabled{opacity:.45;cursor:default}
 .rp-ft{display:flex;gap:8px;flex-wrap:wrap}
 .rp-ft .btn{min-height:44px}
 @media(max-width:760px){.sn-all{grid-template-columns:minmax(0,1fr)}}
@@ -8992,11 +8993,16 @@ const SON_I = {up:'<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="tru
 const sonTag = k => SON_K[k] ? `<span class="sn-k sn-${k}">${SON_I[k]}${SON_K[k]}</span>` : '';
 const sonSup = (id, s = curSem()) => { const v = ((s && s.sons) || {})[id]; return typeof v === 'string' && sup(v) ? v : ''; };
 const sonsOf = (sid, s = curSem()) => sid ? db.students.filter(x => sonSup(x.id, s) === sid).map(x => x.id) : [];
-const sonNotes = (id, s = curSem()) => Object.values(((s && s.sonr) || {})[id] || {}).filter(e => e && e.id && e.d && SON_K[e.k]).sort((a, b) => b.d.localeCompare(a.d) || (b.at || 0) - (a.at || 0));
+const isoD = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v);
+const sonNotes = (id, s = curSem()) => Object.values(((s && s.sonr) || {})[id] || {}).filter(e => e && /^\w+$/.test(e.id) && isoD(e.d) && SON_K[e.k]).sort((a, b) => b.d.localeCompare(a.d) || (b.at || 0) - (a.at || 0));
 const sonNote = (id, s = curSem()) => sonNotes(id, s)[0] || null;
 // يكتب المتابعة مشرف الطالب والمشرف الرئيسي، والتوزيع للرئيسي
 const sonEd = id => !RO() && (isAdmin() || (!!me && sonSup(id) === me));
 const sonDist = () => isAdmin() && !RO();
+// المشاهد يرى الكل مثل الرئيسي. والمشرف في فصل مؤرشف يرى أبناءه بس، مثل ما كان
+const sonSee = () => isAdmin() || (RO() && (!HQ || HQ.ROLE !== 'editor'));
+// الفصل الحالي قبل ما يبدأ القادم
+const sonSoon = s => !newSem(s) && !db.semesters.some(newSem);
 
 /* ---------- الأرقام: آخر أربعة أسابيع والأربعة اللي قبلها ----------
    الأسبوع من الأحد. وإذا انتهى الفصل تنحسب من آخر يوم فيه، فيبقى الفصل المؤرشف مثل ما كان */
@@ -9043,13 +9049,13 @@ function sonCard(id, s, W){
 let sonTab = '';
 function sonsView(){
   const s = curSem(); if (!s) return `<div class="panel">${empty('لا يوجد فصل دراسي بعد. أضف الفصل أولاً من «الخطة»')}</div>`;
-  const mine = sonsOf(me, s), all = isAdmin() || RO(), t = !all ? 'me' : sonTab || (mine.length ? 'me' : 'all'), n = db.students.filter(x => sonSup(x.id, s)).length;
-  const W = sonWeeks(s), hint = repHint(s), old = newSem(s) ? '' : `<div class="info-box">هذه الخانة للفصل القادم${sonDist() ? '، ويمكنك تجهيزها من الآن. وعندما يبدأ الفصل تنقل إليه التوزيع نفسه بضغطة واحدة.' : '.'}</div>`;
+  const mine = sonsOf(me, s), all = sonSee(), t = !all ? 'me' : sonTab || (mine.length ? 'me' : 'all'), n = db.students.filter(x => sonSup(x.id, s)).length;
+  const W = sonWeeks(s), hint = repHint(s), old = !sonSoon(s) ? '' : `<div class="info-box">هذه الخانة للفصل القادم${sonDist() ? '، ويمكنك تجهيزها من الآن. وعندما يبدأ الفصل تنقل إليه التوزيع نفسه بضغطة واحدة.' : '.'}</div>`;
   return `<div class="sn-top"><div><h1>أبناء المشرفين</h1><span class="mut">${t === 'me' ? (mine.length ? `${nw(mine.length, 'st', 1)} تراجع تحسنهم` : 'لكل مشرف طلاب يراجع تحسنهم') : `${N2(n)} من ${N2(db.students.length)} طالباً لهم مشرف يراجع تحسنهم`}</span></div>${all ? `<div class="seg2"><button class="${t === 'me' ? 'on' : ''}" onclick="sonTab='me';render()">أبنائي</button><button class="${t === 'all' ? 'on' : ''}" onclick="sonTab='all';render()">كل المشرفين</button></div>` : ''}</div>${old}${hint}${t === 'me' ? sonMine(mine, s, W) : sonAll(s, W, n)}${hint ? '' : repLink(s)}`;
 }
 function sonMine(L, s, W){
   if (L.length) return `<div class="sn-g">${L.map(id => sonCard(id, s, W)).join('')}</div>`;
-  return `<div class="panel hero-empty"><b>${me || !FBM() ? 'لم يُحدَّد لك طلاب بعد' : 'حسابك غير مربوط باسم مشرف'}</b><span class="mut">${sonDist() ? 'وزّع الطلاب على المشرفين، واختر لنفسك طلاباً إن أردت.' : 'يوزّع المشرف الرئيسي الطلاب على المشرفين، ثم يظهر أبناؤك هنا.'}</span>${sonDist() ? `<div style="margin-top:14px"><button class="btn btn-main" onclick="sonTab='all';render()">وزّع الطلاب</button></div>` : ''}</div>`;
+  return `<div class="panel hero-empty"><b>${me || !FBM() ? 'لم يُحدَّد لك طلاب بعد' : 'حسابك غير مربوط بمشرف'}</b><span class="mut">${sonDist() ? 'وزّع الطلاب على المشرفين، واختر لنفسك طلاباً إن أردت.' : me || !FBM() ? 'يوزّع المشرف الرئيسي الطلاب على المشرفين، ثم يظهر أبناؤك هنا.' : 'افتح صفحة «المشرفون» واختر حسابك عند اسمك، ثم يظهر أبناؤك هنا.'}</span>${sonDist() ? `<div style="margin-top:14px"><button class="btn btn-main" onclick="sonTab='all';render()">وزّع الطلاب</button></div>` : ''}</div>`;
 }
 // آخر فصل فيه توزيع غير هذا، عشان ينتقل للفصل الجديد
 const sonFrom = s => db.semesters.filter(x => x !== s && db.students.some(y => sonSup(y.id, x))).pop();
@@ -9117,7 +9123,7 @@ function sonDraw(){
     <span class="mut">المشرفون المشاركون</span><div class="chips who" style="margin:6px 0 12px">${db.supervisors.map(p => `<label><input type="checkbox" ${d.P.includes(p.id) ? 'checked' : ''} onchange="sonWho('${p.id}',this.checked)">${esc(p.name)}</label>`).join('')}</div>
     ${d.has ? `<label class="row" style="gap:8px;margin:0 0 14px;cursor:pointer"><input type="checkbox" ${d.keep ? 'checked' : ''} onchange="sonD.keep=this.checked;sonTry()">من له مشرف يبقى معه</label>` : ''}
     ${d.P.length ? `<div class="sn-d">${d.P.map(id => `<div><h3>${esc(supName(id))}</h3><span class="mut">${nw(d.G[id].length, 'st', 1)}</span><ul>${d.G[id].map(stu).filter(Boolean).map(x => { const q = sonSup(x.id, s); return `<li><span>${esc(x.name)}</span><small>${d.has && q !== id ? (q ? 'من ' + esc(nmJ(supName(q))) : 'جديد') : esc(x.grade || '')}</small></li>`; }).join('')}</ul></div>`).join('')}</div>` : empty('اختر مشرفاً واحداً على الأقل')}
-    <div class="mfoot"><button class="btn" ${d.P.length ? '' : 'disabled'} onclick="sonTry()">اقتراح آخر</button><button class="btn btn-main" ${d.P.length ? '' : 'disabled'} onclick="sonOk()">اعتمد التوزيع</button></div>`);
+    <div class="mfoot sn-ft"><button class="btn" ${d.P.length ? '' : 'disabled'} onclick="sonTry()">اقتراح آخر</button><button class="btn btn-main" ${d.P.length ? '' : 'disabled'} onclick="sonOk()">اعتمد التوزيع</button></div>`);
 }
 function sonOk(){
   newest(); const s = curSem(), d = sonD; if (!d || !s || !sonDist() || !d.P.length) return;
@@ -9127,11 +9133,11 @@ function sonOk(){
 }
 
 /* ---------- نافذة الطالب: المقارنة والمتابعة ---------- */
-let sonKv = '', sonEid = '';
+let sonKv = '', sonK0 = '', sonEid = ''; // الحال المختار، والحال قبل ما يلمسه، والمتابعة اللي تتعدل
 // آخر ما كُتب عنه في محور مراجعة الطلاب بالاجتماعات
 const sonMeets = (id, s) => items(s.meets).filter(m => m.date && m.st && m.st[id] && m.st[id].k).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3).map(m => ({d:m.date, e:m.st[id]}));
 function openSon(id, keep){
-  const s = curSem(), x = stu(id); if (!s || !x) return; if (!keep) { sonKv = ''; sonEid = ''; }
+  const s = curSem(), x = stu(id); if (!s || !x) return; if (!keep) sonKv = sonK0 = sonEid = '';
   const W = sonWeeks(s), z = sonStat(id, s, W), p = sonSup(id, s), ed = sonEd(id), N = sonNotes(id, s), M = sonMeets(id, s), I = marInd(s)[id] || {}, mt_ = semMot(s).matn, dn = mt_.done[id] || {}, mk = mt_.parts.filter(q => dn[q.id]).length;
   const r = semSpan(s), all = r ? attR((r.own || r.all)[0], addDays(sonLast(s), 1))[id] || {n:0} : {n:0}, T = motTrips(s).filter(t => !t.nc && t.date <= todayIso() && (!tripWho(t) || tripWho(t).includes(id))).map(gAtt).filter(g => Object.values(g).some(Boolean)), E = sonEid && N.find(e => e.id === sonEid);
   const row = (l, was, now, k, less) => `<tr><th scope="row">${l}</th><td>${was}</td><td>${now}${k ? `<span class="sn-k sn-${k}">${SON_I[less ? (k === 'up' ? 'at' : 'up') : k]}</span>` : ''}</td></tr>`, dir = (a, b, n = 1) => a === null || b === null || Math.abs(a - b) < n ? '' : a > b ? 'up' : 'at', rt = (y, t) => t ? y / t : null;
@@ -9154,19 +9160,19 @@ function openSon(id, keep){
 }
 // متابعة أو علامات ما انحفظت: الضغط برا النافذة ينبهه قبل ما تروح
 const sonDirty0 = modalDirty;
-modalDirty = function(){ return sonDirty0() || sonBoxes().some(i => i.checked !== i.defaultChecked) || (!!$('#snF') && !!sonKv && !sonEid); };
+modalDirty = function(){ return sonDirty0() || sonBoxes().some(i => i.checked !== i.defaultChecked) || (!!$('#snF') && sonKv !== sonK0); };
 const sonHold = () => { const d = modalDirty(); if (d) alert('كتبت متابعة ولم تحفظها. احفظها أو امسحها أولاً.'); return d; };
 function sonKey(k){ sonKv = sonKv === k ? '' : k; document.querySelectorAll('#modal .sn-ch button').forEach(b => { const on = b.dataset.k === sonKv; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
 function sonAdd(id){
-  const s = curSem(), t = $('#snT').value.trim(); if (!s || !sonEd(id)) return;
+  const s = curSem(), T = $('#snT'); if (!s || !T || !sonEd(id)) return;
   if (!sonKv) { alert('اختر حاله أولاً: متحسن، أو ثابت، أو يحتاج إلى انتباه'); return; }
-  const B = box(box(s, 'sonr'), id), e = sonEid && B[sonEid], k = uid();
+  const t = T.value.trim(), B = box(box(s, 'sonr'), id), e = sonEid && B[sonEid], k = uid();
   if (e) Object.assign(e, {k:sonKv, t}); else B[k] = {id:k, d:todayIso(), k:sonKv, t, by:me || '', at:Date.now()};
   persist(); sonRe(id); say(e ? 'حُفظ التعديل' : 'أُضيفت المتابعة');
 }
 // النافذة تنرسم من جديد وهي في مكانها
 function sonRe(id, keep){ const y = $('#modal').scrollTop; openSon(id, keep); $('#modal').scrollTop = y; }
-function sonEdit(id, eid){ const e = (((curSem() || {}).sonr || {})[id] || {})[eid]; if (!e || sonHold()) return; sonEid = eid; sonKv = e.k; openSon(id, 1); const t = $('#snF'); if (t) { t.scrollIntoView({block:'center'}); $('#snT').focus({preventScroll:true}); } }
+function sonEdit(id, eid){ const e = (((curSem() || {}).sonr || {})[id] || {})[eid]; if (!e || sonHold()) return; sonEid = eid; sonKv = sonK0 = e.k; openSon(id, 1); const t = $('#snF'); if (t) { t.scrollIntoView({block:'center'}); $('#snT').focus({preventScroll:true}); } }
 // السطر ينطوي وحده، فاللي يكتبه في الخانة يبقى
 async function sonDel(id, eid){ const B = ((curSem() || {}).sonr || {})[id], e = B && B[eid]; if (!e || RO() || !(isAdmin() || e.by === me) || !(await askYes('حذف هذه المتابعة؟', 'حذف'))) return; delete B[eid]; persist(); const el = $(`#modal [data-e="${eid}"]`); if (sonEid === eid) sonRe(id); else if (el) MO.toggle(sonNotes(id).length ? el : el.parentNode, false); }
 // ملف الطالب يكتب اسم مشرفه
@@ -9175,7 +9181,7 @@ window.WTD_stuFile = function(id, tid){ const o = sonFile0.apply(null, arguments
 // «مهامي»: أبناؤه، وحال كل واحد
 function sonMe(){
   const s = curSem(), L = s ? sonsOf(me, s) : []; if (!L.length) return ''; const W = sonWeeks(s);
-  return `<div class="panel" id="sonP"><div class="ph"><div><h2>أبناؤك</h2><span class="mut">${nw(L.length, 'st', 1)} تراجع تحسنهم</span></div><button class="btn btn-sm keep" onclick="go('sons')">المتابعة</button></div>${L.map(id => sonRow(stu(id), s, W)).join('')}</div>`;
+  return `<div class="panel" id="sonP"><div class="ph"><div><h2>أبناؤك</h2><span class="mut">${nw(L.length, 'st', 1)} تراجع تحسنهم</span></div><button class="btn btn-sm keep" onclick="go('sons')">التفاصيل</button></div>${L.map(id => sonRow(stu(id), s, W)).join('')}</div>`;
 }
 
 /* =========================================================
@@ -9198,7 +9204,7 @@ function repMonths(s){
 const repIn = (v, o) => typeof v === 'string' && v >= o.a && v < o.b;
 // الطلاب اللي لهم شي مسجل في الشهر
 function repWho(s, o){ const A = attR(o.a, o.b), D = semMot(s).matn.done; return db.students.filter(x => (A[x.id] && A[x.id].n) || Object.values(D[x.id] || {}).some(v => repIn(v, o))); }
-const repOf = (s, k, id) => (((s.reps || {})[k] || {})[id]) || {};
+const repOf = (s, k, id) => { const e = ((s.reps || {})[k] || {})[id] || {}; return e.at && !isoD(e.at) ? Object.assign({}, e, {at:''}) : e; };
 // وين وصل الشهر: كم طالب، وكم أُرسل، ومتى خلص
 function repSt(s, o){
   const L = repWho(s, o), S = L.filter(x => repOf(s, o.k, x.id).at), e = repOf(s, o.k, '_end').at;
@@ -9236,9 +9242,9 @@ function repAuto(s, o, x, z, n){
 }
 const repTxt = (s, o, x, z) => { const e = repOf(s, o.k, x.id); return e.x || repAuto(s, o, x, z, (e.n || '').trim()); };
 const repHref = (x, t) => `https://wa.me/${waN(x.phone)}?text=${encodeURIComponent(t)}`;
-function openReps(k, f){ if (k) repK = k; repF = f || ''; if (!$('#modal').hidden) modalGone(); go('reps'); render(); window.scrollTo(0, 0); }
+function openReps(k, f){ if (k) repK = k; repF = f || ''; if (!$('#modal').hidden) modalGone(); if (view === 'reps') { render(); window.scrollTo(0, 0); } else go('reps'); }
 // الشهر المفتوح: اللي اختاره المشرف، وإلا أول شهر انتهى وما خلصت تقاريره، وإلا آخر شهر. وفصل ما بدأت فيه التقارير: آخر شهر انتهى
-const repCur = R => { const E = R.filter(r => r.o.b <= todayIso()); return R.find(r => r.o.k === repK) || (newSem(curSem()) ? E.find(r => !r.t.end) : E[E.length - 1]) || R[R.length - 1]; };
+const repCur = (R, k = repK) => { const E = R.filter(r => r.o.b <= todayIso()); return R.find(r => r.o.k === k) || (newSem(curSem()) ? E.find(r => !r.t.end) : E[E.length - 1]) || R[R.length - 1]; };
 // ينرسل بعد نهاية الشهر، أو في آخر أسبوع منه إذا بغوا يقدمونه
 const repCan = o => o.b <= addDays(todayIso(), 7);
 function repsView(){
@@ -9248,7 +9254,7 @@ function repsView(){
   const f = repF === 'mine' && !mine.length ? '' : repF, L = f === 'mine' ? t.L.filter(x => mine.includes(x.id)) : f === 'left' ? left : t.L, nx = ph[0], nn = t.L.filter(x => (repOf(s, o.k, x.id).n || '').trim() || repOf(s, o.k, x.id).x).length, rest = db.students.filter(x => !t.L.includes(x));
   const chip = (k, l, n) => `<button class="${f === k ? 'on' : ''}" onclick="repF='${k}';render()">${l} <b>${N2(n)}</b></button>`;
   let g = null; const rows = L.map(x => { const h = g === x.b ? '' : `<h3 class="rp-g">${esc(HQ ? HQ.batchName(x.b) : '')}</h3>`; g = x.b; return h + repRow(s, o, x, Z[x.id], send); }).join('');
-  return top + (newSem(s) ? '' : `<div class="info-box">تبدأ التقارير الشهرية مع الفصل القادم، وتصل مهمتها حينها إلى «مهامي» والاجتماعات. وهذه تقارير هذا الفصل إن أردتم الاطلاع عليها.</div>`) + (R.length > 1 ? `<div class="stu-chips rp-ch">${R.map(r => `<button class="${r.o.k === o.k ? 'on' : ''}" onclick="repK='${r.o.k}';render()">${HM[r.o.m - 1]} <b>${r.t.end ? '✓' : `${N2(r.t.k)} من ${N2(r.t.n)}`}</b></button>`).join('')}</div>` : '') + `
+  return top + (!sonSoon(s) ? '' : `<div class="info-box">تبدأ التقارير الشهرية مع الفصل القادم، وتصل مهمتها حينها إلى «مهامي» والاجتماعات. وهذه تقارير هذا الفصل إن أردتم الاطلاع عليها.</div>`) + (R.length > 1 ? `<div class="stu-chips rp-ch">${R.map(r => `<button class="${r.o.k === o.k ? 'on' : ''}" onclick="repK='${r.o.k}';render()">${HM[r.o.m - 1]} <b>${r.t.end ? '✓' : `${N2(r.t.k)} من ${N2(r.t.n)}`}</b></button>`).join('')}</div>` : '') + `
     <div class="panel"><div class="ph" style="margin-bottom:0"><div><h2>${repNm(o)}</h2><span class="mut">من ${hDM(o.a)} إلى ${hDM(addDays(o.b, -1))}${nn ? `، وكُتبت ملاحظات على ${nw(nn, 'st')}` : ''}</span></div><span class="count">أُرسل ${N2(t.k)} من ${N2(t.n)}</span></div>
       <div class="rp-bar"><i style="width:${pct(t.k, t.n)}%"></i></div>
       ${!done && !t.end ? `<p class="mut" style="margin:0 0 ${send && repCan(o) ? 12 : 0}px">لم ينتهِ الشهر بعد، وتكتمل أرقامه ${hDM(o.b)}. ${send && repCan(o) ? 'وإذا أرسلتها الآن فلن تدخل فيها الأيام الباقية.' : 'ويمكنكم كتابة الملاحظات من الآن.'}</p>` : ''}${!done && !t.end && !(send && repCan(o)) ? '' : t.end ? `<p class="mut" style="margin:0">${left.length ? `أُنهيت ${hDM(t.end)}، ولم يُرسل إلى ${nw(left.length, 'st')}.` : `أُرسلت كلها، وآخرها ${hDM(t.end)}.`}${send && left.length ? ` <button class="lnk-b" onclick="repEnd('${o.k}',0)">إكمال الإرسال</button>` : ''}</p>` : !send ? `<p class="mut" style="margin:0">${own ? `يرسلها ${esc(own)} بعد أن تضيفوا ملاحظاتكم.` : 'أضيفوا ملاحظاتكم قبل الإرسال.'}</p>` : `
@@ -9292,10 +9298,10 @@ function openRep(k, id, same){
     ${own ? '' : `<label class="field">ملاحظة المشرفين لولي الأمر<textarea class="gr" id="rpN" rows="2" maxlength="600" ${ed ? '' : 'readonly'} placeholder="اختيارية، وتظهر في التقرير كما تكتبها" oninput="grow(this);repNote('${k}','${id}',this.value)">${esc(e.n || '')}</textarea></label>`}
     ${lost && ed ? add('ملاحظة كُتبت ولم تدخل في النص المعدّل:', lost, `repUse('${k}','${id}')`) : ''}
     ${f && ed && !repHas(tx, f.t) ? add(`متابعة ${esc(nmJ(supName(f.by)) || 'المشرف')} ${hDM(f.d)}، ولا تصل إلى ولي الأمر:`, f.t, `repUse('${k}','${id}','${f.id}')`) : ''}
-    <div class="rp-h"><h3>التقرير كما يصل</h3>${ed ? `<button class="btn btn-sm" onclick="repOwnTxt('${k}','${id}',${own ? 0 : 1})">${own ? 'ارجع للنص الجاهز' : 'عدّل النص'}</button>` : ''}</div>
+    <div class="rp-h"><h3>التقرير كما يصل</h3>${ed ? `<button class="btn btn-sm" onclick="repOwnTxt('${k}','${id}',${own ? 0 : 1})">${own ? 'استعادة النص الجاهز' : 'عدّل النص'}</button>` : ''}</div>
     ${own ? `<p class="mut" style="margin:0 0 8px">${ed ? 'عدّل ما تريد، واكتب ملاحظتك داخله. ' : ''}ولا تتغير أرقام النص المعدّل إذا تغيّر التحضير.</p>` : ''}
-    <textarea class="gr rp-m" id="rpM" maxlength="2000" aria-label="نص التقرير" ${own && ed ? `oninput="grow(this);repText('${k}','${id}',this.value)"` : 'readonly'}>${esc(tx)}</textarea>
-    <div class="mfoot"><div class="rp-ft"><button class="btn keep" id="rpC" onclick="copyBox('rpM','rpC')">نسخ</button>${send ? (e.at ? `<button class="btn" onclick="repSent('${k}','${id}',0)">إلغاء «أُرسل»</button>` : `<button class="btn" onclick="repSent('${k}','${id}',1)">أرسلته</button>`) : ''}</div>${e.at ? `<span class="rp-ok" style="align-self:center">أُرسل ${hDM(e.at)} ✓</span>` : send && waN(x.phone) ? `<a class="btn btn-main" id="rpW" href="${esc(repHref(x, tx))}" target="_blank" rel="noopener" onclick="repSent('${k}','${id}',1)">إرسال عبر واتساب</a>` : `<button class="btn btn-main keep" onclick="closeModal()">تم</button>`}</div>`);
+    <textarea class="gr rp-m" id="rpM" maxlength="2000" aria-label="نص التقرير" ${own && ed ? `oninput="grow(this);repText('${k}','${id}',this.value)" onblur="setTimeout(()=>repLiveTxt('${k}','${id}'),0)"` : 'readonly'}>${esc(tx)}</textarea>
+    <div class="mfoot"><div class="rp-ft"><button class="btn keep" id="rpC" onclick="copyBox('rpM','rpC')">نسخ</button>${send ? (e.at ? `<button class="btn" onclick="repSent('${k}','${id}',0)">إلغاء العلامة</button>` : `<button class="btn" onclick="repSent('${k}','${id}',1)">أرسلته</button>`) : ''}</div>${e.at ? `<span class="rp-ok" style="align-self:center">أُرسل ${hDM(e.at)} ✓</span>` : send && waN(x.phone) ? `<a class="btn btn-main" id="rpW" href="${esc(repHref(x, tx))}" target="_blank" rel="noopener" onclick="repSent('${k}','${id}',1)">إرسال عبر واتساب</a>` : `<button class="btn btn-main keep" onclick="closeModal()">تم</button>`}</div>`);
   growAll(); if (same) $('#modal').scrollTop = y0;
 }
 // الملاحظة موجودة في النص؟ وإذا لا، تدخل قبل الرابط والخاتمة
@@ -9310,7 +9316,7 @@ function repLiveTxt(k, id){
   const t = repTxt(s, o, x, repZ[id]); if (document.activeElement !== m) { m.value = t; grow(m); } if (w) w.href = repHref(x, t);
 }
 function repNote(k, id, v){ const s = curSem(); if (!s || RO()) return; const e = repBox(s, k, id); if (v.trim()) e.n = v; else delete e.n; persist(); repLiveTxt(k, id); }
-// نفس الجاهز = ما ينحفظ شي، فتبقى أرقامه تتحدث
+// نفس الجاهز أو فاضي = ما ينحفظ شي، فتبقى أرقامه تتحدث. والفاضي يرجع له الجاهز أول ما يطلع من الخانة
 function repText(k, id, v){
   const s = curSem(), o = s && repMonths(s).find(x => x.k === k); if (!o || RO() || !repZ || !repZ[id]) return; const e = repBox(s, k, id);
   if (v.trim() && v !== repAuto(s, o, stu(id), repZ[id], (e.n || '').trim())) e.x = v; else delete e.x; persist(); repLiveTxt(k, id);
@@ -9323,12 +9329,12 @@ function repUse(k, id, eid){
 async function repOwnTxt(k, id, v){
   const s = curSem(); if (!s || RO()) return; const e = repOf(s, k, id);
   if (v) { repEdt = k + '|' + id; openRep(k, id, 1); const m = $('#rpM'); m.focus({preventScroll:true}); m.setSelectionRange(0, 0); return; }
-  if (e.x && !(await askYes('الرجوع إلى النص الجاهز؟ يُحذف النص الذي عدّلته.', 'ارجع للجاهز'))) return;
+  if (e.x && !(await askYes('استعادة النص الجاهز؟ سيُحذف ما عدّلته في النص.', 'استعادة'))) return;
   repEdt = ''; if (e.x) { delete repBox(s, k, id).x; persist(); } if (!$('#modal').hidden) openRep(k, id, 1);
 }
 // آخر صفحة «أبناء المشرفين»: باب التقارير لكل المشرفين
 function repLink(s){
-  const R = repLive(s); if (!R.length) return ''; const k0 = repK; repK = ''; const r = repCur(R); repK = k0;
+  const R = repLive(s); if (!R.length) return ''; const r = repCur(R, '');
   return `<div class="panel sn-rl" style="margin-top:16px"><button class="me-row keep" onclick="openReps('${r.o.k}')"><span><b>تقارير الأهالي الشهرية</b><small>${repNm(r.o)}: ${r.t.end ? 'أُرسلت' : r.t.k ? `أُرسل ${N2(r.t.k)} من ${N2(r.t.n)}` : 'جاهزة للمراجعة والملاحظات'}</small></span></button></div>`;
 }
 // في صفحة «أبناء المشرفين»: شهر خلص وما أُرسلت تقاريره، فيضيف ملاحظته على أبنائه قبلها

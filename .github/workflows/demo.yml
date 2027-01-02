@@ -1,0 +1,12 @@
+name: برنامج الأثر
+on:
+  push:
+    branches: ['claude/project-thread-mlej44']
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: node --version && google-chrome --version

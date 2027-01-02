@@ -32,7 +32,7 @@ jobs:
           CHANNEL: chrome
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: |
-          npm install --silent --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" playwright-core@1.56.1
+          npm install --silent --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" playwright-core@1.63.0
           node tools/demo/check.js "$RUNNER_TEMP/demo"
       - name: نشر
         if: github.event_name != 'pull_request'

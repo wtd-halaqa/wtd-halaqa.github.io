@@ -3,7 +3,7 @@
 name: برنامج الأثر
 on:
   push:
-    branches: [main, 'claude/project-thread-mlej44']
+    branches: [main]
     paths-ignore: ['demo/**', 'test/**', 'marathon/**']
   pull_request:
     paths-ignore: ['demo/**', 'test/**', 'marathon/**']

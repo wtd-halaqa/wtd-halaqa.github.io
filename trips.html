@@ -787,6 +787,8 @@ input[placeholder^="بحث"],input.srch{background-image:url("data:image/svg+xml
 .cmp-e textarea{width:100%;margin:10px 0 4px;line-height:1.7}
 .cmp-e .field{margin:6px 0 4px}
 .cmp-e .ck{min-height:44px;width:fit-content}
+.soc-r{display:grid;grid-template-columns:minmax(84px,max-content) 1fr 40px;gap:8px;align-items:center;margin-top:8px}.soc-r.g{margin-top:16px}
+.soc-r label{font-weight:600;max-width:130px;overflow-wrap:anywhere}.soc-r input{width:100%;min-width:0;min-height:44px}.soc-r .x{height:44px;padding:0}
 .me-com{padding:14px 0}
 .me-com + .me-com{border-top:1px solid var(--line)}
 .me-com h3{margin:0;font-size:17px}
@@ -1797,7 +1799,7 @@ const NW = {
   meet:['اجتماع واحد', 'اجتماعين', 'اجتماعات', 'اجتماع'], agr:['اتفاق واحد', 'اتفاقين', 'اتفاقات', 'اتفاق'], pos:['إيجابية واحدة', 'إيجابيتين', 'إيجابيات', 'إيجابية'], neg:['سلبية واحدة', 'سلبيتين', 'سلبيات', 'سلبية'],
   les:['درس واحد', 'درسين', 'دروس', 'درس'], min:['دقيقة واحدة', 'دقيقتين', 'دقائق', 'دقيقة'], fam:['أسرة واحدة', 'أسرتين', 'أسر', 'أسرة'],
   pair:['زوج واحد', 'زوجين', 'أزواج', 'زوج'], pt:['نقطة واحدة', 'نقطتين', 'نقاط', 'نقطة'], ply:['لاعب واحد', 'لاعبين', 'لاعبين', 'لاعب'],
-  cont:['مسابقة واحدة', 'مسابقتين', 'مسابقات', 'مسابقة'], car:['سيارة واحدة', 'سيارتين', 'سيارات', 'سيارة'], seat:['مقعد واحد', 'مقعدين', 'مقاعد', 'مقعد'], rest:['استراحة واحدة', 'استراحتين', 'استراحات', 'استراحة'], gift:['جائزة واحدة', 'جائزتين', 'جوائز', 'جائزة']
+  cont:['مسابقة واحدة', 'مسابقتين', 'مسابقات', 'مسابقة'], car:['سيارة واحدة', 'سيارتين', 'سيارات', 'سيارة'], seat:['مقعد واحد', 'مقعدين', 'مقاعد', 'مقعد'], rest:['استراحة واحدة', 'استراحتين', 'استراحات', 'استراحة'], gift:['جائزة واحدة', 'جائزتين', 'جوائز', 'جائزة'], slot:['مكان واحد', 'مكانين', 'أماكن', 'مكان']
 };
 // nom للمثنى المرفوع (طالبان)، والتمييز بعد ١١ إلى ٩٩ منصوب (١١ طالباً)
 const tmz = w => w.endsWith('ة') ? w : w + 'اً';
@@ -2815,8 +2817,11 @@ function meTodo(id){
   });
   tueWeeks().filter(x => !tueOff(x)).forEach(({w:{tue:u}, i}) => { if (u.date >= today && u.date <= far && (u.by || []).includes(id) && !u.topic) L.push({d:u.date, t:'حدد موضوع الدرس الأسبوعي', s:`${wd(u.date)} ${hTxt(u.date)}`, on:`openTue(${i})`}); });
   L.push(...meetTodo(id));
-  // الجدول الاجتماعي: قبل كل برنامج بيوم، ويبقى يوم البرنامج إلى أن يُرسل
-  if (socOwn(id)) socProgs().filter(p => p.d <= addDays(today, 1) && !socOf(p.o).at).forEach(p => L.push({d:p.d, t:'أرسل الجدول الاجتماعي', s:p.s, on:`openSoc('${p.k}','${p.ref}')`}));
+  // الجدول الاجتماعي: قبل كل برنامج بيوم يرسله، ثم يسجل الأسماء إلى أن تكتمل القائمة أو يمر البرنامج
+  if (socOwn(id)) socProgs().forEach(p => {
+    const S = socOf(p.o), n = socLeft(p); if (S.no || S.end || (!S.at && p.d > addDays(today, 1))) return;
+    L.push({d:p.d, t:!S.at ? 'أرسل الجدول الاجتماعي' : n ? 'أكمل أسماء الجدول الاجتماعي' : 'أرسل رسالة اكتمال الجدول الاجتماعي', s:S.at && n ? `باقي ${nw(n, 'slot', 1)}، ${p.s}` : p.s, on:`openSoc('${p.k}','${p.ref}')`});
+  });
   db.trips.filter(t => t.date <= today && t.date >= old && !hasAlbum(t) && isJob('alb', t, id)).forEach(t => L.push({d:t.date, t:t.date === today ? 'صوّر الرحلة وارفع ألبومها' : 'أضف ألبوم صور الرحلة', s:tripAt(t), on:`openAlb('${t.id}')`}));
   db.trips.filter(t => t.date < today && t.date >= old && t.amir === id && !t.rating).forEach(t => L.push({d:t.date, t:'قيّم الرحلة واكتب ملاحظاتك', s:tripAt(t), on:`goTrip('${t.id}','eval')`}));
   meActs(id).filter(a => a.due && a.due <= addDays(today, ME_NOW)).forEach(a => L.push({d:a.due, late:actLate(a), t:a.t, s:(actLate(a) ? 'تأخر، موعده ' : 'موعده ') + hTxt(a.due), on:`openAct('${a.id}')`}));
@@ -2872,8 +2877,10 @@ function compOk(id, e){
 function compIdea(id, v){ const t = tripById(id), i = ideaOf(v); if (!canComp(t)) return; t.comp.idea = v; if (i) t.comp.tx = i.title; save(); }
 const compEdit = (t, mid = '') => `<div class="cmp-e"><textarea class="gr" rows="2" placeholder="اكتب فكرة المسابقة وطريقتها" aria-label="فكرة المسابقة" oninput="grow(this);compSet('${t.id}',this.value)">${esc(compTxt(t))}</textarea>${mid}
   <label class="ck"><input type="checkbox" ${compDone(t) ? 'checked' : ''} onchange="compOk('${t.id}',this)">انتهيت من تجهيز المسابقة</label></div>`;
-/* ---- الجدول الاجتماعي: يرسله مسؤول اللجنة الاجتماعية قبل كل برنامج (رحلة أو درس أسبوعي) ----
-   soc = {x:البنود, كل بند في سطر, at:تاريخ الإرسال}، ومكانه في الرحلة نفسها أو في درس الأسبوع نفسه */
+/* ---- الجدول الاجتماعي (جدول الكرماء): مسؤول اللجنة الاجتماعية يرسله للأهالي قبل كل برنامج، ويكتب من تكفّل بكل صنف، ثم يرسل رسالة الاكتمال ----
+   soc = {L:[{id, k:الصنف كما يظهر في الرسالة, n:من تكفّل به}], at:تاريخ الإرسال, end:تاريخ الاكتمال, no:1 إذا كان البرنامج بدون جدول}، ومكانه في الرحلة نفسها أو في درس الأسبوع نفسه.
+   الأماكن الأساسية أرقامها ثابتة والاسم الفاضي ما ينكتب، عشان مشرفين يبدؤون الجدول بنفس الوقت ما يتكرر الصنف ولا يروح اسم */
+const SOCX = 'أُخرى', SOCK = [['🍶قهوة', 2], ['☕️شاهي', 2], ['🍫حلا', 2], ['🥪فطائر', 2], [SOCX, 1]], SOCM = ['☕️نعناع', '🧋كرك', '🍫شوكولاتة ساخنة', '🌽ذرة', '🍿فشار', '🥙بليلة', '🍪كوكيز', '🥧حنيني'];
 const socOf = o => o.soc && typeof o.soc === 'object' ? o.soc : {};
 function socProgs(){
   const today = todayIso();
@@ -2885,33 +2892,72 @@ function socGet(k, ref){ const o = k === 'trip' ? tripById(ref) : (tueWeeks().fi
 // اللجنة لو كانت لكل المشرفين يطلع التنبيه لهم كلهم، وأول من يرسل يختفي عن الباقين
 const socOwn = id => { const L = ownersOf('soc'); return !!id && (L.includes('all') || L.includes(id)); };
 const canSoc = p => !!p && !RO() && (isAdmin() || socOwn(me) || (p.k === 'trip' && !!me && p.o.amir === me));
-const socSt = p => { const at = socOf(p.o).at; return {ok:!!at, t:at ? 'أُرسل الجدول الاجتماعي' : 'لم يُرسل الجدول الاجتماعي', s:p.s, on:`openSoc('${p.k}','${p.ref}')`}; };
+const socBase = () => SOCK.flatMap(([k, n], i) => Array.from({length:n}, (_, j) => ({id:`s${i}${j}`, k})));
+const socL = p => { const L = socOf(p.o).L; return Array.isArray(L) ? L.filter(x => x && x.id && typeof x.k === 'string') : socBase(); };
+const socN = x => typeof x.n === 'string' ? x.n.trim() : '';
+// «أُخرى» زيادة، فما تنحسب من الباقي
+const socLeft = p => socL(p).filter(x => x.k !== SOCX && !socN(x)).length;
+const socFull = p => !socLeft(p) && socL(p).some(socN);
+function socSt(p){
+  const S = socOf(p.o), n = socLeft(p);
+  return {ok:!!(S.end || S.no), t:S.no ? 'بدون جدول اجتماعي' : S.end ? 'اكتمل الجدول الاجتماعي' : S.at ? 'أُرسل الجدول الاجتماعي' + (n ? `، وباقي ${nw(n, 'slot', 1)}` : '') : 'لم يُرسل الجدول الاجتماعي', s:p.s, on:`openSoc('${p.k}','${p.ref}')`};
+}
+// الرسالة بنفس طريقتهم في مجموعة الأهالي: كل صنف في سطوره، وبين الأصناف سطر فاضي
 function socMsg(p){
-  const L = String(socOf(p.o).x || '').split('\n').map(x => x.trim()).filter(Boolean);
-  return ['🤝 *الجدول الاجتماعي*', `${p.k === 'trip' ? '🏕️' : '📖'} ${p.s}`, ''].concat(L.map(x => '▫️ ' + x)).join('\n');
+  let was = ''; const L = [];
+  socL(p).forEach(x => { if (x.k !== was) L.push(''); was = x.k; L.push(x.k === SOCX ? `${x.k} ( ${socN(x)} )` : `${x.k} [ ${socN(x)} ]`); });
+  return ['جدول الكرماء 👑:'].concat(L, '', 'أكرمكم الله جميعًا💐').join('\n');
 }
-// آخر جدول انكتب قبل هذا البرنامج، عشان ما يبدأ من الصفر
-const socLast = p => db.trips.concat(inWeeks()).filter(o => o.date && o.date < p.d && (socOf(o).x || '').trim()).sort((a, b) => b.date.localeCompare(a.date))[0];
-const inWeeks = () => db.semesters.flatMap(s => ((s.plan || {}).weeks || []).map(w => w.tue).filter(u => u && u.date));
-const socRows = p => { if (p.k !== 'trip') return []; let R = []; try { R = schedCalc(p.o).rows; } catch (e) {} return R.filter(r => r.it).map(r => { const i = itemInfo(p.o, r.it); return [r.from != null ? fmtM(r.from) : '', i.name].filter(Boolean).join(' ') + (i.byName ? ` (${i.byName})` : ''); }); };
-function openSoc(k, ref){
-  const p = socGet(k, ref); if (!p) return; const S = socOf(p.o), ed = canSoc(p), l = ed && socLast(p), rows = ed ? socRows(p) : [], a = `'${k}','${ref}'`;
-  openModal('الجدول الاجتماعي', `<p class="mut" style="margin-top:0">${esc(p.s)}</p>
-    ${ed ? `<label class="field">بنود الجدول، كل بند في سطر<textarea class="gr" id="socX" rows="4" placeholder="مثال: القهوة والشاي: اسم المشرف" oninput="grow(this);socSet(${a},this.value)">${esc(S.x || '')}</textarea></label>
-    ${l || rows.length ? `<div class="row" style="margin-top:10px">${l ? `<button class="btn btn-sm" onclick="socFill(${a},1)">انسخ من الجدول السابق</button>` : ''}${rows.length ? `<button class="btn btn-sm" onclick="socFill(${a},0)">أضف فقرات الرحلة</button>` : ''}</div>` : ''}` : ''}
-    <div id="socB" ${S.x ? '' : 'hidden'}><label class="field" style="margin-top:18px">الرسالة كما تصل<textarea class="gr" id="socP" readonly style="line-height:1.8">${esc(socMsg(p))}</textarea></label>
-      <div class="row" style="margin-top:12px"><button class="btn keep" id="socC" onclick="copyBox('socP','socC')">نسخ الرسالة</button><button class="btn keep" onclick="waSend('socP')">فتح واتساب</button></div></div>
-    ${ed || S.x ? '' : '<p class="mut">لم تُكتب بنود الجدول بعد.</p>'}
-    <div class="mfoot"><span class="mut">${S.at ? 'أُرسل ' + hTxt(S.at) : 'بعد أن ترسله اضغط «أرسلته»'}</span>${ed ? `<button class="btn ${S.at ? '' : 'btn-main'}" onclick="socMark(${a},${S.at ? 0 : 1})">${S.at ? 'لم يُرسل' : 'أرسلته'}</button>` : ''}</div>`);
-  growAll();
+function socEnd(p){
+  const t = todayIso(), w = p.d === t ? 'اليوم ' : p.d === addDays(t, 1) ? 'غداً ' : '';
+  return 'اكتملت القائمة ولله الحمد والمنّة🤩\nكثر الله خيركم والله يطعمكم من ثمار الجنة💐' + (p.k === 'trip' ? `\n\nنراكم ${w}في طلعة مميزة وفريدة من نوعها بإذن الله🔥` : '');
 }
-function socSet(k, ref, v){ const p = socGet(k, ref); if (!canSoc(p)) return; const S = box(p.o, 'soc'); if (v.trim()) S.x = v; else delete S.x; const e = $('#socP'); if (e) { e.value = socMsg(p); MO.toggle($('#socB'), !!S.x); grow(e); } persist(); }
-function socFill(k, ref, last){
-  const p = socGet(k, ref), e = $('#socX'); if (!canSoc(p) || !e) return; const l = last && socLast(p), A = last ? (l ? l.soc.x.split('\n') : []) : socRows(p), has = e.value.split('\n').map(x => x.trim());
-  const add = A.map(x => x.trim()).filter(x => x && !has.includes(x)); if (!add.length) { say('البنود موجودة'); return; }
-  e.value = [e.value.trimEnd()].filter(Boolean).concat(add).join('\n'); grow(e); socSet(k, ref, e.value);
+const socK = k => k.replace(/^([^\u0621-\u064A]+)(?=[\u0621-\u064A])/, '$1 '), socBare = k => k.replace(/^[^\u0621-\u064A]+/, '').trim();
+function openSoc(k, ref){ const p = socGet(k, ref); if (!p) return; openModal('الجدول الاجتماعي', `<p class="mut" style="margin-top:0">${esc(p.s)}</p><div id="socW">${socBody(p)}</div>`); growAll(); }
+function socBody(p){
+  const S = socOf(p.o), L = socL(p), ed = canSoc(p), a = `'${p.k}','${p.ref}'`;
+  const foot = (t, b) => `<div class="mfoot"><span class="mut" id="socT">${t}</span>${ed ? `<div class="row">${b}</div>` : ''}</div>`, mk = (f, v, t, c = '') => `<button class="btn ${c}" onclick="socMark(${a},'${f}',${v})">${t}</button>`;
+  if (S.no) return `<p>هذا البرنامج بدون جدول اجتماعي.</p>${foot('', mk('no', 0, 'أضف له جدولاً'))}`;
+  if (!ed && !S.at && !S.L) return '<p class="mut">لم يُكتب الجدول بعد.</p>';
+  const msg = (id, t, v) => `<label class="field" style="margin-top:12px">${t}<textarea class="gr" id="${id}" readonly style="line-height:1.8">${esc(v)}</textarea></label>`;
+  const send = (id, c, t) => `<div class="row" style="margin-top:14px"><button class="btn keep" id="${c}" onclick="copyBox('${id}','${c}')">${t}</button><button class="btn keep" onclick="waSend('${id}')">فتح واتساب</button></div>`;
+  const kinds = [...new Set(SOCK.map(x => x[0]).concat(L.map(x => x.k)))], names = ed ? [...new Set((p.k === 'trip' ? elig(p.o) : db.students).map(x => x.name))] : [];
+  return `${ed ? `<div id="socR">${L.map((x, i) => `<div class="soc-r ${i && L[i - 1].k !== x.k ? 'g' : ''}"><label for="so-${esc(x.id)}">${esc(socK(x.k))}</label><input id="so-${esc(x.id)}" list="socNs" autocomplete="off" enterkeyhint="next" placeholder="اسم الطالب" value="${esc(socN(x))}" oninput="socName(${a},this)" onkeydown="if(event.key==='Enter')socNext(this)"><button class="x" aria-label="${socN(x) ? 'امسح الاسم' : 'احذف هذا المكان'}: ${esc(socK(x.k))}" onclick="socDel(${a},this)">×</button></div>`).join('')}</div>
+    <datalist id="socNs">${names.map(x => `<option value="${esc(x)}">`).join('')}</datalist>` : ''}
+    ${send('socP', 'socC', 'نسخ الرسالة')}
+    <div id="socF" ${socFull(p) ? '' : 'hidden'}>${msg('socE', 'رسالة اكتمال القائمة', socEnd(p))}${send('socE', 'socD', 'نسخ رسالة الاكتمال')}</div>
+    ${ed ? `<div class="row" style="margin-top:18px"><span class="mut">زد مكاناً:</span>${kinds.map(k => `<button class="btn btn-sm" data-k="${esc(k)}" onclick="socAdd(${a},this.dataset.k)">${esc(socK(k))}</button>`).join('')}</div>
+    <div class="add"><input id="socK" list="socKs" autocomplete="off" placeholder="صنف آخر، مثال: 🌽ذرة" onkeydown="if(event.key==='Enter')socAdd(${a})"><button class="btn" onclick="socAdd(${a})">إضافة</button></div><datalist id="socKs">${SOCM.map(x => `<option value="${x}">`).join('')}</datalist>` : ''}
+    ${msg('socP', 'الرسالة كما تصل', socMsg(p))}
+    ${ed && !S.at ? `<button class="btn btn-sm" style="margin-top:16px" onclick="socMark(${a},'no',1)">هذا البرنامج بدون جدول</button>` : ''}
+    ${S.end ? foot('اكتملت القائمة', mk('end', 0, 'أعد فتحها')) : S.at ? foot(socTxt(p), mk('at', 0, 'لم يُرسل') + mk('end', 1, 'اكتملت القائمة', 'btn-main')) : foot('بعد أن ترسله اضغط «أرسلته»', mk('at', 1, 'أرسلته', 'btn-main'))}`;
 }
-function socMark(k, ref, v){ const p = socGet(k, ref); if (!canSoc(p)) return; const S = box(p.o, 'soc'); if (v) S.at = S.at || todayIso(); else delete S.at; persist(); closeModal(); }
+const socTxt = p => { const n = socLeft(p); return `أُرسل ${hTxt(socOf(p.o).at)}${n ? `، وباقي ${nw(n, 'slot', 1)}` : ''}`; };
+function socDraw(p, id){ const w = $('#socW'); if (!w) return; w.innerHTML = socBody(p); growAll(); const e = id && $('#so-' + id); if (e) e.focus(); }
+function socEdit(k, ref, f){ const p = socGet(k, ref); if (!canSoc(p)) return null; const S = box(p.o, 'soc'); if (!Array.isArray(S.L)) S.L = socBase(); f(S); persist(); return p; }
+function socName(k, ref, e){
+  const id = e.id.slice(3), p = socEdit(k, ref, S => { const x = S.L.find(x => x.id === id); if (x) { if (e.value.trim()) x.n = e.value.trim(); else delete x.n; } }), m = $('#socP'); if (!p || !m) return;
+  m.value = socMsg(p); grow(m); const F = $('#socF'), v = socFull(p); if (F.hidden === v) MO.toggle(F, v); if (v) grow($('#socE')); if (socOf(p.o).at && !socOf(p.o).end) $('#socT').textContent = socTxt(p);
+  e.nextElementSibling.setAttribute('aria-label', (e.value.trim() ? 'امسح الاسم' : 'احذف هذا المكان') + ': ' + e.previousElementSibling.textContent);
+}
+function socNext(e){ const A = [...document.querySelectorAll('#socR input')], i = A.indexOf(e), x = A.slice(i + 1).concat(A.slice(0, i)).find(x => !x.value.trim()); if (x) x.focus(); else e.blur(); }
+// × يمسح الاسم أول، ولو المكان فاضي يحذفه
+function socDel(k, ref, b){
+  const e = b.previousElementSibling; if (e.value.trim()) { e.value = ''; socName(k, ref, e); e.focus(); return; }
+  const id = e.id.slice(3), p = socEdit(k, ref, S => { S.L = S.L.filter(x => x.id !== id); }); if (p) socDraw(p);
+}
+function socAdd(k, ref, kind){
+  const v = (kind || ($('#socK') || {}).value || '').trim(); if (!v) { $('#socK').focus(); say('اكتب الصنف أولاً'); return; }
+  // كتب «ذرة» بدون رمزها: ياخذ اسمها المعروف. ومكانه بعد آخر واحد من صنفه، والصنف الجديد قبل «أُخرى»
+  const x = {id:uid(), k:v}, same = y => y.k === v || (!!socBare(v) && socBare(y.k) === socBare(v));
+  const p = socEdit(k, ref, S => { const o = S.L.concat(SOCK.map(y => ({k:y[0]})), SOCM.map(y => ({k:y}))).find(same), i = S.L.map(same).lastIndexOf(true), z = S.L.findIndex(y => y.k === SOCX); if (o) x.k = o.k; S.L.splice(i >= 0 ? i + 1 : z >= 0 ? z : S.L.length, 0, x); });
+  if (p) socDraw(p, x.id);
+}
+function socMark(k, ref, f, v){
+  const p = socGet(k, ref); if (!canSoc(p)) return; const S = box(p.o, 'soc');
+  if (!v) { delete S[f]; if (f === 'at') delete S.end; persist(); socDraw(p); return; }
+  S[f] = f === 'no' ? 1 : S[f] || todayIso(); persist(); closeModal();
+}
 // أدوار المشرف في الرحلات والدروس الأسبوعية والاجتماعات القادمة
 function meRoles(id){
   const today = todayIso(), L = [];

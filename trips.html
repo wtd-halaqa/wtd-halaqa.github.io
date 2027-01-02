@@ -6506,7 +6506,7 @@ function mtStop(id){
   const r = findIn('meets', id), m = r && r.x; if (!m || RO() || !m.t0) return;
   const t = mtDur(m), d = m.od, C = r.s.mtc; m.ms = t < 6e4 ? 0 : t; m.t0 = 0; delete m.od;
   if (!m.ms && d) { const w = calSun(d); m.date = d; if (m.pm && C && (C.x || {})[w] === false) C.x = Object.assign({}, C.x, {[w]:true}); }
-  save();
+  save(); if (!m.ms && d) say(`رجع الاجتماع إلى موعده ${wd(d)} ${hDM(d)}`);
 }
 function ahdMeet(m, s){ const e = semEnd(s); return !semPrev(m, s).length ? 'first' : !semMeets(s).some(x => mtAfter(x, m)) && ((s.mtc || {}).a || (e && addDays(m.date, 14) > e)) ? 'last' : ''; }
 const meetActs = m => { const r = findIn('meets', m.id); return r ? items(r.s.acts).filter(a => a.agr && a.meet === m.id) : []; };
@@ -6748,6 +6748,7 @@ async function delMeet(id){
   const r = findIn('meets', id), A = meetActs(r.x);
   if (!(await askYes(`حذف ${meetName(r.x)}${A.length ? ` ومعه ${nw(A.length, 'agr', 1)} من سجل المتفق عليه` : ''}؟`))) return;
   A.forEach(a => delete r.s.acts[a.id]); delete r.s.meets[id];
+  ((r.s.plan || {}).weeks || []).forEach(w => { if (w.tue && w.tue.rm === id) delete w.tue.rm; });
   pmOff(r.x, r.s);
   curMeet = null; persist(); closeModal();
 }

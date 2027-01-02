@@ -10,10 +10,11 @@
    ٣) أرقام الجوال وهمية، فما ينفتح عليها اتصال ولا محادثة. */
 (function () {
   var W = window, P = 'athar:', B = new URL('./', location.href).pathname, mem = {};
+  try { if (W.parent !== W && W.parent.DEMOMEM) mem = W.parent.DEMOMEM; } catch (e) {} W.DEMOMEM = mem; // متصفح يمنع التخزين: الصفحتان تشتركان في ذاكرة مؤقتة
   /* ---- الذاكرة ---- */
   function box(name) {
     var R = null; try { R = W[name]; R.setItem(P + '_', '1'); R.removeItem(P + '_'); } catch (e) { R = null; }
-    var M = mem[name] = {}, own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+    var M = mem[name] = mem[name] || {}, own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
     var get = function (k) { return R ? R.getItem(P + k) : own(M, k) ? M[k] : null; }, set = function (k, v) { if (R) R.setItem(P + k, String(v)); else M[k] = String(v); }, del = function (k) { if (R) R.removeItem(P + k); else delete M[k]; };
     var keys = function () { if (!R) return Object.keys(M); for (var i = 0, a = []; i < R.length; i++) { var k = R.key(i); if (k && k.indexOf(P) === 0) a.push(k.slice(P.length)); } return a; };
     var api = { getItem: get, setItem: set, removeItem: del, clear: function () { keys().forEach(del); }, key: function (i) { var k = keys()[i]; return k === undefined ? null : k; } };

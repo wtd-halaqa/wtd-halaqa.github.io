@@ -3285,7 +3285,7 @@ async function tripPages(spec){
   /* للمشرفين: الأغراض والسيارات */
   const SP=spec.sup||[],CR=spec.cars||[];if(SP.length||CR.length)page();
   SP.forEach((s,i)=>{if(!i)head('الأغراض');room(110);if(s.t){txt(s.t,R,y+18,'700 30px '+F,MU);y+=50}list(s.list,s.ck);y+=14});
-  CR.forEach(s=>{const w=(IN-40)/3,ln=G=>Math.max(...G.map(x=>86+(x.s?34:0)+x.list.length*40));room(110+ln(s.cars.slice(0,3)));head(s.t);for(let i=0;i<s.cars.length;i+=3){const G=s.cars.slice(i,i+3),h=ln(G);if(h<BT-90)room(h);
+  CR.forEach(s=>{const w=(IN-40)/3,ln=G=>Math.max(...G.map(x=>86+(x.s?34:0)+x.list.length*40));room(110+ln(s.cars.slice(0,3)));head(s.t);for(let i=0;i<s.cars.length;i+=3){const G=s.cars.slice(i,i+3),h=ln(G);if(h<BT-240&&room(h)&&i)head(s.t+' (تكملة)');
     G.forEach((g,j)=>{const x=R-j*(w+20);box(x-w,y,w,h,20,PN);let yy=y+42;c.font='700 32px '+F;txt(fit(c,g.t,w-100),x-26,yy,'700 32px '+F,YE);txt(g.list.length,x-w+26,yy,'700 29px '+F,MU,'left');if(g.s){yy+=36;c.font='400 26px '+F;txt(fit(c,g.s,w-52),x-26,yy,'400 26px '+F,MU)}yy+=44;g.list.forEach(n=>{c.font='400 28px '+F;txt(fit(c,n,w-52),x-26,yy,'400 28px '+F);yy+=40})});y+=h+20}});
   if(P.length>1&&y<H-430)scene(spec.pk,H-92,1);return over};
  // أكبر خط يخلي الجدول كله في الصفحة الأولى، وإذا كفت صفحة وحدة لكل شي فهي أولى. والقياس على لوحة صغيرة عشان ذاكرة الجوال

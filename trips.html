@@ -2817,9 +2817,11 @@ function meTodo(id){
   });
   tueWeeks().filter(x => !tueOff(x)).forEach(({w:{tue:u}, i}) => { if (u.date >= today && u.date <= far && (u.by || []).includes(id) && !u.topic) L.push({d:u.date, t:'حدد موضوع الدرس الأسبوعي', s:`${wd(u.date)} ${hTxt(u.date)}`, on:`openTue(${i})`}); });
   L.push(...meetTodo(id));
-  // الجدول الاجتماعي: قبل كل برنامج بيوم يرسله، ثم يسجل الأسماء إلى أن تكتمل القائمة أو يمر البرنامج
-  if (socOwn(id)) socProgs().forEach(p => {
-    const S = socOf(p.o), n = socLeft(p); if (S.no || S.end || (!S.at && p.d > addDays(today, 1))) return;
+  // الجدول الاجتماعي: الاجتماعي يراجعه قبل البرنامج بيومين، ومسؤول رقم المرحلة يرسله قبله بيوم، ثم يسجل الأسماء إلى أن تكتمل القائمة أو يمر البرنامج
+  socProgs().forEach(p => {
+    const S = socOf(p.o), n = socLeft(p); if (S.no || S.end || (!S.at && p.d > addDays(today, 2))) return;
+    if (!socSend(p, id)) { if (!S.at && !S.ok && socOwn(id)) L.push({d:p.d, t:'راجع الجدول الاجتماعي قبل إرساله', s:p.s, on:`openSoc('${p.k}','${p.ref}')`}); return; }
+    if (!S.at && p.d > addDays(today, 1)) return;
     L.push({d:p.d, t:!S.at ? 'أرسل الجدول الاجتماعي' : n ? 'أكمل أسماء الجدول الاجتماعي' : 'أرسل رسالة اكتمال الجدول الاجتماعي', s:S.at && n ? `باقي ${nw(n, 'slot', 1)}، ${p.s}` : p.s, on:`openSoc('${p.k}','${p.ref}')`});
   });
   db.trips.filter(t => t.date <= today && t.date >= old && !hasAlbum(t) && isJob('alb', t, id)).forEach(t => L.push({d:t.date, t:t.date === today ? 'صوّر الرحلة وارفع ألبومها' : 'أضف ألبوم صور الرحلة', s:tripAt(t), on:`openAlb('${t.id}')`}));
@@ -2836,7 +2838,7 @@ function meTodo(id){
   L.unshift(...ms.filter(x => x.today).map(x => ({top:1, d:today, t:`تحضير ${x.p} لم يُسجَّل`, s:'جلسة اليوم', on:go1(x)})));
   if (FBM() && isAdmin() && !RO() && !finL().length && (!HQ.ACC.fin || HQ.ACC.fin.length)) { const o = finPre(), s = [o].concat(areaComs('money').map(c => sup(c.sup))).find(finCan); if (s) L.push({t:'اعتمد مسؤول المالية', s:`${s === o ? `سبق اختيار ${nmJ(s.name)} لها` : `لجنة المالية عند ${nmJ(s.name)}`}، ولن تُفتح له إلا بعد أن تعتمده`, on:`finPick('${s.id}')`}); }
   if (FBM() && isAdmin() && !ownersOf('take').length) L.push({t:'حدد مسؤول التحضير', s:'بعدها يظهر تنبيه التحضير له وحده', on:`goPlan('tasks','#ownP')`});
-  if (id === me && isAdmin() && !ownersOf('soc').length && socProgs().some(p => p.d <= far)) L.push({t:'حدد مسؤول الجدول الاجتماعي', s:'بعدها يصله تنبيه قبل كل برنامج بيوم', on:`goPlan('tasks','#ownP')`});
+  if (id === me && isAdmin() && socProgs().some(p => p.d <= far && !socBy(p).length)) L.push({t:'حدد مسؤول رسائل الأهالي', s:'بعدها يصله تنبيه بإرسال الجدول الاجتماعي قبل كل برنامج بيوم', on:`goPlan('tasks','#ownP')`});
   return L;
 }
 // يرتبها ويقسمها: الآن، وقريباً (خلال أسبوعين)
@@ -2877,8 +2879,9 @@ function compOk(id, e){
 function compIdea(id, v){ const t = tripById(id), i = ideaOf(v); if (!canComp(t)) return; t.comp.idea = v; if (i) t.comp.tx = i.title; save(); }
 const compEdit = (t, mid = '') => `<div class="cmp-e"><textarea class="gr" rows="2" placeholder="اكتب فكرة المسابقة وطريقتها" aria-label="فكرة المسابقة" oninput="grow(this);compSet('${t.id}',this.value)">${esc(compTxt(t))}</textarea>${mid}
   <label class="ck"><input type="checkbox" ${compDone(t) ? 'checked' : ''} onchange="compOk('${t.id}',this)">انتهيت من تجهيز المسابقة</label></div>`;
-/* ---- الجدول الاجتماعي (جدول الكرماء): مسؤول اللجنة الاجتماعية يرسله للأهالي قبل كل برنامج، ويكتب من تكفّل بكل صنف، ثم يرسل رسالة الاكتمال ----
-   soc = {L:[{id, k:الصنف كما يظهر في الرسالة, n:من تكفّل به}], at:تاريخ الإرسال, end:تاريخ الاكتمال, no:1 إذا كان البرنامج بدون جدول}، ومكانه في الرحلة نفسها أو في درس الأسبوع نفسه.
+/* ---- الجدول الاجتماعي (جدول الكرماء): مسؤول رقم المرحلة (نفسه اللي يرسل الإعلان) يرسله للأهالي قبل كل برنامج، ويكتب من تكفّل بكل صنف، ثم يرسل رسالة الاكتمال.
+   ومسؤول اللجنة الاجتماعية يعدّل فيه قبل الإرسال ويضغط «جاهز للإرسال» ----
+   soc = {L:[{id, k:الصنف كما يظهر في الرسالة, n:من تكفّل به}], ok:تاريخ مراجعة الاجتماعي, at:تاريخ الإرسال, end:تاريخ الاكتمال, no:1 إذا كان البرنامج بدون جدول}، ومكانه في الرحلة نفسها أو في درس الأسبوع نفسه.
    الأماكن الأساسية أرقامها ثابتة والاسم الفاضي ما ينكتب، عشان مشرفين يبدؤون الجدول بنفس الوقت ما يتكرر الصنف ولا يروح اسم */
 const SOCX = 'أُخرى', SOCK = [['🍶قهوة', 2], ['☕️شاهي', 2], ['🍫حلا', 2], ['🥪فطائر', 2], [SOCX, 1]], SOCM = ['☕️نعناع', '🧋كرك', '🍫شوكولاتة ساخنة', '🌽ذرة', '🍿فشار', '🥙بليلة', '🍪كوكيز', '🥧حنيني'];
 const socOf = o => o.soc && typeof o.soc === 'object' && !Array.isArray(o.soc) ? o.soc : {};
@@ -2891,7 +2894,11 @@ const socProg = (k, o) => ({k, o, d:o.date, ref:k === 'trip' ? o.id : o.date, s:
 function socGet(k, ref){ const o = k === 'trip' ? tripById(ref) : (tueWeeks().find(x => x.w.tue.date === ref) || {w:{}}).w.tue; return o ? socProg(k, o) : null; }
 // اللجنة لو كانت لكل المشرفين يطلع التنبيه لهم كلهم، وأول من يرسل يختفي عن الباقين
 const socOwn = id => { const L = ownersOf('soc'); return !!id && (L.includes('all') || L.includes(id)); };
-const canSoc = p => !!p && !RO() && (isAdmin() || socOwn(me) || (p.k === 'trip' && !!me && p.o.amir === me));
+// اللي يرسله: مسؤول رسائل الأهالي، ولو ما تحدد فأمير الرحلة، ثم مسؤول الاجتماعية
+const socBy = p => { const A = p.k === 'trip' ? jobOwners('ann', p.o) : ownersOf('ann'); return A.length ? A : ownersOf('soc'); };
+const socSend = (p, id) => { const L = socBy(p); return !!id && (L.includes('all') || L.includes(id)); };
+const canSend = p => !RO() && (isAdmin() || socSend(p, me) || (p.k === 'trip' && !!me && p.o.amir === me));
+const canSoc = p => !!p && !RO() && (canSend(p) || socOwn(me));
 const socBase = () => SOCK.flatMap(([k, n], i) => Array.from({length:n}, (_, j) => ({id:`s${i}${j}`, k})));
 const socL = p => { const L = socOf(p.o).L; return Array.isArray(L) ? L.filter(x => x && x.id && typeof x.k === 'string') : socBase(); };
 const socN = x => typeof x.n === 'string' ? x.n.trim() : '';
@@ -2900,7 +2907,7 @@ const socLeft = p => socL(p).filter(x => x.k !== SOCX && !socN(x)).length;
 const socFull = p => !socLeft(p) && socL(p).some(socN);
 function socSt(p){
   const S = socOf(p.o), n = socLeft(p);
-  return {ok:!!(S.end || S.no), t:S.no ? 'بدون جدول اجتماعي' : S.end ? 'اكتمل الجدول الاجتماعي' : S.at ? 'أُرسل الجدول الاجتماعي' + (n ? `، وباقي ${nw(n, 'slot', 1)}` : '') : 'لم يُرسل الجدول الاجتماعي', s:p.s, on:`openSoc('${p.k}','${p.ref}')`};
+  return {ok:!!(S.end || S.no), t:S.no ? 'بدون جدول اجتماعي' : S.end ? 'اكتمل الجدول الاجتماعي' : S.at ? 'أُرسل الجدول الاجتماعي' + (n ? `، وباقي ${nw(n, 'slot', 1)}` : '') : S.ok ? 'الجدول الاجتماعي جاهز للإرسال' : 'لم يُرسل الجدول الاجتماعي', s:p.s, on:`openSoc('${p.k}','${p.ref}')`};
 }
 // الرسالة بنفس طريقتهم في مجموعة الأهالي: كل صنف في سطوره، وبين الأصناف سطر فاضي
 function socMsg(p){
@@ -2915,8 +2922,8 @@ function socEnd(p){
 const socK = k => k.replace(/^([^\u0621-\u064A]+)(?=[\u0621-\u064A])/, '$1 '), socBare = k => k.replace(/^[^\u0621-\u064A]+/, '').trim();
 function openSoc(k, ref){ const p = socGet(k, ref); if (!p) return; openModal('الجدول الاجتماعي', `<p class="mut" style="margin-top:0">${esc(p.s)}</p><div id="socW">${socBody(p)}</div>`); growAll(); }
 function socBody(p){
-  const S = socOf(p.o), L = socL(p), ed = canSoc(p), a = `'${p.k}','${p.ref}'`;
-  const foot = (t, b) => `<div class="mfoot"><span class="mut" id="socT">${t}</span>${ed ? `<div class="row">${b}</div>` : ''}</div>`, mk = (f, v, t, c = '') => `<button class="btn ${c}" onclick="socMark(${a},'${f}',${v})">${t}</button>`;
+  const S = socOf(p.o), L = socL(p), ed = canSoc(p), snd = canSend(p), rev = ed && !S.ok && socOwn(me) && !socSend(p, me), by = [...new Set(socBy(p).map(byName))].filter(Boolean).join(' و'), a = `'${p.k}','${p.ref}'`;
+  const foot = (t, b) => `<div class="mfoot"><span class="mut" id="socT">${t}</span>${ed && b ? `<div class="row">${b}</div>` : ''}</div>`, mk = (f, v, t, c = '') => `<button class="btn ${c}" onclick="socMark(${a},'${f}',${v})">${t}</button>`;
   if (S.no) return `<p>هذا البرنامج بدون جدول اجتماعي.</p>${foot('', mk('no', 0, 'أضف له جدولاً'))}`;
   if (!ed && !S.at && !S.L) return '<p class="mut">لم يُكتب الجدول بعد.</p>';
   const msg = (id, t, v) => `<label class="field" style="margin-top:12px">${t}<textarea class="gr" id="${id}" readonly style="line-height:1.8">${esc(v)}</textarea></label>`;
@@ -2930,7 +2937,8 @@ function socBody(p){
     <div class="add"><input id="socK" list="socKs" autocomplete="off" placeholder="صنف آخر، مثال: 🌽ذرة" onkeydown="if(event.key==='Enter')socAdd(${a})"><button class="btn" onclick="socAdd(${a})">إضافة</button></div><datalist id="socKs">${SOCM.map(x => `<option value="${x}">`).join('')}</datalist>` : ''}
     ${msg('socP', 'الرسالة كما تصل', socMsg(p))}
     ${ed && !S.at ? `<button class="btn btn-sm" style="margin-top:16px" onclick="socMark(${a},'no',1)">هذا البرنامج بدون جدول</button>` : ''}
-    ${S.end ? foot('اكتملت القائمة', mk('end', 0, 'أعد فتحها')) : S.at ? foot(socTxt(p), mk('at', 0, 'لم يُرسل') + mk('end', 1, 'اكتملت القائمة', 'btn-main')) : foot('بعد أن ترسله اضغط «أرسلته»', mk('at', 1, 'أرسلته', 'btn-main'))}`;
+    ${S.end ? foot('اكتملت القائمة', snd ? mk('end', 0, 'أعد فتحها') : '') : S.at ? foot(socTxt(p), snd ? mk('at', 0, 'لم يُرسل') + mk('end', 1, 'اكتملت القائمة', 'btn-main') : '')
+      : foot((snd ? S.ok ? 'راجعه مسؤول الاجتماعية. بعد أن ترسله اضغط «أرسلته»' : 'بعد أن ترسله اضغط «أرسلته»' : (S.ok ? 'جاهز للإرسال، و' : '') + 'يرسله ' + esc(by || 'المشرف الرئيسي')), (snd ? mk('at', 1, 'أرسلته', rev ? '' : 'btn-main') : '') + (rev ? mk('ok', 1, 'جاهز للإرسال', 'btn-main') : ''))}`;
 }
 const socTxt = p => { const n = socLeft(p); const at = socOf(p.o).at; return `أُرسل${/^\d{4}-\d\d-\d\d$/.test(at) ? ' ' + hTxt(at) : ''}${n ? `، وباقي ${nw(n, 'slot', 1)}` : ''}`; };
 function socDraw(p, id){ const w = $('#socW'); if (!w) return; w.innerHTML = socBody(p); growAll(); const e = id && $('#so-' + id); if (e) e.focus(); }
@@ -3020,8 +3028,8 @@ function amirBox(t){
 // كل لجنة عند المشرف: وش عليها في الرحلات، ومهامها المكتوبة، وإضافة مهمة
 function comBox(c){
   const s = curSem(), A = items(s.acts).filter(a => a.com === c.id && a.st === 'open').sort((a, b) => (a.due || '9').localeCompare(b.due || '9')), m = c.name.match(/^(.*?)\s*\((.*)\)\s*$/), today = todayIso(), far = addDays(today, ME_FAR), up = [nextTrip()].find(t => t && t.date <= far);
-  const soc = comJobs(c).includes('soc') && socOwn(me) ? socProgs().filter(p => p.d <= far).slice(0, 2) : [];
-  const jobs = comJobs(c).filter(k => k !== 'soc').flatMap(k => k === 'alb' ? [db.trips.filter(t => t.date <= today && t.date >= addDays(today, -14)).sort((a, b) => b.date.localeCompare(a.date))[0] || up].filter(Boolean).map(t => [k, t]) : up ? [[k, up]] : []);
+  const cj = comJobs(c), soc = cj.includes('soc') || cj.includes('ann') ? socProgs().filter(p => p.d <= far && ((cj.includes('soc') && socOwn(me)) || (cj.includes('ann') && socSend(p, me)))).slice(0, 2) : [];
+  const jobs = cj.filter(k => k !== 'soc').flatMap(k => k === 'alb' ? [db.trips.filter(t => t.date <= today && t.date >= addDays(today, -14)).sort((a, b) => b.date.localeCompare(a.date))[0] || up].filter(Boolean).map(t => [k, t]) : up ? [[k, up]] : []);
   return `<div class="me-com"><h3>${esc(m ? m[1] : c.name)}</h3>${m ? `<span class="mut">${esc(m[2])}</span>` : ''}
     ${jobs.filter(([k, t]) => isJob(k, t, me)).map(([k, t]) => stepRow(Object.assign(jobSt(k, t), {s:tripAt(t)}))).join('')}${soc.map(p => stepRow(socSt(p))).join('')}${A.filter(a => !(a.due > far)).map(a => actRow(a, s, false, true)).join('')}${meLater(A.filter(a => a.due > far).map(a => actRow(a, s, false, true)))}
     ${RO() ? '' : `<div class="mt-add"><input id="cm-${c.id}" placeholder="مهمة جديدة" aria-label="مهمة جديدة للجنة ${esc(c.name)}" onkeydown="if(event.key==='Enter')comAdd('${c.id}')"><button class="btn" onclick="comAdd('${c.id}')">إضافة</button></div>`}</div>`;
@@ -3029,7 +3037,7 @@ function comBox(c){
 /* ---- نوافذ مهام الرحلة ---- */
 function openAnn(id){
   const t = tripById(id); if (!t) return;
-  const miss = [placeOf(t) ? '' : 'المكان', t.meet || t.meetTxt ? '' : 'وقت التجمع', (t.sched || {}).ret ? '' : 'وقت العودة'].filter(Boolean), ed = canEdit(t);
+  const miss = [placeOf(t) ? '' : 'المكان', t.meet || t.meetTxt ? '' : 'وقت التجمع', (t.sched || {}).ret ? '' : 'وقت العودة', annProg(t) && !annItems(t).length ? 'برامج اللقاء' : ''].filter(Boolean), ed = canEdit(t);
   openModal('إعلان الأهالي', `<p class="mut" style="margin-top:0">${esc(tripAt(t))}</p>
     ${miss.length ? `<div class="alert">ينقص الإعلان: ${miss.join('، ')}. ${ed ? 'أكملها من صفحة الرحلة.' : `يكملها أمير الرحلة ${esc(supName(t.amir))}.`}</div>` : ''}
     <textarea class="gr" id="annM" aria-label="نص الرسالة" readonly style="width:100%;line-height:1.8">${esc(annMessage(t))}</textarea>
@@ -3954,23 +3962,40 @@ function progBody(t){
 }
 /* ---------- إعلان الأهالي، المتميزون، ألبوم الصور، ليلة الرحلة ---------- */
 function setTF(k, v){ if (!canEdit(T())) return; T()[k] = v; save(); }
+/* إعلان الرحلة بنفس طريقتهم في مجموعة الأهالي: التحية، ثم «برامج اللقاء»، ثم «تفاصيل هامة».
+   فكرة المسابقة ما تنذكر للأهالي، والصلوات والوصول والركوب ما تنحسب من البرامج */
+const annProg = t => t.annProg !== false;
+const annIc = n => { const x = fnorm(n); return (/سباح|مسبح/.test(x) ? '🏊🏻' : /رياض|كره|دوري|طايره|طائره/.test(x) ? '⚽' : /طبخ|شواء/.test(x) ? '👨🏼‍🍳' : /غدا|عشا|فطور|افطار|سحور|وجبه/.test(x) ? '🍱' : /شاهي|شاي|قهوه/.test(x) ? '☕️' : /ثقاف|مسابق/.test(x) ? '💡' : /درس|كلمه|محاضره/.test(x) ? '📜' : /جوائز|جائزه|تكريم/.test(x) ? '🎁' : /جماهير|حفل/.test(x) ? '🎊' : '✨'); };
+function annItems(t){
+  let L = []; try { L = schedItems(Object.assign({}, t, {sched:t.sched || {}})); } catch (e) {}
+  const A = L.filter(i => i && i.kind !== 'pray').map(i => {
+    if (i.kind === 'lesson') return t.lesson.title ? `درس بعنوان "${norm(t.lesson.title)}"📜` : 'درس📜';
+    if (i.kind === 'comp') return 'مسابقة ثقافية💡';
+    const n = norm(i.name), m = fnorm(n).match(/^(?:ال)?(غداء|عشاء|فطور|سحور)$/);
+    return !n || /(^|\s)(ال)?(انطلاق|وصول|ركوب|عوده|تنظيف|نظافه|صلاه|اذان|اجتماع|مشرفين)/.test(fnorm(n)) ? '' : (m ? 'وجبة ' + m[1] : n) + annIc(n);
+  });
+  return [...new Set(A.filter(Boolean))];
+}
+const annT = v => { const [h, m] = String(v).split(':').map(Number); return `الساعة ${h % 12 || 12}:${String(m || 0).padStart(2, '0')} ${h < 4 ? 'ليلاً' : h < 12 ? 'صباحاً' : h < 15 ? 'ظهراً' : h < 18 ? 'عصراً' : 'مساءً'}`; };
 function annMessage(t){
-  const loc = tripLoc(t), sc = t.sched || {}, L = [];
-  L.push(`🏕️ *${showKind(t) || 'رحلة'}${placeOf(t) ? ': ' + placeOf(t) : ''}*`);
-  L.push(`📅 ${wd(t.date)} ${hTxt(t.date)} هـ (${gTxt(t.date)} م)`);
-  const meet = [t.meetTxt || (t.meet ? fmtTime(t.meet) : ''), t.meetAt ? 'في ' + t.meetAt : ''].filter(Boolean).join(' ');
-  if (meet) L.push(`⏰ التجمع: ${meet}`);
-  if (sc.ret) L.push(`🏠 العودة المتوقعة: ${fmtTime(sc.ret)}`);
-  if (loc) L.push(`📍 الموقع: ${gmap(loc)}`);
-  if (t.annProg) {
-    let names = []; try { names = schedItems(t).filter(i => i.kind !== 'pray').map(i => itemInfo(t, i).name).filter(Boolean); } catch (e) {}
-    if (names.length) L.push(`📋 البرنامج: ${names.join('، ')}`);
-  }
+  const loc = tripLoc(t), sc = t.sched || {}, L = [], now = todayIso(), pl = placeOf(t) || '', x = fnorm(pl), kind = showKind(t);
+  const near = t.date === now ? 'اليوم' : t.date === addDays(now, 1) ? 'غداً' : t.date === addDays(now, 2) ? 'بعد غدٍ' : '', day = `${near || 'يوم'} ${wd(t.date)}`, h = hp(t.date);
+  const wild = /استراح/.test(x) ? '' : /شعيب/.test(x) ? 'الشعيب' : /نفود/.test(x) ? 'النفود' : '', out = wild || (restOf(t.restId) || /استراح/.test(x) ? 'الاستراحة' : '');
+  L.push('السلام عليكم ورحمة الله وبركاته💫', 'حيّاكم الله وبيّاكم وجعل الجنة مثوانا ومثواكم💐', '');
+  L.push(`نلقاكم ${day} بإذن الله تعالى في ${kind || (wild ? 'كشتة مميزة' : 'لقاء يجمع بين المتعة والفائدة')}🤩`);
+  const prog = annProg(t) ? annItems(t) : [];
+  if (prog.length) L.push('', 'برامج اللقاء🎪:', ...prog.map(x => '- ' + x));
+  L.push('', 'تفاصيل هامة⚠️:', `- الموعد: ${day}${near ? '' : ` الموافق ${h.d} ${HM[h.m - 1]}`} 📆`);
+  if (pl) L.push(`- المكان: ${pl} 📍`);
+  if (loc) L.push(gmap(loc));
+  const at = norm(t.meetAt), meet = [t.meetTxt || (t.meet ? annT(t.meet) : ''), at ? (/^(في|عند|أمام|امام|قدام|ب)(\s|ال)/.test(at) ? at : 'في ' + at) : ''].filter(Boolean).join(' ');
+  if (meet) L.push(`- التجمع: ${meet} 🌇`);
+  if (sc.ret) L.push(`- ${out ? 'الخروج من ' + out : 'نهاية البرامج'}: ${annT(sc.ret)} 🌃`);
   const bring = (t.bring || '').split('\n').map(x => x.trim()).filter(Boolean);
-  if (bring.length) { L.push(''); L.push('🎒 يُحضر الطالب معه:'); bring.forEach(x => L.push('• ' + x)); }
+  if (bring.length) L.push('', 'لا تنسَ إحضار🎒:', ...bring.map(x => '- ' + x));
   const ex = (t.excel || []).map(stu).filter(Boolean);
-  if (t.annNames && ex.length) { L.push(''); L.push('🌟 الطلاب المتميزون:'); ex.forEach(x => L.push('• ' + x.name)); }
-  L.push(''); L.push('نرجو تأكيد حضور ابنكم بالرد على هذه الرسالة 🤍');
+  if (t.annNames && ex.length) L.push('', 'الطلاب المتميزون🌟:', ...ex.map(x => '- ' + x.name));
+  L.push('', 'نتمنى منكم تأكيد الحضور أو الاعتذار على الخاص💐');
   return L.map(x => /https?:\/\//.test(x) ? x : arD(x)).join('\n');
 }
 function waSend(id){ const v = $('#' + id).value; window.open('https://wa.me/?text=' + encodeURIComponent(v), '_blank', 'noopener'); }
@@ -3985,7 +4010,7 @@ function annPanels(t){
       <label class="field">مكان التجمع<input value="${esc(t.meetAt || '')}" placeholder="مثال: الجامع" onchange="setTF('meetAt',this.value.trim())"></label>
       <label class="field">وقت التجمع كتابةً (اختياري)<input value="${esc(t.meetTxt || '')}" placeholder="مثال: بعد صلاة الفجر" onchange="setTF('meetTxt',this.value.trim())"></label>
       <label class="field">ما يُحضره الطالب (كل شيء في سطر)<textarea rows="3" onchange="setTF('bring',this.value)">${esc(t.bring || '')}</textarea></label>
-      <label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" ${t.annProg ? 'checked' : ''} onchange="setTF('annProg',this.checked)">اذكر أسماء البرامج</label>
+      <label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" ${annProg(t) ? 'checked' : ''} onchange="setTF('annProg',this.checked)">اذكر برامج اللقاء (من جدول الرحلة)</label>
       <label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" ${t.annNames ? 'checked' : ''} onchange="setTF('annNames',this.checked)">اذكر أسماء المتميزين</label>
       <textarea class="msgbox" id="annMsg" aria-label="نص الرسالة" readonly>${esc(annMessage(t))}</textarea>
       <div class="row" style="margin-top:10px"><button class="btn btn-main" id="annCopy" onclick="copyBox('annMsg','annCopy')">نسخ الرسالة</button><button class="btn" onclick="waSend('annMsg')">فتح واتساب</button></div>
@@ -5846,7 +5871,7 @@ const byName = id => id === 'all' ? 'كل المشرفين' : supName(id);
    خانة ما تحدد لها أحد تبقى ظاهرة للكل، إلا المالية تبقى للمشرف الرئيسي. */
 const AREAS = [['take', 'التحضير والحضور', /تقارير|تحضير|حضور/], ['mot', 'التحفيزي والمتن', /تحفيزي|^المتن/], ['league', 'البطولات', /رياضي|بطول/], ['money', 'المالية', /ماليه/], ['fam', 'الأسر', null], ['ahd', 'العهد', /^العهد/], ['arch', 'الأرشيف', /ارشيف/], ['students', 'الطلاب', null]];
 /* مهام الرحلة اللي تتبع لجنة: كل وحدة تطلع في «مهامي» لمسؤولها. والمسؤول من اللجنة، أو يختاره المشرف الرئيسي من نفس المكان */
-const TJOBS = [['ann', 'رسالة إعلان الأهالي', /رقمالمرحله|رسايل|رسائل/], ['alb', 'ألبوم صور الرحلة', /اعلامي|تصوير/], ['rest', 'حجز مكان الرحلة', /استراح/], ['pray', 'الأذان والكلمة والإمامة', /المصلي|اذان/], ['soc', 'إرسال الجدول الاجتماعي', /اجتماعي/]];
+const TJOBS = [['ann', 'رسائل الأهالي: الإعلان والجدول الاجتماعي', /رقمالمرحله|رسايل|رسائل/], ['alb', 'ألبوم صور الرحلة', /اعلامي|تصوير/], ['rest', 'حجز مكان الرحلة', /استراح/], ['pray', 'الأذان والكلمة والإمامة', /المصلي|اذان/], ['soc', 'تعديل الجدول الاجتماعي', /اجتماعي/]];
 const areaOf = k => AREAS.concat(TJOBS).find(a => a[0] === k);
 function areaComs(k){ const re = (areaOf(k) || [])[2]; return re ? comPool(curSem()).filter(c => re.test(nameKey(c.name)) && (c.sup === 'all' || sup(c.sup))) : []; }
 // [] = ما تحدد أحد، وإلا قائمة المشرفين أو ['all']

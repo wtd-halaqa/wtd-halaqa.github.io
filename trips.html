@@ -10336,6 +10336,18 @@ window.WTD_phs = () => { if (db) openPhs(db.students.some(phNo) ? 'no' : ''); };
 #lv .lv-l button{min-height:54px;border-radius:12px;border:1px solid #4a4541;background:#322e2b;color:#fff;font-weight:600;font-size:16px;line-height:1.35;padding:8px 10px;overflow-wrap:anywhere}
 #lv .lv-l .no{grid-column:1/-1;background:none;border-style:dashed;border-color:#8a8178;font-weight:500}
 @media(hover:hover){#lv .lv-l button:hover{border-color:var(--ye)}}
+#lv .lv-l button[aria-pressed=true]{background:var(--ye);border-color:var(--ye);color:#1b1a19}
+#lv .lv-l button:disabled{opacity:.35}
+#lv .lv-ok{width:100%;min-height:58px;border:0;border-radius:14px;background:var(--ye);color:#1b1a19;font-weight:700;font-size:18px;padding:8px 14px}
+#lv .lv-ok:disabled{background:#3a3532;color:#b9b1a6}
+.lv-s .lv-gs h3{position:-webkit-sticky;position:sticky;top:-16px;z-index:1;margin:0 0 2px;padding:6px 0;background:#262321}
+.lv-gv{position:-webkit-sticky;position:sticky;bottom:-22px;margin:14px -16px -22px;padding:10px 16px 22px;background:#262321}
+/* كتابة الدقائق: النافذة فوق، عشان ما تغطيها لوحة المفاتيح */
+#lv .lv-s.up{align-items:flex-start}#lv .lv-s.up>div{border-radius:0 0 22px 22px;border-top:0;border-bottom:8px solid #4a4541;padding-bottom:16px}
+.lv-mn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end}
+#lv .lv-mn input{width:100%;height:58px;margin-top:6px;border-radius:14px;border:2px solid #8a8178;background:#1b1917;color:#fff;font-size:26px;font-weight:600;text-align:center;padding:0 8px}
+#lv .lv-mn input:focus{border-color:var(--ye);outline:0}
+.lv-er{color:#ff9a8f;margin:8px 0 0;font-size:15px}.lv-er:empty{display:none}
 .lv-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .lv-2 h3{margin:0 0 8px;display:flex;align-items:center;gap:8px;min-width:0}
 .lv-2 .lv-l{grid-template-columns:minmax(0,1fr)}
@@ -10390,13 +10402,14 @@ window.WTD_phs = () => { if (db) openPhs(db.students.some(phNo) ? 'no' : ''); };
 .lv-r small{color:var(--mut);display:block;font-size:13.5px;margin-top:2px}
 .cup-play{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .lv-ks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 4px}
-.lv-kt{min-width:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
-.lv-kt>div:first-child{position:relative;overflow:hidden;background:var(--c);color:var(--i);height:96px;display:grid;place-items:center;text-align:center;padding:20px 20px 6px;font:400 21px/1.15 var(--disp);overflow-wrap:anywhere}
+.lv-kt{display:flex;flex-direction:column;min-width:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+.lv-kt>div:first-child{position:relative;overflow:hidden;background:var(--c);color:var(--i);min-height:96px;flex:1;display:grid;place-items:center;text-align:center;padding:20px 20px 6px;font:400 21px/1.15 var(--disp);overflow-wrap:anywhere}
 .lv-kt .lv-k.n{width:92px;height:26px;margin-left:-46px}.lv-kt .lv-k.r,.lv-kt .lv-k.l{width:22px;height:80%}
 .lv-sw{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:6px}
 .lv-sw button{height:44px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
 .lv-sw i{width:28px;height:28px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px rgba(255,255,255,.3)}
 .lv-sw [aria-pressed=true] i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--txt)}
+.lv-hl{max-width:200px;margin:18px 0 0}.lv-hl input{width:100%;min-height:50px;font-size:20px;font-weight:600;text-align:center}
 .lv-ch{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;max-width:460px}
 .lv-ch button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--txt);padding:0 2px;cursor:pointer}
 .lv-ch [aria-pressed=true]{background:var(--ye);border-color:var(--ye);color:#1b1a19;font-weight:700}
@@ -10434,6 +10447,7 @@ body.lvb #tsay{bottom:14px}
 .lv-n.sm{font-size:25px}
 @media (max-height:700px) and (orientation:portrait){.lv-n.sm{font-size:20px}}
 @media (min-width:600px) and (min-height:600px){.lv-n.sm{font-size:3.4vw;font-size:clamp(25px,3.4vw,46px)}}
+.lv-f>em{font-style:normal;font-size:20px;font-size:clamp(19px,3vh,34px);font-weight:600;line-height:1.5;max-width:100%;overflow-wrap:anywhere}
 </style>
 <script id="wtd-live">
 /* =========================================================
@@ -10545,7 +10559,7 @@ document.addEventListener('keydown', e => {
   if (!lvOn || askQ) return;
   if (e.key === 'Escape') { e.preventDefault(); if (lvFx) lvFx(); else if ($('#lv .lv-s')) lvShut(); else lvHide(); }
   else if (e.key === ' ' && !/^(BUTTON|SELECT|INPUT)$/.test(e.target.tagName) && !$('#lv .lv-s') && !lvFx && LV.st !== 'end') { e.preventDefault(); LV.st === 'half' ? lvNext() : lvPlay(); }
-  else if (e.key === 'Tab') { const R = $('#lv .lv-s') || $('#lv .lv-z') || $('#lv'), Q = [...R.querySelectorAll('button,select')].filter(x => !x.disabled && x.getClientRects().length), i = Q.indexOf(document.activeElement); if (Q.length && (i < 0 || (e.shiftKey ? i === 0 : i === Q.length - 1))) { e.preventDefault(); (e.shiftKey ? Q[Q.length - 1] : Q[0]).focus(); } }
+  else if (e.key === 'Tab') { const R = $('#lv .lv-s') || $('#lv .lv-z') || $('#lv'), Q = [...R.querySelectorAll('button,select,input')].filter(x => !x.disabled && x.getClientRects().length), i = Q.indexOf(document.activeElement); if (Q.length && (i < 0 || (e.shiftKey ? i === 0 : i === Q.length - 1))) { e.preventDefault(); (e.shiftKey ? Q[Q.length - 1] : Q[0]).focus(); } }
 });
 
 /* ---------- الأشواط ---------- */
@@ -10556,12 +10570,17 @@ window.lvNext = () => lvDo(() => { LV.h++; LV.xt = 0; LV.acc = 0; LV.ad = 0; LV.
 // ضغط «نهاية الشوط» بالغلط: يرجع للوقت اللي وقف عنده، متوقف
 window.lvBack = () => lvDo(() => { LV.st = 'stop'; if (LV.xt) { LV.hn = LV.xt; LV.xt = 0; } });
 window.lvExtra = () => lvDo(() => { LV.xt = LV.hn; LV.hn = LV.h + 1; LV.w = ''; LV.st = 'half'; });
-window.lvAdd = () => lvSheet('كم دقيقة بدل ضائع؟', `<div class="lv-l" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button type="button" onclick="lvAdded(${n})">${n}</button>`).join('')}${LV.ad ? '<button type="button" class="no" onclick="lvAdded(0)">بدون وقت بدل ضائع</button>' : ''}</div>`);
-window.lvAdded = n => { lvShut(); lvDo(() => { LV.ad = n; }); };
+/* الدقائق تنكتب باليد، بأرقام عربية أو إنجليزية. يرجع 0 لو ما كانت رقم صحيح من 1 إلى max */
+const lvNum = (v, max) => { const t = latin(v).trim(), n = /^\d{1,3}$/.test(t) ? +t : 0; return n <= max ? n : 0; };
+window.lvAdd = () => {
+  lvSheet('الوقت بدل الضائع', `<div class="lv-mn"><label>كم دقيقة؟<input id="lvAdN" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" maxlength="3" value="${LV.ad ? arD(LV.ad) : ''}" aria-describedby="lvAdE" onkeydown="if(event.key==='Enter'){event.preventDefault();lvAdded(this.value)}"></label><button type="button" class="lv-ok" onclick="lvAdded($('#lvAdN').value)">تم</button></div><p class="lv-er" id="lvAdE" role="alert"></p>${LV.ad ? '<button type="button" class="lv-q" onclick="lvAdded(0)">بدون وقت بدل ضائع</button>' : ''}`, '', 1);
+  const i = $('#lvAdN'); i.focus({preventScroll:true}); i.select();
+};
+window.lvAdded = v => { const n = v === 0 ? 0 : lvNum(v, 60); if (v !== 0 && !n) { $('#lvAdE').textContent = 'اكتب عدد الدقائق من ١ إلى ٦٠'; $('#lvAdN').focus(); return; } lvShut(); lvDo(() => { LV.ad = n; }); };
 
 /* ---------- الأهداف والبطاقات ---------- */
-function lvSheet(t, h, c){
-  lvShut(); const s = document.createElement('div'); s.className = 'lv-s'; lvAt = Date.now();
+function lvSheet(t, h, c, up){
+  lvShut(); const s = document.createElement('div'); s.className = up ? 'lv-s up' : 'lv-s'; lvAt = Date.now();
   s.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${esc(t)}" ${c ? `style="--c:${c}"` : ''}><div class="lv-sh"><h2>${esc(t)}</h2><button type="button" class="x" aria-label="إغلاق" onclick="lvShut()">×</button></div>${h}</div>`;
   s.onclick = e => { if (e.target === s && Date.now() - lvAt > 350) lvShut(); };
   $('#lv').appendChild(s); const d = s.firstElementChild;
@@ -10576,22 +10595,31 @@ window.lvTap = (s, e) => {
   if (LV.st === 'end' || lvFast(350)) return;
   const L = lg(LV.L), M = L && lvFoot() ? lvMem(L, LV[s]) : [], r = e && e.clientX ? [e.clientX, e.clientY] : null;
   if (!M.length) { lvScore(s, '', r); return; }
-  lvXY = r;
-  lvSheet('من سجّل ' + forN(s === 'a' ? LV.na : LV.nb) + '؟', `<div class="lv-l">${M.map(id => `<button type="button" onclick="lvPick('${s}','${id}')">${esc(stuName(id))}</button>`).join('')}<button type="button" class="no" onclick="lvPick('${s}','')">هدف بدون اسم</button></div>`, LV['c' + s]);
+  // المسجّل والصانع في نافذة وحدة. والدقيقة دقيقة الضغطة، مو بعد ما يختار
+  lvP = {s, id:'', as:'', mn:lvMin(), xy:r};
+  const col = (k, t) => `<div role="group" aria-label="${t}"><h3>${t}</h3><div class="lv-l">${M.map(id => `<button type="button" data-k="${k}" data-i="${id}" onclick="lvPick('${k}','${id}')">${esc(stuName(id))}</button>`).join('')}</div></div>`;
+  lvSheet(lvGoal() + ' ' + forN(s === 'a' ? LV.na : LV.nb), `<div class="lv-gs${M.length > 1 ? ' lv-2' : ''}">${col('id', 'من سجّل؟')}${M.length > 1 ? col('as', 'من صنع؟') : ''}</div><div class="lv-gv"><button type="button" class="lv-ok" onclick="lvGive()"></button></div>`, LV['c' + s]);
+  lvMark();
 };
-let lvXY = null;
-window.lvPick = (s, id) => { if (lvFast(250)) return; lvShut(); lvScore(s, id, lvXY); };
-function lvScore(s, id, xy){
-  LV.ev.push({k:'g', side:s, s:id, as:'', mn:lvMin()}); lvKeep();
+let lvP = null;
+// يلوّن المختار في مكانه بدون رسم جديد، عشان ما تقفز القائمة الطويلة
+function lvMark(){
+  document.querySelectorAll('#lv .lv-s [data-k]').forEach(b => { const k = b.dataset.k, i = b.dataset.i; b.setAttribute('aria-pressed', lvP[k] === i); b.disabled = k === 'as' && lvP.id === i; });
+  const o = $('#lv .lv-s .lv-ok'); o.disabled = !lvP.id && !!lvP.as; o.textContent = lvP.id ? 'سجّل الهدف' : lvP.as ? 'اختر من سجّل' : 'سجّل الهدف بدون اسم';
+}
+window.lvPick = (k, id) => { if (Date.now() - lvAt < 250) return; lvP[k] = lvP[k] === id ? '' : id; if (k === 'id' && lvP.as === id) lvP.as = ''; lvMark(); };
+window.lvGive = () => { if (Date.now() - lvAt < 350 || (lvP.as && !lvP.id)) return; const p = lvP; lvShut(); lvAt = Date.now(); lvScore(p.s, p.id, p.xy, p.as, p.mn); };
+function lvScore(s, id, xy, as, mn){
+  LV.ev.push({k:'g', side:s, s:id, as:as || '', mn:mn || lvMin()}); lvKeep();
   if (!lvFoot()) { lvDraw(); const g = $('#lvG' + s); if (g) g.classList.add('bump'); return; }
-  lvCheer(s, id, xy);
+  lvCheer(s, id, xy, as);
 }
 /* لون الفريق ينفتح من مكان الضغطة ويملأ الشاشة، ثم يرجع لنصفه والنتيجة زادت */
-function lvCheer(s, id, xy){
+function lvCheer(s, id, xy, as){
   const el = $('#lv'), f = document.createElement('div'), still = matchMedia('(prefers-reduced-motion: reduce)').matches || !f.animate, W = el.clientWidth, H = el.clientHeight;
   lvDraw(); const r = el.querySelector('.lv-t.' + s).getBoundingClientRect(), [x, y] = xy || [r.left + r.width / 2, r.top + r.height / 2];
   f.className = 'lv-f'; f.setAttribute('style', lvCol(LV['c' + s])); f.setAttribute('role', 'status');
-  f.innerHTML = `${LVKIT}<b>هدف</b><span>${esc(id ? stuName(id) : s === 'a' ? LV.na : LV.nb)}</span><small>${esc(LV.na)} ${lvG('a')} - ${lvG('b')} ${esc(LV.nb)}</small>`;
+  f.innerHTML = `${LVKIT}<b>هدف</b><span>${esc(id ? stuName(id) : s === 'a' ? LV.na : LV.nb)}</span>${as ? `<em>صناعة ${esc(stuName(as))}</em>` : ''}<small>${esc(LV.na)} ${lvG('a')} - ${lvG('b')} ${esc(LV.nb)}</small>`;
   let tm = 0, gone = false; if (lvFx) lvFx();
   const end = () => { if (gone) return; gone = true; clearTimeout(tm); if (lvFx === end) lvFx = null; f.remove(); };
   const out = () => {
@@ -10606,7 +10634,7 @@ function lvCheer(s, id, xy){
     const R = Math.hypot(Math.max(x, W - x), Math.max(y, H - y));
     f.animate([{clipPath:`circle(0px at ${x}px ${y}px)`}, {clipPath:`circle(${R}px at ${x}px ${y}px)`}], {duration:430, easing:'cubic-bezier(.3,.1,.2,1)'});
     f.querySelector('b').animate([{transform:'translateY(38%) scale(.55)', opacity:0}, {transform:'translateY(-4%) scale(1.07)', opacity:1, offset:.62}, {transform:'none', opacity:1}], {duration:620, delay:90, easing:'cubic-bezier(.2,.7,.2,1)', fill:'backwards'});
-    [f.querySelector('span'), f.querySelector('small')].forEach((e, i) => e.animate([{transform:'translateY(26px)', opacity:0}, {transform:'none', opacity:1}], {duration:320, delay:330 + i * 90, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards'}));
+    f.querySelectorAll('span,em,small').forEach((e, i) => e.animate([{transform:'translateY(26px)', opacity:0}, {transform:'none', opacity:1}], {duration:320, delay:330 + i * 90, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards'}));
   }
   tm = setTimeout(out, still ? 1500 : 2300);
 }
@@ -10663,6 +10691,7 @@ window.lvSave = async sure => {
   // نفس السؤال اللي في التسجيل باليد: يمكن سجّلها مشرف ثاني قبله
   const twin = !src && sure !== true && L.matches.find(m => m.date === LV.date && same(m));
   if (twin) { if (await askYes(`تسجيل مباراة ثانية بين ${cupX.tnL(L, twin.a)} و${cupX.tnL(L, twin.b)} في اليوم نفسه؟ سُجّلت بينهما مباراة بهذا التاريخ، ونتيجتها ${twin.ga} - ${twin.gb}.`, 'سجّلها') && LV === g) lvSave(true); return; }
+  ['a', 'b'].forEach(s => { if (!lvOwn(L, LV[s]) && (L.kits || {})[LV[s]] !== LV['c' + s]) (L.kits = L.kits || {})[LV[s]] = LV['c' + s]; });
   cupPut(L, src, d, LV.date); const tab = {league:'table', groups:ko ? 'bracket' : 'groups', ko:'bracket'}[cupX.fmtOf(L)];
   LV = null; lvKeep(); lvRun(); leagueId = arcI(L) ? null : L.id; leagueTab = arcI(L) ? '' : tab; mDraft = null; showCh = false; showLeagueForm = false; persist();
   view = 'league'; curTrip = null; if (HQ) try { if (parent.location.hash.slice(1) !== 'league') parent.location.hash = 'league'; } catch (e) {}
@@ -10686,26 +10715,36 @@ function lvList(L){
 const lvCan = L => !RO() && !!L && !L.ended && !arcI(L) && (lvList(L).length > 0 || (cupX.fmtOf(L) === 'league' && teamsOf(L).length > 1));
 window.liveHead = L => lvCan(L) && !LV ? `<button class="btn btn-main" onclick="liveNew()">${LVB}ابدأ مباراة</button>` : '';
 window.liveBtn = (k, id) => RO() || LV ? '' : `<button class="btn btn-sm btn-main" onclick="liveNew('${k}','${id}')">ابدأ المباراة</button>`;
-/* تجهيز المباراة: أي مباراة، ولون كل قميص، ومدة الشوط. والمدة تبقى مثل آخر مرة */
+/* تجهيز المباراة: أي مباراة، ومدة الشوط (تنكتب، وتبقى مثل آخر مرة) */
 window.liveNew = (k, id, lid) => {
   if (!LV) lvSync(); if (LV) { closeModal(); lvOpen(); return; }
   const L = lg(lid || leagueId); if (!lvCan(L)) return;
   const Q = lvList(L), m = Q.find(x => x.k === k && x.id === id) || Q[0]; let o = {}; try { o = JSON.parse(localStorage.getItem('wtd_lvo') || '{}') || {}; } catch (e) {}
   lvF = {L:L.id, k:m ? m.k : '', id:m ? m.id : '', a:m ? m.a : '', b:m ? m.b : '', ca:'', cb:'', hl:+o.hl || 15, hn:+o.hn || 2}; cupD = null; lvKits(); lvForm();
 };
-// لون كل فريق لونه في الموقع. ولو اللونين متقاربين ياخذ الثاني أبعد لون، عشان ما يتشابهون
-function lvKits(){ const L = lg(lvF.L), c = id => { const t = lvTeam(L, id); return lvHex(t.color || colorOf(t.id)); }; lvF.ca = lvF.a ? c(lvF.a) : LVC[0][0]; lvF.cb = lvF.b ? c(lvF.b) : LVC[1][0]; if (!lvFar(lvF.ca, lvF.cb)) lvF.cb = (LVC.find(x => lvFar(lvF.ca, x[0])) || LVC[6])[0]; }
+/* اللون لون الأسرة في الموقع مثل ما هو. والفريق اللي مو أسرة واسمه اسم أسرة موجودة ياخذ لونها.
+   ويرجع '' للي ما له لون، وهذا بس اللي ينختار لونه، واختياره ينحفظ مع البطولة (kits) للمباراة اللي بعدها */
+function lvOwn(L, id){
+  const t = lvTeam(L, id), nm = x => norm(x).replace(/^(ال)?[أا]سر[ةه] /, ''), ok = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : ''; if (!id) return '';
+  return ok(t.color) || ok(((L.type === 'fam' ? null : ((semOf(L.semId) || curSem() || {}).families || []).find(f => nm(f.name) === nm(t.name))) || {}).color);
+}
+function lvKits(){
+  const L = lg(lvF.L), own = {a:lvOwn(L, lvF.a), b:lvOwn(L, lvF.b)};
+  ['a', 'b'].forEach(s => { lvF['c' + s] = own[s] || (lvF[s] ? lvHex((L.kits || {})[lvF[s]] || colorOf(lvF[s])) : '#4a4541'); });
+  // اللي ينختار لونه يبدأ بلون بعيد عن لون خصمه
+  const s = !lvF.a || !lvF.b || lvFar(lvF.ca, lvF.cb) ? '' : !own.b ? 'b' : !own.a ? 'a' : ''; if (s) lvF['c' + s] = LVC.find(x => lvFar(lvF[s === 'a' ? 'cb' : 'ca'], x[0]))[0];
+}
 function lvForm(){
   const L = lg(lvF.L), f = lvF; if (!L) { closeModal(); return; }
   const Q = lvList(L), lgs = liveLgs().filter(lvCan), nm = id => id ? lvTeam(L, id).name : 'اختر الفريق', free = cupX.fmtOf(L) === 'league';
   const opt = (v, t, on) => `<option value="${v}" ${on ? 'selected' : ''}>${esc(t)}</option>`, T = teamsOf(L), ts = s => `<label class="field">${s === 'a' ? 'الفريق الأول' : 'الفريق الثاني'}<select id="lvF${s}" onchange="lvFt('${s}',this.value)">${opt('', 'اختر الفريق', !f[s])}${T.map(t => opt(t.id, t.name, t.id === f[s])).join('')}</select></label>`;
-  const kit = s => { const own = lvHex(lvTeam(L, f[s]).color || colorOf(f[s] || s)), C = [[own, 'لون الفريق']].concat(LVC.filter(x => x[0].toLowerCase() !== own.toLowerCase())).slice(0, 8);
-    return `<div class="lv-kt"><div style="${lvCol(f['c' + s])}">${LVKIT}<span>${esc(nm(f[s]))}</span></div><div class="lv-sw" role="group" aria-label="لون قميص ${esc(nm(f[s]))}">${C.map(([c, t]) => `<button type="button" style="--c:${c}" aria-label="${t}" aria-pressed="${c.toLowerCase() === f['c' + s].toLowerCase()}" onclick="lvFs('c${s}','${c}')"><i></i></button>`).join('')}</div></div>`; };
+  const kit = s => { const c0 = f['c' + s], C = (LVC.some(x => x[0].toLowerCase() === c0.toLowerCase()) ? [] : [[c0, 'اللون الحالي']]).concat(LVC).slice(0, 8);
+    return `<div class="lv-kt"><div style="${lvCol(c0)}">${LVKIT}<span>${esc(nm(f[s]))}</span></div>${!f[s] || lvOwn(L, f[s]) ? '' : `<div class="lv-sw" role="group" aria-label="لون قميص ${esc(nm(f[s]))}">${C.map(([c, t]) => `<button type="button" style="--c:${c}" aria-label="${t}" aria-pressed="${c.toLowerCase() === c0.toLowerCase()}" onclick="lvFs('c${s}','${c}')"><i></i></button>`).join('')}</div>`}</div>`; };
   const ch = (k, A, t) => `<div class="lv-ch" role="group" aria-label="${t}">${A.map(([v, l]) => `<button type="button" aria-pressed="${f[k] === v}" onclick="lvFs('${k}',${v})">${l}</button>`).join('')}</div>`;
   openModal('مباراة جديدة', `<div class="form">${lgs.length > 1 ? `<label class="field">البطولة<select id="lvFl" onchange="liveNew('','',this.value)">${lgs.map(x => opt(x.id, x.name, x.id === L.id)).join('')}</select></label>` : ''}
       <label class="field">المباراة<select id="lvFm" onchange="lvFq(this.value)">${Q.map(x => opt(x.id, `${x.t}: ${nm(x.a)} ضد ${nm(x.b)}`, x.id === f.id)).join('')}${free ? opt('', Q.length ? 'مباراة خارج الجدول' : 'اختر الفريقين', !f.id) : ''}</select></label>${f.id ? '' : ts('a') + ts('b')}</div>
     <div class="lv-ks">${kit('a')}${kit('b')}</div>
-    <h3>مدة الشوط بالدقائق</h3>${ch('hl', [...new Set([5, 10, 15, 20, 25, 30, 45, f.hl])].sort((a, b) => a - b).map(n => [n, n]), 'مدة الشوط بالدقائق')}
+    <label class="field lv-hl">مدة الشوط بالدقائق<input id="lvHl" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" maxlength="3" value="${esc(arD(f.hl))}" onfocus="this.select()" oninput="lvF.hl=this.value" onkeydown="if(event.key==='Enter')this.blur()"></label>
     <h3>عدد الأشواط</h3>${ch('hn', [[1, 'شوط واحد'], [2, 'شوطان']], 'عدد الأشواط')}
     <div class="mfoot"><span class="mut"></span><button class="btn btn-main" onclick="lvMake()">افتح شاشة المباراة</button></div>`);
 }
@@ -10715,9 +10754,10 @@ window.lvFq = id => { const x = lvList(lg(lvF.L)).find(q => q.id === id); Object
 window.lvMake = () => {
   const f = lvF, L = lg(f.L); if (!L) { closeModal(); return; }
   if (!f.a || !f.b || f.a === f.b) { alert('اختر فريقين مختلفين'); return; }
+  const hl = lvNum(f.hl, 120); if (!hl) { alert('اكتب مدة الشوط بالدقائق، من ١ إلى ١٢٠'); return; }
   lvSync(); if (LV) { closeModal(); lvOpen(); return; }
-  LV = {v:1, L:f.L, kind:f.k, id:f.id, a:f.a, b:f.b, na:lvTeam(L, f.a).name, nb:lvTeam(L, f.b).name, ca:f.ca, cb:f.cb, hl:f.hl, hn:f.hn, h:1, st:'pre', t0:0, acc:0, ad:0, ev:[], w:'', date:todayIso()};
-  lvKeep(); try { localStorage.setItem('wtd_lvo', JSON.stringify({hl:f.hl, hn:f.hn})); } catch (e) {}
+  LV = {v:1, L:f.L, kind:f.k, id:f.id, a:f.a, b:f.b, na:lvTeam(L, f.a).name, nb:lvTeam(L, f.b).name, ca:f.ca, cb:f.cb, hl, hn:f.hn, h:1, st:'pre', t0:0, acc:0, ad:0, ev:[], w:'', date:todayIso()};
+  lvKeep(); try { localStorage.setItem('wtd_lvo', JSON.stringify({hl, hn:f.hn})); } catch (e) {}
   closeModal(); lvOpen();
 };
 /* الشريط في «البطولات» و«مهامي»، ومباريات الرحلة في صفحتها */

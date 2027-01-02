@@ -7,7 +7,7 @@
 <script>
 /* تقرير الأعطال: يوصلنا إذا تعطل شي عند مشرف أو ولي أمر. فيه نوع العطل ومكانه في ملفات الموقع والشاشة ونوع الجوال بس.
    ما ينرسل اسم ولا رقم ولا رابط ولا ملاحظة: أي كلام عربي أو أرقام أو نص بين علامات تنصيص ينشال قبل الإرسال. */
-(function(){var DSN='https://81ff33a4d9eb6f90fa38129f10e56c04@o4512668607905792.ingest.de.sentry.io/4512669270933584',V='81',KEY='wtd-err',n=0,seen={};
+(function(){var DSN='https://81ff33a4d9eb6f90fa38129f10e56c04@o4512668607905792.ingest.de.sentry.io/4512669270933584',V='82',KEY='wtd-err',n=0,seen={};
  function clean(m){m=String(m==null?'':m).slice(0,400);var keep=[];
   m=m.replace(/\((reading|setting) '([A-Za-z_$][A-Za-z_$]{0,20})'\)/g,function(a){keep.push(a);return '\u0001'+(keep.length-1)+'\u0001'});
   m=m.replace(/^(Uncaught )?([\w.]*Error: )?([A-Za-z_$][\w$.]{0,40}) (is not (?:defined|a function|iterable|an object))/,function(a,u,t,i,r){if(/\d/.test(i)&&i.length>10)i='…';keep.push((t||'')+i+' '+r);return '\u0001'+(keep.length-1)+'\u0001'});
@@ -1583,7 +1583,17 @@ function dayDate(n,d){return addD(parse(TERM().start),7*(n-1)+d)}
 const WKK=['rec','sched','notes','cancel','tas'];
 function week(n){const id=wid(n);const w=S.all[id]||(S.all[id]={});WKK.forEach(k=>w[k]=w[k]||{});w.term=TERM().id;return w}
 function saveWk(n){const id=wid(n);persist('weeks/'+id,()=>S.all[id]||{})}
-function daysFor(n,p){const w=WK(n);return (w&&w.sched&&w.sched[p.id])||p.days}
+/* الفصل اللي له خطة مواعيد: أيام الدرس والرحلات تجي منها، وتختلف من أسبوع لأسبوع.
+   t.days={tue:{d:1,5:-1},wkend:{d:4,2:6}}: d اليوم المعتاد، والرقم أسبوعه، و-١ ما فيه جلسة. واليوم اللي فيه تحضير مسجّل يبقى دايم. والفصول القديمة ما فيها days */
+const recD=(w,pid)=>Object.keys((w&&w.rec)||{}).filter(k=>k.startsWith(pid+'@')&&Object.keys(w.rec[k]||{}).length).map(k=>+k.slice(pid.length+1));
+const uDays=a=>[...new Set(a)].sort((x,y)=>x-y);
+const planD=(t,pid,n)=>{const m=t&&t.days&&t.days[pid];if(!m)return null;const v=m[n]==null?m.d:m[n];return v>=0?[v]:[]};
+const weekD=(t,w,p,n)=>{if(w&&w.sched&&w.sched[p.id])return w.sched[p.id];const d=planD(t,p.id,n);return d?uDays(d.concat(recD(w,p.id))):p.days};
+const ser0=()=>((S.cfg.terms.find(x=>x.id===S.cfg.cur)||{}).sch||{}).ser||{};
+const progK=k=>S.cfg.programs.find(x=>x.id===k)||S.cfg.programs.find(x=>(x.name||'').includes(k==='tue'?'الثلاثاء':'نهاية الأسبوع'));
+const nameLes=()=>S.cfg.programs.forEach(p=>{if(p.id==='tue'&&p.name==='برنامج الثلاثاء')p.name='الدرس الأسبوعي'});
+const planT=(t=S.cfg.terms.find(x=>x.id===S.cfg.cur))=>!!(t&&t.days);
+function daysFor(n,p){return weekD(TERM(),WK(n),p,n)}
 const isHol=n=>!!(WK(n)&&WK(n).holiday);
 function sessions(n){const o=[],w=WK(n)||{};S.cfg.programs.forEach((p,pi)=>daysFor(n,p).forEach(d=>{const key=p.id+'@'+d;o.push({key,pid:p.id,pname:p.name,day:d,pi,cx:!!(w.cancel&&w.cancel[key]),nc:!!(w.nc&&w.nc[key]),tag:(w.tag&&w.tag[key])||'',tasmee:!!p.tasmee})}));
  return o.sort((a,b)=>a.day-b.day||a.pi-b.pi)}
@@ -1605,9 +1615,9 @@ const pDay=(p,d)=>!DAYS[d]||String(p).includes(DAYS[d])?String(p):p+' '+DAYS[d];
 const sessLabel=(n,s)=>pDay(s.pname,s.day)+' '+fmt(dayDate(n,s.day))+' (أسبوع '+n+')';
 
 /* ثلاث تحاضير مستقلة: الحلقة، وسط الأسبوع، الخميس. التقسيم للعرض والحساب فقط، والتحضير محفوظ لكل برنامج لحاله من الأصل */
-const K_TUE=p=>p.id==='tue'||/الثلاثاء|وسط الأسبوع/.test(p.name||''),K_WK=p=>p.id==='wkend'||/نهاية الأسبوع|رحل|الخميس/.test(p.name||'');
+const K_TUE=p=>p.id==='tue'||/الثلاثاء|الدرس الأسبوعي|وسط الأسبوع/.test(p.name||''),K_WK=p=>p.id==='wkend'||/نهاية الأسبوع|رحل|الخميس/.test(p.name||'');
 const kindOf=pid=>{const p=prog(pid);return !p?'':pid==='halaqa'?'hal':K_TUE(p)?'tue':K_WK(p)?'wk':'hal'};
-const kindL=k=>k==='tue'?'وسط الأسبوع':k==='wk'?(HIDN()==='wtd'?'الخميس':'نهاية الأسبوع'):'الحلقة';
+const kindL=k=>k==='tue'?'وسط الأسبوع':k==='wk'?(HIDN()==='wtd'?(planT(TERM())?'الرحلات':'الخميس'):'نهاية الأسبوع'):'الحلقة';
 const kinds=()=>['hal','tue','wk'].map(k=>({k,l:kindL(k),ps:S.cfg.programs.filter(p=>kindOf(p.id)===k)})).filter(x=>x.ps.length);
 // اختيار البرنامج في الإحصائيات: الكل، أو تحضير كامل (k:tue)، أو برنامج واحد
 const inP=(f,pid)=>!f||f==='all'||f===pid||f==='k:'+kindOf(pid);
@@ -2161,6 +2171,8 @@ function missBox(kd){const out=missList().filter(x=>!kd||kindOf(x.s.pid)===kd);i
 function contactBtns(){const w=waNum(PINFO.wa||''),e=(PINFO.email||'').trim();if(!w&&!e)return '';
  return `<div class="acts">${w?`<a class="btn g s" style="display:inline-flex;align-items:center;text-decoration:none" href="https://wa.me/${w}?text=${encodeURIComponent('السلام عليكم، أنا من '+hTitle()+' في منصة موقع وتد:\n')}" target="_blank" rel="noopener">واتساب صاحب المنصة</a>`:''}${e?`<a class="btn g s" style="display:inline-flex;align-items:center;text-decoration:none" href="mailto:${esc(e)}?subject=${encodeURIComponent('تحضير '+hTitle())}">البريد الإلكتروني لصاحب المنصة</a>`:''}</div>`}
 function contactBox(){if(!isFB()||isOwner())return '';const c=contactBtns();return c?`<h2>تواصل مع صاحب المنصة</h2><p class="mut">لأي مشكلة أو اقتراح.</p>${c}`:''}
+const helpN=s=>s.replace('وبرنامج الثلاثاء تقيّمه من نافذته بعد تقديمه','والدرس الأسبوعي يُقيَّم في الاجتماع').replace(/برامج الثلاثاء|برنامج الثلاثاء/g,'الدرس الأسبوعي').replace('الرحلات والثلاثاء','الرحلات والدرس الأسبوعي').replace('ووسط الأسبوع، والخميس','ووسط الأسبوع، والرحلات').replace('ولكل برنامج أيامه ونقاطه الخاصة.','ولكل برنامج نقاطه الخاصة. وأيام الدرس والرحلات من «الخطة» ← «تجهيز الفصل».');
+const HELP2=[['تعبئة خطة الفصل','«الخطة» ← «تعبئة الخطة» صفحة واحدة للاجتماع: تكتبون أهداف الفصل، ثم هدف كل رحلة ونوع مكانها وأميرها، وموضوع كل درس. تُضاف الرحلة وحدها عند الكتابة في أسبوعها.'],['مواعيد الدرس والرحلات','«الخطة» ← «تجهيز الفصل» ← «تغيير المواعيد» يغيّر يوم الدرس وأيام الرحلات إلى نهاية الفصل، وترى النتيجة قبل اعتمادها. ولتغيير أسبوع واحد اضغط رقمه في «الخطة الزمنية».'],['الدرس المستمر','درس واحد على عدة أسابيع، تكتب عنوانه ومقدمه مرة واحدة. تجده في صفحة «الرحلات» ومعه كل لقاءاته، ويمكنك كتابة موضوع لكل لقاء.'],['مكان الرحلة وملف الجدول','اختر نوع المكان: استراحة أو شعيب أو نفود أو مركّبة من مكانين، فتُضاف أغراضه إلى القائمة. ومن «الجدول» ← «ملف PDF» تنزّل جدول الرحلة جاهزاً للإرسال.']];
 const HELP=[
  ['ثلاثة تحاضير مستقلة','في أعلى صفحة «التحضير» ثلاث خانات: الحلقة، ووسط الأسبوع، والخميس. لكل واحدة أيامها وتنبيهاتها ونسبتها، والنقطة الحمراء تعني أن فيها جلسة لم تُحضَّر.'],
  ['مهامي','تجمع لك صفحة «مهامي» ما عليك خلال أسبوعين: «تحتاج إلى تصرّفك الآن» للمتأخر ولما موعده خلال ثلاثة أيام، و«قريباً» لما بعده. وفيها أدوارك ولجانك وأسرتك والعهد التي عندك. ويجب أن يكون حسابك مربوطاً باسمك من «المشرفون».'],
@@ -2202,7 +2214,7 @@ const HELP=[
  ['أريد تبديل دوري مع مشرف','«مهامي» ← «أدوارك القادمة» ← «طلب تبديل دور». وعندما يوافق يتغير الدور في الرحلة والخطة.'],
  ['تثبيت الموقع كتطبيق','آيفون: سفاري ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية». أندرويد: كروم ← القائمة ← «تثبيت التطبيق».']];
 function vHelp(){let h='<h1>دليل الاستخدام</h1><p class="mut" style="margin:6px 0 14px">أكثر الأسئلة التي يحتاج إليها المشرف، وجواب كل منها في سطرين.</p>';
- HELP.forEach(([q,a],i)=>{h+=`<details class="panel hq"${i===0?' open':''}><summary><b>${q}</b></summary><p style="margin:8px 0 0">${a}</p></details>`});
+ (planT()?HELP.map(x=>x.map(helpN)).concat(HELP2):HELP).forEach(([q,a],i)=>{h+=`<details class="panel hq"${i===0?' open':''}><summary><b>${q}</b></summary><p style="margin:8px 0 0">${a}</p></details>`});
  return h+contactBox()}
 function vPlatform(){if(!isOwner())return '<div class="empty">هذه الصفحة لصاحب المنصة فقط.</div>';
  if(!ui.reg){ui.reg='l';FBS.collection('registry').get().then(async q=>{const L=q.docs.map(d=>Object.assign({id:d.id},d.data()));
@@ -2426,16 +2438,16 @@ function vSettings(){const d=readOnly?' disabled':'',t=TERM();
  ST.forEach(x=>{h+=`<label><span><span class="dot" style="--c:${x.hex};display:inline-block"></span> ${x.l}</span><input type="text" value="${ar(+P()[x.k]||0)}" data-pt="${x.k}"${d}></label>`});
  TAS.forEach(x=>{h+=`<label><span><span class="dot" style="--c:${x.hex};display:inline-block"></span> ${x.l} (تُضاف)</span><input type="text" value="${ar(+P()['t'+x.k]||0)}" data-pt="t${x.k}"${d}></label>`});
  h+='</div><p class="mut">تغيير النقاط يُطبّق على كل التحضير المسجّل. البرنامج الذي له نقاط خاصة لا يتأثر بنقاط الحضور العامة. نقاط التسميع تُضاف إلى نقاط الحضور.</p><h2>البرامج</h2>';
- S.cfg.programs.forEach(p=>{h+=`<div class="prow" style="align-items:start"><input type="text" value="${esc(p.name)}" data-pren="${esc(p.id)}" aria-label="اسم البرنامج"${d}><div><div class="days">${DAYS.map((dn,i)=>`<button data-pday="${esc(p.id)}" data-d="${i}" class="${p.days.includes(i)?'on':''}"${d}>${dn}</button>`).join('')}</div>
+ S.cfg.programs.forEach(p=>{h+=`<div class="prow" style="align-items:start"><input type="text" value="${esc(p.name)}" data-pren="${esc(p.id)}" aria-label="اسم البرنامج"${d}><div>${planD(S.cfg.terms.find(x=>x.id===S.cfg.cur),p.id,0)?'<p class="mut" style="margin:0">يومه من مواعيد الفصل في صفحة «الخطة»، ويتغير معها تلقائياً.</p>':`<div class="days">${DAYS.map((dn,i)=>`<button data-pday="${esc(p.id)}" data-d="${i}" class="${p.days.includes(i)?'on':''}"${d}>${dn}</button>`).join('')}</div>`}
   <label class="chk"><input type="checkbox" data-ptas="${esc(p.id)}"${p.tasmee?' checked':''}${d}> يشمل التسميع (سمّع / لم يسمّع)</label>
   <label class="chk"><input type="checkbox" data-pown="${esc(p.id)}"${p.points?' checked':''}${d}> نقاط خاصة لهذا البرنامج</label>
   ${p.points?`<div class="pp pp6">${ST.map(x=>`<label>${x.l}<input type="text" value="${ar(+(p.points[x.k]==null?P()[x.k]:p.points[x.k])||0)}" data-ppt="${esc(p.id)}" data-k="${x.k}"${d}></label>`).join('')}</div>`:''}${readOnly?'':`<div class="acts" style="margin-top:10px"><button class="btn dg s" data-pdel="${esc(p.id)}">حذف البرنامج</button></div>`}</div></div>`});
  if(!readOnly)h+='<div class="acts" style="margin-top:10px"><button class="btn g" data-act="addprog">+ برنامج جديد</button></div>';if(HIDN()==='wtd')h+=vBatchSec();
  h+=`<h2>التنبيهات</h2><div class="ptsg"><label>غياب متتالٍ (عدد المرات)<input type="text" inputmode="numeric" value="${ar(+S.cfg.alerts.streak)}" data-al="streak"${d}></label><label>نسبة حضور أقل من (%)<input type="text" inputmode="numeric" value="${ar(+S.cfg.alerts.pct)}" data-al="pct"${d}></label><label>أعذار في ٣٠ يوماً (عدد المرات)<input type="text" inputmode="numeric" value="${ar(+S.cfg.alerts.exc)}" data-al="exc"${d}></label></div>
  <p class="mut">اكتب ٠ لإيقاف أي تنبيه. تبدأ النسبة بعد ٣ جلسات مسجّلة للطالب.</p>
- ${ntfBox()}<h2>الفصول الدراسية</h2>`;if(HIDN()==='wtd')h+='<p class="mut" style="margin:0 0 8px">هذه الفصول هي نفسها فصول الخطة والأسر وبرامج الثلاثاء. عندما تبدأ فصلاً جديداً هنا تبدأ خطته في «الخطة» تلقائياً، وتوزّع أسره من «الأسر».</p>';
+ ${ntfBox()}<h2>الفصول الدراسية</h2>`;if(HIDN()==='wtd')h+='<p class="mut" style="margin:0 0 8px">هذه الفصول هي نفسها فصول الخطة والأسر و'+(planT()?'الدرس الأسبوعي':'برامج الثلاثاء')+'. عندما تبدأ فصلاً جديداً هنا تبدأ خطته في «الخطة» تلقائياً، وتوزّع أسره من «الأسر».</p>';
  S.cfg.terms.forEach(x=>{h+=`<div class="srow trow"><input type="text" value="${esc(x.name)}" data-tren="${esc(x.id)}" aria-label="اسم الفصل"${d}><span class="mut">${nW(x.weeks,N_WK)} · من ${esc(hlong(parse(x.start)))}${x.id===S.cfg.cur?' · الحالي':''}</span>${x.id===t.id?'<span class="tag">معروض</span>':`<button class="btn g s" data-tview="${esc(x.id)}">عرض</button>`}</div>`});
- if(!readOnly)h+=`<details class="edit" style="margin-top:8px"><summary>بداية فصل جديد</summary><div class="form" style="grid-template-columns:minmax(0,1fr)"><input type="text" id="ntName" aria-label="اسم الفصل الجديد" placeholder="اسم الفصل، مثلاً: الفصل الثاني"><div class="lbl" style="margin:4px 0 0">تاريخ البداية</div>${hpick('nts',today0(),'')}<label class="af">عدد أسابيع الفصل<input type="number" id="ntW" min="1" max="30" value="18"></label><label class="chk" style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" id="ntPro"> ترقية الدفعات معه وتخريج الدفعة الأعلى (بداية سنة جديدة)</label><button class="btn" data-act="newterm">بدء</button></div><p class="mut">ينتقل الفصل الحالي إلى الأرشيف ويبقى سجله كاملاً. وبعدها يُفتح لك «تجهيز الفصل» في صفحة الخطة: رحلة وبرنامج لكل أسبوع مع تنبيه الإجازات، وقائمة الدروس، وتوزيع المهام على المشرفين.</p></details>`;
+ if(!readOnly)h+=`<details class="edit" style="margin-top:8px"><summary>بداية فصل جديد</summary><div class="form" style="grid-template-columns:minmax(0,1fr)"><input type="text" id="ntName" aria-label="اسم الفصل الجديد" placeholder="اسم الفصل، مثلاً: الفصل الثاني"><div class="lbl" style="margin:4px 0 0">تاريخ البداية</div>${hpick('nts',today0(),'')}${TV('plan')?`<label class="af">يوم الدرس الأسبوعي<select id="ntLes">${DAYS.map((x,i)=>`<option value="${i}"${i===1?' selected':''}>${x}</option>`).join('')}</select></label><label class="af">أيام الرحلات<select id="ntTr">${[['4,6','خميس ثم سبت بالتناوب'],['6,4','سبت ثم خميس بالتناوب'],['4','كل خميس'],['5','كل جمعة'],['6','كل سبت']].map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></label><label class="af">الدرس المستمر (اتركه فارغاً إذا لا يوجد)<input type="text" id="ntSer" value="${esc((ser0().t==null?'تعامله صلى الله عليه وسلم':ser0().t))}"></label><label class="af">مقدم الدرس المستمر إذا كان ضيفاً<input type="text" id="ntGst" value="${esc(ser0().g||'')}" placeholder="اسم الضيف، مرة واحدة لكل الفصل"></label>`:''}<label class="af">عدد أسابيع الفصل<input type="number" id="ntW" min="1" max="30" ${TV('plan')?'placeholder="تلقائياً إلى إجازة نهاية الفصل"':'value="18"'}></label><label class="chk" style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" id="ntPro"> ترقية الدفعات معه وتخريج الدفعة الأعلى (بداية سنة جديدة)</label><button class="btn" data-act="newterm">بدء</button></div><p class="mut">ينتقل الفصل الحالي إلى الأرشيف ويبقى سجله كاملاً. وبعدها يُفتح لك «تجهيز الفصل» في صفحة الخطة: رحلة ودرس لكل أسبوع مع تنبيه الإجازات، وقائمة الدروس، وتوزيع المهام على المشرفين. ويمكنك تغيير المواعيد بعدها لكل الفصل أو لأسبوع واحد.</p></details>`;
  h+=`<h2>أسابيع «${esc(t.name)}»</h2><div class="ptsg"><div style="grid-column:1/-1"><div class="lbl" style="margin-top:0">بداية الأسبوع الأول (تُضبط على الأحد)</div>${hpick('start',parse(t.start),d)}${readOnly?'':'<div class="acts" style="margin-top:8px"><button class="btn g s" data-act="savestart">حفظ تاريخ البداية</button></div>'}<div class="mut">يوافق الأحد ${hlong(parse(t.start))}</div></div>
  <div><div class="lbl" style="margin-top:0">عدد الأسابيع: ${t.weeks}</div>${readOnly?'':'<div class="acts"><button class="btn g s" data-act="addweek">+ أسبوع</button><button class="btn dg s" data-act="delweek">حذف آخر أسبوع</button></div>'}</div></div>
  <label class="chk"><input type="checkbox" id="lockOpt"${S.cfg.lock===false?'':' checked'}${d}> قفل الأسابيع المنتهية (تفتحها عند الحاجة بزر «فتح للتعديل»)</label>
@@ -2533,7 +2545,7 @@ function fileTrips(X){const T=tripCount(X);let h=`<h2>الرحلات</h2>`;
  return h}
 function tripsWin(){try{const f=document.getElementById('tripsF'),w=f&&f.contentWindow;return w&&w.WTD_stuTrips?w:null}catch(e){return null}}
 /* رقم النسخة يتغيّر مع كل نشر. sw.js يقراه من هنا عشان يحفظ صفحة الرحلات اللي تناسب هذي الصفحة */
-const TRV='trips.html?v=1799020081';
+const TRV='trips.html?v=1799062082';
 function tripsNew(tv,hide){const f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.hidden=!!hide;f.addEventListener('load',()=>{try{['pointerdown','keydown'].forEach(k=>f.contentWindow.addEventListener(k,()=>{lastUse=Date.now()},true))}catch(e){}});f.src=TRV+'#'+tv;document.body.appendChild(f);return f}
 function ensureTrips(){if(!document.getElementById('tripsF'))tripsNew('trips',true)}
 function termRange(){const t=TERM();if(!t)return ['',''];const a=parse(t.start);return [iso(a),iso(addD(a,7*t.weeks-1))]}
@@ -2754,7 +2766,7 @@ function pExc(d){if(!pCan(d))return '';const td=iso(new Date()),D=(d.cal||[]).fi
  else h+=`<div class="lbl" style="margin-top:0">أي يوم؟</div><div class="why">${F.map(x=>`<button class="wy${PF.d===x.d?' on':''}" data-pex="d|${x.d}">${exDay(x.d)}</button>`).join('')}</div><div class="lbl">السبب</div><div class="why">${WHY.map(([k,l])=>`<button class="wy${PF.w===k?' on':''}" data-pex="w|${k}">${l}</button>`).join('')}</div><div class="lbl">كلمة للمشرف (اختياري)</div><input type="text" id="pfX" maxlength="120" value="${esc(PF.x)}" aria-label="كلمة للمشرف" style="width:100%"><div class="acts" style="margin-top:12px">${RLY()?'<button class="btn" data-pex="send">إرسال العذر</button>':`<button class="btn" data-pex="wa">إرسال عبر واتساب</button>`}<button class="btn g" data-pex="close">إلغاء</button></div>`;
  return h+'</div>'}
 function pCalHTML(d){const td=iso(new Date()),C=(d.cal||[]).filter(x=>x.d>=td),x=d.x||{},c=x.cal||{};const M={};C.forEach(y=>M[y.d]={d:y.d,t:y.p,off:y.off,k:y.k});
- (c.off||[]).forEach(o=>Object.keys(M).forEach(k=>{if(k>=o.a&&k<=o.b)M[k].off=1}));(c.tue||[]).forEach(y=>{if(y.d>=td&&!(M[y.d]&&M[y.d].off))M[y.d]={d:y.d,t:M[y.d]&&M[y.d].k!=='tue'?M[y.d].t:'برنامج الثلاثاء',s:y.p,k:'tue'}});(c.trips||[]).forEach(y=>{if(y.d>=td)M[y.d]={d:y.d,t:'رحلة'+(y.p?' '+y.p:''),k:'wk'}});
+ (c.off||[]).forEach(o=>Object.keys(M).forEach(k=>{if(k>=o.a&&k<=o.b)M[k].off=1}));(c.tue||[]).forEach(y=>{if(y.d>=td&&!(M[y.d]&&M[y.d].off))M[y.d]={d:y.d,t:M[y.d]&&M[y.d].k!=='tue'?M[y.d].t:c.tn||'برنامج الثلاثاء',s:y.p,k:'tue'}});(c.trips||[]).forEach(y=>{if(y.d>=td)M[y.d]={d:y.d,t:'رحلة'+(y.p?' '+y.p:''),k:'wk'}});
  const L=Object.values(M).sort((a,b)=>a.d.localeCompare(b.d));if(!L.length)return '';const W=[];L.forEach(y=>{const k=iso(sunday(parse(y.d)));const g=W[W.length-1];if(g&&g.k===k)g.L.push(y);else W.push({k,L:[y]})});const now=iso(sunday(new Date())),nx=iso(addD(sunday(new Date()),7));
  const wk=g=>`<div class="wk"><b>${g.k===now?'هذا الأسبوع':g.k===nx?'الأسبوع القادم':'أسبوع '+fmt(parse(g.k))}</b>${g.L.every(y=>y.off)?'<span class="mut">إجازة</span>':g.L.map(y=>`<span class="sc${y.off?' cx':''}"><span class="dot" style="--c:${y.off?'var(--line2)':y.k==='wk'?'var(--or)':y.k==='tue'?'var(--ye)':'var(--te)'}"></span>${DAYS[parse(y.d).getDay()]} ${fmt(parse(y.d))}: ${y.off?'إجازة':esc(y.t)+(y.s?'، '+esc(y.s):'')}</span>`).join('')}</div>`;
  return `<h2>الجلسات والإجازات القادمة</h2>${W.slice(0,2).map(wk).join('')}${W.length>2?`<details><summary>الأسابيع التي بعدها</summary>${W.slice(2).map(wk).join('')}</details>`:''}`}
@@ -3028,7 +3040,7 @@ async function onMainClick(e){const t=e.target.closest('button,[data-act]');if(!
   case 'newterm':{const nm=$('#ntName').value.trim()||'فصل جديد',sd=iso(readH('nts')),pro=$('#ntPro')&&$('#ntPro').checked,B=S.cfg.batches,top=B[0],grads=pro&&B.length>1?AS().filter(s=>s.b===top.id):[];
     if(!await ask('بدء «'+nm+'» من الأحد '+hlong(sunday(parse(sd)))+'؟ يبقى الفصل الحالي محفوظاً كما هو.'+(pro&&B.length>1?'\nومعه ترقية الدفعات:\n'+B.slice(1).map((b,i)=>'• '+b.name+' ← '+B[i].name).join('\n')+'\n• '+top.name+' ('+nSt(grads.length)+') ← الأرشيف بصفتهم متخرّجين':''),'بدء الفصل'))return;
    if(pro&&B.length>1){grads.forEach(s=>{s.arch=true;s.grad=true});for(let i=1;i<B.length;i++)AS().filter(s=>s.b===B[i].id&&!grads.includes(s)).forEach(s=>s._to=B[i-1].id);S.students.forEach(s=>{if(s._to){s.b=s._to;delete s._to}});saveSt();log('ترقية الدفعات وتخريج '+nSt(grads.length)+' من '+top.name)}
-   const t={id:uid(),name:nm,start:iso(sunday(parse(sd))),weeks:1,pw:Math.min(30,Math.max(1,+toL(($('#ntW')||{}).value||'')||18))};S.cfg.terms.push(t);S.cfg.cur=t.id;ui.term=t.id;ui.week=null;ui.sess=null;autoWeeks();saveCfg();log('بدء فصل جديد: '+nm);toast('بدأ '+nm+'، جهّزه من صفحة الخطة');if(TV('plan')){location.hash='plan';setTimeout(()=>{try{const w=document.getElementById('tripsF').contentWindow;w.WTD_planSetup&&w.WTD_planSetup()}catch(e){}},1500)}else render();break}
+   const t={id:uid(),name:nm,start:iso(sunday(parse(sd))),weeks:1,pw:Math.min(30,Math.max(0,+toL(($('#ntW')||{}).value||'')||(TV('plan')?0:18)))};if($('#ntLes')){const l=+$('#ntLes').value,r=$('#ntTr').value.split(',').map(Number);t.sch={les:l,trips:r,ser:{t:$('#ntSer').value.trim(),g:$('#ntGst').value.trim()}};t.days={};[['tue',l],['wkend',r[0]]].forEach(([k,v])=>{const p=progK(k);if(p)t.days[p.id]={d:v}});nameLes()}S.cfg.terms.push(t);S.cfg.cur=t.id;ui.term=t.id;ui.week=null;ui.sess=null;autoWeeks();saveCfg();log('بدء فصل جديد: '+nm);toast('بدأ '+nm+'، جهّزه من صفحة الخطة');if(TV('plan')){location.hash='plan';setTimeout(()=>{try{const w=document.getElementById('tripsF').contentWindow;w.WTD_planSetup&&w.WTD_planSetup()}catch(e){}},1500)}else render();break}
   case 'savestart':{const v=iso(sunday(readH('start')));if(v===TERM().start){toast('لم يتغيّر التاريخ');render();break}
    if(!await ask('ستكون بداية الأسبوع الأول يوم الأحد '+hlong(parse(v))+'، وتواريخ كل أسابيع «'+TERM().name+'» ستتحرك معها. متابعة؟','حفظ'))return;
    TERM().start=v;saveCfg();log('بداية '+TERM().name+': '+hlong(parse(v)));toast('بداية الأسبوع الأول: الأحد '+hlong(parse(v)));render();break}
@@ -3185,6 +3197,42 @@ async function finPdf(spec,name,imgs){await loadLib('https://cdnjs.cloudflare.co
    if(im){const k=Math.min((W-120)/im.width,770/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(W-w)/2,y+52+(770-h)/2,w,h)}else{x.fillStyle='#8a8580';x.fillText('تعذّر جلب صورة هذه الفاتورة',W-60,y+120)}}
   doc.addPage([595,842],'p');doc.addImage(c.toDataURL('image/jpeg',.8),'JPEG',0,0,595,842)}
  await save(name+'.pdf',doc.output('blob'))}
+/* جدول الرحلة: صفحات A4 مرسومة، والمواقع رابطها ينضغط. spec من pdfSpec في الرحلات:
+   {title, sub, url, info:[[الاسم، القيمة]], S:[{t, rows:[{tm,to,t,s,k}]} | {t, list, ck, sub, top} | {t, cars:[{t,s,list}]}]} */
+async function tripPdf(spec,name){
+ await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf);
+ const F='Rubik,Tahoma,sans-serif';try{await Promise.all([document.fonts.load('700 30px Rubik'),document.fonts.load('400 30px Rubik'),document.fonts.load('52px Lalezar')])}catch(e){}
+ const W=1240,H=1754,K=1.5,X=70,R=W-X,IN=W-2*X,BT=H-90,lg=await getLogo();let P=[];
+ // البرنامج يبقى في صفحة وحدة إذا أمكن: لو زاد عنها شوي تتقارب سطوره
+ const draw=Z=>{P=[];let over=false;const CK={les:'#2FBFCB',comp:'#F6941F',pray:'#FCBE14',go:'#383735'},z1=n=>Math.round(n*Z);let c,y;
+ const txt=(s,x,yy,f,col,al)=>{c.font=f+' '+F;c.fillStyle=col||'#2a2927';c.textAlign=al||'right';c.fillText(ar(String(s)),x,yy)};
+ const wrap=(s,f,w)=>{c.font=f+' '+F;const L=[];let l='';ar(String(s)).split(/\s+/).forEach(x=>{const n=l?l+' '+x:x;if(l&&c.measureText(n).width>w){L.push(l);l=x}else l=n});if(l)L.push(l);return L.map(x=>c.measureText(x).width>w?fit(c,x,w):x)};
+ const page=()=>{const cv=document.createElement('canvas');cv.width=W*K;cv.height=H*K;c=cv.getContext('2d');c.scale(K,K);c.direction='rtl';c.textBaseline='middle';c.fillStyle='#fff';c.fillRect(0,0,W,H);P.push({cv,L:[]});y=P.length>1?80:0};
+ const room=h=>{if(y+h>BT){page();return true}return false};
+ page();c.fillStyle='#383735';c.fillRect(0,0,W,230);[['#FCBE14',0],['#2FBFCB',1],['#F6941F',2]].forEach(([k,i])=>{c.fillStyle=k;c.fillRect(i*W/3,222,W/3+1,8)});
+ let tx=R;if(lg){const lh=150,lw=lh*lg.naturalWidth/lg.naturalHeight;c.drawImage(lg,R-lw,36,lw,lh);tx=R-lw-28}
+ c.fillStyle='#fff';c.textAlign='right';c.font='60px Lalezar,'+F;c.fillText(fit(c,spec.title,tx-X),tx,88);txt(spec.sub,tx,150,'400 28px','#e9e6df');y=262;
+ // بطاقات المعلومات: المكان على العرض كله، والباقي اثنين اثنين
+ const cell=(k,v,x,w,url)=>{const L=wrap(v,'700 27px',w-48),h=66+L.length*38;return {h,draw(hh){c.fillStyle='#f6f4ef';rr(c,x-w,y,w,hh,16);c.fill();txt(k,x-24,y+32,'400 21px','#7a756f');L.forEach((l,i)=>txt(l,x-24,y+68+i*38,'700 27px'));
+  if(url){const bw=210,bx=x-w+22,by=y+(hh-52)/2;c.fillStyle='#2FBFCB';rr(c,bx,by,bw,52,26);c.fill();txt('افتح الموقع',bx+bw/2,by+27,'700 23px','#10282a','center');P[P.length-1].L.push([bx,by,bw,52,url])}}}};
+ const I=spec.info.slice(),f0=I.shift();if(f0){const b=cell(f0[0],f0[1],R,IN,spec.url);b.draw(b.h);y+=b.h+14}
+ for(let i=0;i<I.length;i+=2){const w=I[i+1]?(IN-14)/2:IN,a=cell(I[i][0],I[i][1],R,w),b=I[i+1]&&cell(I[i+1][0],I[i+1][1],R-w-14,w),h=Math.max(a.h,b?b.h:0);room(h);a.draw(h);if(b)b.draw(h);y+=h+14}
+ const head=(t,need)=>{room(84+(need||70));y+=18;txt(t,R,y+20,'700 32px');c.fillStyle='#FCBE14';c.fillRect(R-70,y+44,70,5);y+=66};
+ spec.S.forEach(s=>{
+  if(s.rows){if(!s.rows.length)return;head(s.t,90);s.rows.forEach((r,i)=>{const L=wrap(r.t,'700 27px',IN-330),S2=r.s?wrap(r.s,'400 23px',IN-330):[],h=Math.max(z1(72),z1(24)+L.length*z1(38)+S2.length*z1(32));if(room(h))y+=4;
+    if(i%2===0){c.fillStyle='#faf8f4';rr(c,X,y,IN,h-6,12);c.fill()}c.fillStyle=CK[r.k]||'#c9c3ba';rr(c,R-8,y+10,8,h-26,4);c.fill();
+    const my=y+(h-6)/2;txt(r.tm||'-',R-32,r.to?my-z1(14):my,'700 26px',r.tm?'#2a2927':'#a8a198');if(r.to)txt('إلى '+r.to,R-32,my+z1(18),'400 20px','#7a756f');
+    let ty=my-(L.length*z1(38)+S2.length*z1(32))/2+z1(19);L.forEach(l=>{txt(l,R-270,ty,'700 27px');ty+=z1(38)});ty-=3;S2.forEach(l=>{txt(l,R-270,ty,'400 23px','#6f6a64');ty+=z1(32)});y+=h})}
+  else if(s.cars){head(s.t,200);const w=(IN-28)/3;for(let i=0;i<s.cars.length;i+=3){const G=s.cars.slice(i,i+3),h=Math.max(...G.map(x=>74+(x.s?28:0)+x.list.length*34));if(h<BT-80&&room(h))y+=4;
+    G.forEach((g,j)=>{const x=R-j*(w+14);c.fillStyle='#f6f4ef';rr(c,x-w,y,w,h,16);c.fill();let yy=y+34;c.font='700 26px '+F;txt(fit(c,g.t,w-90),x-22,yy,'700 26px');txt(g.list.length,x-w+22,yy,'700 23px','#7a756f','left');if(g.s){yy+=30;c.font='400 20px '+F;txt(fit(c,g.s,w-44),x-22,yy,'400 20px','#7a756f')}yy+=38;g.list.forEach(n=>{c.font='400 23px '+F;txt(fit(c,n,w-44),x-22,yy,'400 23px');yy+=34})});y+=h+14}}
+  else if(s.list){if(s.top)head(s.top,130);if(s.sub){room(96);y+=6;txt(s.t,R,y+16,'700 24px','#7a756f');y+=40}else head(s.t,60);
+   const w=(IN-20)/2;for(let i=0;i<s.list.length;i+=2){const G=[0,1].map(j=>s.list[i+j]==null?null:wrap(s.list[i+j],'400 25px',w-56)),h=Math.max(...G.map(g=>g?g.length*34:0))+14;room(h);
+    G.forEach((g,j)=>{if(!g)return;const x=R-j*(w+20),on=s.ck&&s.ck[i+j];if(s.ck){c.lineWidth=2.5;c.strokeStyle='#8a8580';rr(c,x-28,y+6,24,24,6);c.stroke();if(on){c.strokeStyle='#1d8f99';c.lineWidth=4;c.beginPath();c.moveTo(x-9,y+14);c.lineTo(x-18,y+25);c.lineTo(x-24,y+18);c.stroke()}}else{c.fillStyle='#F6941F';c.beginPath();c.arc(x-14,y+18,6,0,7);c.fill()}g.forEach((l,k)=>txt(l,x-44,y+19+k*34,'400 25px'))});y+=h}}
+  if(!s.ck&&!s.cars&&P.length>1)over=true});return over};
+ if(![1,.9,.8].some(z=>!draw(z)))draw(1);
+ const {jsPDF}=window.jspdf,d=new jsPDF({orientation:'p',unit:'pt',format:[595,842]}),z=595/W;
+ P.forEach((p,i)=>{const c=p.cv.getContext('2d');c.font='400 20px '+F;c.fillStyle='#8a8580';c.textAlign='center';c.fillText(ar(hTitle()+(P.length>1?' · صفحة '+(i+1)+' من '+P.length:'')),W/2,H-44);if(i)d.addPage([595,842],'p');d.addImage(p.cv.toDataURL('image/jpeg',.9),'JPEG',0,0,595,842);p.L.forEach(([a,b,w,h,u])=>d.link(a*z,b*z,w*z,h*z,{url:u}))});
+ await save(name+'.pdf',d.output('blob'))}
 function loadLib(src,has){if(has())return Promise.resolve();return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 async function expXlsx(){toast('جارٍ تجهيز ملف إكسل…');
  try{await loadLib('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',()=>window.XLSX)}catch(e){toast('ملف الإكسل يحتاج إلى الإنترنت في أول مرة. تأكد من اتصالك وحاول مرة أخرى.');return}
@@ -3730,7 +3778,7 @@ window.WTD_view=()=>PORTALV?'portal':AUTHV?'login':ui.view;window.WTD={setHid,fi
  finSet:(e,nm)=>accSave(A=>{A.fin=e?[e]:[]},e?'مسؤول المالية: '+(nm||e):'عادت المالية إلى المشرف الرئيسي'),
  reqOk:async(e,r)=>{const q=(REQS||[]).find(x=>x.email===e)||{};if(await accSave(A=>{accRm(A,e);A[r+'s'].push(e);if(q.name)A.names[e]=q.name},'وافقت على انضمام '+(nmJ(q.name)||e)))try{await FBS.doc(HP('requests/'+e)).delete()}catch(x){}},
  reqNo:async e=>{try{await FBS.doc(HP('requests/'+e)).delete();toast('رُفض الطلب')}catch(x){toast('لم يُرفض الطلب. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.')}},
- finPdf:(spec,name,imgs)=>finPdf(spec,name,imgs),
+ finPdf:(spec,name,imgs)=>finPdf(spec,name,imgs),tripPdf:(spec,name)=>tripPdf(spec,name),
  /* رابط بيت مختصر من الخرائط: خدمتنا تفتحه وترجع إحداثياته بس، وما تحفظ منه شي */
  mapPin:async u=>(await rly('/m',{u})).p||null,get title(){return hTitle()},
  get terms(){return (S.cfg&&S.cfg.terms)||[]},
@@ -3765,10 +3813,17 @@ window.WTD_view=()=>PORTALV?'portal':AUTHV?'login':ui.view;window.WTD={setHid,fi
    for(const id in r){const k=r[id];if(!STM[k])continue;const x=o[id]||(o[id]={n:0,a:0,ab:0,e:0,ty:0,tn:0});x.n++;if(ATT.has(k)){x.a++;if(k==='l')x.l=(x.l||0)+1;if(s.tasmee&&z[id])x['t'+z[id]]++}else if(k==='a')x.ab++;else if(k==='e')x.e++;else if(k==='m')x.m=(x.m||0)+1}})}})}finally{ui.term=k0}return o},
   /* نقاط كل طالب بين تاريخين (to ما يدخل) بنفس حساب الإحصائيات */
   ptsRange(from,to){const o={},add=(id,p)=>{o[id]=(o[id]||0)+p};if(!S.cfg)return o;const k0=ui.term;try{S.cfg.terms.forEach(t=>{ui.term=t.id;for(let n=1;n<=NW();n++){if(iso(dayDate(n,6))<from||iso(dayDate(n,0))>=to)continue;active(n).forEach(s=>{const d=iso(dayDate(n,s.day));if(d<from||d>=to)return;const r=recOf(n,s.key),z=tasOf(n,s.key);for(const id in r)if(STM[r[id]])add(id,ptsOf(r[id],s.pid)+(s.tasmee&&ATT.has(r[id])?tasPts(z[id]):0))})}})}finally{ui.term=k0}(S.bonus||[]).forEach(b=>{if(b.date&&b.date>=from&&b.date<to)add(b.sid,+b.pts||0)});return o},
-  slot(date,kind){if(!S.cfg||!date)return null;const nm=kind==='tue'?'الثلاثاء':'نهاية الأسبوع';
-   const p=S.cfg.programs.find(x=>x.id===kind)||S.cfg.programs.find(x=>x.id===(kind==='tue'?'tue':'wkend'))||S.cfg.programs.find(x=>(x.name||'').includes(nm));if(!p)return null;
+  slot(date,kind){if(!S.cfg||!date)return null;const p=progK(kind==='tue'?'tue':'wkend');if(!p)return null;
    const d=parse(date);const t=S.cfg.terms.find(t=>{const a=parse(t.start);return d>=a&&d<addD(a,7*t.weeks)});if(!t)return null;
    const n=weekOf(d,t),day=d.getDay();return {tid:t.id,tname:t.name,n,day,pid:p.id,pname:p.name,key:p.id+'@'+day,id:wid(n,t.id)}},
+  daysIn(sl){return weekD(S.cfg.terms.find(x=>x.id===sl.tid),S.all[sl.id],S.cfg.programs.find(x=>x.id===sl.pid),sl.n)},
+  // يوم جديد للبرنامج في أسبوعه، واليوم اللي فيه تحضير مسجّل ما ينشال
+  addDay(w,sl){w.sched[sl.pid]=uDays(recD(w,sl.pid).concat(sl.day))},
+  /* أيام الدرس والرحلات من خطة الفصل (tellDays في الرحلات). أسبوع تغيّر يومه في الخطة وكان مثبّت باليد في التحضير يرجع يتبعها */
+  days(tid,m,pw){const t=S.cfg&&S.cfg.terms.find(x=>x.id===tid);if(!t||readOnly)return false;const o=t.days||{},N={},v=(a,p,n)=>{const x=a[p]||{};return x[n]==null?x.d:x[n]};
+   Object.keys(m).forEach(k=>{const p=progK(k);if(p)N[p.id]=m[k]});let ch=!!pw&&!t.pw;
+   Object.keys(N).forEach(p=>{if((o[p]||{}).d!==N[p].d)ch=true;for(let n=1;n<=60;n++){if(v(o,p,n)===v(N,p,n))continue;ch=true;const id=wid(n,tid),w=S.all[id];if(w&&w.sched&&w.sched[p]){delete w.sched[p];persist('weeks/'+id,()=>S.all[id]||{})}}});
+   if(!ch)return true;if(!t.days)nameLes();t.days=N;if(pw&&!t.pw)t.pw=pw;saveCfg();render();return true},
   get(date,kind){const sl=this.slot(date,kind);if(!sl)return null;const w=S.all[sl.id]||{};return Object.assign({},(w.rec||{})[sl.key]||{})},
   /* طلاب وصل عذرهم وما انقرر لهم. «الكل حاضر» ما يحضّرهم */
   wait(date,kind){const sl=this.slot(date,kind);return sl?this.inTerm(sl.tid,()=>exFor(sl.n,sl).filter(x=>!x.ok).map(x=>x.st.id)):[]},
@@ -3777,7 +3832,7 @@ window.WTD_view=()=>PORTALV?'portal':AUTHV?'login':ui.view;window.WTD={setHid,fi
    const only=Array.isArray(m.only)&&m.only.length?m.only.slice().sort():null,nc=!!m.nc,tag=m.tag||'';
    const cur=JSON.stringify([((w.only||{})[k]||null)&&(w.only[k]).slice().sort(),!!(w.nc||{})[k],(w.tag||{})[k]||'']);if(cur===JSON.stringify([only,nc,tag]))return true;
    const W=S.all[sl.id]||(S.all[sl.id]={});['rec','sched','notes','cancel','tas'].forEach(x=>W[x]=W[x]||{});W.term=sl.tid;
-   const p=S.cfg.programs.find(x=>x.id===sl.pid),days=(W.sched[sl.pid])||p.days;if(!days.includes(sl.day)&&(only||nc||tag))W.sched[sl.pid]=[sl.day];
+   if((only||nc||tag)&&!this.daysIn(sl).includes(sl.day))this.addDay(W,sl);
    ['only','nc','tag'].forEach(x=>{W[x]=W[x]||{};delete W[x][k]});if(only)W.only[k]=only;if(nc)W.nc[k]=true;if(tag)W.tag[k]=tag;
    ['only','nc','tag'].forEach(x=>{if(!Object.keys(W[x]).length)delete W[x]});
    persist('weeks/'+sl.id,()=>S.all[sl.id]||{});if(!auto)log('تصنيف '+sl.pname+' '+fmt(parse(date))+(tag?': '+tag:'')+(nc?' (غير محسوبة)':''));render();return true},
@@ -3787,12 +3842,11 @@ window.WTD_view=()=>PORTALV?'portal':AUTHV?'login':ui.view;window.WTD={setHid,fi
   /* fill: «الكل حاضر»، يحضّر اللي ما لهم حالة بس */
   set(date,kind,changes,fill){const sl=this.slot(date,kind);if(!sl||readOnly)return false;if(this.locked(date,kind))return 'locked';
    const w=S.all[sl.id]||(S.all[sl.id]={});['rec','sched','notes','cancel','tas'].forEach(k=>w[k]=w[k]||{});w.term=sl.tid;
-   const p=S.cfg.programs.find(x=>x.id===sl.pid),days=(w.sched[sl.pid])||p.days;if(!days.includes(sl.day))w.sched[sl.pid]=[sl.day];
+   if(!this.daysIn(sl).includes(sl.day))this.addDay(w,sl);
    const r=w.rec[sl.key]||(w.rec[sl.key]={});tookBy(w,sl.key);Object.entries(changes).forEach(([sid,v])=>{if(fill){if(r[sid])return;fillAdd(sl.id,sl.key,sid)}if(v)r[sid]=v;else delete r[sid];if(v!=='e')whySet(w,sl.key,sid,'')});
-   persist('weeks/'+sl.id,()=>S.all[sl.id]||{});log('تحضير '+sl.pname+' من صفحة '+(kind==='tue'?'برامج الثلاثاء':'الرحلة'));render();return true},
+   persist('weeks/'+sl.id,()=>S.all[sl.id]||{});log('تحضير '+sl.pname+' من صفحة '+(kind==='tue'?(planT()?'الدرس الأسبوعي':'برامج الثلاثاء'):'الرحلة'));render();return true},
   open(date,kind){const sl=this.slot(date,kind);if(!sl)return false;ui.term=sl.tid===S.cfg.cur?null:sl.tid;ui.week=sl.n;ui.wAuto=null;ui.sess=sl.key;
-   const w=S.all[sl.id]||{},p=S.cfg.programs.find(x=>x.id===sl.pid),days=(w.sched&&w.sched[sl.pid])||p.days;
-   if(!days.includes(sl.day)&&!readOnly){const W=S.all[sl.id]||(S.all[sl.id]={});['rec','sched','notes','cancel','tas'].forEach(k=>W[k]=W[k]||{});W.term=sl.tid;W.sched[sl.pid]=[sl.day];persist('weeks/'+sl.id,()=>S.all[sl.id]||{})}
+   if(!readOnly&&!this.daysIn(sl).includes(sl.day)){const W=S.all[sl.id]||(S.all[sl.id]={});['rec','sched','notes','cancel','tas'].forEach(k=>W[k]=W[k]||{});W.term=sl.tid;this.addDay(W,sl);persist('weeks/'+sl.id,()=>S.all[sl.id]||{})}
    location.hash='take';return true}
  }};
 })();

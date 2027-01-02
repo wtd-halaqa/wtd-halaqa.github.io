@@ -71,6 +71,16 @@ const inT = await p.evaluate(() => { const f = document.getElementById('tripsF')
     /* بدون نت */
     at = 'بدون نت'; await p.evaluate(() => Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(r, 4000))])); await p.waitForTimeout(1500); await c.setOffline(true); s.closeAllConnections && s.closeAllConnections();
     await open(url + 'demo/#trips', 'بدون نت'); await look(at); await shot('90-offline'); if (!/الرحلات/.test(await text())) say('بدون نت: الرحلات ما فتحت'); await c.setOffline(false);
+    /* أرشيف الفصول: الفصل ينتقل، وينفتح ببياناته هو (ومعها تعديل الزائر) وبدون أعطال */
+    at = 'أرشيف الفصول'; await open(url + 'demo/#settings', at);
+    const tf = re => p.frames().find(f => re.test(f.url())), till = async (what, g, ms) => { for (const t = Date.now(); Date.now() - t < ms; await p.waitForTimeout(200)) { const v = await Promise.resolve().then(g).catch(() => 0); if (v) return v; } say('أرشيف الفصول: ' + what); };
+    const cur = await p.evaluate(() => WTD.S.cfg.cur), tid = await till('الرحلات ما فتحت', () => tf(/demo\/trips\.html/).evaluate(() => { const t = db.trips.find(t => t.date < todayIso()); t.notes = 'علامة الفحص'; persist(); return t.id; }), 15000);
+    await p.evaluate(() => { const e = document.getElementById('ntName'); e.closest('details').open = true; e.value = 'فصل الفحص'; document.querySelector('[data-act=newterm]').click(); });
+    await till('سؤال بداية الفصل ما طلع', () => p.evaluate(() => { const b = [...document.querySelectorAll('.ov [data-a="1"]')].pop(); if (b) b.click(); return !!b; }), 9000);
+    if (await till('الفصل ما انتقل', () => p.evaluate(c => WTD.S.cfg.cur !== c && !!WTD.arc.of(c), cur), 60000)) {
+      await p.evaluate(c => WTD.arc.go(c, { v: 'trips' }), cur); if (await till('الفصل ما انفتح', () => tf(/arch\/trips\.html/).evaluate(() => db.trips.length > 0 && RO()), 30000)) {
+        if (!await tf(/arch\/trips\.html/).evaluate(i => db.trips.find(t => t.id === i).notes === 'علامة الفحص', tid)) say('أرشيف الفصول: انفتح ببيانات غير بيانات الفصل'); await look(at); await shot('91-arch'); }
+    }
     /* الخروج والدخول ما يمسّ الموقع الأصلي */
     at = 'الخروج'; await open(url + 'demo/#settings', 'الخروج'); await p.evaluate(() => window.DEMO.reset()).catch(() => 0); await p.waitForTimeout(2500); await p.waitForSelector('#tripsF', { state: 'attached', timeout: 20000 }).catch(() => say('إرجاع البيانات: ما فتح بعده'));
     await p.goto(url); const after = await real(); if (after !== before) say(`بيانات الموقع الأصلي تغيّرت:\n${before}\n${after.slice(0, 400)}`);

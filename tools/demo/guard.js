@@ -5,7 +5,8 @@
 (function () {
   var W = window, P = 'athar:', B = new URL('./', location.href).pathname, mem = {};
   try { if (W.parent !== W && W.parent.DEMOMEM) mem = W.parent.DEMOMEM; } catch (e) {} W.DEMOMEM = mem; // متصفح يمنع التخزين: الصفحتان تشتركان في ذاكرة مؤقتة
-  /* ---- الذاكرة ---- */
+  /* ---- الذاكرة (داخل أرشيف الفصول: arch/box.js عازلها أصلاً، ومعها النت) ---- */
+  if (!W.WTD_ARC) (function () {
   function box(name) {
     var R = null; try { R = W[name]; R.setItem(P + '_', '1'); R.removeItem(P + '_'); } catch (e) { R = null; }
     var M = mem[name] = mem[name] || {}, own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
@@ -28,10 +29,12 @@
   if (W.BroadcastChannel) { var BC = W.BroadcastChannel, bc = function (n) { return new BC(P + n); }; bc.prototype = BC.prototype; W.BroadcastChannel = bc; }
   if (W.caches) { var ca = W.caches; put('caches', { open: function (n) { return ca.open(P + n); }, has: function (n) { return ca.has(P + n); }, delete: function (n) { return ca.delete(P + n); }, keys: function () { return ca.keys().then(function (L) { return L.filter(function (k) { return k.indexOf(P) === 0; }).map(function (k) { return k.slice(P.length); }); }); }, match: function (r, o) { return ca.match(r, o); } }); }
   try { var sw = navigator.serviceWorker, regs = sw && sw.getRegistrations && sw.getRegistrations.bind(sw); if (regs) sw.getRegistrations = function () { return regs().then(function (L) { return L.filter(function (r) { return new URL(r.scope).pathname.indexOf(B) === 0; }); }); }; } catch (e) {}
+  })();
   /* ---- النت ---- */
   var OK = /^(cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com|api\.open-meteo\.com|router\.project-osrm\.org|routes\.googleapis\.com|api\.tomtom\.com|[\w-]+\.ingest\.(de\.)?sentry\.io|[a-c]\.tile\.openstreetmap\.org)$/;
   var can = function (u) { u = new URL(u, location.href); return u.origin === location.origin || /^(data|blob):$/.test(u.protocol) || OK.test(u.hostname); }, net = W.fetch && W.fetch.bind(W);
   W.fetch = function (r, o) {
+    if (W.WTD_ARC) return net(r, o);
     var u = String(r && r.url || r), f = null; try { f = (W.DEMO || W.parent.DEMO).fetch(new URL(u, location.href), o || {}); } catch (e) {}
     if (f) return f; return can(u) ? net(r, o) : Promise.reject(new TypeError('demo: blocked'));
   };

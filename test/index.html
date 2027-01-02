@@ -3489,7 +3489,7 @@ function visHtml(e){const L=visOf(e),x=(ui.seen||{})[e]||{},z=vis0(),old=x.t&&x.
  if(old&&(VP.end||VP.off))h+=`<p class="mut">${z<1/0?'قبل '+ar(hlong(new Date(z)))+' كان الموقع يحفظ':'كان الموقع يحفظ من قبل'} أول زيارة وآخر زيارة وعدد الزيارات فقط. لذلك تظهر من الزيارات القديمة الزيارات التي عدّل فيها التحضير أو الطلاب أو الإعدادات، أما تعديلات الرحلات والمتن والخطة فلم تكن تُسجَّل.</p>`;
  return h}
 async function openVisits(e){if(ROLE!=='admin'||!isFB())return;const o=document.createElement('div'),draw=h=>{const d=o.firstElementChild,y=d.scrollTop;o.querySelector('.vbox').innerHTML=h;d.scrollTop=y};o.className='ov';
- o.innerHTML=`<div class="dlg wide"><div class="phead"><h2 style="margin:0">سجل زيارات ${esc(whoN(e)||e)}</h2><button class="btn g" data-x="close">إغلاق</button></div><div class="vbox"><p class="mut">جارٍ فتح السجل…</p></div></div>`;
+ o.innerHTML=`<div class="dlg wide"><div class="phead" style="flex-wrap:nowrap"><h2 style="margin:0;min-width:0">سجل زيارات ${esc(whoN(e)||e)}</h2><button class="btn g" style="flex:none" data-x="close">إغلاق</button></div><div class="vbox"><p class="mut">جارٍ فتح السجل…</p></div></div>`;
  const get=async first=>{try{if(first)await seenLoad();await visMore(first);draw(visHtml(e))}catch(x){if(first)draw('<p class="mut">تعذّر فتح السجل. تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.</p>');else toast('تعذّر فتح الأقدم. تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.')}};
  o.addEventListener('click',q=>{const t=q.target;if(t===o||t.dataset.x==='close'){o.remove();return}if(t.dataset.x==='more'&&!t.disabled){t.disabled=true;t.textContent='جارٍ الفتح…';get().then(()=>{t.disabled=false;t.textContent='عرض الأقدم'})}});
  document.body.appendChild(o);await get(true)}

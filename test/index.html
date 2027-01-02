@@ -7,7 +7,7 @@
 <script>
 /* تقرير الأعطال: يوصلنا إذا تعطل شي عند مشرف أو ولي أمر. فيه نوع العطل ومكانه في ملفات الموقع والشاشة ونوع الجوال بس.
    ما ينرسل اسم ولا رقم ولا رابط ولا ملاحظة: أي كلام عربي أو أرقام أو نص بين علامات تنصيص ينشال قبل الإرسال. */
-(function(){var DSN='',V='78',KEY='wtd-err',n=0,seen={};
+(function(){var DSN='',V='80',KEY='wtd-err',n=0,seen={};
  function clean(m){m=String(m==null?'':m).slice(0,400);var keep=[];
   m=m.replace(/\((reading|setting) '([A-Za-z_$][A-Za-z_$]{0,20})'\)/g,function(a){keep.push(a);return '\u0001'+(keep.length-1)+'\u0001'});
   m=m.replace(/^(Uncaught )?([\w.]*Error: )?([A-Za-z_$][\w$.]{0,40}) (is not (?:defined|a function|iterable|an object))/,function(a,u,t,i,r){if(/\d/.test(i)&&i.length>10)i='…';keep.push((t||'')+i+' '+r);return '\u0001'+(keep.length-1)+'\u0001'});
@@ -639,7 +639,8 @@ body.authm main{min-height:calc(100vh - 140px);display:flex;align-items:center;j
 .authc a:hover{text-decoration:underline}
 /* الأقسام كثرت (تصير ١٦ إذا طلعت المالية): الأيقونة فوق الاسم عشان تطلع كلها. وعلى الشاشة الأضيق من ١٠٢٤ ينسحب الشريط، ويبهت طرفه إذا باقي بعده أقسام */
 @media(min-width:761px){.top nav#nav a{flex-direction:column;gap:3px;padding:7px 4px 10px!important;font-size:13.5px!important}.top nav#nav a svg{width:17px;height:17px}}
-@media(min-width:1201px){.top nav#nav a{padding:7px 8px 10px!important;font-size:14px!important}.top nav#nav a svg{width:18px;height:18px}}
+@media(max-width:1060px) and (min-width:761px){.top nav#nav{gap:1px}.top nav#nav a{padding:7px 3px 10px!important}}
+@media(min-width:1201px){.top nav#nav a{padding:7px 6px 10px!important;font-size:14px!important}.top nav#nav a svg{width:18px;height:18px}}
 .top nav#nav.more{-webkit-mask-image:linear-gradient(to right,transparent,#000 52px);mask-image:linear-gradient(to right,transparent,#000 52px)}
 body:not(.fin) a[data-v=money],body.hid-take a[data-v=take],body.hid-mot a[data-v=mot],body.hid-league a[data-v=league],body.hid-fam a[data-v=fam],body.hid-ahd a[data-v=ahd],body.hid-arch a[data-v=arch],body.hid-students a[data-v=students],body:not(.hid-take):not(.hid-mot):not(.hid-students) .wtd-bar a[data-v=meet]{display:none!important}
 body.has-ov .wtd-bar,body.tripsOn.wtd-modal .wtd-bar{transform:translateY(120%);pointer-events:none}
@@ -786,6 +787,7 @@ body.tripsOn #undo{display:none!important}
     <a href="#ahd" data-v="ahd">العهد</a>
     <a href="#students" data-v="students">الطلاب</a>
     <a href="#sup" data-v="sup">المشرفون</a>
+    <a href="#sons" data-v="sons">أبناء المشرفين</a>
     <a href="#settings" data-v="settings">الإعدادات</a>
   </nav>
 </header>
@@ -2009,6 +2011,7 @@ main.addEventListener('click',csClick);
 main.addEventListener('click',e=>{const b=e.target.closest('[data-theme-set]');if(!b)return;const k=b.dataset.themeSet;try{localStorage.setItem('watad-theme',k)}catch(x){}
  if(k==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',k);render()});
 main.addEventListener('click',e=>{if(e.target.closest('[data-pmsgs]')){e.preventDefault();openParentMsgs()}});
+main.addEventListener('click',e=>{if(!e.target.closest('[data-phs]'))return;location.hash='students';let n=0;const go=()=>{try{const w=tripsWin();if(w&&w.WTD_phs&&ui.view==='students'){w.WTD_phs();return}}catch(x){}if(++n<40)setTimeout(go,150)};setTimeout(go,60)});
 main.addEventListener('submit',e=>{if(e.target.id!=='csForm')return;e.preventDefault();e.stopImmediatePropagation();if(readOnly)return;const sid=$('#csSid').value,why=$('#csWhy').value.trim();if(!sid){toast('اختر الطالب أولاً');return}
  const ex=openCase(sid);if(ex){toast('عنده حالة مفتوحة');goCase(ex.id);return}$('#csWhy').blur();goCase(newCase(sid,why||'متابعة'))},true);
 main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-csx]')){e.preventDefault();const b=main.querySelector(`[data-csadd="${CSS.escape(e.target.dataset.csx)}"]`);b&&b.click()}});
@@ -2169,6 +2172,8 @@ const HELP=[
  ['المالية','مقفلة، ولا تظهر إلا لمسؤولها. ويختاره المشرف الرئيسي من «الخطة» ← «المهام» ← «لمن تظهر كل خانة»، ويستطيع أن يفتحها لنفسه من المكان نفسه. سجّل كل مبلغ داخل وكل مصروف، ويظهر لك الباقي. وإذا دفع المشرف من جيبه فضع علامة على المصروف، فيظهر في قائمة السداد حتى يُسدَّد.'],
  ['مقترحات الجوائز','من «الجوائز» يضيف أي مشرف جائزة وسعرها، ويراها كل المشرفين. ولتعديل جائزة أضفتها أو حذفها اضغط عليها.'],
  ['العهد','من «العهد» تصوّر العهدة وتحدد المشرف الذي هي عنده، وتنقلها إلى مشرف آخر ويبقى سجل النقل.'],
+ ['أبناء المشرفين','لكل مشرف طلاب يراجع تحسنهم، ولا يظهر له في «أبناء المشرفين» إلا طلابه. يوزّعهم المشرف الرئيسي من «كل المشرفين». واضغط على الطالب لترى حضوره وتسميعه ومتنه في آخر أربعة أسابيع مقارنةً بالتي قبلها، وتكتب متابعتك.'],
+ ['تقارير الأهالي الشهرية','من «التحضير» ← «أولياء الأمور» ← «التقارير الشهرية». التقرير جاهز من أرقام الموقع، ويضيف المشرفون ملاحظاتهم ويعدّلون نصه، ثم يرسله مشرف التحضير والتقارير عبر واتساب. ويظهر له في «مهامي» نهاية كل شهر، وفي أول اجتماع بعده.'],
  ['كيف أحضّر؟','من «التحضير» اختر الأسبوع ثم الجلسة، واضغط حالة كل طالب. زر «الكل حاضر» يحضّر الجميع، ثم عدّل الغائبين والمتأخرين. والحفظ تلقائي ويصل إلى كل المشرفين.'],
  ['ضغطت شيئاً بالخطأ','زر «تراجع» أسفل الشاشة يلغي آخر تعديل.'],
  ['الأسبوع مقفل','تُقفل الأسابيع الماضية لحماية السجل. اضغط «فتح للتعديل» ليُفتح الأسبوع لكل المشرفين ساعتين، وبعد أن تنتهي اضغط «قفل الأسبوع».'],
@@ -2176,6 +2181,7 @@ const HELP=[
  ['تغيير النقاط أو الأيام','من «الإعدادات»: نقاط كل حالة، ولكل برنامج أيامه ونقاطه الخاصة.'],
  ['الطلاب والدفعات','«الطلاب» فيها إضافة الطالب وتعديل اسمه ودفعته وجوال ولي أمره وبيانات الرحلات. والدفعات وترتيب الطلاب وترقية الدفعات من «الإعدادات».'],
  ['إضافة مشرف','أرسل إليه رابط الموقع. يُنشئ حساباً ببريده الإلكتروني ويرسل طلب انضمام، ثم توافق عليه من «المشرفون» وتختار صلاحيته: مشرف رئيسي، أو مشرف يحضّر، أو اطلاع فقط.'],
+ ['أرقام أولياء الأمور','من «الطلاب» ← «أرقام أولياء الأمور». اكتب الرقم أمام كل طالب ويُحفظ تلقائياً، أو الصق قائمة بالأسماء والأرقام كما هي، ويتعرّف الموقع على كل طالب من اسمه ويعرضها عليك قبل الحفظ.'],
  ['أولياء الأمور','من «الطلاب» افتح «ملف الطالب» ثم «ولي الأمر»، وفيه «إنشاء رابط ولي الأمر» يعطيك رابطاً خاصاً يرى فيه حضور ابنه ونقاطه. ومن صفحة التحضير: «رسائل أولياء الأمور» رسالة جاهزة لكل ولي أمر عبر واتساب.'],
  ['الطلاب الذين يحتاجون إلى متابعة','في الإحصائيات «يحتاجون إلى انتباه» و«الأكثر تحسّناً». ومن تبويب «المتابعة» تفتح حالة للطالب وتسجّل كل إجراء تتخذه.'],
  ['التقارير','من «الإحصائيات»: صورة أو PDF أو ملف إكسل، ومن «ملف الطالب» ← «تقرير الطالب» تقريره الخاص.'],
@@ -2449,7 +2455,7 @@ function drawProfile(force){const st=stu(ui.prof);if(!st){closeProfile();return}
  const al=alerts().find(x=>x.st.id===st.id);const bl=S.bonus.filter(b=>b.sid===st.id&&(b.term||'t1')===TERM().id).sort((x,y)=>(y.date||'').localeCompare(x.date||''));const ro=readOnly?' disabled':'';
  const X=stuFile(st),wait=!X&&profTry<15;if(!X){ensureTrips();if(profTry++<15)setTimeout(()=>{if(ui.prof===st.id)drawProfile()},1200)}else profTry=0;
  const no=t=>`<p class="mut"${wait?' data-wait':''}>${wait?'جارٍ التحميل…':t||'تعذّر جلب هذا القسم. أغلق الملف وافتحه مرة أخرى.'}</p>`,pane=(k,h)=>`<section data-pane="${k}"${pTab()===k?'':' hidden'}>${h}</section>`;
- const all=pTab()==='all'?allHTML(st):'';let h=`<div class="dlg wide sfile"><div class="phead"><div class="pfhd">${avBig(st)}<div><h1>${esc(st.name)}</h1><div class="mut">${esc(batchName(st.b))} · ${esc(TERM().name)}${X&&X.fam?' · أسرة '+esc(X.fam.n):''}${st.arch?' · مؤرشف':''}</div></div></div><div class="acts"><button class="btn g s" data-x="rep">تقرير الطالب</button><button class="btn g s" data-x="trep">ورقة نهاية الفصل</button><button class="btn g" data-x="close">إغلاق</button></div>
+ const all=pTab()==='all'?allHTML(st):'';let h=`<div class="dlg wide sfile"><div class="phead"><div class="pfhd">${avBig(st)}<div><h1>${esc(st.name)}</h1><div class="mut">${esc(batchName(st.b))} · ${esc(TERM().name)}${X&&X.fam?' · أسرة '+esc(X.fam.n):''}${X&&X.son?' · مشرفه '+esc(X.son):''}${st.arch?' · مؤرشف':''}</div></div></div><div class="acts"><button class="btn g s" data-x="rep">تقرير الطالب</button><button class="btn g s" data-x="trep">ورقة نهاية الفصل</button><button class="btn g" data-x="close">إغلاق</button></div>
  <div class="ptabs" role="tablist">${PTABS.map(([k,l])=>`<button role="tab" data-ptab="${k}" aria-selected="${pTab()===k}">${l}</button>`).join('')}</div></div>`;
  /* الملخص */
  {let s=hlNote(st);if(al)s+=`<div class="note" style="border-color:var(--rd)">${al.r.map(esc).join(' · ')}</div>`;
@@ -2520,7 +2526,7 @@ function fileTrips(X){const T=tripCount(X);let h=`<h2>الرحلات</h2>`;
  return h}
 function tripsWin(){try{const f=document.getElementById('tripsF'),w=f&&f.contentWindow;return w&&w.WTD_stuTrips?w:null}catch(e){return null}}
 /* رقم النسخة يتغيّر مع كل نشر. sw.js يقراه من هنا عشان يحفظ صفحة الرحلات اللي تناسب هذي الصفحة */
-const TRV='trips.html?v=1798900078';
+const TRV='trips.html?v=1799010080';
 function tripsNew(tv,hide){const f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.hidden=!!hide;f.addEventListener('load',()=>{try{['pointerdown','keydown'].forEach(k=>f.contentWindow.addEventListener(k,()=>{lastUse=Date.now()},true))}catch(e){}});f.src=TRV+'#'+tv;document.body.appendChild(f);return f}
 function ensureTrips(){if(!document.getElementById('tripsF'))tripsNew('trips',true)}
 function termRange(){const t=TERM();if(!t)return ['',''];const a=parse(t.start);return [iso(a),iso(addD(a,7*t.weeks-1))]}
@@ -2698,8 +2704,9 @@ function exBox(n,s){const L=exFor(n,s).filter(x=>!x.ok);return L.length?`<div cl
 
 /* صفحة «أولياء الأمور» عند المشرفين */
 function vParents(){rpLoad(true);const N=S.cfg.pnews||{},d=readOnly?' disabled':'',L=AS(),wl=L.filter(x=>x.portal),on=!!RLY();
- let h=`<h1>أولياء الأمور</h1><div class="acts" style="margin:8px 0 0"><button class="btn" data-pmsgs="1">رسائل الأسبوع لأولياء الأمور</button></div>`;
+ let h=`<h1>أولياء الأمور</h1><div class="acts" style="margin:8px 0 0"><button class="btn" data-pmsgs="1">رسائل الأسبوع لأولياء الأمور</button><a class="btn g" style="display:inline-flex;align-items:center;text-decoration:none" href="#reps">التقارير الشهرية</a></div>`;
  if(wl.length<L.length)h+=`<div class="note tip"><span>طلاب بدون رابط لولي الأمر: ${L.length-wl.length}. ولا يصل أولياء أمورهم شيء من هذه الصفحة.</span>${readOnly?'':'<button class="btn g s" data-pmk="1">إنشاء الروابط للكل</button>'}</div>`;
+ const np=L.filter(x=>!waNum(x.phone||'')).length;if(np&&!readOnly&&TV('students'))h+=`<div class="note tip"><span>طلاب بدون رقم لولي الأمر: ${np}. ولا تصلهم الرسائل ولا التقارير.</span><button class="btn g s" data-phs="1">أضف الأرقام</button></div>`;
  const G=sibGroups();if(G.length)h+=`<h2>طلاب لهم رقم ولي الأمر نفسه</h2>${G.map(sibRow).join('')}`;
  const X=excL(),tr=(()=>{try{return tripsWin().WTD_aprs()}catch(e){ensureTrips();return []}})();
  h+=`<h2>الأعذار الواردة</h2>${X.length?`<div class="panel exb" style="margin-top:0">${X.map(exLine).join('')}</div>`:`<p class="mut">لم يصل عذر من ولي أمر في آخر عشرة أيام.</p>`}`;
@@ -3058,9 +3065,9 @@ async function onMainChange(e){const t=e.target,D=t.dataset;
   if(await bkFirst())applyRestore(v)}}
 main.addEventListener('focusout',()=>setTimeout(()=>{if(deferRender&&!main.contains(document.activeElement))redraw()},0));
 main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-ren],[data-bren],[data-pren],[data-tren],#q'))e.target.blur()});
-function TVM(){return {me:'me',trips:'trips',plan:'plan',cal:'cal',fam:'fam',league:'league',mot:'mot',arch:'arch',ahd:'ahd',meet:'meet',money:'money',students:'students',tstudents:'students',sup:'sup',gift:'gift'}}
+function TVM(){return {me:'me',trips:'trips',plan:'plan',cal:'cal',fam:'fam',league:'league',mot:'mot',arch:'arch',ahd:'ahd',meet:'meet',money:'money',students:'students',tstudents:'students',sup:'sup',gift:'gift',sons:'sons',reps:'reps'}}
 function TV(v){return TVM()[v]}
-function navOf(v){return ['take','stats','cmp','cases','parents'].includes(v)?'take':v==='tstudents'?'students':['help','platform'].includes(v)?'settings':v}
+function navOf(v){return ['take','stats','cmp','cases','parents'].includes(v)?'take':v==='tstudents'?'students':v==='reps'?'sons':['help','platform'].includes(v)?'settings':v}
 function tabsSee(){document.querySelectorAll('.subtabs,.ptabs').forEach(n=>{const a=n.querySelector('.on,[aria-selected=true]');if(!a||n.scrollWidth<=n.clientWidth+2)return;const r=a.getBoundingClientRect(),p=n.getBoundingClientRect();if(r.left<p.left+8||r.right>p.right-8)n.scrollLeft+=(r.left+r.width/2)-(p.left+p.width/2)})}
 new MutationObserver(()=>requestAnimationFrame(tabsSee)).observe(main,{childList:true});
 function subTabs(){const L=['take','stats','cmp','cases','parents'].includes(ui.view)?[['take','التحضير'],['stats','الإحصائيات'],['cmp','مقارنة الفصول'],['cases','المتابعة'],['parents','أولياء الأمور'+(k=>k?' ('+k+')':'')(ready?excL().filter(x=>!x.ok&&x.ss.length&&parse(x.d)<=today0()).length:0)]]:null;
@@ -3670,7 +3677,7 @@ window.WTD_view=()=>PORTALV?'portal':AUTHV?'login':ui.view;window.WTD={setHid,fi
  reqNo:async e=>{try{await FBS.doc(HP('requests/'+e)).delete();toast('رُفض الطلب')}catch(x){toast('لم يُرفض الطلب. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.')}},
  finPdf:(spec,name,imgs)=>finPdf(spec,name,imgs),
  /* رابط بيت مختصر من الخرائط: خدمتنا تفتحه وترجع إحداثياته بس، وما تحفظ منه شي */
- mapPin:async u=>(await rly('/m',{u})).p||null,
+ mapPin:async u=>(await rly('/m',{u})).p||null,get title(){return hTitle()},
  get terms(){return (S.cfg&&S.cfg.terms)||[]},
  order:()=>grouped(AS()).flatMap(g=>g.items.map(x=>x.id)),get sortMode(){return S.cfg.sort||'batch'},
  stu:{
@@ -3678,6 +3685,7 @@ window.WTD_view=()=>PORTALV?'portal':AUTHV?'login':ui.view;window.WTD={setHid,fi
   rename(id,v){const s=stu(id);v=(v||'').trim();if(s&&v&&v!==s.name){log('تغيير اسم '+s.name+' إلى '+v);s.name=v;saveSt();render()}},
   move(id,b){const s=stu(id);if(!s||s.b===b)return;s.b=b;saveSt();log('نقل '+s.name+' إلى '+batchName(b));render()},
   phone(id,v){const s=stu(id);v=toL(v||'').trim();if(s&&v!==(s.phone||'')){s.phone=v;saveSt();log('جوال ولي أمر '+s.name);render()}},
+  phones(m){const L=S.students.filter(s=>s.id in m&&toL(m[s.id]).trim()!==(s.phone||''));if(readOnly||!L.length)return 0;L.forEach(s=>{s.phone=toL(m[s.id]).trim().slice(0,24)});saveSt();portalSoon();log(L.length>1?'جوالات أولياء الأمور: '+nSt(L.length):'جوال ولي أمر '+L[0].name);render();return L.length},
   arch(id){const s=stu(id);if(!s)return;s.arch=true;saveSt();log('أرشفة '+s.name);toast('أُرشف '+s.name);render()},
   unarch(id){const s=stu(id);if(!s)return;s.arch=false;delete s.grad;saveSt();log('استرجاع '+s.name+' من الأرشيف');render()},
   async del(id){const s=stu(id);if(!s)return false;if(!await ask('حذف الطالب «'+s.name+'»؟ يختفي من الإحصائيات، ويبقى في «المحذوفات» ٣٠ يوماً، ويمكنك استعادته منها. للإخفاء فقط استخدم «أرشفة».','حذف'))return false;S.students=S.students.filter(x=>x!==s);saveSt();toTrash('st',s.name,clone(s));log('حذف الطالب '+s.name);render();return true},
@@ -3685,7 +3693,7 @@ window.WTD_view=()=>PORTALV?'portal':AUTHV?'login':ui.view;window.WTD={setHid,fi
   phone2(id,v,n){const s=stu(id);if(!s)return;v=toL(v||'').trim();n=(n||'').trim();if(v===(s.ph2||'')&&n===(s.ph2n||''))return;if(v)s.ph2=v;else delete s.ph2;if(n)s.ph2n=n;else delete s.ph2n;saveSt();log('رقم طوارئ '+s.name);render()},
   extra(id){const s=stu(id)||{};return {hl:s.hl||'',ph2:s.ph2||'',ph2n:s.ph2n||'',img:phOf(id)}},
   apr(tid){rpLoad();const o={};AS().forEach(s=>{if(s.portal)o[s.id]=aprOf(s,tid)});return o},get aprOn(){return !!RLY()},
-  profile(id){openProfile(id)},reports(id){termReports(id)},
+  profile(id){openProfile(id)},reports(id){termReports(id)},link(id){return portalURL(stu(id))},
   order(id,dir){const st=stu(id);const g=grouped(AS()).find(x=>x.items.includes(st));if(!g)return;const it=g.items,i=it.indexOf(st),j=i+(+dir);if(j<0||j>=it.length)return;it.forEach((x,k)=>x.o=k);const o2=it[j];const tmp=st.o;st.o=o2.o;o2.o=tmp;saveSt();render()},
   get archived(){return S.students.filter(s=>s.arch).map(s=>({id:s.id,name:s.name,b:s.b,grad:!!s.grad}))},
   get batches(){return S.cfg.batches}
@@ -3699,7 +3707,7 @@ window.WTD_view=()=>PORTALV?'portal':AUTHV?'login':ui.view;window.WTD={setHid,fi
   rates0(){const o={};progGroups().forEach(([l,ps,kd])=>{const k=kd==='wk'?'trip':kd;ps.forEach(p=>calc({stW:'all',stP:p.id,stB:'all'}).rows.forEach(r=>{const a=o[r.s.id]||(o[r.s.id]={}),x=a[k]||(a[k]={n:0,a:0,e:0});x.n+=r.n;x.a+=r.sh+r.p+r.l;x.e+=r.e}))});return o},
   /* حضور وتسميع كل طالب بين تاريخين (to ما يدخل)، من كل الفصول. لمراجعة الطلاب في الاجتماع */
   range(from,to){const o={};if(!S.cfg)return o;const k0=ui.term;try{S.cfg.terms.forEach(t=>{ui.term=t.id;for(let n=1;n<=NW();n++){if(iso(dayDate(n,6))<from||iso(dayDate(n,0))>=to)continue;active(n).forEach(s=>{const d=iso(dayDate(n,s.day));if(d<from||d>=to)return;const r=recOf(n,s.key),z=tasOf(n,s.key);
-   for(const id in r){const k=r[id];if(!STM[k])continue;const x=o[id]||(o[id]={n:0,a:0,ab:0,e:0,ty:0,tn:0});x.n++;if(ATT.has(k)){x.a++;if(s.tasmee&&z[id])x['t'+z[id]]++}else if(k==='a')x.ab++;else if(k==='e')x.e++}})}})}finally{ui.term=k0}return o},
+   for(const id in r){const k=r[id];if(!STM[k])continue;const x=o[id]||(o[id]={n:0,a:0,ab:0,e:0,ty:0,tn:0});x.n++;if(ATT.has(k)){x.a++;if(k==='l')x.l=(x.l||0)+1;if(s.tasmee&&z[id])x['t'+z[id]]++}else if(k==='a')x.ab++;else if(k==='e')x.e++;else if(k==='m')x.m=(x.m||0)+1}})}})}finally{ui.term=k0}return o},
   /* نقاط كل طالب بين تاريخين (to ما يدخل) بنفس حساب الإحصائيات */
   ptsRange(from,to){const o={},add=(id,p)=>{o[id]=(o[id]||0)+p};if(!S.cfg)return o;const k0=ui.term;try{S.cfg.terms.forEach(t=>{ui.term=t.id;for(let n=1;n<=NW();n++){if(iso(dayDate(n,6))<from||iso(dayDate(n,0))>=to)continue;active(n).forEach(s=>{const d=iso(dayDate(n,s.day));if(d<from||d>=to)return;const r=recOf(n,s.key),z=tasOf(n,s.key);for(const id in r)if(STM[r[id]])add(id,ptsOf(r[id],s.pid)+(s.tasmee&&ATT.has(r[id])?tasPts(z[id]):0))})}})}finally{ui.term=k0}(S.bonus||[]).forEach(b=>{if(b.date&&b.date>=from&&b.date<to)add(b.sid,+b.pts||0)});return o},
   slot(date,kind){if(!S.cfg||!date)return null;const nm=kind==='tue'?'الثلاثاء':'نهاية الأسبوع';
@@ -3812,6 +3820,7 @@ var I={
  ahd:S+'<path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9L12 3z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg>',
  students:S+'<path d="M2.5 9 12 4.5 21.5 9 12 13.5 2.5 9z"/><path d="M6.5 11v4.5c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3V11"/><path d="M21.5 9v5"/></svg>',
  sup:S+'<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>',
+ sons:S+'<circle cx="9" cy="7" r="3.5"/><path d="M2.8 20c0-4.2 2.5-7 6.2-7 1.5 0 2.8.4 3.8 1.2"/><circle cx="17.2" cy="13" r="2.3"/><path d="M13.2 20.3c.2-2 1.7-3.2 4-3.2s3.8 1.2 4 3.2"/></svg>',
  settings:S+'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
  more:S+'<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg>'};
 var MAIN=(window.WTD_BAR||['me','trips','take','mot','meet','students']);

@@ -488,6 +488,7 @@ fieldset.lock{border:0;padding:0;margin:0;min-width:0}
 .fl-w{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding:16px 0;border-top:1px solid var(--line)}
 .fl-h,.fl-l,.fl-t,.fl-k{grid-column:1/-1;margin:0}
 .fl-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fl-w input:disabled{opacity:.65}
 @media (min-width:900px){ .fl-w{grid-template-columns:110px 1fr 1.3fr 150px 170px;align-items:end} .fl-h,.fl-l,.fl-t{grid-column:auto} .fl-h{align-self:center} p.fl-l,p.fl-t{align-self:center} }
 .sch-t{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:12px}
 .sch-t th{position:sticky;top:0;background:var(--panel);z-index:1}
@@ -5977,7 +5978,7 @@ function planFill(P){
       ${tu ? `<label class="field fl-l"><span>الدرس، ${wd(tu.date)} ${hDM(tu.date)}</span><input value="${esc(se ? tu.sub || '' : tu.topic || '')}" ${dis} placeholder="${se ? 'موضوع اللقاء (اختياري)' : 'موضوع الدرس'}" oninput="fillSoon(()=>fillLes(${k},this))" onchange="fillLes(${k},this)"></label>` : `<p class="mut fl-l">لا يوجد درس.</p>`}
       ${trip ? `<label class="field fl-t"><span>الرحلة، ${wd(d)} ${hDM(d)}</span><input list="flGoals" value="${esc(t ? t.lesson.title : '')}" ${!t || canLes(t) ? dis : 'disabled'} placeholder="هدف الرحلة ودرسها" oninput="fillSoon(()=>fillTrip(${k},'goal',this))" onchange="fillTrip(${k},'goal',this,1)"></label>
       <label class="field"><span>نوع المكان</span><select ${lk} onchange="fillTrip(${k},'pk',this)"><option value="">لم يُحدَّد</option>${PK.concat([['mix', 'مركّبة']]).map(([x, n]) => `<option value="${x}" ${t && t.pk === x ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-      <label class="field"><span>أمير الرحلة</span><select ${lk} onchange="fillTrip(${k},'amir',this)">${supOptions(t ? t.amir : '', 'لم يُحدَّد')}</select></label>${lk && !ro ? '<p class="mut fl-k">يعدّلها أمير الرحلة أو المشرف الرئيسي.</p>' : ''}` : `<p class="mut fl-t">لا توجد رحلة.</p>`}</div>`; }).join('');
+      <label class="field"><span>أمير الرحلة</span><select ${lk} onchange="fillTrip(${k},'amir',this)">${supOptions(t ? t.amir : '', 'لم يُحدَّد')}</select></label>${lk && !ro ? '<p class="mut fl-k">يعدّل هذه الرحلة أميرها أو المشرف الرئيسي.</p>' : ''}` : `<p class="mut fl-t">لا توجد رحلة.</p>`}</div>`; }).join('');
   const se = serL(P)[0];
   return `<div class="info-box">هذه الصفحة للاجتماع: اكتبوا أهداف الفصل، ثم درس كل أسبوع ورحلته. يُحفظ ما تكتبونه مباشرة ويظهر في بقية الصفحات.</div>
     ${goals ? `<div class="panel"><div class="ph"><h2>أهداف الفصل</h2></div>${goals}</div>` : ''}

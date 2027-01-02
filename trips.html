@@ -973,6 +973,8 @@ input[placeholder^="بحث"],input.srch{background-image:url("data:image/svg+xml
 /* رابط أو كلمة طويلة في ملاحظة ما تطلّع السطر برا البطاقة */
 .mt-rv,.mt-in,#mtAx .mt-ax > b > span:first-child,[id^=sx-]{min-width:0;overflow-wrap:anywhere}
 [id^=sx-] .st-r{grid-template-columns:minmax(0,1fr)}
+[id^=sx-] h3 + .st-r{padding-top:0}
+[id^=sx-] .me-row{width:calc(100% + 16px);margin-inline:-8px}
 @media(min-width:700px){[id^=sx-] .lv-r{grid-template-columns:minmax(0,1fr) auto;align-items:center}[id^=sx-] .lv-r > :nth-child(n+3){grid-column:1/-1}}
 .pm-f{grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
 .pm-f > :last-child{grid-column:span 2}

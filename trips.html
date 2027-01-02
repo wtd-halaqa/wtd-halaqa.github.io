@@ -5588,7 +5588,7 @@ function leagueMatches(L){
   const rounds = [...new Set(fxs.map(f => f.round))];
   const curRound = (rounds.find(r => fxs.some(f => f.round === r && !f.done)) || 0);
   const tdot = id => { const t = teams.find(x => x.id === id); return t ? `<i class="tdot" style="background:${t.color || colorOf(t.id)}"></i>` : ''; };
-  const fxRow = f => `<div class="fx ${f.done ? 'done' : ''}"><span class="t">${tdot(f.a)}${esc(tn(f.a))}</span><span class="vs">ضد</span><span class="t b">${esc(tn(f.b))}${tdot(f.b)}</span>${f.done ? '<span class="mut">لُعبت</span>' : `<span class="row"><button class="btn btn-sm btn-main" onclick="pickFx('${f.id}')">سجّل النتيجة</button><button class="x" aria-label="حذف المباراة من الجدول" onclick="delFx('${f.id}')">×</button></span>`}</div>`;
+  const fxRow = f => `<div class="fx ${f.done ? 'done' : ''}"><span class="t">${tdot(f.a)}${esc(tn(f.a))}</span><span class="vs">ضد</span><span class="t b">${esc(tn(f.b))}${tdot(f.b)}</span>${f.done ? '<span class="mut">لُعبت</span>' : `<span class="row">${liveBtn('fx', f.id)}<button class="btn btn-sm" onclick="pickFx('${f.id}')">سجّل النتيجة</button><button class="x" aria-label="حذف المباراة من الجدول" onclick="delFx('${f.id}')">×</button></span>`}</div>`;
   const roundBlock = r => { const list = fxs.filter(f => f.round === r), played = list.filter(f => f.done).length, busy = new Set(list.flatMap(f => [f.a, f.b])), rest = teams.filter(t => !busy.has(t.id));
     return `<div class="rnd ${r === curRound ? 'cur' : ''}"><div class="rh"><b>الجولة ${r}${calAt(L, 'r' + r)}</b><span class="mut">${played} من ${list.length} لُعبت${r === curRound ? '، الجولة الحالية' : played === list.length ? '، انتهت' : ''}</span></div>${list.map(fxRow).join('')}${rest.length && list.length ? `<div class="mut" style="padding:6px 4px;font-size:13px">يرتاح في هذه الجولة: ${rest.map(t => esc(t.name)).join('، ')}</div>` : ''}</div>`; };
   const fxPanel = `<div class="panel"><div class="ph"><div><h2>جدول المباريات</h2><span class="mut">لُعبت ${fxs.filter(f => f.done).length} من ${nw(fxs.length, 'match')}</span></div>
@@ -5612,11 +5612,11 @@ function leagueMatches(L){
     <div class="row" style="margin-top:10px">${[['a', 'y'], ['a', 'r'], ['b', 'y'], ['b', 'r']].filter(([sd]) => d[sd]).map(([sd, c]) => `<button class="btn btn-sm" onclick="addCard('${sd}','${c}')"><span class="cd ${c}"></span>${c === 'y' ? 'صفراء' : 'حمراء'} ${esc(forN(tn(d[sd])))}</button>`).join('')}</div>
     <div style="margin-top:18px"><button class="btn btn-main" onclick="saveMatch()">حفظ المباراة</button></div></div>`;
   const list = L.matches.slice().sort((a, b) => b.date.localeCompare(a.date)).map(m => {
-    const gl = side => m.goals.filter(g => g.team === m[side]).map(g => esc(stuName(g.s)) + (g.as ? ` (صناعة ${esc(stuName(g.as))})` : '')).join('، ');
+    const gl = side => m.goals.filter(g => g.team === m[side]).map(g => esc(stuName(g.s)) + liveMn(g) + (g.as ? ` (صناعة ${esc(stuName(g.as))})` : '')).join('، ');
     return `<div class="match"><span class="t ${m.ga > m.gb ? 'win' : ''}">${tdot(m.a)}${esc(tn(m.a))}</span><span class="score">${m.ga} - ${m.gb}</span><span class="t b ${m.gb > m.ga ? 'win' : ''}">${esc(tn(m.b))}${tdot(m.b)}</span>
       ${dupM(L, m) ? DUPM : ''}<div class="meta"><span>${gl('a') || ''}</span><span>${gl('b') || ''}</span></div>
       ${(m.cards || []).length ? `<div class="meta"><span>${(m.cards || []).map(x => `<span class="cd ${x.c}"></span>${esc(stuName(x.s))}`).join('، ')}</span></div>` : ''}
-      <div class="meta"><span>${wd(m.date)} ${hTxt(m.date)} هـ${(fx => fx ? '، الجولة ' + fx.round : '')((L.fixtures || []).find(f => f.mid === m.id))}</span><button class="btn btn-sm btn-del" onclick="delMatch('${m.id}')">حذف</button></div></div>`;
+      <div class="meta"><span>${wd(m.date)} ${hTxt(m.date)} هـ${(fx => fx ? '، الجولة ' + fx.round : '')((L.fixtures || []).find(f => f.mid === m.id))}${liveTrip(m.date)}</span><button class="btn btn-sm btn-del" onclick="delMatch('${m.id}')">حذف</button></div></div>`;
   }).join('');
   return (L.ended ? '' : fxPanel + form) + `<div class="panel"><div class="ph"><h2>المباريات</h2><span class="count">${matchesOf(L).length}</span></div>${list || empty('لا توجد مباريات بعد')}</div>`;
 }
@@ -8298,7 +8298,7 @@ leagueView = function(){
   const champ = cupChamp(L);
   const sub = [FMT[fm], L.type === 'fam' ? 'أسر ' + esc((semOf(L.semId) || {}).name || 'الفصل محذوف') : L.type === 'ind' ? nw(teamsOf(L).length, 'st', 1) : nTeam(teamsOf(L).length), foot ? 'كرة قدم' : '', L.matches.length ? nMatch(matchesOf(L).length, 1) : 'لم تُلعب مباريات', L.ended ? 'منتهية' : ''].filter(Boolean).join('، ');
   return head + form + `<div class="panel cup-head"><div class="ph"><div class="cup-title">${CUPI[fm]}<div><h2>${esc(L.name)}</h2><span class="mut">${sub}</span></div></div><div class="row">
-      <button class="btn" onclick="cupShare()">${CUPI.share}شارك</button>
+      ${liveHead(L)}<button class="btn" onclick="cupShare()">${CUPI.share}شارك</button>
       ${RO() ? '' : (L.ended ? '<button class="btn" onclick="reopenLeague()">إعادة فتح</button>' : '<button class="btn" onclick="endLeague()">إنهاء البطولة</button>') + '<button class="btn btn-del" onclick="delLeague()">حذف</button>'}</div></div></div>
     ${champ ? `<div class="cup-champ">${CUPI.trophy}<div><span>${champ.tie ? 'تعادل على المركز الأول' : 'البطل'}</span><b>${(champ.tie || [champ.id]).map(id => tdotL(L, id) + esc(tnL(L, id))).join('، ')}</b>${champ.note ? `<small>${champ.note}</small>` : ''}</div></div>` : ''}
     <nav class="tabs inner">${tabs.map(([k, l]) => `<button class="${leagueTab === k ? 'on' : ''}" onclick="leagueTab='${k}';render()">${l}</button>`).join('')}</nav>${R[leagueTab](L)}`;
@@ -8371,11 +8371,11 @@ function gamesView(L){
     const cur = rounds.find(r => fx.some(f => f.round === r && !f.done));
     up = rounds.map(r => { const list = fx.filter(f => f.round === r);
       return `<div class="rnd ${r === cur ? 'cur' : ''}"><div class="rh"><b>الجولة ${r}${calAt(L, 'r' + r)}</b><span class="mut">${list.filter(f => f.done).length} من ${list.length} لُعبت</span></div>
-      ${list.map(f => `<div class="fx ${f.done ? 'done' : ''}"><span class="t">${tdotL(L, f.a)}${esc(tnL(L, f.a))}</span><span class="vs">${esc((L.groups.find(g => g.id === f.g) || {}).name || '').replace('المجموعة ', 'م ')}</span><span class="t b">${esc(tnL(L, f.b))}${tdotL(L, f.b)}</span>${f.done ? '<span class="mut">لُعبت</span>' : canEdit(L) ? `<button class="btn btn-sm btn-main" onclick="cupOpen('g','${f.id}')">سجّل</button>` : '<span></span>'}</div>`).join('')}</div>`; }).join('');
+      ${list.map(f => `<div class="fx ${f.done ? 'done' : ''}"><span class="t">${tdotL(L, f.a)}${esc(tnL(L, f.a))}</span><span class="vs">${esc((L.groups.find(g => g.id === f.g) || {}).name || '').replace('المجموعة ', 'م ')}</span><span class="t b">${esc(tnL(L, f.b))}${tdotL(L, f.b)}</span>${f.done ? '<span class="mut">لُعبت</span>' : canEdit(L) ? `<span class="row">${liveBtn('g', f.id)}<button class="btn btn-sm" onclick="cupOpen('g','${f.id}')">سجّل النتيجة</button></span>` : '<span></span>'}</div>`).join('')}</div>`; }).join('');
   } else {
     const open = (L.ko || []).filter(m => m.a && m.b && !m.bye && !m.w).sort((a, b) => a.r - b.r || a.i - b.i);
     const n0 = (L.ko || []).filter(m => m.r === 0 && !m.t3).length * 2;
-    up = open.length ? open.map(m => `<div class="fx"><span class="t">${tdotL(L, m.a)}${esc(tnL(L, m.a))}</span><span class="vs">${m.t3 ? 'الثالث' : roundName(n0 >> m.r)}</span><span class="t b">${esc(tnL(L, m.b))}${tdotL(L, m.b)}</span>${canEdit(L) ? `<button class="btn btn-sm btn-main" onclick="cupOpen('ko','${m.id}')">سجّل</button>` : '<span></span>'}</div>`).join('')
+    up = open.length ? open.map(m => `<div class="fx"><span class="t">${tdotL(L, m.a)}${esc(tnL(L, m.a))}</span><span class="vs">${m.t3 ? 'الثالث' : roundName(n0 >> m.r)}</span><span class="t b">${esc(tnL(L, m.b))}${tdotL(L, m.b)}</span>${canEdit(L) ? `<span class="row">${liveBtn('ko', m.id)}<button class="btn btn-sm" onclick="cupOpen('ko','${m.id}')">سجّل النتيجة</button></span>` : '<span></span>'}</div>`).join('')
       : empty(koChampion(L) ? 'انتهت كل المباريات' : 'لا توجد مباراة جاهزة الآن');
   }
   const list = L.matches.slice().reverse().map(m => cupMatchRow(L, m)).join('');
@@ -8384,14 +8384,14 @@ function gamesView(L){
     <div class="panel"><div class="ph"><h2>النتائج</h2><span class="count">${matchesOf(L).length}</span></div>${list || empty('لا توجد نتائج بعد')}</div>`;
 }
 function cupMatchRow(L, m){
-  const gl = side => (m.goals || []).filter(g => g.team === m[side]).map(g => esc(stuName(g.s)) + (g.as ? ` (صناعة ${esc(stuName(g.as))})` : '')).join('، ');
+  const gl = side => (m.goals || []).filter(g => g.team === m[side]).map(g => esc(stuName(g.s)) + liveMn(g) + (g.as ? ` (صناعة ${esc(stuName(g.as))})` : '')).join('، ');
   const where = m.g ? esc((L.groups.find(g => g.id === m.g) || {}).name || '') : m.ko ? (k => k ? (k.t3 ? 'المركز الثالث' : roundName(((L.ko || []).filter(x => x.r === 0 && !x.t3).length * 2) >> k.r)) : '')((L.ko || []).find(k => k.id === m.ko)) : '';
   const wa = m.ga > m.gb || (m.w && m.w === m.a), wb = m.gb > m.ga || (m.w && m.w === m.b);
   return `<div class="match"><span class="t ${wa ? 'win' : ''}">${tdotL(L, m.a)}${esc(tnL(L, m.a))}</span><span class="score">${m.ga} - ${m.gb}</span><span class="t b ${wb ? 'win' : ''}">${esc(tnL(L, m.b))}${tdotL(L, m.b)}</span>
     ${dupM(L, m) ? DUPM : ''}${m.pen ? `<div class="meta"><span>فاز ${esc(tnL(L, m.w))} بالترجيح</span></div>` : ''}
     ${gl('a') || gl('b') ? `<div class="meta"><span>${gl('a')}</span><span>${gl('b')}</span></div>` : ''}
     ${(m.cards || []).length ? `<div class="meta"><span>${m.cards.map(x => `<span class="cd ${x.c}"></span>${esc(stuName(x.s))}`).join('، ')}</span></div>` : ''}
-    <div class="meta"><span>${m.date ? wd(m.date) + ' ' + hTxt(m.date) + ' هـ' : ''}${where ? '، ' + where : ''}</span>${canEdit(L) ? `<button class="btn btn-sm btn-del" onclick="cupDel('${m.id}')">حذف</button>` : ''}</div></div>`;
+    <div class="meta"><span>${m.date ? wd(m.date) + ' ' + hTxt(m.date) + ' هـ' : ''}${where ? '، ' + where : ''}${liveTrip(m.date)}</span>${canEdit(L) ? `<button class="btn btn-sm btn-del" onclick="cupDel('${m.id}')">حذف</button>` : ''}</div></div>`;
 }
 
 /* نافذة تسجيل النتيجة */
@@ -8410,7 +8410,7 @@ function cupModal(){
   const side = s => `<div class="cup-side"><b>${tdotL(L, d[s])}${esc(tnL(L, d[s]))}</b><div class="cup-step"><button type="button" onclick="cupSc('${s}',-1)" aria-label="${esc(tnL(L, d[s]))}: أنقص هدفاً">−</button><output>${d['g' + s]}</output><button type="button" onclick="cupSc('${s}',1)" aria-label="${esc(tnL(L, d[s]))}: زد هدفاً">+</button></div></div>`;
   const goals = foot ? d.goals.map((g, i) => `<div class="goal-row"><span class="tag">${esc(tnL(L, d[g.side]))}</span><select aria-label="صاحب الهدف" onchange="cupD.goals[${i}].s=this.value">${stuOptions(mem(g.side), g.s, 'المسجل')}</select><select aria-label="صانع الهدف" onchange="cupD.goals[${i}].as=this.value">${stuOptions(mem(g.side), g.as, 'بدون صناعة')}</select><button class="x" aria-label="حذف الهدف" onclick="cupD.goals.splice(${i},1);cupModal()">×</button></div>`).join('') : '';
   const cards = foot ? d.cards.map((g, i) => `<div class="goal-row"><span class="tag"><span class="cd ${g.c}"></span>${esc(tnL(L, d[g.side]))}</span><select aria-label="صاحب البطاقة" onchange="cupD.cards[${i}].s=this.value">${stuOptions(mem(g.side), g.s, 'اللاعب')}</select><button class="x" aria-label="حذف البطاقة" onclick="cupD.cards.splice(${i},1);cupModal()">×</button></div>`).join('') : '';
-  const body = `<div class="cup-res">${side('a')}<span class="cup-vs">ضد</span>${side('b')}</div>
+  const body = `${ko && !d.t && !d.goals.length && !d.cards.length ? `<div class="cup-play"><span>لم تبدأ المباراة بعد؟</span>${liveBtn(d.kind, d.id)}</div>` : ''}<div class="cup-res">${side('a')}<span class="cup-vs">ضد</span>${side('b')}</div>
     ${tie ? `<div class="cup-tie"><span>تعادل، ومن فاز بالترجيح أو الإعادة؟</span><div class="row">${['a', 'b'].map(s => `<button type="button" class="btn btn-sm ${d.w === d[s] ? 'btn-main' : ''}" onclick="cupD.w='${d[s]}';cupModal()">${esc(tnL(L, d[s]))}</button>`).join('')}</div></div>` : ''}
     <div class="field" style="margin-top:12px">التاريخ الهجري${hPicker(d.date)}</div>
     ${foot ? `<details class="cup-more" ${d.goals.length || d.cards.length ? 'open' : ''}><summary>الهدافون والبطاقات (اختياري)</summary>
@@ -8429,11 +8429,18 @@ window.cupSave = () => {
   const ko = d.kind === 'ko', tie = +d.ga === +d.gb, src = L && ((ko ? L.ko : L.fixtures) || []).find(x => x.id === d.id), no = matchStop(L, src, d.a, d.b, 1);
   if (no) { cupD = null; modalGone(); if (!L) leagueId = null; render(); alert(no); return; }
   if (ko && tie && !d.w) { d.t = 1; cupModal(); alert('النتيجة تعادل، اختر من فاز بالترجيح'); return; }
-  const mid = uid(), m = {id:mid, date, a:d.a, b:d.b, ga:+d.ga, gb:+d.gb, goals:d.goals.filter(g => g.s).map(g => ({team:g.side === 'a' ? d.a : d.b, s:g.s, as:g.as || ''})), cards:d.cards.filter(g => g.s).map(g => ({team:g.side === 'a' ? d.a : d.b, s:g.s, c:g.c})), fx:''};
-  if (ko) { m.ko = src.id; m.w = tie ? d.w : (d.ga > d.gb ? d.a : d.b); if (tie) m.pen = 1; src.mid = mid; src.w = m.w; L.matches.push(m); koSync(L); }
-  else { m.g = src.g; m.fx = src.id; src.done = true; src.mid = mid; L.matches.push(m); }
+  cupPut(L, src, d, date);
   cupD = null; modalGone(); save();
 };
+/* النتيجة تدخل البطولة: من نافذة التسجيل أو من شاشة المباراة. src = خانتها في الجدول، وممكن ما يكون لها خانة في الدوري. وmn دقيقة الهدف */
+window.cupPut = (L, src, d, date) => {
+  const mid = uid(), team = g => g.side === 'a' ? d.a : d.b, mn = (g, o) => g.mn ? Object.assign(o, {mn:g.mn}) : o;
+  const m = {id:mid, date, a:d.a, b:d.b, ga:+d.ga, gb:+d.gb, goals:d.goals.filter(g => g.s).map(g => mn(g, {team:team(g), s:g.s, as:g.as || ''})), cards:d.cards.filter(g => g.s).map(g => mn(g, {team:team(g), s:g.s, c:g.c})), fx:''};
+  if (d.kind === 'ko') { const tie = m.ga === m.gb; m.ko = src.id; m.w = tie ? d.w : (m.ga > m.gb ? d.a : d.b); if (tie) m.pen = 1; src.mid = mid; src.w = m.w; L.matches.push(m); koSync(L); }
+  else { if (src) { if (src.g) m.g = src.g; m.fx = src.id; src.done = true; src.mid = mid; } L.matches.push(m); }
+  return m;
+};
+window.cupX = {fmtOf, isFoot, tnL, tdotL, canEdit, roundName, grpStand};
 window.cupDel = async id => {
   const L = lg(leagueId), m = L.matches.find(x => x.id === id); if (!m) return;
   const nm = `حذف نتيجة ${tnL(L, m.a)} و${tnL(L, m.b)} (${m.ga} - ${m.gb})؟`;
@@ -10151,6 +10158,461 @@ function phSave(){
 window.WTD_phs = () => { if (db) openPhs(db.students.some(phNo) ? 'no' : ''); };
 </script>
 <!--/sons-->
+<!--live-->
+<style id="wtd-live-css">
+/* كل clamp قبله قيمة بسيطة للآيفون الأقدم من ١٣.٤ */
+/* ===== شاشة المباراة: كل نصف من الشاشة ظهر قميص فريقه، والنتيجة رقم القميص ===== */
+#lv{--u:min(1vh,1.1vw);position:fixed;top:0;right:0;bottom:0;left:0;z-index:90;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);background:#161413;color:#fff;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#lv[hidden]{display:none}
+#lv button{font:inherit;cursor:pointer;touch-action:manipulation}
+#lv :focus-visible{outline:3px solid #fff;outline-offset:-5px}
+.lv-t{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:0;min-height:0;border:0;padding:10px 54px;background:var(--c);color:var(--i);text-align:center}
+.lv-t>*{position:relative}
+.lv-k{position:absolute!important;pointer-events:none;color:var(--i);opacity:.3}
+.lv-k.n{top:0;left:50%;width:150px;height:42px;margin-left:-75px}
+.lv-k.r,.lv-k.l{top:0;width:46px;height:78%}
+.lv-k.r{right:0}.lv-k.l{left:0;transform:scaleX(-1)}
+.lv-n{font:400 32px/1.15 var(--disp);max-width:100%;overflow-wrap:anywhere;margin-top:16px}
+.lv-g{font:400 18.5vh/.9 var(--disp);font:400 clamp(84px,18.5vh,300px)/.9 var(--disp);font-variant-numeric:tabular-nums}
+.lv-g.bump{animation:lvBump .38s cubic-bezier(.2,1.5,.4,1)}
+@keyframes lvBump{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+.lv-w{font-size:14px;line-height:1.5;font-weight:500;max-width:100%;min-height:21px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lv-cs{position:absolute!important;bottom:17px;right:14px;display:flex;flex-wrap:wrap;gap:5px;max-width:84px}.lv-cs .cd{width:14px;height:19px;border-radius:3px;margin:0}
+.lv-a{position:absolute!important;bottom:12px;left:12px;display:flex;align-items:center;gap:6px;border:2px solid;border-radius:999px;padding:4px 14px 4px 12px;font-weight:700;font-size:14.5px;line-height:1.5}
+.lv-a svg{width:16px;height:16px}
+#lv[data-st=pre] .lv-a{visibility:hidden}
+.lv-m{position:relative;z-index:1;display:grid;gap:8px;padding:8px 12px 12px;border:solid #4a4541;border-width:1px 0}
+.lv-h{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.lv-h b{font-weight:600;font-size:16px;line-height:1.35}
+.lv-h small{display:block;color:#b9b1a6;font-size:13px;font-weight:400}
+#lv .lv-x{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #4a4541;background:none;color:#fff;font-size:14px}
+.lv-c{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:74px}
+.lv-c time{font:400 9.4vh/.95 var(--disp);font:400 clamp(66px,9.4vh,150px)/.95 var(--disp);font-variant-numeric:tabular-nums;direction:ltr;letter-spacing:.01em}
+#lv[data-st=stop] .lv-c time,#lv[data-st=half] .lv-c time{color:#b9b1a6}
+#lv .lv-p{flex:none;width:72px;height:72px;border-radius:50%;border:0;background:var(--ye);color:#1b1a19;display:grid;place-items:center}
+#lv .lv-p svg{width:32px;height:32px}
+#lv .lv-go{flex:1;min-height:62px;border:0;border-radius:16px;background:var(--ye);color:#1b1a19;font:400 25px/1.2 var(--disp);padding:8px 14px}
+#lv .lv-go.sec{flex:none;background:none;border:1px solid #6b645e;color:#fff;font:500 15px/1.4 var(--body)}
+.lv-e{font-weight:600;color:var(--ye);font-size:15px;line-height:1.5}
+.lv-e:empty{display:none}
+.lv-b{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#lv .lv-b button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:6px 2px;border:0;border-radius:12px;background:#2b2826;color:#fff;font-size:12.5px;line-height:1.25}
+#lv .lv-b button[hidden]{display:none}
+#lv .lv-b svg{width:21px;height:21px}
+#lv .lv-b button:disabled{opacity:.38;cursor:default}
+#lv .lv-b .end{background:#f8f4ee;color:#1b1a19;font-weight:600}
+@media(hover:hover){#lv .lv-b button:hover:not(:disabled):not(.end){background:#3a3633}}
+#lv button:active:not(:disabled):not(.lv-t){transform:scale(.97)}
+
+/* من سجّل؟ والبطاقات والأحداث */
+.lv-s{position:absolute;top:0;right:0;bottom:0;left:0;z-index:3;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,13,12,.66)}
+.lv-s>div{width:100%;max-width:620px;max-height:88%;overflow:auto;overscroll-behavior:contain;background:#262321;border-radius:22px 22px 0 0;padding:16px 16px 22px;border-top:8px solid var(--c,#4a4541)}
+.lv-s h2{font:400 26px/1.25 var(--disp);margin:0}
+.lv-s h3{margin:18px 0 8px;font-size:15px}
+.lv-sh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#lv .x{width:46px;height:46px;font-size:28px;flex:none}
+.lv-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:8px}
+#lv .lv-l button{min-height:54px;border-radius:12px;border:1px solid #4a4541;background:#322e2b;color:#fff;font-weight:600;font-size:16px;line-height:1.35;padding:8px 10px;overflow-wrap:anywhere}
+#lv .lv-l .no{grid-column:1/-1;background:none;border-style:dashed;border-color:#8a8178;font-weight:500}
+@media(hover:hover){#lv .lv-l button:hover{border-color:var(--ye)}}
+.lv-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lv-2 h3{margin:0 0 8px;display:flex;align-items:center;gap:8px;min-width:0}
+.lv-2 .lv-l{grid-template-columns:minmax(0,1fr)}
+.lv-i{flex:none;width:14px;height:14px;border-radius:4px;background:var(--c);box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+#lv .lv-y{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+#lv .lv-y button{min-height:50px;border-radius:12px;border:2px solid transparent;background:#322e2b;color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+#lv .lv-y button[aria-pressed=true]{border-color:#fff}
+.lv-v{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:12px 0;border-top:1px solid #3f3a36}
+.lv-v>b{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lv-v>span:first-child{min-width:42px;color:#b9b1a6;font-variant-numeric:tabular-nums}
+.lv-v .f{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lv-v .f.o{grid-template-columns:1fr}
+.lv-v select{min-height:46px;font-size:16px}
+#lv .lv-q{display:block;margin:18px auto 0;min-height:46px;background:none;border:0;color:var(--re);font-weight:600;padding:0 16px}
+
+/* «هدف» */
+.lv-f{position:absolute;top:0;right:0;bottom:0;left:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--c);color:var(--i);text-align:center;padding:20px;overflow:hidden}
+.lv-f .lv-k.n{width:300px;height:84px;margin-left:-150px}
+.lv-f .lv-k.r,.lv-f .lv-k.l{width:84px;height:64%}
+.lv-f>b{font:400 min(54vw,52vh)/.9 var(--disp);display:block}
+.lv-f>span{font:400 6vh/1.25 var(--disp);font:400 clamp(30px,6vh,70px)/1.25 var(--disp);max-width:100%;overflow-wrap:anywhere}
+.lv-f>small{font-size:17px;font-size:clamp(17px,2.6vh,30px);font-weight:600;margin-top:12px;border-top:2px solid;padding-top:12px}
+
+/* نهاية المباراة */
+.lv-z{position:absolute;top:0;right:0;bottom:0;left:0;z-index:2;display:grid;grid-template-rows:minmax(0,1fr) auto;background:#1e1b1a}
+.lv-z>div{overflow:auto;min-height:0}
+.lv-zt{display:grid;grid-template-columns:1fr 1fr}
+.lv-zt>div{background:var(--c);color:var(--i);text-align:center;padding:26px 12px 18px;min-width:0}
+.lv-zt b{display:block;font:400 23px/1.2 var(--disp);overflow-wrap:anywhere}
+.lv-zt strong{display:block;font:400 104px/1 var(--disp)}
+.lv-zt small{display:block;font-size:14px;font-weight:500;line-height:1.6}
+.lv-zb{max-width:680px;margin:auto;padding:18px 16px 20px}
+.lv-zb h2{font:400 32px/1.25 var(--disp);margin:0;text-align:center}
+.lv-zb h3{margin:20px 0 6px;font-size:15px}
+.lv-zb table{width:100%;border-collapse:collapse;font-size:15px}
+.lv-zb th{color:#b9b1a6;font-weight:500;font-size:13px;padding:6px 4px;text-align:center}
+.lv-zb td{padding:10px 4px;border-top:1px solid #3a3633;text-align:center;font-variant-numeric:tabular-nums}
+.lv-zb th:first-child,.lv-zb td:first-child{text-align:start}
+.lv-zb td:first-child{white-space:nowrap}
+@media (max-width:370px){.lv-zb table{font-size:13.5px}.lv-zb th{font-size:12px}.lv-zb th,.lv-zb td{padding-left:2px;padding-right:2px}}
+.lv-zb tr.two td{background:#2b2826;font-weight:600}
+.lv-zb td:first-child span{display:flex;align-items:center;gap:8px;min-width:0}
+.lv-w2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#lv .lv-w2 button{min-height:54px;border-radius:12px;border:2px solid #4a4541;background:#2b2826;color:#fff;font-weight:600;padding:8px}
+#lv .lv-w2 button[aria-pressed=true]{border-color:var(--ye);background:#3b3320}
+.lv-zf{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px 16px;border-top:1px solid #3a3633;max-width:680px;width:100%;margin:auto}
+
+/* برا الشاشة: المباراة الجارية، وتجهيز المباراة */
+.lv-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center;margin:0 0 14px;padding:14px 16px;border-radius:18px;background:#161413;border:1px solid var(--ye)}
+.lv-r>div>b{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:16px}
+.lv-r strong{font:400 26px/1.1 var(--disp);color:var(--ye)}
+.lv-r small{color:var(--mut);display:block;font-size:13.5px;margin-top:2px}
+.cup-play{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.lv-ks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 4px}
+.lv-kt{min-width:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+.lv-kt>div:first-child{position:relative;overflow:hidden;background:var(--c);color:var(--i);height:96px;display:grid;place-items:center;text-align:center;padding:20px 20px 6px;font:400 21px/1.15 var(--disp);overflow-wrap:anywhere}
+.lv-kt .lv-k.n{width:92px;height:26px;margin-left:-46px}.lv-kt .lv-k.r,.lv-kt .lv-k.l{width:22px;height:80%}
+.lv-sw{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:6px}
+.lv-sw button{height:44px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
+.lv-sw i{width:28px;height:28px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px rgba(255,255,255,.3)}
+.lv-sw [aria-pressed=true] i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--txt)}
+.lv-ch{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;max-width:460px}
+.lv-ch button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--txt);padding:0 2px;cursor:pointer}
+.lv-ch [aria-pressed=true]{background:var(--ye);border-color:var(--ye);color:#1b1a19;font-weight:700}
+
+@media (orientation:portrait){.lv-t{padding-bottom:48px}}
+/* الشاشة القصيرة: زر الهدف والبطاقات بجنب النتيجة، عشان ما تغطي أسماء المسجلين */
+@media (max-height:800px) and (orientation:portrait){.lv-t{padding-bottom:6px}.lv-a{bottom:auto;top:50%;margin-top:-22px}.lv-cs{bottom:auto;top:50%;margin-top:-15px;max-width:60px}}
+@media (min-width:600px) and (orientation:portrait){.lv-n{font-size:50px}.lv-w{font-size:21px}.lv-a{font-size:18px;padding:6px 20px 6px 16px}.lv-cs .cd{width:18px;height:25px}}
+@media (max-height:700px) and (orientation:portrait){.lv-m{gap:5px;padding:4px 12px 8px}.lv-c{min-height:60px}.lv-c time{font-size:60px}#lv .lv-p{width:60px;height:60px}.lv-n{font-size:23px;margin-top:12px}.lv-t{padding-top:4px;padding-bottom:4px}#lv .lv-b button{min-height:52px}.lv-k.n{transform:scale(.8);transform-origin:top}}
+/* بالعرض: الفريقين يمين ويسار والوقت بينهم */
+@media (orientation:landscape){
+ #lv{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(290px,30vw) minmax(0,1fr)}
+ .lv-t{padding:10px 40px 54px}
+ .lv-n{font-size:5.4vh;font-size:clamp(24px,5.4vh,64px);margin-top:6vh;margin-top:clamp(20px,6vh,80px)}
+ .lv-g{font-size:42vh;font-size:clamp(110px,42vh,460px)}
+ .lv-w{font-size:14px;font-size:clamp(14px,2.3vh,24px);-webkit-line-clamp:3}
+ .lv-k.n{width:30vh;width:clamp(130px,30vh,300px);height:8.4vh;height:clamp(36px,8.4vh,84px);margin-left:calc(30vh / -2);margin-left:calc(clamp(130px,30vh,300px) / -2)}
+ .lv-k.r,.lv-k.l{width:9vh;width:clamp(40px,9vh,90px)}
+ .lv-m{align-content:space-between;padding:12px 14px 14px;gap:10px;border-width:0 1px}
+ .lv-c{flex-direction:column;justify-content:center;gap:2.4vh;gap:clamp(8px,2.4vh,26px)}
+ .lv-c time{font-size:8.6vw;font-size:clamp(64px,8.6vw,170px)}
+ #lv .lv-go{flex:none;width:100%}
+ .lv-e{text-align:center}
+ .lv-b{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #lv .lv-b .end{grid-column:span 2}
+ .lv-s{align-items:center}.lv-s>div{border-radius:22px;max-height:94%}
+ .lv-l{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+}
+@media (orientation:landscape) and (min-height:600px){.lv-h b{font-size:20px}#lv .lv-b button{font-size:14px;min-height:68px}#lv .lv-p{width:96px;height:96px}#lv .lv-p svg{width:42px;height:42px}.lv-a{font-size:17px}}
+@media (orientation:landscape) and (max-height:430px){.lv-h{min-height:40px}.lv-c{min-height:0;gap:6px}.lv-c time{font-size:60px}#lv .lv-p{width:58px;height:58px}#lv .lv-b button{min-height:48px;padding:4px 2px;gap:1px}#lv .lv-b svg{width:18px;height:18px}.lv-m{gap:4px;padding:6px 10px 8px}.lv-zt strong{font-size:76px}.lv-zt>div{padding:10px 12px}#lv .lv-zf{flex-wrap:nowrap;padding:8px 14px}#lv .lv-zf .btn{min-height:46px!important;flex:1 1 0!important}#lv .lv-zf .btn-main{flex-grow:2!important}}
+@media (max-width:480px){.lv-r{grid-template-columns:minmax(0,1fr)}.lv-r .btn{width:100%}}
+@media (prefers-reduced-motion:reduce){.lv-g.bump{animation:none}}
+body.lvb #tsay{bottom:14px}
+@media print{#lv,.lv-r,.lv-tp{display:none!important}}
+.lv-n.sm{font-size:25px}
+@media (max-height:700px) and (orientation:portrait){.lv-n.sm{font-size:20px}}
+@media (min-width:600px) and (min-height:600px){.lv-n.sm{font-size:3.4vw;font-size:clamp(25px,3.4vw,46px)}}
+</style>
+<script id="wtd-live">
+/* =========================================================
+   شاشة المباراة: وقت وأشواط وأهداف وبطاقات، والنتيجة تدخل البطولة عند الحفظ.
+   المباراة الجارية محفوظة في هذا الجهاز بس (lvKey) إلى أن تنحفظ نتيجتها: ما تحتاج نت، وتكمل لو انقفل الموقع.
+   الوقت محسوب من ساعة الجهاز (acc اللي مضى من الشوط، وt0 لحظة التشغيل)، فما يتأخر لو نامت الشاشة.
+   ========================================================= */
+/* لكل حلقة مباراتها، ومجلد التجربة غير الموقع، عشان ما تختلط في نفس الجوال */
+const lvKey = () => 'wtd_live' + (HQ && HQ.HP ? HQ.HP('') : '') + (/\/test\//.test(location.pathname) ? '|test' : ''), LVH = ['الشوط الأول', 'الشوط الثاني', 'الشوط الإضافي الأول', 'الشوط الإضافي الثاني'];
+const LVC = [['#D92D3A', 'أحمر'], ['#2563EB', 'أزرق'], ['#1E9E54', 'أخضر'], ['#FDBE11', 'أصفر'], ['#F7941D', 'برتقالي'], ['#7C3AED', 'بنفسجي'], ['#F8F4EE', 'أبيض'], ['#232120', 'أسود']];
+const lvRead = () => { try { const x = JSON.parse(localStorage.getItem(lvKey()) || 'null'); return x && x.v === 1 && x.L && Array.isArray(x.ev) ? x : null; } catch (e) { return null; } };
+let LV = lvRead(), lvBad = false;
+let lvT = null, lvOn = false, lvLock = null, lvF = null, lvAt = 0, lvC = 'y', lvFx = null;
+// ذاكرة المتصفح ممتلية: ينبّهه مرة وحدة، لأن المباراة ما لها نسخة ثانية قبل الحفظ
+const lvKeep = () => { try { if (LV) localStorage.setItem(lvKey(), JSON.stringify(LV)); else localStorage.removeItem(lvKey()); lvBad = false; } catch (e) { if (!lvBad) { lvBad = true; alert('ذاكرة المتصفح ممتلئة، فلن تبقى المباراة إذا أُغلق الموقع. أبقِه مفتوحاً إلى أن تحفظ النتيجة.'); } } };
+// الموقع مفتوح في نافذتين على نفس الجهاز: كلهم على نفس المباراة
+const lvSync = () => { if (lvBad) return; const x = lvRead(); if (JSON.stringify(x) === JSON.stringify(LV)) return; LV = x; lvRun(); if (!lvOn) { if (!document.querySelector('#modal:not([hidden])') && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) render(); } else if (!LV) lvHide(); else { lvShut(); lvDraw(); } };
+window.addEventListener('storage', e => { if (!e.key || e.key.indexOf('wtd_live') >= 0) lvSync(); });
+/* لون الكلام فوق لون الفريق: الأوضح من الأبيض والأسود */
+const lvLum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+const lvInk = h => { const l = lvLum(h); return 1.05 / (l + .05) >= (l + .05) / .0605 ? '#ffffff' : '#1b1a19'; };
+const lvCol = c => `--c:${c};--i:${lvInk(c)}`;
+const lvFar = (a, b) => [1, 3, 5].reduce((s, i) => s + Math.pow(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16), 2), 0) > 9000;
+const lvHex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#F7941D';
+const lvTeam = (L, id) => teamsOf(L).find(t => t.id === id) || {id, name:'فريق محذوف', members:[]};
+const lvMem = (L, id) => (lvTeam(L, id).members || []).filter(x => stu(x));
+const LVS = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const LVI = {play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.6v14.8a1 1 0 0 0 1.5.86l12.3-7.4a1 1 0 0 0 0-1.72L8.5 3.74A1 1 0 0 0 7 4.6z"/></svg>', stop:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.4"/><rect x="14" y="4" width="5" height="16" rx="1.4"/></svg>',
+  undo:LVS('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'), card:LVS('<rect x="7" y="3.5" width="10.5" height="15" rx="1.8" transform="rotate(9 12 11)"/>'), add:LVS('<circle cx="11" cy="13" r="7.5"/><path d="M11 9v4l2.5 1.5M9 2.5h4M19 3v5M16.5 5.5h5"/>'), log:LVS('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'), end:LVS('<path d="M5 21V4M5 4.5h12.5l-2.7 4 2.7 4H5"/>'), plus:LVS('<path d="M12 5v14M5 12h14"/>')};
+// تفاصيل القميص: الياقة وخياطة الكمين
+const LVKIT = '<svg class="lv-k n" viewBox="0 0 150 42" aria-hidden="true"><path d="M0 0C14 30 46 40 75 40S136 30 150 0" fill="currentColor" opacity=".55"/><path d="M14 0c12 20 34 28 61 28S124 20 136 0" fill="none" stroke="currentColor" stroke-width="3"/></svg>'
+  + ['r', 'l'].map(k => `<svg class="lv-k ${k}" viewBox="0 0 46 200" preserveAspectRatio="none" aria-hidden="true"><path d="M8 0C-4 70 8 140 46 200" fill="none" stroke="currentColor" stroke-width="3"/><path d="M17 0C5 66 16 130 46 182" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="6 5"/></svg>`).join('');
+
+/* ---------- الوقت ---------- */
+const lvMs = () => LV ? LV.acc + (LV.st === 'run' ? Math.max(0, Date.now() - LV.t0) : 0) : 0;
+const lvHalf = h => LV.hn === 1 && h === 1 ? 'المباراة' : LVH[h - 1] || 'شوط إضافي';
+const lv2 = n => String(n).padStart(2, '0');
+const lvClock = s => arD(lv2(Math.floor(s / 60)) + ':' + lv2(s % 60));
+/* الشوط الثاني يكمل من نهاية الأول. وبعد الوقت الأصلي يوقف الرقم، والزيادة تطلع لحالها */
+function lvTime(){ const s = Math.floor(lvMs() / 1000), H = LV.hl * 60, b = (LV.h - 1) * H; return {t:lvClock(b + Math.min(s, H)), x:Math.max(0, s - H), over:s >= H}; }
+function lvMin(){ const m = Math.floor(lvMs() / 6e4), b = (LV.h - 1) * LV.hl; return m < LV.hl ? String(b + m + 1) : (b + LV.hl) + '+' + (m - LV.hl + 1); }
+window.liveMn = g => g && g.mn ? ` (د <bdi dir="ltr">${esc(arD(g.mn))}</bdi>)` : '';
+window.liveTrip = d => { const t = d && db.trips.find(x => x.date === d); return t ? '، رحلة ' + (t.place ? '«' + esc(t.place) + '»' : 'اليوم نفسه') : ''; };
+const lvG = s => LV.ev.filter(e => e.k === 'g' && e.side === s).length;
+const lvFoot = () => { const L = lg(LV.L); return !L || cupX.isFoot(L); };
+const lvGoal = () => lvFoot() ? 'هدف' : 'نقطة';
+function lvTxt(){
+  const t = lvTime(), m = +LV.ad || 0;
+  return LV.st === 'pre' || LV.st === 'end' ? '' : LV.st === 'half' ? '' : t.over ? `وقت بدل ضائع +${Math.floor(t.x / 60)}:${lv2(t.x % 60)}` + (m ? ` من ${nw(m, 'min')}` : '') : m ? `بدل ضائع: ${nw(m, 'min', 1)}` : '';
+}
+NW.min = NW.min || ['دقيقة واحدة', 'دقيقتين', 'دقائق', 'دقيقة'];
+function lvTick(){
+  if (!LV) { clearInterval(lvT); lvT = null; return; }
+  const t = lvTime(), set = (e, v) => { if (e && e.textContent !== v) e.textContent = v; };
+  set($('#lvT'), t.t); set($('#lvE'), arD(lvTxt())); document.querySelectorAll('.lvRt').forEach(e => set(e, arD(lvBarT())));
+  if (LV.st === 'run' && t.over && LV.bz !== LV.h) { LV.bz = LV.h; lvKeep(); try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]); } catch (e) {} }
+}
+function lvRun(){ clearInterval(lvT); lvT = LV && LV.st === 'run' ? setInterval(lvTick, 250) : null; }
+
+/* ---------- الشاشة ---------- */
+function lvSide(s){
+  const L = lg(LV.L), E = LV.ev.filter(e => e.side === s), nm = s === 'a' ? LV.na : LV.nb, n = lvG(s);
+  const G = {}; E.filter(e => e.k === 'g' && e.s).forEach(e => (G[e.s] = G[e.s] || []).push(e.mn));
+  const who = Object.entries(G).map(([id, m]) => `${esc(stuName(id))} ${m.map(x => `<bdi dir="ltr">${esc(arD(x))}</bdi>`).join('، ')}`).join('، '), cds = E.filter(e => e.k !== 'g').map(e => `<span class="cd ${e.k}"></span>`).join('');
+  return `<button type="button" class="lv-t ${s}" style="${lvCol(LV['c' + s])}" onclick="lvTap('${s}',event)" aria-label="${lvGoal()} ${esc(forN(nm))}، النتيجة ${n}">${LVKIT}<span class="lv-n${nm.length > 15 ? ' sm' : ''}">${esc(nm)}</span><span class="lv-g" id="lvG${s}">${n}</span><span class="lv-w">${who}</span>${cds ? `<span class="lv-cs" aria-hidden="true">${cds}</span>` : ''}<span class="lv-a">${LVI.plus}${lvGoal()}</span></button>`;
+}
+function lvMid(){
+  const L = lg(LV.L), pl = L && lvFoot() && (lvMem(L, LV.a).length || lvMem(L, LV.b).length), on = LV.st === 'run' || LV.st === 'stop', last = LV.h >= LV.hn;
+  const trip = liveTrip(LV.date).replace(/^، /, ''), b = (f, i, t, off, c) => `<button type="button" class="${c || ''}" onclick="${f}" ${off ? 'disabled' : ''}>${LVI[i]}${t}</button>`;
+  const big = LV.st === 'pre' ? `<button type="button" class="lv-go" onclick="lvPlay()">${LV.hn === 1 ? 'ابدأ المباراة' : 'ابدأ الشوط الأول'}</button>`
+    : LV.st === 'half' ? `<button type="button" class="lv-go" onclick="lvNext()">ابدأ ${lvHalf(LV.h + 1)}</button>`
+    : `<button type="button" class="lv-p" onclick="lvPlay()" aria-label="${LV.st === 'run' ? 'أوقف الوقت' : 'شغّل الوقت'}">${LV.st === 'run' ? LVI.stop : LVI.play}</button>`;
+  return `<section class="lv-m"><div class="lv-h"><b>${LV.st === 'half' ? 'انتهى ' + lvHalf(LV.h) : lvHalf(LV.h)}${LV.st === 'stop' ? '، الوقت متوقف' : ''}<small>${esc(L ? L.name : 'بطولة محذوفة')}${trip ? '، ' + trip : ''}</small></b><button type="button" class="lv-x" onclick="lvHide()">تصغير</button></div>
+    <div class="lv-c"><time id="lvT">${lvTime().t}</time>${big}</div><div class="lv-e" id="lvE">${lvTxt()}</div>
+    <div class="lv-b">${b('lvUndo()', 'undo', 'تراجع', !LV.ev.length)}${pl ? b('lvCard()', 'card', 'بطاقة', LV.st === 'pre') : ''}${b('lvAdd()', 'add', 'بدل ضائع', !on)}${b('lvLog()', 'log', 'الأحداث', false)}${LV.st === 'half' ? b('lvBack()', 'undo', 'أكمل الشوط', false) : b('lvEnd()', 'end', last ? 'نهاية المباراة' : 'نهاية الشوط', !on, 'end')}</div></section>`;
+}
+function lvDraw(){
+  const el = $('#lv'); if (!el || !LV) return;
+  const f = document.activeElement, k = f && el.contains(f) ? f.getAttribute('onclick') : '';
+  el.dataset.st = LV.st; el.querySelectorAll('.lv-t,.lv-m,.lv-z').forEach(x => x.remove());
+  el.insertAdjacentHTML('afterbegin', lvSide('a') + lvMid() + lvSide('b') + (LV.st === 'end' ? lvFinal() : ''));
+  if (k && !el.querySelector('.lv-s')) { const q = [...el.querySelectorAll('button')].find(x => x.getAttribute('onclick') === k) || el.querySelector('.lv-p,.lv-go'); if (q && !q.disabled) q.focus({preventScroll:true}); }
+  lvTick();
+}
+window.lvOpen = function(){
+  if (!LV) return;
+  let el = $('#lv');
+  if (!el) { el = document.createElement('div'); el.id = 'lv'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'شاشة المباراة'); document.body.appendChild(el); }
+  el.innerHTML = ''; el.hidden = false; lvOn = true; document.body.classList.add('lvb');
+  if (HQ && HQ.tv) HQ.tv(true);
+  // شاشة كبيرة (تلفاز أو آيباد): تملأ الشاشة. والجوال يبقى فيه شريطه
+  if (Math.min(innerWidth, innerHeight) >= 600) try { const r = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(() => {}); } catch (e) {}
+  lvDraw(); lvRun(); lvWake();
+  const b = el.querySelector('.lv-go,.lv-p'); if (b) b.focus({preventScroll:true});
+};
+window.lvHide = function(){
+  if (!lvOn) return;
+  lvOn = false; if (lvFx) lvFx(); const el = $('#lv'); el.hidden = true; el.innerHTML = ''; document.body.classList.remove('lvb');
+  if (HQ && HQ.tv) HQ.tv(false);
+  try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
+  if (lvLock) { try { lvLock.release(); } catch (e) {} lvLock = null; }
+  render();
+};
+// الشاشة ما تنام والمباراة شغالة
+async function lvWake(){ try { if (lvOn && !lvLock && navigator.wakeLock) { const l = await navigator.wakeLock.request('screen'); l.addEventListener('release', () => { if (lvLock === l) lvLock = null; }); if (lvOn) lvLock = l; else l.release(); } } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; lvSync(); if (LV) { lvWake(); lvTick(); } });
+{ const g0 = window.WTD_go, c0 = window.WTD_tvClose; window.WTD_go = v => { if (v !== view) lvHide(); g0(v); }; window.WTD_tvClose = () => { lvHide(); c0(); }; }
+document.addEventListener('keydown', e => {
+  if (!lvOn || askQ) return;
+  if (e.key === 'Escape') { e.preventDefault(); if (lvFx) lvFx(); else if ($('#lv .lv-s')) lvShut(); else lvHide(); }
+  else if (e.key === ' ' && !/^(BUTTON|SELECT|INPUT)$/.test(e.target.tagName) && !$('#lv .lv-s') && !lvFx && LV.st !== 'end') { e.preventDefault(); LV.st === 'half' ? lvNext() : lvPlay(); }
+  else if (e.key === 'Tab') { const R = $('#lv .lv-s') || $('#lv .lv-z') || $('#lv'), Q = [...R.querySelectorAll('button,select')].filter(x => !x.disabled && x.getClientRects().length), i = Q.indexOf(document.activeElement); if (Q.length && (i < 0 || (e.shiftKey ? i === 0 : i === Q.length - 1))) { e.preventDefault(); (e.shiftKey ? Q[Q.length - 1] : Q[0]).focus(); } }
+});
+
+/* ---------- الأشواط ---------- */
+const lvDo = f => { f(); lvKeep(); lvRun(); lvDraw(); };
+window.lvPlay = () => lvDo(() => { if (LV.st === 'run') { LV.acc = lvMs(); LV.st = 'stop'; } else if (LV.st === 'pre' || LV.st === 'stop') { LV.t0 = Date.now(); LV.st = 'run'; lvWake(); } });
+window.lvEnd = () => lvDo(() => { LV.acc = lvMs(); LV.st = LV.h < LV.hn ? 'half' : 'end'; });
+window.lvNext = () => lvDo(() => { LV.h++; LV.xt = 0; LV.acc = 0; LV.ad = 0; LV.t0 = Date.now(); LV.st = 'run'; });
+// ضغط «نهاية الشوط» بالغلط: يرجع للوقت اللي وقف عنده، متوقف
+window.lvBack = () => lvDo(() => { LV.st = 'stop'; if (LV.xt) { LV.hn = LV.xt; LV.xt = 0; } });
+window.lvExtra = () => lvDo(() => { LV.xt = LV.hn; LV.hn = LV.h + 1; LV.w = ''; LV.st = 'half'; });
+window.lvAdd = () => lvSheet('كم دقيقة بدل ضائع؟', `<div class="lv-l" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button type="button" onclick="lvAdded(${n})">${n}</button>`).join('')}${LV.ad ? '<button type="button" class="no" onclick="lvAdded(0)">بدون وقت بدل ضائع</button>' : ''}</div>`);
+window.lvAdded = n => { lvShut(); lvDo(() => { LV.ad = n; }); };
+
+/* ---------- الأهداف والبطاقات ---------- */
+function lvSheet(t, h, c){
+  lvShut(); const s = document.createElement('div'); s.className = 'lv-s'; lvAt = Date.now();
+  s.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${esc(t)}" ${c ? `style="--c:${c}"` : ''}><div class="lv-sh"><h2>${esc(t)}</h2><button type="button" class="x" aria-label="إغلاق" onclick="lvShut()">×</button></div>${h}</div>`;
+  s.onclick = e => { if (e.target === s && Date.now() - lvAt > 350) lvShut(); };
+  $('#lv').appendChild(s); const d = s.firstElementChild;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && d.animate) { d.animate([{transform:'translateY(40px)', opacity:0}, {transform:'none', opacity:1}], {duration:200, easing:'cubic-bezier(.2,.8,.2,1)'}); }
+  const b = s.querySelector('.x'); if (b) b.focus({preventScroll:true});
+}
+window.lvShut = () => { const s = $('#lv .lv-s'); if (s) s.remove(); };
+// ضغطتين ورا بعض بالغلط ما تنحسب هدفين، ولا تختار أول اسم
+const lvFast = ms => { const n = Date.now(); if (n - lvAt < ms) return true; lvAt = n; return false; };
+window.lvTap = (s, e) => {
+  if (LV.st === 'pre') { say('ابدأ الوقت أولاً'); return; }
+  if (LV.st === 'end' || lvFast(350)) return;
+  const L = lg(LV.L), M = L && lvFoot() ? lvMem(L, LV[s]) : [], r = e && e.clientX ? [e.clientX, e.clientY] : null;
+  if (!M.length) { lvScore(s, '', r); return; }
+  lvXY = r;
+  lvSheet('من سجّل ' + forN(s === 'a' ? LV.na : LV.nb) + '؟', `<div class="lv-l">${M.map(id => `<button type="button" onclick="lvPick('${s}','${id}')">${esc(stuName(id))}</button>`).join('')}<button type="button" class="no" onclick="lvPick('${s}','')">هدف بدون اسم</button></div>`, LV['c' + s]);
+};
+let lvXY = null;
+window.lvPick = (s, id) => { if (lvFast(250)) return; lvShut(); lvScore(s, id, lvXY); };
+function lvScore(s, id, xy){
+  LV.ev.push({k:'g', side:s, s:id, as:'', mn:lvMin()}); lvKeep();
+  if (!lvFoot()) { lvDraw(); const g = $('#lvG' + s); if (g) g.classList.add('bump'); return; }
+  lvCheer(s, id, xy);
+}
+/* لون الفريق ينفتح من مكان الضغطة ويملأ الشاشة، ثم يرجع لنصفه والنتيجة زادت */
+function lvCheer(s, id, xy){
+  const el = $('#lv'), f = document.createElement('div'), still = matchMedia('(prefers-reduced-motion: reduce)').matches || !f.animate, W = el.clientWidth, H = el.clientHeight;
+  lvDraw(); const r = el.querySelector('.lv-t.' + s).getBoundingClientRect(), [x, y] = xy || [r.left + r.width / 2, r.top + r.height / 2];
+  f.className = 'lv-f'; f.setAttribute('style', lvCol(LV['c' + s])); f.setAttribute('role', 'status');
+  f.innerHTML = `${LVKIT}<b>هدف</b><span>${esc(id ? stuName(id) : s === 'a' ? LV.na : LV.nb)}</span><small>${esc(LV.na)} ${lvG('a')} - ${lvG('b')} ${esc(LV.nb)}</small>`;
+  let tm = 0, gone = false; if (lvFx) lvFx();
+  const end = () => { if (gone) return; gone = true; clearTimeout(tm); if (lvFx === end) lvFx = null; f.remove(); };
+  const out = () => {
+    clearTimeout(tm); if (gone || f._o) return; f._o = 1;
+    if (still) { end(); return; }
+    const q = [r.top, W - r.right, H - r.bottom, r.left].map(v => Math.max(0, v).toFixed(1) + 'px').join(' ');
+    [...f.children].forEach(c => { if (c.animate) c.animate([{opacity:1}, {opacity:0}], {duration:130, fill:'forwards'}); });
+    const a = f.animate([{clipPath:'inset(0px 0px 0px 0px)'}, {clipPath:`inset(${q})`}], {duration:360, easing:'cubic-bezier(.5,0,.15,1)', fill:'forwards'}); a.onfinish = end; setTimeout(end, 700);
+  };
+  lvFx = end; f.onclick = out; el.appendChild(f);
+  if (!still) {
+    const R = Math.hypot(Math.max(x, W - x), Math.max(y, H - y));
+    f.animate([{clipPath:`circle(0px at ${x}px ${y}px)`}, {clipPath:`circle(${R}px at ${x}px ${y}px)`}], {duration:430, easing:'cubic-bezier(.3,.1,.2,1)'});
+    f.querySelector('b').animate([{transform:'translateY(38%) scale(.55)', opacity:0}, {transform:'translateY(-4%) scale(1.07)', opacity:1, offset:.62}, {transform:'none', opacity:1}], {duration:620, delay:90, easing:'cubic-bezier(.2,.7,.2,1)', fill:'backwards'});
+    [f.querySelector('span'), f.querySelector('small')].forEach((e, i) => e.animate([{transform:'translateY(26px)', opacity:0}, {transform:'none', opacity:1}], {duration:320, delay:330 + i * 90, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards'}));
+  }
+  tm = setTimeout(out, still ? 1500 : 2300);
+}
+const lvEvT = e => e.k === 'g' ? lvGoal() : e.k === 'y' ? 'البطاقة الصفراء' : 'البطاقة الحمراء';
+window.lvUndo = () => { const e = LV.ev.pop(); if (!e) return; if (lvFx) lvFx(); lvKeep(); lvDraw(); say(`أُلغي ${e.k === 'g' ? lvGoal() === 'هدف' ? 'الهدف' : 'تسجيل النقطة' : 'تسجيل ' + lvEvT(e)}${e.s ? ': ' + stuName(e.s) : ''}`); };
+window.lvCard = c => {
+  if (c) lvC = c; const L = lg(LV.L); if (!L) return;
+  const col = s => { const M = lvMem(L, LV[s]); return `<div><h3><i class="lv-i" style="--c:${LV['c' + s]}"></i>${esc(s === 'a' ? LV.na : LV.nb)}</h3><div class="lv-l">${M.map(id => `<button type="button" onclick="lvCarded('${s}','${id}')">${esc(stuName(id))}</button>`).join('') || '<span class="mut">لا توجد أسماء لهذا الفريق</span>'}</div></div>`; };
+  lvSheet('لمن البطاقة؟', `<div class="lv-y">${[['y', 'صفراء'], ['r', 'حمراء']].map(([k, t]) => `<button type="button" aria-pressed="${lvC === k}" onclick="lvCard('${k}')"><span class="cd ${k}"></span>${t}</button>`).join('')}</div><div class="lv-2">${col('a')}${col('b')}</div>`);
+};
+window.lvCarded = (s, id) => { if (lvFast(250)) return; LV.ev.push({k:lvC, side:s, s:id, mn:lvMin()}); const two = lvC === 'y' && LV.ev.filter(e => e.k === 'y' && e.s === id).length === 2; lvC = 'y'; lvShut(); lvKeep(); lvDraw(); say(two ? `هذا الإنذار الثاني ${forN(stuName(id))}` : 'سُجّلت البطاقة'); };
+/* الأحداث: تصحيح صاحب الهدف، وإضافة الصانع، وحذف أي حدث مو بس آخر واحد */
+window.lvLog = () => {
+  const L = lg(LV.L), foot = lvFoot();
+  const row = (e, i) => { const M = L ? lvMem(L, LV[e.side]) : [], g = e.k === 'g', o = (v, ph) => `<option value="">${ph}</option>` + M.map(id => `<option value="${id}" ${id === v ? 'selected' : ''}>${esc(stuName(id))}</option>`).join('');
+    return `<div class="lv-v"><span>د <bdi dir="ltr">${esc(arD(e.mn))}</bdi></span><b><i class="lv-i" style="--c:${LV['c' + e.side]}"></i>${g ? lvGoal() + ' ' + esc(forN(e.side === 'a' ? LV.na : LV.nb)) : `<span class="cd ${e.k}"></span>${e.k === 'y' ? 'صفراء' : 'حمراء'}`}</b><button type="button" class="x" aria-label="حذف ${lvEvT(e)}" onclick="lvDel(${i})">×</button>
+      ${foot && M.length ? `<div class="f ${g ? '' : 'o'}"><select aria-label="${g ? 'صاحب الهدف' : 'صاحب البطاقة'}" onchange="lvSet(${i},'s',this.value)">${o(e.s, g ? 'بدون اسم' : 'اختر اللاعب')}</select>${g ? `<select aria-label="صانع الهدف" ${e.s ? '' : 'disabled'} onchange="lvSet(${i},'as',this.value)">${o(e.as, 'بدون صناعة')}</select>` : ''}</div>` : ''}</div>`; };
+  lvSheet('أحداث المباراة', (LV.ev.map(row).reverse().join('') || `<p class="mut" style="margin:0">لا أحداث بعد. اضغط جهة الفريق لتسجيل ${foot ? 'هدف' : 'نقطة'}.</p>`) + `<button type="button" class="lv-q" onclick="lvDrop()">إلغاء المباراة</button>`);
+};
+// الصانع ما يُحسب إلا لهدف له صاحب، وما يكون هو نفسه
+window.lvSet = (i, k, v) => { const e = LV.ev[i]; e[k] = v; if (e.k === 'g' && (!e.s || e.as === e.s)) e.as = ''; const w = document.querySelectorAll('#lv .lv-v')[LV.ev.length - 1 - i], z = w && w.querySelectorAll('select')[1]; if (z) { z.disabled = !e.s; z.value = e.as; } lvKeep(); lvDraw(); };
+window.lvDel = i => { const y = ($('#lv .lv-s>div') || {}).scrollTop; LV.ev.splice(i, 1); lvKeep(); lvDraw(); lvLog(); const d = $('#lv .lv-s>div'); if (d) d.scrollTop = y; };
+window.lvDrop = async () => { if (!(await askYes('إلغاء المباراة؟ لن تُحفظ نتيجتها ولا أحداثها.', 'إلغاء المباراة', 'أكمل المباراة'))) return; LV = null; lvKeep(); lvRun(); if (lvOn) lvHide(); else render(); };
+
+/* ---------- النهاية والحفظ ---------- */
+const lvRes = () => ({kind:LV.kind === 'ko' ? 'ko' : 'g', a:LV.a, b:LV.b, ga:lvG('a'), gb:lvG('b'), w:LV.w || '', goals:LV.ev.filter(e => e.k === 'g'), cards:LV.ev.filter(e => e.k !== 'g')});
+/* الترتيب بعد ما تنحسب المباراة، قبل ما تنحفظ */
+function lvTable(L){
+  const d = lvRes(), X = Object.assign({}, L, {matches:(L.matches || []).concat({id:'lv', a:d.a, b:d.b, ga:d.ga, gb:d.gb, fx:''})});
+  let st; if (LV.kind === 'ko') return ''; if (cupX.fmtOf(L) === 'groups') { const g = (L.groups || []).find(g => g.teams.includes(LV.a)); if (!g) return ''; X.matches[X.matches.length - 1].g = g.id; st = cupX.grpStand(X, g); } else st = standings(X);
+  return `<h3>الترتيب بعد هذه المباراة</h3><table><thead><tr><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>الفارق</th><th>النقاط</th></tr></thead><tbody>${st.map(x => `<tr class="${x.t.id === LV.a || x.t.id === LV.b ? 'two' : ''}"><td><span>${x.rk}. ${esc(x.t.name)}</span></td><td>${x.p}</td><td>${x.w}</td><td>${x.d}</td><td>${x.l}</td><td><bdi dir="ltr">${arD((x.gd > 0 ? '+' : '') + x.gd)}</bdi></td><td><b>${x.pts}</b></td></tr>`).join('')}</tbody></table>`;
+}
+function lvFinal(){
+  const L = lg(LV.L), a = lvG('a'), b = lvG('b'), ko = LV.kind === 'ko', tie = a === b, w = a > b ? LV.na : b > a ? LV.nb : '';
+  const who = s => { const G = {}; LV.ev.filter(e => e.k === 'g' && e.side === s && e.s).forEach(e => { G[e.s] = (G[e.s] || 0) + 1; }); return Object.entries(G).map(([id, n]) => esc(stuName(id)) + (n > 1 ? ` (${n})` : '')).join('، '); };
+  const side = s => `<div style="${lvCol(LV['c' + s])}"><b>${esc(s === 'a' ? LV.na : LV.nb)}</b><strong>${s === 'a' ? a : b}</strong><small>${who(s)}</small></div>`;
+  return `<div class="lv-z"><div><div class="lv-zt">${side('a')}${side('b')}</div><div class="lv-zb"><h2>${w ? 'فاز ' + esc(w) : 'انتهت بالتعادل'}</h2>
+    ${ko && tie ? `<h3>من فاز بالترجيح؟</h3><div class="lv-w2">${['a', 'b'].map(s => `<button type="button" aria-pressed="${LV.w === LV[s]}" onclick="lvWin('${s}')">${esc(s === 'a' ? LV.na : LV.nb)}</button>`).join('')}</div><button type="button" class="btn" style="margin-top:10px;min-height:46px;width:100%" onclick="lvExtra()">العبوا شوطاً إضافياً</button>` : ''}
+    ${L ? lvTable(L) : '<p class="mut">حُذفت هذه البطولة من جهاز آخر.</p>'}</div></div>
+    <div class="lv-zf"><button type="button" class="btn btn-main" style="flex:1 0 100%;min-height:54px;font-size:17px" onclick="lvSave()">حفظ النتيجة</button><button type="button" class="btn" style="flex:1 1 90px;min-height:54px" onclick="lvBack()">أكمل اللعب</button><button type="button" class="btn" style="flex:1 1 90px;min-height:54px" onclick="lvLog()">الأحداث</button></div></div>`;
+}
+window.lvWin = s => lvDo(() => { LV.w = LV[s]; });
+window.lvSave = async sure => {
+  if (!LV) return; newest(); const g = LV, L = lg(LV.L), d = lvRes(), ko = d.kind === 'ko';
+  if (RO()) { alert('حسابك للاطلاع فقط، فلم تُحفظ النتيجة.'); return; }
+  const same = x => (x.a === d.a && x.b === d.b) || (x.a === d.b && x.b === d.a), pool = L ? (ko ? L.ko : L.fixtures) || [] : [], free = L && cupX.fmtOf(L) === 'league';
+  let src = LV.id ? pool.find(x => x.id === LV.id) : null;
+  // انعادت القرعة أو تغيّر الجدول والمباراة شغالة: تاخذ أول مباراة باقية بين نفس الفريقين. و«خارج الجدول» ما تاخذ خانة أحد
+  if (LV.id && (!src || !same(src))) src = pool.filter(x => !x.done && !x.mid && !x.w && same(x)).sort((x, y) => (x.round || 0) - (y.round || 0))[0] || (free ? null : src);
+  if (src && !free && src.a === d.b && src.b === d.a) { [d.a, d.b, d.ga, d.gb] = [d.b, d.a, d.gb, d.ga]; const f = e => Object.assign({}, e, {side:e.side === 'a' ? 'b' : 'a'}); d.goals = d.goals.map(f); d.cards = d.cards.map(f); }
+  const no = matchStop(L, src, d.a, d.b, L && !free);
+  if (no) { alert(no + ' ما زالت المباراة محفوظة في هذا الجهاز.'); return; }
+  if (ko && d.ga === d.gb && !d.w) { alert('النتيجة تعادل، اختر من فاز بالترجيح'); return; }
+  // نفس السؤال اللي في التسجيل باليد: يمكن سجّلها مشرف ثاني قبله
+  const twin = !src && sure !== true && L.matches.find(m => m.date === LV.date && same(m));
+  if (twin) { if (await askYes(`تسجيل مباراة ثانية بين ${cupX.tnL(L, twin.a)} و${cupX.tnL(L, twin.b)} في اليوم نفسه؟ سُجّلت بينهما مباراة بهذا التاريخ، ونتيجتها ${twin.ga} - ${twin.gb}.`, 'سجّلها') && LV === g) lvSave(true); return; }
+  cupPut(L, src, d, LV.date); const tab = {league:'table', groups:ko ? 'bracket' : 'groups', ko:'bracket'}[cupX.fmtOf(L)];
+  LV = null; lvKeep(); lvRun(); leagueId = L.id; leagueTab = tab; mDraft = null; showCh = false; showLeagueForm = false; persist();
+  view = 'league'; curTrip = null; if (HQ) try { if (parent.location.hash.slice(1) !== 'league') parent.location.hash = 'league'; } catch (e) {}
+  lvHide(); window.scrollTo(0, 0); say('حُفظت النتيجة');
+};
+
+/* ---------- برا الشاشة ---------- */
+const lvBarT = () => LV.st === 'pre' ? 'لم تبدأ بعد' : LV.st === 'half' ? 'استراحة بعد ' + lvHalf(LV.h) : LV.st === 'end' ? 'انتهت، ولم تُحفظ نتيجتها' : lvHalf(LV.h) + ' ' + lvTime().t + (LV.st === 'stop' ? '، الوقت متوقف' : '');
+const lvBar = () => !LV ? '' : `<div class="lv-r no-print"><div><b><i class="lv-i" style="--c:${LV.ca}"></i>${esc(LV.na)} <strong>${lvG('a')} - ${lvG('b')}</strong> ${esc(LV.nb)}<i class="lv-i" style="--c:${LV.cb}"></i></b><small class="lvRt">${lvBarT()}</small></div><button class="btn btn-main keep" onclick="lvOpen()">${LV.st === 'end' ? 'احفظ النتيجة' : 'تابع المباراة'}</button></div>`;
+const LVB = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5"/></svg>';
+/* المباريات اللي تقدر تبدأ: [النوع، رقمها، الفريقين، اسم الجولة] */
+function lvList(L){
+  const fm = cupX.fmtOf(L); if (L.ended) return [];
+  const fx = k => (L.fixtures || []).filter(f => !f.done && f.a && f.b).sort((a, b) => a.round - b.round).map(f => ({k, id:f.id, a:f.a, b:f.b, t:'الجولة ' + f.round}));
+  if (fm === 'league') return fx('fx');
+  if (fm === 'groups' && !(L.ko || []).length) return fx('g');
+  const n0 = (L.ko || []).filter(m => m.r === 0 && !m.t3).length * 2;
+  return (L.ko || []).filter(m => m.a && m.b && !m.bye && !m.w).sort((a, b) => a.r - b.r || a.i - b.i).map(m => ({k:'ko', id:m.id, a:m.a, b:m.b, t:m.t3 ? 'المركز الثالث' : cupX.roundName(n0 >> m.r)}));
+}
+const lvCan = L => !RO() && !!L && !L.ended && (lvList(L).length > 0 || (cupX.fmtOf(L) === 'league' && teamsOf(L).length > 1));
+window.liveHead = L => lvCan(L) && !LV ? `<button class="btn btn-main" onclick="liveNew()">${LVB}ابدأ مباراة</button>` : '';
+window.liveBtn = (k, id) => RO() || LV ? '' : `<button class="btn btn-sm btn-main" onclick="liveNew('${k}','${id}')">ابدأ المباراة</button>`;
+/* تجهيز المباراة: أي مباراة، ولون كل قميص، ومدة الشوط. والمدة تبقى مثل آخر مرة */
+window.liveNew = (k, id, lid) => {
+  if (!LV) lvSync(); if (LV) { closeModal(); lvOpen(); return; }
+  const L = lg(lid || leagueId); if (!lvCan(L)) return;
+  const Q = lvList(L), m = Q.find(x => x.k === k && x.id === id) || Q[0]; let o = {}; try { o = JSON.parse(localStorage.getItem('wtd_lvo') || '{}') || {}; } catch (e) {}
+  lvF = {L:L.id, k:m ? m.k : '', id:m ? m.id : '', a:m ? m.a : '', b:m ? m.b : '', ca:'', cb:'', hl:+o.hl || 15, hn:+o.hn || 2}; cupD = null; lvKits(); lvForm();
+};
+// لون كل فريق لونه في الموقع. ولو اللونين متقاربين ياخذ الثاني أبعد لون، عشان ما يتشابهون
+function lvKits(){ const L = lg(lvF.L), c = id => { const t = lvTeam(L, id); return lvHex(t.color || colorOf(t.id)); }; lvF.ca = lvF.a ? c(lvF.a) : LVC[0][0]; lvF.cb = lvF.b ? c(lvF.b) : LVC[1][0]; if (!lvFar(lvF.ca, lvF.cb)) lvF.cb = (LVC.find(x => lvFar(lvF.ca, x[0])) || LVC[6])[0]; }
+function lvForm(){
+  const L = lg(lvF.L), f = lvF; if (!L) { closeModal(); return; }
+  const Q = lvList(L), lgs = db.leagues.filter(lvCan), nm = id => id ? lvTeam(L, id).name : 'اختر الفريق', free = cupX.fmtOf(L) === 'league';
+  const opt = (v, t, on) => `<option value="${v}" ${on ? 'selected' : ''}>${esc(t)}</option>`, T = teamsOf(L), ts = s => `<label class="field">${s === 'a' ? 'الفريق الأول' : 'الفريق الثاني'}<select id="lvF${s}" onchange="lvFt('${s}',this.value)">${opt('', 'اختر الفريق', !f[s])}${T.map(t => opt(t.id, t.name, t.id === f[s])).join('')}</select></label>`;
+  const kit = s => { const own = lvHex(lvTeam(L, f[s]).color || colorOf(f[s] || s)), C = [[own, 'لون الفريق']].concat(LVC.filter(x => x[0].toLowerCase() !== own.toLowerCase())).slice(0, 8);
+    return `<div class="lv-kt"><div style="${lvCol(f['c' + s])}">${LVKIT}<span>${esc(nm(f[s]))}</span></div><div class="lv-sw" role="group" aria-label="لون قميص ${esc(nm(f[s]))}">${C.map(([c, t]) => `<button type="button" style="--c:${c}" aria-label="${t}" aria-pressed="${c.toLowerCase() === f['c' + s].toLowerCase()}" onclick="lvFs('c${s}','${c}')"><i></i></button>`).join('')}</div></div>`; };
+  const ch = (k, A, t) => `<div class="lv-ch" role="group" aria-label="${t}">${A.map(([v, l]) => `<button type="button" aria-pressed="${f[k] === v}" onclick="lvFs('${k}',${v})">${l}</button>`).join('')}</div>`;
+  openModal('مباراة جديدة', `<div class="form">${lgs.length > 1 ? `<label class="field">البطولة<select id="lvFl" onchange="liveNew('','',this.value)">${lgs.map(x => opt(x.id, x.name, x.id === L.id)).join('')}</select></label>` : ''}
+      <label class="field">المباراة<select id="lvFm" onchange="lvFq(this.value)">${Q.map(x => opt(x.id, `${x.t}: ${nm(x.a)} ضد ${nm(x.b)}`, x.id === f.id)).join('')}${free ? opt('', Q.length ? 'مباراة خارج الجدول' : 'اختر الفريقين', !f.id) : ''}</select></label>${f.id ? '' : ts('a') + ts('b')}</div>
+    <div class="lv-ks">${kit('a')}${kit('b')}</div>
+    <h3>مدة الشوط بالدقائق</h3>${ch('hl', [...new Set([5, 10, 15, 20, 25, 30, 45, f.hl])].sort((a, b) => a - b).map(n => [n, n]), 'مدة الشوط بالدقائق')}
+    <h3>عدد الأشواط</h3>${ch('hn', [[1, 'شوط واحد'], [2, 'شوطان']], 'عدد الأشواط')}
+    <div class="mfoot"><span class="mut"></span><button class="btn btn-main" onclick="lvMake()">افتح شاشة المباراة</button></div>`);
+}
+window.lvFs = (k, v) => { lvF[k] = v; lvForm(); };
+window.lvFt = (s, v) => { lvF[s] = v; lvKits(); lvForm(); };
+window.lvFq = id => { const x = lvList(lg(lvF.L)).find(q => q.id === id); Object.assign(lvF, x ? {k:x.k, id:x.id, a:x.a, b:x.b} : {k:'', id:'', a:'', b:''}); lvKits(); lvForm(); };
+window.lvMake = () => {
+  const f = lvF, L = lg(f.L); if (!L) { closeModal(); return; }
+  if (!f.a || !f.b || f.a === f.b) { alert('اختر فريقين مختلفين'); return; }
+  lvSync(); if (LV) { closeModal(); lvOpen(); return; }
+  LV = {v:1, L:f.L, kind:f.k, id:f.id, a:f.a, b:f.b, na:lvTeam(L, f.a).name, nb:lvTeam(L, f.b).name, ca:f.ca, cb:f.cb, hl:f.hl, hn:f.hn, h:1, st:'pre', t0:0, acc:0, ad:0, ev:[], w:'', date:todayIso()};
+  lvKeep(); try { localStorage.setItem('wtd_lvo', JSON.stringify({hl:f.hl, hn:f.hn})); } catch (e) {}
+  closeModal(); lvOpen();
+};
+/* الشريط في «البطولات» و«مهامي»، ومباريات الرحلة في صفحتها */
+{
+  const v0 = leagueView, m0 = meView, p0 = progHtml;
+  leagueView = function(){ return lvBar() + v0.apply(this, arguments); };
+  meView = function(){ return lvBar() + m0.apply(this, arguments); };
+  progHtml = function(t){
+    const M = []; db.leagues.forEach(L => matchesOf(L).forEach(m => { if (m.date === t.date) M.push([L, m]); }));
+    const go = t.date === todayIso() && canSee('league') ? db.leagues.find(L => L.id === leagueId && lvCan(L)) || db.leagues.find(lvCan) : null;
+    if (!M.length && !go) return p0.apply(this, arguments);
+    return p0.apply(this, arguments) + `<div class="panel lv-tp" style="margin-top:16px"><div class="ph"><h2>مباريات الرحلة</h2>${LV || !go ? '' : `<button class="btn btn-main" onclick="liveNew('','','${go.id}')">${LVB} ابدأ مباراة</button>`}</div>${lvBar()}${M.map(([L, m]) => `<div class="match"><span class="t ${m.ga > m.gb || m.w === m.a ? 'win' : ''}">${cupX.tdotL(L, m.a)}${esc(cupX.tnL(L, m.a))}</span><span class="score">${m.ga} - ${m.gb}</span><span class="t b ${m.gb > m.ga || m.w === m.b ? 'win' : ''}">${esc(cupX.tnL(L, m.b))}${cupX.tdotL(L, m.b)}</span><div class="meta"><span>${esc(L.name)}${m.pen ? '، بالترجيح' : ''}</span></div></div>`).join('') || (LV ? '' : '<p class="mut" style="margin:0">لم تُسجَّل مباريات في هذه الرحلة.</p>')}</div>`;
+  };
+}
+lvRun();
+</script>
+<!--/live-->
 <!--kit-->
 <style id="kitCss">
 input[type=time]{display:none!important}

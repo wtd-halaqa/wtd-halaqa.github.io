@@ -7,7 +7,7 @@
 <script>
 /* تقرير الأعطال: يوصلنا إذا تعطل شي عند مشرف أو ولي أمر. فيه نوع العطل ومكانه في ملفات الموقع والشاشة ونوع الجوال بس.
    ما ينرسل اسم ولا رقم ولا رابط ولا ملاحظة: أي كلام عربي أو أرقام أو نص بين علامات تنصيص ينشال قبل الإرسال. */
-(function(){var DSN='https://81ff33a4d9eb6f90fa38129f10e56c04@o4512668607905792.ingest.de.sentry.io/4512669270933584',V='82',KEY='wtd-err',n=0,seen={};
+(function(){var DSN='https://81ff33a4d9eb6f90fa38129f10e56c04@o4512668607905792.ingest.de.sentry.io/4512669270933584',V='83',KEY='wtd-err',n=0,seen={};
  function clean(m){m=String(m==null?'':m).slice(0,400);var keep=[];
   m=m.replace(/\((reading|setting) '([A-Za-z_$][A-Za-z_$]{0,20})'\)/g,function(a){keep.push(a);return '\u0001'+(keep.length-1)+'\u0001'});
   m=m.replace(/^(Uncaught )?([\w.]*Error: )?([A-Za-z_$][\w$.]{0,40}) (is not (?:defined|a function|iterable|an object))/,function(a,u,t,i,r){if(/\d/.test(i)&&i.length>10)i='…';keep.push((t||'')+i+' '+r);return '\u0001'+(keep.length-1)+'\u0001'});
@@ -2183,7 +2183,7 @@ const HELP=[
  ['جدول الفصل','«جدول الفصل» يجمع الرحلات وبرامج الثلاثاء والاجتماعات ومواعيد البطولات في تقويم واحد، ومع كل موعد مسؤوله. والنقطة الحمراء تعني موعداً بدون مسؤول. ومن «موعد جديد» تضيف أي موعد آخر، مثل الحفل الختامي.'],
  ['تقييم الدروس','بعد الرحلة افتحها ← «التقييم» وقيّم نجاح الدرس من ٥. وبرنامج الثلاثاء تقيّمه من نافذته بعد تقديمه. يرى المشرف الرئيسي تقييم كل مشرف والمعدل، ويرى الباقون تقييمهم فقط.'],
  ['تقييم اللجان','نهاية الفصل: «الخطة» ← «تقييم اللجان». كل مشرف يقيّم كل لجنة ويكتب ملاحظته.'],
- ['الأسر والبطولات','«الأسر» لتوزيع الطلاب على الأسر كل فصل. و«البطولات» تُنشئ فيها دورياً أو خروج المغلوب أو مجموعات، وتسجّل النتائج والهدافين والبطاقات.'],
+ ['الأسر والبطولات','«الأسر» لتوزيع الطلاب على الأسر كل فصل. و«البطولات» تُنشئ فيها دورياً أو خروج المغلوب أو مجموعات، وتسجّل النتائج والهدافين والبطاقات. وزر «ابدأ مباراة» يفتح شاشة فيها وقت المباراة ونتيجتها: اضغط على جهة الفريق لتسجيل هدف واختيار من سجّله، وعند الحفظ تدخل النتيجة في الترتيب. وتعمل الشاشة بدون إنترنت.'],
  ['الاجتماعات والمتفق عليه','«الاجتماعات» ← «اجتماع جديد»: اكتب إيجابيات الماضي وسلبياته والمحاور والمتفق عليه. يُضاف كل اتفاق تلقائياً إلى «المتفق عليه»، وتحدد له مسؤولاً ولجنة وموعداً. وتبقى الاجتماعات السابقة بملخصاتها.'],
  ['كل مشرف وخاناته','تظهر كل خانة لمسؤولها فقط، حسب لجانه. ويغيّر المشرف الرئيسي المسؤول من «الخطة» ← «المهام» ← «لمن تظهر كل خانة».'],
  ['مهام اللجان','«الاجتماعات» ← «مهام اللجان»: كل لجنة ومهامها والمنجز منها. وتوزيع اللجان نفسها من «الخطة» ← «المهام».'],
@@ -2545,7 +2545,7 @@ function fileTrips(X){const T=tripCount(X);let h=`<h2>الرحلات</h2>`;
  return h}
 function tripsWin(){try{const f=document.getElementById('tripsF'),w=f&&f.contentWindow;return w&&w.WTD_stuTrips?w:null}catch(e){return null}}
 /* رقم النسخة يتغيّر مع كل نشر. sw.js يقراه من هنا عشان يحفظ صفحة الرحلات اللي تناسب هذي الصفحة */
-const TRV='trips.html?v=1799062082';
+const TRV='trips.html?v=1799070083';
 function tripsNew(tv,hide){const f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.hidden=!!hide;f.addEventListener('load',()=>{try{['pointerdown','keydown'].forEach(k=>f.contentWindow.addEventListener(k,()=>{lastUse=Date.now()},true))}catch(e){}});f.src=TRV+'#'+tv;document.body.appendChild(f);return f}
 function ensureTrips(){if(!document.getElementById('tripsF'))tripsNew('trips',true)}
 function termRange(){const t=TERM();if(!t)return ['',''];const a=parse(t.start);return [iso(a),iso(addD(a,7*t.weeks-1))]}
@@ -3454,6 +3454,8 @@ async function ntfOff(){try{const k=S.cfg&&S.cfg.ntf&&S.cfg.ntf.k,rg='serviceWor
  if(k)await tmo(rly('/s',{g:k,sub:{endpoint:sb.endpoint},off:1}),5000,'timeout').catch(()=>{});await tmo(sb.unsubscribe(),5000,'timeout')}catch(e){}}
 async function signOutClean(){aMsg('جارٍ الخروج…',1);const f=document.getElementById('tripsF');if(fbStarted){toast('جارٍ حفظ آخر تعديل…');try{trBusy=q=>{try{return !!f.contentWindow.WTD_flush(q)}catch(e){return false}};trBusy()}catch(e){}await new Promise(r=>setTimeout(r,900));toastOff();
   if(await unsent()&&!await ask('توجد تعديلات لم تُحفظ حتى الآن لأن الإنترنت ضعيف أو مقطوع. إذا خرجت الآن فستضيع.','خروج بدون حفظ'))return}
+ // المباراة الجارية محفوظة في هذا الجهاز بس، ومسح الجهاز يشيلها
+ try{if(Object.keys(localStorage).some(k=>/^wtd_live/.test(k))&&!await ask('توجد مباراة لم تُحفظ نتيجتها، وهي في هذا الجهاز فقط. إذا خرجت الآن فستضيع.','خروج بدون حفظ')){aMsg('');return}}catch(e){}
  await ntfOff();
  wipeKeys();try{await FBA.signOut()}catch(e){try{localStorage.removeItem(WIPE)}catch(x){}toast('لم يتم الخروج، حاول مرة أخرى');return}location.reload()}
 async function wipeIfAsked(){let w=null;try{w=localStorage.getItem(WIPE)}catch(e){}if(!w)return;wipeKeys();try{await tmo(FBS.clearPersistence(),6000,'timeout');localStorage.removeItem(WIPE)}catch(e){}}
@@ -3682,7 +3684,7 @@ const swSay=t=>{if(SW)SW.ready.then(r=>r.active&&r.active.postMessage({t})).catc
 if(SW){let old=!!SW.controller,nw=false,from=Date.now(),hid=0;const rlK='wtd-vr';
  const used=()=>lastUse>=from,touch=()=>{lastUse=Date.now()};addEventListener('pointerdown',touch,true);addEventListener('keydown',touch,true);
  const docs=()=>{const L=[document];try{L.push(document.getElementById('tripsF').contentDocument)}catch(e){}return L.filter(Boolean)};
- const free=()=>!document.querySelector('.ov')&&!document.body.classList.contains('wtd-modal')&&!docs().some(d=>[...d.querySelectorAll('input,textarea')].some(x=>/^(text|textarea|email|tel|number|password|search|url)$/.test(x.type)&&x.value!==x.defaultValue));
+ const free=()=>!document.querySelector('.ov')&&!document.body.classList.contains('wtd-modal')&&!docs().some(d=>d.body&&d.body.classList.contains('lvb'))&&!docs().some(d=>[...d.querySelectorAll('input,textarea')].some(x=>/^(text|textarea|email|tel|number|password|search|url)$/.test(x.type)&&x.value!==x.defaultValue));
  const go=()=>{try{document.getElementById('tripsF').contentWindow.WTD_flush()}catch(e){}setTimeout(()=>location.reload(),500)};
  const bar=()=>{if($('#nver'))return;const t=document.createElement('div');t.id='nver';t.setAttribute('role','status');t.innerHTML='<span>نزلت نسخة جديدة</span><button class="btn s">حدّث الآن</button><button class="xb" aria-label="إغلاق">✕</button>';const [a,b]=t.querySelectorAll('button');a.onclick=()=>{a.disabled=true;go()};b.onclick=()=>{MO.bye(t);t.remove()};document.body.appendChild(t)};
  /* مرة كل ١٠ دقايق بالكثير، عشان ما تدخل الصفحة في دوامة تحديث */

@@ -1,12 +1,45 @@
+# كل تحديث ينزل في موقع وتد ينزل معه في «برنامج الأثر» (مجلد demo). الشرح في tools/demo/README.md
+# مع طلب الدمج: يبني ويفحص بس، عشان تظهر المشكلة قبل النشر. ومع كل تحديث في main: يبني ويفحص وينشر.
 name: برنامج الأثر
 on:
   push:
-    branches: ['claude/project-thread-mlej44']
+    branches: [main, 'claude/project-thread-mlej44']
+    paths-ignore: ['demo/**', 'test/**', 'marathon/**']
+  pull_request:
+    paths-ignore: ['demo/**', 'test/**', 'marathon/**']
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: demo-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   demo:
+    name: بناء وفحص
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
+    permissions:
+      contents: write # يحفظ مجلد demo
+      pages: write # يطلب تحديث الموقع بعد الحفظ
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - run: node --version && google-chrome --version
+      - uses: actions/checkout@v5
+      - name: بناء
+        run: node tools/demo/build.js "$RUNNER_TEMP/demo"
+      - name: فحص
+        env:
+          CHANNEL: chrome
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: |
+          npm install --silent --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" playwright-core@1.56.1
+          node tools/demo/check.js "$RUNNER_TEMP/demo"
+      - name: نشر
+        if: github.event_name != 'pull_request'
+        run: |
+          rm -rf demo && cp -r "$RUNNER_TEMP/demo" demo && git add -A demo
+          if git diff --cached --quiet; then echo "ما فيه جديد"; exit 0; fi
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "تحديث برنامج الأثر إلى نسخة $(sed 's/[^0-9]//g' demo/version.json)"
+          for i in 1 2 3; do git push -q origin "HEAD:$GITHUB_REF_NAME" && ok=1 && break; git pull -q --rebase origin "$GITHUB_REF_NAME"; done; test -n "$ok"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

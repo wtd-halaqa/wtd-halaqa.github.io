@@ -6513,7 +6513,7 @@ function stSons(s){
 }
 function stTap(id, sid, k){ const e = ((mt(id) || {}).st || {})[sid]; if (e && e.k === k) stOff(id, sid); else stSet(id, sid, k); }
 function stSonRow(m, s, id, c, z, name){
-  const e = (m.st || {})[id], k = e && e.k, was = c && c.last, sg = z ? z.at.concat(z.up) : [], nt = typeof sonNote === 'function' ? sonNote(id, s) : null, K3 = {up:ST_K.up, ok:'مستقر', at:ST_K.at};
+  const e = (m.st || {})[id], k = e && e.k, was = c && c.last, sg = z ? z.at.concat(z.up) : [], nt = typeof sonNote === 'function' ? sonNote(id, s) : null, K3 = {up:ST_K.up, ok:'ثابت', at:ST_K.at};
   const b = (v, col) => `<button class="btn btn-sm" style="--lc:${col}" aria-pressed="${k === v}" onclick="stTap('${m.id}','${id}','${v}')">${ST_K[v]}</button>`;
   return `<div class="st-r lv-r" data-id="${id}"><div><b>${name}</b><small>${esc(arD(z ? z.now : ''))}</small>${sg.length ? `<small class="${z.at.length ? 'late' : ''}">${esc(arD(sg.join('، ')))}</small>` : ''}${was ? `<small>${esc(mtNm(was.m))}: ${esc(arD([ST_K[was.e.k], was.e.n].filter(Boolean).join('، ')))}</small>` : ''}${nt ? `<small>ملاحظة مشرفه${nt.d ? ' ' + hDM(nt.d) : ''}: ${esc(arD([K3[nt.k], nt.t].filter(Boolean).join('، ')))}</small>` : ''}</div>
     <div class="lv">${b('up', 'var(--te)')}${b('at', 'var(--re)')}</div>${e ? `<textarea class="gr" rows="1" placeholder="${k === 'at' ? 'ماذا نفعل معه؟' : 'ملاحظة'}" aria-label="ملاحظة عن ${esc(stuName(id))}" oninput="grow(this);stNote('${m.id}','${id}',this.value)">${esc(e.n || '')}</textarea>` : ''}</div>`;

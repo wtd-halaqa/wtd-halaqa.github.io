@@ -5956,8 +5956,8 @@ function ownPanel(){
 }
 const meetWeek = (s, d) => +(((s.plan || {}).weeks || []).find(w => { const r = weekRange(w); return r && d >= r[0] && d <= r[1]; }) || {}).n || 0;
 const meetName = m => `اجتماع ${wd(m.date)} ${hTxt(m.date)}`;
-// mtVoid: مجدول في فصل بدأ بعده فصل جديد قبل ما تخلص خطته، وما انكتب فيه شي
-const mtVoid = (m, s) => !!m.pm && s.id !== db.curSem && m.date >= todayIso() && mtBlank(m, s);
+// mtVoid: مجدول في فصل انتهى وما انعقد ولا انكتب فيه شي (الجدول كان أطول من الفصل)
+const mtVoid = (m, s) => !!m.pm && s.id !== db.curSem && mtBlank(m, s);
 const allMeets = sid => inSems('meets', sid).filter(r => r.x.date && !mtVoid(r.x, r.s)).sort((a, b) => b.x.date.localeCompare(a.x.date) || (b.x.at || 0) - (a.x.at || 0));
 /* ---- اجتماعات الفصل الجديد (اللي فيها tp) ----
    نموذجان يتبدلون: أ معه مراجعة سير الطلاب، وب معه مراجعة سير اللجان. واللي قبلها ما فيها tp وتبقى بشكلها القديم كما هي.
@@ -6054,7 +6054,7 @@ async function mtStart(id){
   let m = mt(id); if (!m || RO() || m.t0) return;
   if (!m.ms && !mtToday(m)) {
     if (!(await askYes(`موعد هذا الاجتماع ${wd(m.date)} ${hDM(m.date)}. هل تريد أن تبدأه الآن وتجعل موعده اليوم؟`, 'ابدأه اليوم'))) return;
-    m = mt(id); if (!m || m.t0) return; m.date = todayIso();
+    m = mt(id); if (!m || m.t0) return; pmOff(m, findIn('meets', id).s, todayIso()); m.date = todayIso();
   }
   m.lead = meetLead(m); m.t0 = Date.now(); save();
 }
@@ -6120,12 +6120,13 @@ function meetRows(){
 }
 // مسؤول الاجتماع هو أمير الرحلة القادمة (من ضوابط الخطة). وفي الفصل الجديد أول رحلة بالضبط، ولو ما تحدد أميرها يبقى فاضي
 const leadFor = d => { const s = meetSemOf(d); return newSem(s) ? amirFor(d, s) : (db.trips.filter(t => t.date >= d && t.amir).sort((a, b) => a.date.localeCompare(b.date))[0] || {}).amir || ''; };
-// فصل الاجتماع من تاريخه. خطة الفصل الماضي يمكن تكون أطول من اللي صار، فلو دخل اليوم في خطتين فهو للفصل الجديد
-const meetSemOf = d => { const L = db.semesters.filter(x => !x.past && meetWeek(x, d)); return L.filter(newSem).pop() || L[0] || curSem(); };
+// فصل الاجتماع من تاريخه. خطة الفصل الماضي يمكن تكون أطول من اللي صار، فلو دخل اليوم في خطتين فهو للفصل الجديد. وكذلك فصل جديد انضاف من هنا وخطته لسه فاضية
+const meetSemOf = d => { const L = db.semesters.filter(x => !x.past && meetWeek(x, d)), c = curSem(); return L.filter(newSem).pop() || (newSem(c) && !c.termId && d >= (c.created || '') ? c : L[0]) || c; };
 // d = يوم من جدول الفصل: يضيف الاجتماع ويبقى في الجدول
+let mtL0 = '';
 function editMeet(id, d){
   const r = id && findIn('meets', id); if (r ? r.x.tp || newSem(r.s) : newSem(meetSemOf(d || todayIso()))) return editMt(r, d);
-  const m = id ? findIn('meets', id).x : {date:d || todayIso(), lead:leadFor(d || todayIso()), place:''};
+  const m = id ? findIn('meets', id).x : {date:d || todayIso(), lead:leadFor(d || todayIso()), place:''}; mtL0 = m.lead;
   openModal(id ? 'بيانات الاجتماع' : 'اجتماع جديد', `<div class="field">التاريخ${hPicker(m.date)}</div>
     <div class="form" style="margin-top:14px"><label class="field">مسؤول الاجتماع<select id="mtLd">${supOptions(m.lead, 'بدون')}</select></label>
       <label class="field">الوقت<input type="time" id="mtH" value="${esc(m.time || '')}"></label>
@@ -6139,7 +6140,7 @@ function saveMeet(id, stay){
   const v = {date:d, lead:$('#mtLd').value, time:$('#mtH').value, place:$('#mtP').value.trim()};
   if (id) { Object.assign(findIn('meets', id).x, v); persist(); closeModal(); return; }
   // النموذج القديم انفتح، والتاريخ اللي اختاره من الفصل الجديد: المسؤول اللي اختاره بيده يبقى
-  const m = addMeet(v); if (m.tp && v.lead && v.lead !== leadFor(todayIso())) m.lm = 1; persist(); if (stay) closeModal(); else openMeet(m.id);
+  const m = addMeet(v); if (m.tp && v.lead && v.lead !== mtL0) m.lm = 1; persist(); if (stay) closeModal(); else openMeet(m.id);
 }
 // رقم المحور الأساسي من اسمه: لو جهازين جدولوا نفس الفصل (أو واحد بدون نت) ينحفظ مرة وحدة، مو مرتين
 const h36 = t => [...t].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36), axId = t => 'b' + h36(nameKey(t));
@@ -6245,16 +6246,21 @@ function savePlanMeets(){
 const mtBlank = (m, s) => !mtUsed(m, s) && !m.lm && !Object.keys(m.sx || {}).length && items(m.ax).every(i => i.b);
 const pmOwn = (m, s) => !!m.pm && !mtHeld(m) && calSun(m.date) >= calSun(todayIso()) && !(m.date < todayIso() && mtUsed(m, s));
 function pmPlan(s, S){
-  const r = semSpan(s), today = todayIso(), e = semEnd(s) || addDays(calSun(today), 18 * 7 - 1), from = [today, (r && r.own && r.own[0]) || ''].sort().pop(), w0 = calSun(from), L = semMeets(s).filter(m => m.pm || !mtSkip(m, s)), H = calHols(), out = [];
+  const r = semSpan(s), today = todayIso(), e = semEnd(s) || addDays(calSun(today), 18 * 7 - 1), from = [today, (r && r.own && r.own[0]) || ''].sort().pop(), w0 = calSun(from), L = semMeets(s), H = calHols(), C = s.mtc || {}, out = [];
   if (S.a === '') return out;
-  const p = L.filter(m => calSun(m.date) < w0 && !mtSkip(m, s)).pop(); let tp = p && p.tp ? tpNext(p.tp) : 'a', f = S.f, st = 0, gap = p ? Math.round((toD(w0) - toD(calSun(p.date))) / 6048e5) - 1 : 9;
+  // نفس الأيام والتكرار اللي انحفظت: كل أسبوع يبقى على حاله، والفاضي فاضي، والجديد بس اللي بعد آخر مجدول (زادت مدة الفصل)
+  const same = !!C.a && S.a === String(C.a) && S.b === String(C.b || '') && S.ev === (+C.ev || 1), z = same ? L.filter(m => m.pm).map(m => calSun(m.date)).pop() || '' : '';
+  // النموذج يكمل من آخر اجتماع انعقد، والتكرار يكمل من آخر موعد ولو ما انعقد
+  const B = L.filter(m => calSun(m.date) < w0), g = B[B.length - 1], p = B.filter(m => !mtSkip(m, s)).pop(); let pt = p && p.tp, tp = pt ? tpNext(pt) : 'a', f = S.f, st = 0, gap = g ? Math.round((toD(w0) - toD(calSun(g.date))) / 6048e5) - 1 : 9;
   for (let w = w0; w <= e; w = addDays(w, 7)) {
     const W = L.filter(m => calSun(m.date) === w), ex = W[0]; gap++;
-    if (W.some(m => !pmOwn(m, s))) { W.forEach(m => { out.push({w, d:m.date, tp:m.tp, fix:m}); if (m.tp) tp = tpNext(m.tp); }); gap = 0; continue; }
-    // أول أسبوع: اللي اختاروه، أو نموذج المجدول فيه من قبل. واللي تغير نموذجه باليد (fx) يبقى عليه
-    const q = f || (ex && (ex.fx || !st) ? ex.tp : tp), d = addDays(w, +(q === 'b' && S.b !== '' ? S.b : S.a)), ok = d >= from && d <= e, hol = calHol(H, d), on = ok && (w in S.x ? !!S.x[w] : !hol && gap >= S.ev);
+    if (W.some(m => !pmOwn(m, s))) { W.forEach(m => { out.push({w, d:m.date, tp:m.tp, fix:m}); if (m.tp && !mtSkip(m, s)) tp = tpNext(pt = m.tp); }); gap = 0; continue; }
+    // أول أسبوع: اللي اختاروه، أو نموذج المجدول فيه من قبل. واللي تغير نموذجه باليد (fx) يبقى عليه. ولو اليوم الجديد فات هذا الأسبوع يبقى اجتماعه على موعده
+    const q = f || (ex && (ex.fx || !st) ? ex.tp : tp), D = addDays(w, +(q === 'b' && S.b !== '' ? S.b : S.a)), d = D < from && ex && ex.date >= today ? ex.date : D, ok = d >= from && d <= e, hol = calHol(H, d), on = ok && (w in S.x ? !!S.x[w] : !hol && (ex && same ? ex.date >= today : gap >= S.ev && w > z));
     if (!on && ex && ex.date >= today && !mtBlank(ex, s)) { out.push({w, d:ex.date, tp:ex.tp, kp:1, ex}); tp = tpNext(ex.tp); gap = 0; st = 1; continue; }
-    if (ok) out.push({w, d, tp:q, hol, on, ex}); if (on) { tp = tpNext(q); gap = 0; f = ''; st = 1; } else if (ex && (ok || ex.date >= today)) { tp = q; st = 1; }
+    if (ok) out.push({w, d, tp:q, hol, on, ex}); if (on) { tp = tpNext(q); gap = 0; f = ''; st = 1; continue; }
+    if ((S.x[w] === false && gap >= S.ev) || (ex && ex.date < today)) gap = 0;
+    if (ex && ex.date >= today) { if (!st && !ex.fx && !pt) tp = ex.tp; st = 1; }
   }
   return out;
 }
@@ -6274,16 +6280,19 @@ function pmSave(s, S){
     if (r.tp !== m.tp) delete m.fx;
     Object.assign(m, {date:r.d, time:own(m.time, tm(C, m.tp), time), place:own(m.place, C.pl, S.pl), tp:r.tp}); if (!m.lm) { m.lead = amirFor(r.d, s); delete m.ld; }
   });
-  D.forEach(m => delete s.meets[m.id]);
+  // اللي بقى على موعده لأن فيه كلام طلع من الجدول، فما ينقله بعدها
+  R.filter(r => r.kp).forEach(r => delete r.ex.pm); D.forEach(m => delete s.meets[m.id]);
   s.mtc = {a:S.a, b:S.b, ta:S.ta, tb:S.tb, ev:S.ev, pl:S.pl, x:S.a === '' ? {} : S.x};
 }
+// أسبوع طلع منه اجتماعه المجدول (انحذف، أو انتقل إلى d في أسبوع ثاني): يبقى بدون اجتماع لو انفتح الجدول مرة ثانية
+function pmOff(m, s, d){ const w = calSun(m.date); if (m.pm && s.mtc && !(d && calSun(d) === w)) s.mtc = Object.assign({}, s.mtc, {x:Object.assign({}, s.mtc.x, {[w]:false})}); }
 // تعديل بيانات اجتماع باليد. اللي تغير موعده ما يرجعه الجدول لمكانه القديم، واللي تغير نموذجه يبقى عليه
-function mtSaveV(id, v){ const m = mt(id); if (v.date && v.date !== m.date) delete m.pm; if (m.pm && v.tp && v.tp !== m.tp) m.fx = 1; Object.assign(m, v); }
+function mtSaveV(id, v){ const {x:m, s} = findIn('meets', id); if (v.date && v.date !== m.date) { pmOff(m, s, v.date); delete m.pm; } if (m.pm && v.tp && v.tp !== m.tp) m.fx = 1; Object.assign(m, v); }
 async function delMeet(id){
   const r = findIn('meets', id), A = meetActs(r.x);
   if (!(await askYes(`حذف ${meetName(r.x)}${A.length ? ` ومعه ${nw(A.length, 'agr', 1)} من سجل المتفق عليه` : ''}؟`))) return;
   A.forEach(a => delete r.s.acts[a.id]); delete r.s.meets[id];
-  if (r.x.pm && r.s.mtc) r.s.mtc = Object.assign({}, r.s.mtc, {x:Object.assign({}, r.s.mtc.x, {[calSun(r.x.date)]:false})});
+  pmOff(r.x, r.s);
   curMeet = null; persist(); closeModal();
 }
 /* المحاور الأساسية: تنزل لحالها في كل اجتماع جديد */
@@ -6539,7 +6548,8 @@ function ahdHtml(m, s){
 }
 function meetPg(m, s){
   const id = m.id, w = meetWeek(s, m.date), A = meetActs(m), who = box(m, 'who'), ld = supName(meetLead(m)), today = todayIso();
-  const newest = allMeets().find(r => r.x.date <= today), live = m.date >= today || !!(newest && newest.x.id === id);
+  // آخر اجتماع انعقد يبقى مفتوح للمراجعة ولو فات بعده موعد ما انعقد
+  const B = allMeets().filter(r => r.x.date <= today), live = m.date >= today || [B[0], B.find(r => !mtSkip(r.x, r.s))].some(r => r && r.x.id === id);
   // المتفق عليه من قبل مكانه داخل محور «متابعة المتفق عليه السابق». ولو انشال المحور يطلع هنا لحاله
   const prev = live && !axPrev(m) ? prevActs(m).op : [], Y = secOf(m, s), more = Y.filter(y => !y.on);
   return `<div class="toolbar"><button class="btn keep" onclick="closeMeet()">كل الاجتماعات</button><div class="row"><button class="btn keep" onclick="textModal('رسالة ملخص الاجتماع',meetText('${id}'))">رسالة للمشرفين</button><button class="btn" onclick="editMeet('${id}')">تعديل البيانات</button></div></div>

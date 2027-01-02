@@ -2964,7 +2964,7 @@ function meSplit(L){
 const bkNeed = t => typeof needBk !== 'function' || needBk(t);
 /* إدارة الاجتماع على أمير الرحلة القادمة. يوم الاجتماع ما هو ثابت (ممكن يتناوب بين يومين)، فالتذكير يمشي على الاجتماع المجدول نفسه.
    ولو ما تجدول اجتماع قبل رحلته، نذكّره يحدد موعده */
-const meetWho = m => typeof meetLead === 'function' ? meetLead(m) : m.lead || leadFor(m.date);
+const meetWho = m => m.tp ? meetLead(m) : m.lead || leadFor(m.date);
 const meetEnd = m => typeof meetDone === 'function' && !!meetDone(m);
 function meetTodo(id){
   const today = todayIso(), far = addDays(today, ME_FAR), M = allMeets().map(r => r.x), L = [];
@@ -6408,7 +6408,7 @@ const allMeets = sid => inSems('meets', sid).filter(r => r.x.date && !mtVoid(r.x
 const mtAfter = (a, b) => a.date > b.date || (a.date === b.date && (a.at || 0) > (b.at || 0));
 // انكتب فيه شي وقت الاجتماع (held) أو تحضّر له شي قبله (used)
 const mtHeld = m => !!(m.t0 || m.ms || m.th || (m.sum || '').trim() || ['who', 'pos', 'neg', 'rec', 'st', 'cr'].some(k => Object.keys(m[k] || {}).length));
-const mtUsed = (m, s) => mtHeld(m) || items(m.ax).some(i => (i.n || '').trim() || i.mv) || Object.values(m.sx || {}).some(x => x && (x.mv || (x.n || '').trim())) || Object.values(s.acts || {}).some(a => a && a.meet === m.id);
+const mtUsed = (m, s) => mtHeld(m) || items(m.ax).some(i => (i.n || '').trim() || i.mv) || Object.values(m.sx || {}).some(x => x && (x.mv || (x.n || '').trim())) || Object.values(s.acts || {}).some(a => a && a.meet === m.id) || ((s.plan || {}).weeks || []).some(w => w.tue && w.tue.rm === m.id);
 // فات يومه وما انكتب فيه شي: ما انعقد. فما ينحسب سابق ولا أول اجتماع، والمرحّل يتخطاه للقادم
 const mtSkip = (m, s) => !!m.tp && m.date < todayIso() && !mtUsed(m, s);
 const semMeets = s => items(s.meets).filter(x => x.date).sort((a, b) => mtAfter(a, b) ? 1 : -1);
@@ -6497,12 +6497,17 @@ async function mtStart(id){
   let m = mt(id); if (!m || RO() || m.t0) return;
   if (!m.ms && !mtToday(m)) {
     if (!(await askYes(`موعد هذا الاجتماع ${wd(m.date)} ${hDM(m.date)}. هل تريد أن تبدأه الآن وتجعل موعده اليوم؟`, 'ابدأه اليوم'))) return;
-    m = mt(id); if (!m || m.t0) return; pmOff(m, findIn('meets', id).s, todayIso()); m.date = todayIso();
+    m = mt(id); if (!m || m.t0) return; pmOff(m, findIn('meets', id).s, todayIso()); m.od = m.date; m.date = todayIso();
   }
   m.lead = meetLead(m); m.t0 = Date.now(); save();
 }
-// أقل من دقيقة يعني ضغطة بالغلط، فيرجع كأنه ما بدأ
-function mtStop(id){ const m = mt(id); if (!m || RO() || !m.t0) return; const t = mtDur(m); m.ms = t < 6e4 ? 0 : t; m.t0 = 0; save(); }
+// أقل من دقيقة يعني ضغطة بالغلط، فيرجع كأنه ما بدأ: ولو انتقل لليوم يرجع لموعده (od) وأسبوعه يرجع للجدول
+function mtStop(id){
+  const r = findIn('meets', id), m = r && r.x; if (!m || RO() || !m.t0) return;
+  const t = mtDur(m), d = m.od, C = r.s.mtc; m.ms = t < 6e4 ? 0 : t; m.t0 = 0; delete m.od;
+  if (!m.ms && d) { const w = calSun(d); m.date = d; if (m.pm && C && (C.x || {})[w] === false) C.x = Object.assign({}, C.x, {[w]:true}); }
+  save();
+}
 function ahdMeet(m, s){ const e = semEnd(s); return !semPrev(m, s).length ? 'first' : !semMeets(s).some(x => mtAfter(x, m)) && ((s.mtc || {}).a || (e && addDays(m.date, 14) > e)) ? 'last' : ''; }
 const meetActs = m => { const r = findIn('meets', m.id); return r ? items(r.s.acts).filter(a => a.agr && a.meet === m.id) : []; };
 const actLate = a => a.st === 'open' && a.due && a.due < todayIso();
@@ -6603,16 +6608,17 @@ function editMt(r, d){
   const m = r ? r.x : {date:d || todayIso(), place:''}, s = r ? r.s : meetSemOf(m.date), tp = m.tp || tpFor(Object.assign({at:9e15}, m), s), by = m.lm || m.ld || m.t0 || m.ms || (r && !m.tp) ? m.lead : '';
   openModal(r ? 'بيانات الاجتماع' : 'اجتماع جديد', `<div class="field" onchange="mtForm(${r ? 1 : 0})">التاريخ${hPicker(m.date)}</div>
     <div class="form" style="margin-top:14px"><label class="field">النموذج<select id="mtTp" onchange="this.dataset.h=1"><option value="a" ${tp === 'a' ? 'selected' : ''}>نموذج أ: أبناء المشرفين وسير الطلاب</option><option value="b" ${tp === 'b' ? 'selected' : ''}>نموذج ب: سير اللجان</option></select></label>
-      <label class="field">مسؤول الاجتماع<select id="mtLd" ${m.ld && !m.lm && !m.t0 && !m.ms ? 'data-ld="1"' : ''}>${supOptions(by, esc(mtAuto(m.date, s)))}</select></label>
+      <label class="field">مسؤول الاجتماع<select id="mtLd" onchange="delete this.dataset.ld" ${m.ld && !m.lm && !m.t0 && !m.ms ? `data-ld="${esc(m.lead)}"` : ''}>${supOptions(by, esc(mtAuto(m.date, s)))}</select></label>
       <label class="field">الوقت<input type="time" id="mtH" value="${esc(m.time || '')}"></label>
       <label class="field">المكان<input id="mtP" value="${esc(m.place || '')}" placeholder="اختياري"></label>
       ${r && !m.t0 && (m.ms || m.date <= todayIso()) ? `<label class="field">مدة الاجتماع بالدقائق<input type="number" id="mtM" min="0" max="900" inputmode="numeric" value="${m.ms ? Math.max(1, Math.round(m.ms / 6e4)) : ''}" placeholder="اختياري"></label>` : ''}</div>
     <div class="mfoot">${r ? `<button class="btn btn-del" onclick="delMeet('${m.id}')">حذف الاجتماع</button>` : '<span></span>'}<button class="btn btn-main" onclick="saveMt('${r ? m.id : ''}'${d ? ', 1' : ''})">${r ? 'حفظ' : 'أضف الاجتماع'}</button></div>`);
   hHint();
 }
+// data-ld: المسؤول اللي تسجل يوم الاجتماع وما لمسوا اختياره. يبقى للتاريخ اللي مضى، ولو انتقل لقدام صار تلقائي
 function mtForm(old){
   const d = readH(), t = $('#mtTp'); if (!d || !t) return;
-  const s = meetSemOf(d), L = $('#mtLd'); L.options[0].text = mtAuto(d, s); if (L.dataset.ld && d > todayIso()) L.value = ''; if (!old && !t.dataset.h) t.value = tpFor({date:d, at:9e15}, s);
+  const s = meetSemOf(d), L = $('#mtLd'); L.options[0].text = mtAuto(d, s); if (L.dataset.ld) L.value = d > todayIso() ? '' : L.dataset.ld; if (!old && !t.dataset.h) t.value = tpFor({date:d, at:9e15}, s);
 }
 function saveMt(id, stay){
   const d = readH(), by = $('#mtLd').value, M = $('#mtM'); if (RO()) return;
@@ -6623,7 +6629,7 @@ function saveMt(id, stay){
   if (newSem(s)) { v.tp = $('#mtTp').value; v.lead = by || amirFor(d, s); } else v.lead = by || leadFor(d);
   if (r) {
     const m = r.x, min = M ? Math.round(+M.value || 0) : 0, was = m.ms ? Math.max(1, Math.round(m.ms / 6e4)) : 0;
-    mtSaveV(id, v); if (by) m.lm = 1; else { delete m.lm; delete m.ld; }
+    mtSaveV(id, v); if (!by) { delete m.lm; delete m.ld; } else if (by !== $('#mtLd').dataset.ld) m.lm = 1;
     if (M && min !== was && min >= 0) m.ms = Math.min(min, 900) * 6e4;
     if (!m.tp) delete m.lm; persist(); closeModal(); return;
   }
@@ -6654,7 +6660,7 @@ function pmRows(){
   const s = curSem(), R = pmPlan(s, pmS), D = pmDrop(s, R);
   if (pmS.a === '') return `<p class="mut" style="margin:16px 0 0">${D.length || (s.mtc || {}).a ? `إذا حفظت بدون يوم فسيُلغى الجدول${D.length ? `، وتُحذف اجتماعاته الفارغة (${D.length})` : ''}. وما كُتب فيه شيء يبقى.` : 'اختر يوم أسبوع أ لتظهر لك المواعيد قبل حفظها.'}</p>`;
   if (!R.length) return `<p class="mut" style="margin:16px 0 0">لا يوجد أسبوع باقٍ في هذا الفصل.</p>`;
-  const note = r => r.fix ? 'مسجل من قبل، ويبقى على موعده' : r.kp ? 'كُتب فيه شيء، فيبقى على موعده. لحذفه افتح الاجتماع ثم «تعديل البيانات»' : r.hol ? r.hol.title : r.ex && r.ex.date !== r.d ? `كان ${wd(r.ex.date)} ${hDM(r.ex.date)}` : '', by = r => supName(r.fix ? meetLead(r.fix) : r.ex && r.ex.lm ? r.ex.lead : amirFor(r.d, s));
+  const note = r => r.fix ? 'مسجل من قبل، ويبقى على موعده' : r.kp ? (mtUsed(r.ex, s) ? 'كُتب فيه شيء' : 'عُدّل باليد') + '، فيبقى على موعده. لحذفه افتح الاجتماع ثم «تعديل البيانات»' : r.hol ? r.hol.title : r.ex && r.ex.date !== r.d ? `كان ${wd(r.ex.date)} ${hDM(r.ex.date)}` : '', by = r => supName(r.fix ? meetLead(r.fix) : r.ex && r.ex.lm ? r.ex.lead : amirFor(r.d, s));
   const row = r => { const t = `<span><b>${wd(r.d)} ${hDM(r.d)}</b><small>${[!r.hol && r.tp && (r.on || r.fix || r.kp) || r.on ? mtTp(r.tp) : '', r.on || r.fix ? by(r) ? 'المسؤول ' + esc(by(r)) : 'لم يُحدَّد أمير الرحلة القادمة' : '', esc(note(r))].filter(Boolean).join('، ')}</small></span>`;
     return r.fix ? `<div class="pm-r fix" data-id="${r.fix.id}"><i>✓</i>${t}</div>` : `<label class="pm-r" data-id="${r.w}"><input type="checkbox" ${r.on ? 'checked' : ''} onchange="pmTick('${r.w}',this.checked)">${t}</label>`; };
   return `<h3 style="margin:20px 0 4px">المواعيد إلى نهاية الفصل</h3><p class="mut" style="margin:0 0 6px">أزل العلامة عن الأسبوع الذي ليس فيه اجتماع.${D.length ? ` وعند الحفظ تُحذف الاجتماعات الفارغة التي لم يعد لها موعد (${D.length}).` : ''}</p>${R.map(row).join('')}`;
@@ -6691,8 +6697,10 @@ function savePlanMeets(){
    وكل سطر في الخطة: fix مسجل ويبقى مكانه، أو on مجدول (ex اجتماعه لو كان موجود)، أو kp ما عاد له يوم وفيه كلام فيبقى */
 // كلام عزام في خطة الفصل: «أهم شي مافيه شي بالعشر الأواخر». وتُقترح بدون اجتماع ولو انحذفت إجازة العيد من التقويم
 const pmTen = d => { const h = hp(d); return h.m === 9 && h.d > 20 ? {title:'العشر الأواخر من رمضان'} : null; };
-const mtBlank = (m, s) => !mtUsed(m, s) && !m.lm && !Object.keys(m.sx || {}).length && items(m.ax).every(i => i.b);
-const pmOwn = (m, s) => !!m.pm && !mtHeld(m) && calSun(m.date) >= calSun(todayIso()) && !(m.date < todayIso() && mtUsed(m, s));
+// فاضي: ما انكتب فيه شي ولا غيّروا فيه شي بيدهم. واللي انكتب وانمسح، أو ترحّل وانشال ترحيله، ما ينحسب (o:0 محور وصل من اللي قبله)
+const mtBlank = (m, s) => !mtUsed(m, s) && !m.lm && !Object.values(m.sx || {}).some(x => x && (x.on || x.off)) && items(m.ax).every(i => i.b || i.o === 0);
+// مجدول وللحين ينتقل مع الجدول: واللي انكتب فيه وجاء يومه يبقى عليه
+const pmOwn = (m, s) => !!m.pm && !mtHeld(m) && calSun(m.date) >= calSun(todayIso()) && !(m.date <= todayIso() && mtUsed(m, s));
 function pmPlan(s, S){
   const r = semSpan(s), today = todayIso(), e = semEnd(s) || addDays(calSun(today), 18 * 7 - 1), from = [today, (r && r.own && r.own[0]) || ''].sort().pop(), w0 = calSun(from), L = semMeets(s), H = calHols(), C = s.mtc || {}, out = [];
   if (S.a === '') return out;
@@ -6735,7 +6743,7 @@ function pmSave(s, S){
 // أسبوع طلع منه اجتماعه المجدول (انحذف، أو انتقل إلى d في أسبوع ثاني): يبقى بدون اجتماع لو انفتح الجدول مرة ثانية
 function pmOff(m, s, d){ const w = calSun(m.date); if (m.pm && s.mtc && !(d && calSun(d) === w)) s.mtc = Object.assign({}, s.mtc, {x:Object.assign({}, s.mtc.x, {[w]:false})}); }
 // تعديل بيانات اجتماع باليد. اللي تغير موعده ما يرجعه الجدول لمكانه القديم، واللي تغير نموذجه يبقى عليه
-function mtSaveV(id, v){ const {x:m, s} = findIn('meets', id); if (v.date && v.date !== m.date) { pmOff(m, s, v.date); delete m.pm; } if (m.pm && v.tp && v.tp !== m.tp) m.fx = 1; Object.assign(m, v); }
+function mtSaveV(id, v){ const {x:m, s} = findIn('meets', id); if (v.date && v.date !== m.date) { pmOff(m, s, v.date); delete m.pm; delete m.od; } if (m.pm && v.tp && v.tp !== m.tp) m.fx = 1; Object.assign(m, v); }
 async function delMeet(id){
   const r = findIn('meets', id), A = meetActs(r.x);
   if (!(await askYes(`حذف ${meetName(r.x)}${A.length ? ` ومعه ${nw(A.length, 'agr', 1)} من سجل المتفق عليه` : ''}؟`))) return;
@@ -9144,7 +9152,7 @@ function uMark(){ uDb = db; uBase = uFlat(); }
    ينكتب في سجل التعديلات بكلمتين (وين، ولمن)، ويتجمع لين يوقف المشرف ٢٠ ثانية أو يطلع من الموقع.
    المالية بدون أي تفصيل، لأن السجل مشترك */
 const ACT_T = {att:'كشف الحضور', absent:'كشف الحضور', mk:'نقاط التحفيزي', mi:'نقاط التحفيزي', excel:'المتميزون', pr:'الأذان والصلاة', prayT:'الأذان والصلاة', prayD:'الأذان والصلاة', med:'الصور', album:'الصور', crev:'مراجعة اللجان', cars:'السيارات', sched:'الجدول', lesson:'الدرس', lrate:'تقييم الدرس', comp:'المسابقة', supplies:'الأغراض', rating:'التقييم', notes:'الملاحظات', soc:'جدول الكرماء', amir:'الأمير', annSent:'إعلان الأهالي', place:'المكان', restId:'المكان', pk:'المكان', mx:'المكان', loc:'المكان', bk:'الحجز', date:'الموعد', meetAt:'مكان التجمع', meetTxt:'مكان التجمع', meet:'مكان التجمع', clip:'مقطع السيارة'},
-  ACT_M = {ax:'المحاور', pos:'الإيجابيات', neg:'السلبيات', rec:'التوصيات', st:'مراجعة الطلاب', cr:'سير اللجان', sx:'خانات الاجتماع', who:'الحضور', th:'قراءة التعاهد', t0:'وقت الاجتماع', ms:'وقت الاجتماع', sum:'الملخص', date:'الموعد', time:'الموعد', pm:'الموعد', tp:'النموذج', fx:'النموذج', place:'المكان', lead:'المسؤول', lm:'المسؤول'},
+  ACT_M = {ax:'المحاور', pos:'الإيجابيات', neg:'السلبيات', rec:'التوصيات', st:'مراجعة الطلاب', cr:'سير اللجان', sx:'خانات الاجتماع', who:'الحضور', th:'قراءة التعاهد', t0:'وقت الاجتماع', ms:'وقت الاجتماع', sum:'الملخص', date:'الموعد', od:'الموعد', time:'الموعد', pm:'الموعد', tp:'النموذج', fx:'النموذج', place:'المكان', lead:'المسؤول', lm:'المسؤول'},
   ACT_P = {weeks:'الأسابيع', lessons:'الدروس', les:'الدروس', tasks:'اللجان والمهام', calendar:'التقويم', goals:'الأهداف', rules:'الضوابط', days:'البرنامج الأسبوعي', sch:'المواعيد', ser:'الدرس المستمر'},
   ACT_A = {lessons:'الدروس السابقة', ideas:'أفكار المسابقات', rests:'الاستراحات', zones:'الأحياء', bank:'بنك الأسئلة', tcat:'أنواع الرحلات', sup:'قائمة الأغراض'},
   ACT_S = {acts:['المتفق عليه', 't'], gifts:['الجوائز', 't'], evs:['مواعيد الجدول', 't'], contests:['مسابقات التحفيزي', 'name']};

@@ -7,7 +7,7 @@
 <script>
 /* تقرير الأعطال: يوصلنا إذا تعطل شي عند مشرف أو ولي أمر. فيه نوع العطل ومكانه في ملفات الموقع والشاشة ونوع الجوال بس.
    ما ينرسل اسم ولا رقم ولا رابط ولا ملاحظة: أي كلام عربي أو أرقام أو نص بين علامات تنصيص ينشال قبل الإرسال. */
-(function(){var DSN='https://81ff33a4d9eb6f90fa38129f10e56c04@o4512668607905792.ingest.de.sentry.io/4512669270933584',V='86',KEY='wtd-err',n=0,seen={};
+(function(){var DSN='https://81ff33a4d9eb6f90fa38129f10e56c04@o4512668607905792.ingest.de.sentry.io/4512669270933584',V='87',KEY='wtd-err',n=0,seen={};
  function clean(m){m=String(m==null?'':m).slice(0,400);var keep=[];
   m=m.replace(/\((reading|setting) '([A-Za-z_$][A-Za-z_$]{0,20})'\)/g,function(a){keep.push(a);return '\u0001'+(keep.length-1)+'\u0001'});
   m=m.replace(/^(Uncaught )?([\w.]*Error: )?([A-Za-z_$][\w$.]{0,40}) (is not (?:defined|a function|iterable|an object))/,function(a,u,t,i,r){if(/\d/.test(i)&&i.length>10)i='…';keep.push((t||'')+i+' '+r);return '\u0001'+(keep.length-1)+'\u0001'});
@@ -2204,6 +2204,7 @@ const HELP=[
  ['تقييم اللجان','نهاية الفصل: «الخطة» ← «تقييم اللجان». كل مشرف يقيّم كل لجنة ويكتب ملاحظته.'],
  ['الأسر والبطولات','«الأسر» لتوزيع الطلاب على الأسر كل فصل. و«البطولات» تُنشئ فيها دورياً أو خروج المغلوب أو مجموعات، وتسجّل النتائج والهدافين والبطاقات. وزر «ابدأ مباراة» يفتح شاشة فيها وقت المباراة ونتيجتها: اضغط على جهة الفريق لتسجيل هدف واختيار من سجّله ومن صنعه، وعند الحفظ تدخل النتيجة في الترتيب. وتعمل الشاشة بدون إنترنت.'],
  ['الاجتماعات والمتفق عليه','«الاجتماعات» ← «اجتماع جديد»: اكتب إيجابيات الماضي وسلبياته والمحاور والمتفق عليه. يُضاف كل اتفاق تلقائياً إلى «المتفق عليه»، وتحدد له مسؤولاً ولجنة وموعداً. وتبقى الاجتماعات السابقة بملخصاتها.'],
+ ['الاجتماع في الفصل الجديد','للاجتماع نموذجان يتبدلان مع كل اجتماع: أ لمتابعة أبناء المشرفين وسير الطلاب، وب لمتابعة سير اللجان، ومسؤوله أمير الرحلة القادمة. حدد يومه من «جدولة الاجتماعات». واضغط «ابدأ الاجتماع» لحساب مدته، و«ترحيل» لنقل المحور الذي لم يكتمل إلى الاجتماع القادم. والأمور المتفق عليها من قبل تجدها داخل محور «متابعة المتفق عليه السابق»، وتقييم الدرس الأسبوعي في «الماضي».'],
  ['كل مشرف وخاناته','تظهر كل خانة لمسؤولها فقط، حسب لجانه. ويغيّر المشرف الرئيسي المسؤول من «الخطة» ← «المهام» ← «لمن تظهر كل خانة».'],
  ['مهام اللجان','«الاجتماعات» ← «مهام اللجان»: كل لجنة ومهامها والمنجز منها. وتوزيع اللجان نفسها من «الخطة» ← «المهام».'],
  ['المالية','مقفلة، ولا تظهر إلا لمسؤولها. ويختاره المشرف الرئيسي من «الخطة» ← «المهام» ← «لمن تظهر كل خانة»، ويستطيع أن يفتحها لنفسه من المكان نفسه. سجّل كل مبلغ داخل وكل مصروف، ويظهر لك الباقي. وإذا دفع المشرف من جيبه فضع علامة على المصروف، فيظهر في قائمة السداد حتى يُسدَّد.'],
@@ -2566,7 +2567,7 @@ function fileTrips(X){const T=tripCount(X);let h=`<h2>الرحلات</h2>`;
  return h}
 function tripsWin(){try{const f=document.getElementById('tripsF'),w=f&&f.contentWindow;return w&&w.WTD_stuTrips?w:null}catch(e){return null}}
 /* رقم النسخة يتغيّر مع كل نشر. sw.js يقراه من هنا عشان يحفظ صفحة الرحلات اللي تناسب هذي الصفحة */
-const TRV='trips.html?v=1799070086';
+const TRV='trips.html?v=1799070087';
 function tripsNew(tv,hide){const f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.hidden=!!hide;f.addEventListener('load',()=>{try{['pointerdown','keydown'].forEach(k=>f.contentWindow.addEventListener(k,()=>{lastUse=Date.now()},true))}catch(e){}});f.src=TRV+'#'+tv;if(arcEl)f.setAttribute('inert','');document.body.appendChild(f);return f}
 function ensureTrips(){if(!document.getElementById('tripsF'))tripsNew('trips',true)}
 function termRange(){const t=TERM();if(!t)return ['',''];const a=parse(t.start);return [iso(a),iso(addD(a,7*t.weeks-1))]}
@@ -3784,7 +3785,7 @@ const arcWk=(tid,p)=>p.startsWith('weeks/')&&(tid==='t1'?/^w\d+$/.test(p.slice(6
 function arcLast(t,W){let n=0,d='';Object.keys(W).forEach(id=>{if(!arcWk(t.id,'weeks/'+id))return;const k=+/\d+$/.exec(id)[0];['rec','notes','tas'].forEach(q=>Object.entries((W[id]||{})[q]||{}).forEach(([s,v])=>{if(arcNil(arcPk(v)))return;const x=iso(addD(parse(t.start),7*(k-1)+(+s.split('@')[1]||0)));if(k>n)n=k;if(x>d)d=x}))});return {n,d}}
 /* اليوم اللي ينفتح عليه الفصل: آخر يوم صار فيه شي منه (تحضير أو رحلة أو اجتماع، أو نقاط أو متن أو متابعة طالب أو تقرير)، مو يوم النقل اللي يكون غالباً في الإجازة */
 const arcDs=o=>typeof o==='string'?[o]:o&&typeof o==='object'?Object.values(o).flatMap(arcDs):[],
- arcDay=(la,I,d,bn,sm)=>[la.d].concat(I.trip.filter(t=>t.place||t.restId||!arcNil(t.att)).map(t=>t.date),I.meet.filter(m=>m.sum||[m.who,m.pos,m.neg,m.st].some(x=>!arcNil(x))).map(m=>m.date),bn.map(b=>b.date),
+ arcDay=(la,I,d,bn,sm)=>[la.d].concat(I.trip.filter(t=>t.place||t.restId||!arcNil(t.att)).map(t=>t.date),I.meet.filter(m=>m.sum||m.ms||m.th||[m.who,m.pos,m.neg,m.st,m.rec,m.cr].some(x=>!arcNil(x))).map(m=>m.date),bn.map(b=>b.date),
   arcDs([(sm.matn||{}).done,(sm.matn||{}).kh,sm.sonr,sm.reps])).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)&&x<=d).sort().pop()||d;
 /* فصل سابق ما انحفظت نسخته وقتها: البيانات الحالية ترجع لآخر يوم فيه (d)، واللي بعده ينشال. وقائمة الطلاب تبقى الحالية */
 function arcCut(D,tid,d){const C=D['app/config'],T=D['app/trips'],st=C.terms.find(t=>t.id===tid).start,late=C.terms.filter(t=>t.start>st).map(t=>t.id),end=+addD(parse(d),1),sm=arcSm(D,tid),sem=T.semesters||{},drop=(o,f)=>Object.keys(o||{}).forEach(k=>{if(f(o[k]||{}))delete o[k]});

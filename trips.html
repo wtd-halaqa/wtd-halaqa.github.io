@@ -4432,25 +4432,40 @@ function carsMessage(t, mode){
   return L.map(x => /https?:\/\/|هدهد/.test(x) ? x : arD(x)).join('\n');
 }
 /* ---------- ملف PDF للجدول ----------
-   full: مع الأغراض والسيارات، للمشرفين. وبدونها ما يطلع فيه أي اسم طالب ولا فكرة المسابقة، فينرسل للجميع. والرسم في الصفحة الرئيسية (tripPdf) */
+   الأولى للجميع: الجدول ومشايخ الرحلة والروابط، وما تطلع فيها فكرة المسابقة. وfull للمشرفين: معها الأغراض والسيارات.
+   والرسم في الصفحة الرئيسية (tripPdf) */
 function openPdf(){
-  openModal('ملف PDF لجدول الرحلة', `<div class="mnu-l"><button class="btn btn-main keep" onclick="tripPdf(0,this)">الجدول فقط</button><p class="mut">المكان والأوقات والفقرات ومقدموها، بدون أسماء الطلاب. يناسب الجميع.</p>
+  const t = T(); if (!t) return;
+  openModal('ملف PDF لجدول الرحلة', `${canEdit(t) ? `<label class="field">رابط مقطع السيارة (اختياري)<input type="url" dir="ltr" id="pdfClip" value="${esc(t.clip || '')}" placeholder="https://" onchange="setClip(this)"></label><p class="mut" style="margin:6px 0 16px">يظهر زرّاً في الملف بجانب موقع الرحلة.</p>` : ''}
+    <div class="mnu-l"><button class="btn btn-main keep" onclick="tripPdf(0,this)">الجدول للجميع</button><p class="mut">الأوقات والفقرات، والإمام والمؤذن وصاحب الكلمة في كل صلاة، والروابط. ولا تظهر فيه فكرة المسابقة.</p>
     <button class="btn keep" onclick="tripPdf(1,this)">الجدول مع الأغراض والسيارات</button><p class="mut">للمشرفين فقط، لأن فيه أسماء الطلاب في السيارات.</p></div>
     <div class="mfoot"><span></span><button class="btn keep" onclick="closeModal()">إغلاق</button></div>`);
 }
+function setClip(el){
+  let u = el.value.trim(); if (u && !/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
+  if (u && !(safeUrl(u) && /^https?:\/\/[^\s/]+\.[^\s]+$/i.test(u))) { el.value = (T() || {}).clip || ''; alert('هذا ليس رابطاً. انسخ رابط المقطع كاملاً والصقه هنا.'); return; }
+  el.value = u; setTF('clip', u);
+}
+// لون الفقرة: تنقّل أو صلاة أو فقرة. واللي كتبه المشرف بيده يُعرف من اسمه
+const pdfK = it => { const n = fnorm(it.name || ''); return it.kind === 'pray' || !it.kind && /^(ال)?(وضوء|صلاه|اذان|اقامه)|^رفع الاذان/.test(n) ? 'pray' : !it.kind && /^(ال)?(انطلاق|وصول|عوده|رجوع|رجعه|تجمع|تحرك|مغادره|ركوب)/.test(n) ? 'go' : ''; };
 function pdfSpec(t, full){
-  const sc = t.sched || {}, loc = tripLoc(t), K = {pray:'pray', lesson:'les', comp:'comp'}, rows = [], all = schedCalc(t).rows, has = k => all.some(r => r.it.kind === k), meet = t.meetTxt || (t.meet ? fmtTime(t.meet) : '');
+  const sc = t.sched || {}, loc = tripLoc(t), all = schedCalc(t).rows, has = k => all.some(r => r.it.kind === k), meet = t.meetTxt || (t.meet ? fmtTime(t.meet) : ''), rows = [], at = {};
   if (meet || t.meetAt) rows.push({tm:meet, t:'التجمع وتوزيع السيارات', s:t.meetAt ? 'في ' + t.meetAt : '', k:'go'});
   if (sc.depart) rows.push({tm:fmtTime(sc.depart), t:'الانطلاق', k:'go'});
-  all.filter(r => r.from != null).concat(all.filter(r => r.from == null)).forEach(r => { const f = itemInfo(t, r.it); rows.push({tm:r.from != null ? fmtM(r.from) : '', to:r.to != null && r.it.dur ? fmtM(r.to) : '', t:r.it.kind === 'comp' && !full ? 'المسابقة' : f.name, s:full || r.it.kind !== 'pray' ? f.byName || '' : '', k:K[r.it.kind] || ''}); });
+  all.filter(r => r.from != null).concat(all.filter(r => r.from == null)).forEach(r => { const f = itemInfo(t, r.it), k = pdfK(r.it), tm = r.from != null ? fmtM(r.from) : ''; if (r.it.pk) at[r.it.pk] = tm;
+    rows.push({tm, t:r.it.kind === 'comp' && !full ? 'المسابقة' : f.name, s:r.it.kind === 'pray' ? '' : f.byName || '', k, peg:k === 'pray' && /^(ال)?صلاه/.test(fnorm(f.name)) ? 1 : 0}); });
   if (sc.ret) rows.push({tm:fmtTime(sc.ret), t:'العودة', k:'go'});
-  const S = [{t:'البرنامج', rows}], bring = (t.bring || '').split('\n').map(x => x.trim()).filter(Boolean); if (bring.length) S.push({t:'يُحضر الطالب معه', list:bring});
+  const pr = t.pr || {}, duty = tripPrays(t).map(([k, n]) => { const p = pr[k] || {}, o = {n, tm:at[k] || ''}; DUTY.forEach(([d]) => { o[d] = p[d] ? dutyName(d, p[d]) || '' : ''; }); return o; }), url = loc ? gmap(loc) : '', clip = safeUrl(t.clip), pk = pkOf(t);
+  const o = {title:'رحلة ' + wd(t.date), date:`${hTxt(t.date)} هـ، ${gTxt(t.date)} م`, pk, place:{k:'المكان', v:placeOf(t) || 'لم يُحدَّد', url},
+    facts:[meet || t.meetAt ? {k:'التجمع', v:meet || t.meetAt, s:meet ? t.meetAt || '' : ''} : 0, sc.ret ? {k:'العودة', v:fmtTime(sc.ret)} : 0].filter(Boolean),
+    more:[t.amir ? ['أمير الرحلة', supName(t.amir)] : 0, has('lesson') || !(t.lesson.title || lesWho(t)) ? 0 : ['الدرس', [t.lesson.title, lesWho(t)].filter(Boolean).join('، ')], has('comp') || !t.comp.by && !(full && compTxt(t)) ? 0 : ['المسابقة', [full ? compTxt(t) : '', supName(t.comp.by)].filter(Boolean).join('، ')]].filter(x => x && x[1]),
+    rows, flex:'الجدول مرن وقابل للتعديل', duty:duty.filter(d => d.i || d.a || d.k), bring:(t.bring || '').split('\n').map(x => x.trim()).filter(Boolean),
+    links:clip ? [url ? {t:'موقع ' + (pk === 'mix' || !pkL(pk) ? 'الرحلة' : 'ال' + pkL(pk)), s:'اضغط لفتح الخريطة', url} : 0, {t:'مقطع السيارة', s:'اضغط لتشغيل المقطع', url:clip, v:1}].filter(Boolean) : []};
   if (full) {
-    supGroupNames(t.supplies).forEach((g, i) => { const L = t.supplies.filter(x => (x.g || '') === g); if (L.length) S.push({t:g || 'أغراض أخرى', sub:1, top:S.some(x => x.sub) ? '' : 'الأغراض', list:L.map(x => x.t), ck:L.map(x => !!x.done)}); });
-    [['go', 'سيارات الذهاب'], ['back', 'سيارات العودة']].forEach(([m, n]) => { const p = (t.cars || {})[m]; if (!p) return; const C = activeCars(t).map(c => { const ids = (p.map[c.id] || []).filter(x => stu(x)); return {t:c.name, s:c.car || '', list:(m === 'back' ? dropOrder(ids, loc) : ids.map(stu)).map(x => x.name)}; }).filter(c => c.list.length); if (C.length) S.push({t:n, cars:C}); });
+    o.sup = supGroupNames(t.supplies).map(g => { const L = t.supplies.filter(x => (x.g || '') === g); return {t:g || 'أغراض أخرى', list:L.map(x => x.t), ck:L.map(x => !!x.done)}; }).filter(g => g.list.length);
+    o.cars = [['go', 'سيارات الذهاب'], ['back', 'سيارات العودة']].map(([m, n]) => { const p = (t.cars || {})[m]; return {t:n, cars:!p ? [] : activeCars(t).map(c => { const ids = (p.map[c.id] || []).filter(x => stu(x)); return {t:c.name, s:c.car || '', list:(m === 'back' ? dropOrder(ids, loc) : ids.map(stu)).map(x => x.name)}; }).filter(c => c.list.length)}; }).filter(g => g.cars.length);
   }
-  return {title:'جدول رحلة ' + wd(t.date), sub:`${hTxt(t.date)} هـ، ${gTxt(t.date)} م`, url:loc ? gmap(loc) : '',
-    info:[['المكان', placeOf(t) || 'لم يُحدَّد'], ['أمير الرحلة', supName(t.amir) || 'لم يُحدَّد']].concat(meet && sc.ret ? [['الوقت', `من ${meet} إلى ${fmtTime(sc.ret)}`]] : [], has('lesson') ? [] : [['الدرس', [t.lesson.title, lesWho(t)].filter(Boolean).join('، ') || 'لم يُحدَّد']], has('comp') ? [] : [['المسابقة', [full ? compTxt(t) : '', supName(t.comp.by)].filter(Boolean).join('، ') || 'لم تُحدَّد']]), S};
+  return o;
 }
 async function tripPdf(full, b){
   const t = T(); if (!t || !HQ || !HQ.tripPdf) return; const w = b && b.textContent; if (b) { b.disabled = true; b.textContent = 'يُجهَّز الملف…'; }
@@ -8659,7 +8674,7 @@ function uMark(){ uDb = db; uBase = uFlat(); }
 /* ---------- سجل الزيارات: وش عدّل كل مشرف في هذي الصفحة ----------
    ينكتب في سجل التعديلات بكلمتين (وين، ولمن)، ويتجمع لين يوقف المشرف ٢٠ ثانية أو يطلع من الموقع.
    المالية بدون أي تفصيل، لأن السجل مشترك */
-const ACT_T = {att:'كشف الحضور', absent:'كشف الحضور', mk:'نقاط التحفيزي', mi:'نقاط التحفيزي', excel:'المتميزون', pr:'الأذان والصلاة', prayT:'الأذان والصلاة', prayD:'الأذان والصلاة', med:'الصور', album:'الصور', crev:'مراجعة اللجان', cars:'السيارات', sched:'الجدول', lesson:'الدرس', lrate:'تقييم الدرس', comp:'المسابقة', supplies:'الأغراض', rating:'التقييم', notes:'الملاحظات', soc:'جدول الكرماء', amir:'الأمير', annSent:'إعلان الأهالي', place:'المكان', restId:'المكان', pk:'المكان', mx:'المكان', loc:'المكان', bk:'الحجز', date:'الموعد', meetAt:'مكان التجمع', meetTxt:'مكان التجمع', meet:'مكان التجمع'},
+const ACT_T = {att:'كشف الحضور', absent:'كشف الحضور', mk:'نقاط التحفيزي', mi:'نقاط التحفيزي', excel:'المتميزون', pr:'الأذان والصلاة', prayT:'الأذان والصلاة', prayD:'الأذان والصلاة', med:'الصور', album:'الصور', crev:'مراجعة اللجان', cars:'السيارات', sched:'الجدول', lesson:'الدرس', lrate:'تقييم الدرس', comp:'المسابقة', supplies:'الأغراض', rating:'التقييم', notes:'الملاحظات', soc:'جدول الكرماء', amir:'الأمير', annSent:'إعلان الأهالي', place:'المكان', restId:'المكان', pk:'المكان', mx:'المكان', loc:'المكان', bk:'الحجز', date:'الموعد', meetAt:'مكان التجمع', meetTxt:'مكان التجمع', meet:'مكان التجمع', clip:'مقطع السيارة'},
   ACT_M = {ax:'المحاور', pos:'الإيجابيات', neg:'السلبيات', st:'مراجعة الطلاب', who:'الحضور', sum:'الملخص', date:'الموعد', place:'المكان', lead:'المسؤول'},
   ACT_P = {weeks:'الأسابيع', lessons:'الدروس', les:'الدروس', tasks:'اللجان والمهام', calendar:'التقويم', goals:'الأهداف', rules:'الضوابط', days:'البرنامج الأسبوعي', sch:'المواعيد', ser:'الدرس المستمر'},
   ACT_A = {lessons:'الدروس السابقة', ideas:'أفكار المسابقات', rests:'الاستراحات', zones:'الأحياء', bank:'بنك الأسئلة', tcat:'أنواع الرحلات', sup:'قائمة الأغراض'},

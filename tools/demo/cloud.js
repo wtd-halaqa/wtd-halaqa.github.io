@@ -1,5 +1,6 @@
 /* نسخة العرض: بديل الحسابات وقاعدة البيانات. كل شي ينحفظ في هذا الجهاز بس، ويرجع لأوله بزر أو لحاله بعد أسبوعين. */
 (function () {
+  if (window.WTD_ARC) return; // فصل مفتوح من الأرشيف: بياناته من نسخته (arch/box.js)
   var W = window, LS = W.localStorage, SS = W.sessionStorage, DBK = 'demo-db', VK = 'demo-seed', ME = 'demo@example.com', PW = 'demo-demo', DAY = 864e5;
   var SEED = /*SEED*/null, VER = '/*VER*/';
   var clone = function (o) { return o === undefined ? undefined : JSON.parse(JSON.stringify(o)); };

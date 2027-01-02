@@ -11,7 +11,8 @@
 (function () {
   var W = window, P = 'athar:', B = new URL('./', location.href).pathname, mem = {};
   try { if (W.parent !== W && W.parent.DEMOMEM) mem = W.parent.DEMOMEM; } catch (e) {} W.DEMOMEM = mem; // متصفح يمنع التخزين: الصفحتان تشتركان في ذاكرة مؤقتة
-  /* ---- الذاكرة ---- */
+  /* ---- الذاكرة (داخل أرشيف الفصول: arch/box.js عازلها أصلاً، ومعها النت) ---- */
+  if (!W.WTD_ARC) (function () {
   function box(name) {
     var R = null; try { R = W[name]; R.setItem(P + '_', '1'); R.removeItem(P + '_'); } catch (e) { R = null; }
     var M = mem[name] = mem[name] || {}, own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
@@ -34,10 +35,12 @@
   if (W.BroadcastChannel) { var BC = W.BroadcastChannel, bc = function (n) { return new BC(P + n); }; bc.prototype = BC.prototype; W.BroadcastChannel = bc; }
   if (W.caches) { var ca = W.caches; put('caches', { open: function (n) { return ca.open(P + n); }, has: function (n) { return ca.has(P + n); }, delete: function (n) { return ca.delete(P + n); }, keys: function () { return ca.keys().then(function (L) { return L.filter(function (k) { return k.indexOf(P) === 0; }).map(function (k) { return k.slice(P.length); }); }); }, match: function (r, o) { return ca.match(r, o); } }); }
   try { var sw = navigator.serviceWorker, regs = sw && sw.getRegistrations && sw.getRegistrations.bind(sw); if (regs) sw.getRegistrations = function () { return regs().then(function (L) { return L.filter(function (r) { return new URL(r.scope).pathname.indexOf(B) === 0; }); }); }; } catch (e) {}
+  })();
   /* ---- النت ---- */
   var OK = /^(cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com|api\.open-meteo\.com|router\.project-osrm\.org|routes\.googleapis\.com|api\.tomtom\.com|[\w-]+\.ingest\.(de\.)?sentry\.io|[a-c]\.tile\.openstreetmap\.org)$/;
   var can = function (u) { u = new URL(u, location.href); return u.origin === location.origin || /^(data|blob):$/.test(u.protocol) || OK.test(u.hostname); }, net = W.fetch && W.fetch.bind(W);
   W.fetch = function (r, o) {
+    if (W.WTD_ARC) return net(r, o);
     var u = String(r && r.url || r), f = null; try { f = (W.DEMO || W.parent.DEMO).fetch(new URL(u, location.href), o || {}); } catch (e) {}
     if (f) return f; return can(u) ? net(r, o) : Promise.reject(new TypeError('demo: blocked'));
   };
@@ -1013,6 +1016,17 @@ button.gft:active{transform:scale(.985)}
 .gft-p::before{top:-1px;border-top:0;border-radius:0 0 9px 9px}
 .gft-p::after{bottom:-1px;border-bottom:0;border-radius:9px 9px 0 0}
 body.ro main .gft-s{pointer-events:auto;opacity:1}
+/* بطاقة الفصل في «أرشيف الفصول»: خاناته، وكل خانة تنفتح داخله */
+.arc-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.arc-g button{display:flex;flex-direction:column;justify-content:center;min-height:64px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);color:var(--txt);font:inherit;text-align:start;cursor:pointer;transition:border-color .2s}
+.arc-g button:hover{border-color:var(--or)}
+.arc-g b{font-weight:600}
+.arc-g small{color:var(--mut);font-size:13px}
+/* أرشيف الفصول (الصفحة مفتوحة من الأرشيف): كل شي ينقرأ وأزرار القراءة تشتغل، وأزرار التعديل مقفلة */
+.arc .ro-note{display:none!important}
+.arc .ro main [onclick^="go("],.arc .ro main [onclick*=";go("],.arc .ro main [onclick^="goBack("],.arc .ro main [onclick^="openTrip("],.arc .ro main [onclick^="copyBox("],.arc .ro main [onclick^="cupShare("],.arc .ro main [onclick^="window.print("],.arc .ro main [onclick^="HQ.stu.reports"],.arc .ro main a.btn[href],.arc .ro main [onclick$="render()"]:not([onclick^="show"]):not([onclick^="taskEdit"]):not([onclick^="finStart"]),.arc .ro main [onclick^="showCh"],.arc .ro main select[onchange$="render()"]:not([onchange*="save"]):not([onchange*="persist"]),.arc .ro main input[onchange$="this.checked;render()"],.arc .ro .modal [onclick^="closeModal("]{pointer-events:auto!important;opacity:1!important}
+.arc .ro main input:not(:placeholder-shown),.arc .ro main select,.arc .ro main textarea:not(:placeholder-shown),.arc .ro .modal input:not(:placeholder-shown),.arc .ro .modal select,.arc .ro .modal textarea:not(:placeholder-shown){opacity:1}
+.arc .ro .kt,.arc .ro [onclick^="moveItem("],.arc .ro [onclick^="setSched("],.arc .ro [onclick^="rate("],.arc .ro #rStars button{pointer-events:none}
 </style>
 <style id="wtd-cup-css">
 /* ===== البطولات ===== */
@@ -1858,7 +1872,7 @@ const BIG = 1.5; // الطالب الكبير ياخذ مقعد ونص
 
 let db = null, photos = {};
 let view = 'trips', curTrip = null, tab = 'prog', showForm = false, tripDay = '', carMode = 'go';
-let semView = null, leagueId = null, leagueTab = 'table', archTab = 'lessons', stuSearch = '';
+let semView = null, leagueId = null, leagueTab = 'table', archTab = 'terms', stuSearch = '';
 let mDraft = null, showLeagueForm = false, allPastTue = false, allPastTrips = false;
 let me = (() => { try { return localStorage.getItem('athar_me') || ''; } catch(e) { return ''; } })();
 
@@ -1892,7 +1906,7 @@ const NW = {
   meet:['اجتماع واحد', 'اجتماعين', 'اجتماعات', 'اجتماع'], agr:['اتفاق واحد', 'اتفاقين', 'اتفاقات', 'اتفاق'], pos:['إيجابية واحدة', 'إيجابيتين', 'إيجابيات', 'إيجابية'], neg:['سلبية واحدة', 'سلبيتين', 'سلبيات', 'سلبية'],
   les:['درس واحد', 'درسين', 'دروس', 'درس'], mtg:['لقاء واحد', 'لقاءين', 'لقاءات', 'لقاء'], min:['دقيقة واحدة', 'دقيقتين', 'دقائق', 'دقيقة'], fam:['أسرة واحدة', 'أسرتين', 'أسر', 'أسرة'],
   pair:['زوج واحد', 'زوجين', 'أزواج', 'زوج'], pt:['نقطة واحدة', 'نقطتين', 'نقاط', 'نقطة'], ply:['لاعب واحد', 'لاعبين', 'لاعبين', 'لاعب'],
-  cont:['مسابقة واحدة', 'مسابقتين', 'مسابقات', 'مسابقة'], car:['سيارة واحدة', 'سيارتين', 'سيارات', 'سيارة'], seat:['مقعد واحد', 'مقعدين', 'مقاعد', 'مقعد'], rest:['استراحة واحدة', 'استراحتين', 'استراحات', 'استراحة'], gift:['جائزة واحدة', 'جائزتين', 'جوائز', 'جائزة'], slot:['مكان واحد', 'مكانين', 'أماكن', 'مكان']
+  cont:['مسابقة واحدة', 'مسابقتين', 'مسابقات', 'مسابقة'], car:['سيارة واحدة', 'سيارتين', 'سيارات', 'سيارة'], seat:['مقعد واحد', 'مقعدين', 'مقاعد', 'مقعد'], rest:['استراحة واحدة', 'استراحتين', 'استراحات', 'استراحة'], cup:['بطولة واحدة', 'بطولتين', 'بطولات', 'بطولة'], ses:['جلسة واحدة', 'جلستين', 'جلسات', 'جلسة'], gift:['جائزة واحدة', 'جائزتين', 'جوائز', 'جائزة'], slot:['مكان واحد', 'مكانين', 'أماكن', 'مكان']
 };
 // nom للمثنى المرفوع (طالبان)، والتمييز بعد ١١ إلى ٩٩ منصوب (١١ طالباً)
 const tmz = w => w.endsWith('ة') ? w : w.endsWith('اء') ? w + 'ً' : w + 'اً';
@@ -2423,6 +2437,8 @@ function setDb(f){ const o = db; finKeep(() => { db = normalize(deserialize(unfl
 /* اللي انرسل: يتركّب فوق أي نسخة أقدم توصل بعده، وإلا يختفي التعديل من الشاشة لحظة. ويبقى ثانيتين ونص بعد تأكيد الخادم، لأن الجوال البطيء ممكن يتأخر في النسخ القديمة */
 const FLY = new Set();
 let lastSnap = null, reSnap = null;
+// بيانات الرحلات كما هي في القاعدة: يعرف منها الأرشيف لو وصل تعديل متأخر
+window.WTD_raw = () => lastSnap && lastSnap.data();
 function flyOff(x){ if (lastSnap && lastSnap.metadata.hasPendingWrites || x.tx && Date.now() - x.at < 20000 && Object.keys(x.v).some(k => !x.in[k])) { setTimeout(flyOff, 1000, x); return; } FLY.delete(x); if (!lastSnap) return; const f = flatTop(lastSnap.data()); if (Object.keys(x.v).some(k => f[k] !== x.v[k])) reSnap(lastSnap); }
 /* يركّب اللي انرسل على نسخة القاعدة f. ولو تعديل مشرف ثاني على نفس القائمة انحفظ بنفس اللحظة ومسح تعديلي (ما كان وصله)، يرجع تعديلي على قائمته وينرسل مرة ثانية */
 function overlay(f, fromSrv){
@@ -2777,7 +2793,7 @@ window.WTD_stuTrips = (id, from, to) => {
 window.WTD_planSetup = () => { planSemId = ''; planTab = 'setup'; if (db) render(); };
 window.WTD_home = () => { curTrip = null; curMeet = null; if (typeof leagueTab !== 'undefined') mDraft = null; if (db) render(); window.scrollTo(0,0); };
 window.WTD_go = v => { if (v === view) return; tvClose(); view = v; curTrip = null; curMeet = null; if (db) render(); window.scrollTo(0,0); };
-function openTrip(id){ if (spotEnd) spotEnd(); view = 'trips'; curTrip = id; tab = 'prog'; render(); window.scrollTo(0,0); if (HQ) try { if (parent.location.hash.slice(1) !== 'trips') parent.location.hash = 'trips'; } catch(e) {} }
+function openTrip(id){ if (arcOpen('trip', id)) return; if (spotEnd) spotEnd(); view = 'trips'; curTrip = id; tab = 'prog'; render(); window.scrollTo(0,0); if (HQ) try { if (parent.location.hash.slice(1) !== 'trips') parent.location.hash = 'trips'; } catch(e) {} }
 function setTab(k){ tab = k; render(); }
 function setMe(v){ me = v; try { localStorage.setItem('athar_me', v); } catch(e) {} render(); }
 
@@ -2812,6 +2828,7 @@ function render(){
   if (!shut()) { if (pend) settle(); if (finPend) finTake(finPend); }
   if (!pend && !finPend) needRender = false;
   if (syncTerms() && !RO()) autoPersist();
+  arcTidy();
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
   if (FBM()) {
     const mine = db.supervisors.find(x => x.email && x.email === HQ.ME);
@@ -2843,7 +2860,7 @@ let pageKey = '';
 // البطاقات اللي تنفتح بالضغط توصلها لوحة المفاتيح، والخانات اللي بدون اسم تاخذ اسمها من التلميح
 function keysOn(root){
   const R = root || $('#main');
-  if (RO()) R.querySelectorAll('input[type=checkbox], input[type=radio]').forEach(i => { if (!i.closest('.keep')) i.disabled = true; });
+  if (RO()) R.querySelectorAll('input[type=checkbox], input[type=radio]').forEach(i => { if (!i.closest('.keep') && !(window.WTD_ARC && /^\w+=this\.checked;render\(\)$/.test(i.getAttribute('onchange')))) i.disabled = true; });
   R.querySelectorAll('div[onclick], article[onclick], tr[onclick]').forEach(e => { if (!e.hasAttribute('tabindex')) { e.tabIndex = 0; e.setAttribute('role', 'button'); e.dataset.kb = 1; } });
   R.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea').forEach(i => { if (i.getAttribute('aria-label') || (i.labels && i.labels.length)) return; const w = i.closest('.stu') && i.closest('.stu').querySelector('.nm'), t = (w ? w.textContent.trim() + '، ' : '') + (i.placeholder || (i.options && i.options[0] ? i.options[0].text : '')) || (i.previousElementSibling ? i.previousElementSibling.textContent : ''); if (t) i.setAttribute('aria-label', t.trim().slice(0, 60)); });
 }
@@ -2863,7 +2880,7 @@ function showTab(x0){
 function goPlan(k, s){ planSemId = ''; planTab = k; go('plan'); render(); if (s) spot(s); }
 // s: المطلوب داخل الرحلة. القسم (k) بدون خانة ينفتح على أوله
 const SPOT = {place:'.p-amir', meet:'.p-amir [type=time]', les:'.p-les', comp:'.p-comp', bk:'.p-bk'};
-function goTrip(id, k, s){ openTrip(id); if (k) setTab(k); if (s) spot(SPOT[s]); else if (k) spot('.tabs.inner'); }
+function goTrip(id, k, s){ if (arcOpen('trip', id)) return; openTrip(id); if (k) setTab(k); if (s) spot(SPOT[s]); else if (k) spot('.tabs.inner'); }
 // ينزل للمطلوب بدل ما يفتح الصفحة من فوق. ولو وصل شي متأخر فوقه (مثل الجو) يبقى قدامه، إلى أن يلمس المشرف الشاشة
 let spotEnd = null;
 function spot(sel){
@@ -2895,7 +2912,7 @@ function glide(sel){
 const ME_NOW = 3, ME_FAR = 14;
 function meTodo(id){
   const L = [], today = todayIso(), old = addDays(today, -14), far = addDays(today, ME_FAR), P = (curSem() || {}).plan;
-  if (RO()) return L;
+  if (RO() && !window.WTD_ARC) return L;
   db.trips.filter(t => t.date >= today && t.date <= far).sort((a, b) => a.date.localeCompare(b.date)).forEach(t => {
     const near = t.date <= addDays(today, 2), am = t.amir === id ? t.id : '', add = (o, x) => L.push(Object.assign({d:t.date, s:tripAt(t)}, o, x));
     if (am) {
@@ -2985,7 +3002,7 @@ const SOCX = 'أُخرى', SOCK = [['🍶قهوة', 2], ['☕️شاهي', 2], [
 const socOf = o => o.soc && typeof o.soc === 'object' && !Array.isArray(o.soc) ? o.soc : {};
 function socProgs(){
   const today = todayIso();
-  return db.trips.filter(t => t.date >= today).map(t => socProg('trip', t))
+  return liveTrips().filter(t => t.date >= today).map(t => socProg('trip', t))
     .concat(tueWeeks().filter(x => x.w.tue.date >= today && !tueOff(x)).map(x => socProg('tue', x.w.tue))).sort((a, b) => a.d.localeCompare(b.d));
 }
 const socProg = (k, o) => ({k, o, d:o.date, ref:k === 'trip' ? o.id : o.date, s:k === 'trip' ? `الرحلة: ${tripAt(o)}` : ['الدرس الأسبوعي' + (o.topic ? ': ' + [o.topic, o.sub].filter(Boolean).join('، ') : ''), `${wd(o.date)} ${hTxt(o.date)}`].join('، ')});
@@ -3104,7 +3121,7 @@ function jobSt(k, t){
   return {ok:prayDone(t), t:prayDone(t) ? 'الأذان والكلمة والإمامة موزعة' : 'لم يُوزَّع الأذان والكلمة والإمامة', on:`goTrip('${t.id}','page')`};
 }
 const comJobs = c => TJOBS.filter(([, , re]) => re.test(nameKey(c.name))).map(j => j[0]);
-const nextTrip = () => db.trips.filter(t => t.date >= todayIso()).sort((a, b) => a.date.localeCompare(b.date))[0];
+const nextTrip = () => liveTrips().filter(t => t.date >= todayIso()).sort((a, b) => a.date.localeCompare(b.date))[0];
 const stepRow = x => `<button class="me-row st keep ${x.ok ? 'ok' : ''}" onclick="${x.on}"><i>${x.ok ? '✓' : ''}</i><span><b>${esc(x.t)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ''}</span></button>`;
 // خطوات الأمير في رحلته بالترتيب
 function amirSteps(t){
@@ -3127,7 +3144,7 @@ function amirBox(t){
 function comBox(c){
   const s = curSem(), A = items(s.acts).filter(a => a.com === c.id && a.st === 'open').sort((a, b) => (a.due || '9').localeCompare(b.due || '9')), m = c.name.match(/^(.*?)\s*\((.*)\)\s*$/), today = todayIso(), far = addDays(today, ME_FAR), up = [nextTrip()].find(t => t && t.date <= far);
   const cj = comJobs(c), soc = cj.includes('soc') || cj.includes('ann') ? socProgs().filter(p => p.d <= far && ((cj.includes('soc') && socOwn(me)) || (cj.includes('ann') && socSend(p, me)))).slice(0, 2) : [];
-  const jobs = cj.filter(k => k !== 'soc').flatMap(k => k === 'alb' ? [db.trips.filter(t => t.date <= today && t.date >= addDays(today, -14)).sort((a, b) => b.date.localeCompare(a.date))[0] || up].filter(Boolean).map(t => [k, t]) : up ? [[k, up]] : []);
+  const jobs = cj.filter(k => k !== 'soc').flatMap(k => k === 'alb' ? [liveTrips().filter(t => t.date <= today && t.date >= addDays(today, -14)).sort((a, b) => b.date.localeCompare(a.date))[0] || up].filter(Boolean).map(t => [k, t]) : up ? [[k, up]] : []);
   return `<div class="me-com"><h3>${esc(m ? m[1] : c.name)}</h3>${m ? `<span class="mut">${esc(m[2])}</span>` : ''}
     ${jobs.filter(([k, t]) => isJob(k, t, me)).map(([k, t]) => stepRow(Object.assign(jobSt(k, t), {s:tripAt(t)}))).join('')}${soc.map(p => stepRow(socSt(p))).join('')}${A.filter(a => !(a.due > far)).map(a => actRow(a, s, false, true)).join('')}${meLater(A.filter(a => a.due > far).map(a => actRow(a, s, false, true)))}
     ${RO() ? '' : `<div class="mt-add"><input id="cm-${c.id}" placeholder="مهمة جديدة" aria-label="مهمة جديدة للجنة ${esc(c.name)}" onkeydown="if(event.key==='Enter')comAdd('${c.id}')"><button class="btn" onclick="comAdd('${c.id}')">إضافة</button></div>`}</div>`;
@@ -3187,8 +3204,8 @@ function meView(){
   if (!s) return `<div class="panel hero-empty"><b>لم نعرف أي مشرف أنت</b><span class="mut">${FBM() ? 'افتح تبويب «المشرفون» واختر حسابك عند اسمك، فتظهر لك مهامك هنا.' : 'اختر اسمك من أعلى الصفحة.'}</span>${FBM() ? `<button class="btn btn-main keep" style="margin-top:12px" onclick="go('sup')">افتح المشرفون</button>` : ''}</div>`;
   const sm = curSem(), P = (sm || {}).plan, far = addDays(todayIso(), ME_FAR), rolesA = meRoles(me), roles = rolesA.filter(x => x.d <= far), fams = famsOfSup(me);
   const pool = P ? migrateTasks(P).pool : [], mine = pool.filter(t => t.sup === me && !isFamHead(t.name)), all = pool.filter(t => t.sup === 'all'), cust = db.custody.filter(c => c.holder === me);
-  const amT = RO() ? null : db.trips.filter(t => t.amir === me && t.date >= todayIso() && t.date <= far).sort((a, b) => a.date.localeCompare(b.date))[0], {now, soon} = meSplit(meTodo(me).filter(x => !(amT && x.am === amT.id))), amUp = amT && amT.date <= addDays(todayIso(), ME_NOW), amN = amT ? amirSteps(amT).filter(x => !x.ok).length : 0; // قرب الرحلة تصير الإمارة أول شي
-  const acts = meActs(me).filter(a => !mine.some(c => c.id === a.com)).filter(a => RO() || !(a.due && a.due <= addDays(todayIso(), ME_NOW)));
+  const amT = RO() && !window.WTD_ARC ? null : liveTrips().filter(t => t.amir === me && t.date >= todayIso() && t.date <= far).sort((a, b) => a.date.localeCompare(b.date))[0], {now, soon} = meSplit(meTodo(me).filter(x => !(amT && x.am === amT.id))), amUp = amT && amT.date <= addDays(todayIso(), ME_NOW), amN = amT ? amirSteps(amT).filter(x => !x.ok).length : 0; // قرب الرحلة تصير الإمارة أول شي
+  const acts = meActs(me).filter(a => !mine.some(c => c.id === a.com)).filter(a => RO() && !window.WTD_ARC || !(a.due && a.due <= addDays(todayIso(), ME_NOW)));
   const chips = L => `<div class="task-list" style="margin:0">${L.map(t => `<span class="task-chip" style="padding:6px 12px">${esc(t)}</span>`).join('')}</div>`;
   const I = fams.length && sm ? marInd(semMot(sm)) : {};
   const areas = AREAS.filter(([k]) => { const L = ownersOf(k); return L.length && !L.includes('all') && L.includes(me); });
@@ -3806,13 +3823,17 @@ const FINDERS = [
   {k:'gift', t:'مقترحات الجوائز', c:'var(--or)', open:id => { go('gift'); spot('#gft-' + id); },
     list:() => inSems('gifts').map(({x}) => ({id:x.id, d:x.d, t:norm(x.t), s:[riyal(x.amt), supName(x.by) ? 'أضافها ' + supName(x.by) : ''].filter(Boolean).join('، '), q:'جائزة جوائز هدية'}))}
 ];
-window.WTD_find = () => db ? FINDERS.map(f => ({k:f.k, t:f.t, c:f.c, list:f.list, open:id => { if (!$('#modal').hidden) closeModal(); f.open(id); }})) : null;
-function tripsCol(){
-  const today = todayIso();
-  const up = db.trips.filter(t => t.date >= today).sort((a,b) => a.date.localeCompare(b.date));
-  const past = db.trips.filter(t => t.date < today).sort((a,b) => b.date.localeCompare(a.date));
-  const next = up[0];
-  const row = (t, isPast) => {
+// أرشيف الفصول: يفتح شي بعينه داخل الفصل المفتوح (رحلة أو بطولة أو اجتماع أو ألبوم...)
+window.WTD_open = (k, id) => {
+  if (k === 'acts') { goMeet('acts'); return; }
+  if (k === 'mot') { if (id === 'matn' && typeof matnView === 'function') { go('matn'); return; } motTab = id; go('mot'); return; }
+  if (k === 'arch') { archTab = id; go('arch'); return; }
+  if (k === 'lg') { leagueId = id; leagueTab = ''; go('league'); return; }
+  if (k === 'alb') { archTab = 'media'; go('arch'); openAlbum(id); return; }
+  const f = FINDERS.find(x => x.k === k); if (f) f.open(id);
+};
+window.WTD_find = () => db ? FINDERS.map(f => ({k:f.k, t:f.t, c:f.c, list:() => f.list().map(x => arcI(x) ? Object.assign(x, {tag:'في الأرشيف'}) : x), open:id => { if (arcOpen(f.k, id)) return; if (!$('#modal').hidden) closeModal(); f.open(id); }})) : null;
+const tripRow = (t, isPast) => {
     const h = hp(t.date);
     const bits = [t.lesson.title ? 'الدرس: ' + esc(t.lesson.title) : '', supName(t.amir) ? 'الأمير: ' + esc(supName(t.amir)) : ''].filter(Boolean).join('، ');
     return `<div class="trow ${isPast ? 'past' : ''}" onclick="openTrip('${t.id}')">
@@ -3821,18 +3842,23 @@ function tripsCol(){
       ${t.album || medOf(t).length ? `<button class="tag tag-b keep" onclick="event.stopPropagation();openAlbum('${t.id}')">الصور</button>` : ''}
       ${isPast ? `<span class="stars-s">${t.rating ? '★'.repeat(t.rating) : '<span class="mut">بدون تقييم</span>'}</span>` : ''}
     </div>`;
-  };
+};
+function tripsCol(){
+  const today = todayIso(), all = liveTrips(), row = tripRow;
+  const up = all.filter(t => t.date >= today).sort((a,b) => a.date.localeCompare(b.date));
+  const past = all.filter(t => t.date < today).sort((a,b) => b.date.localeCompare(a.date));
+  const next = up[0];
   return `
   ${eveCard()}
   ${next ? ticket(next, {link:true, label: next.date === today ? 'رحلة اليوم' : 'الرحلة القادمة'})
          : `<div class="panel hero-empty"><b>لا توجد رحلة قادمة</b><span class="mut">أنشئ رحلة الأسبوع وحدد الدرس والمسابقة وأمير الرحلة</span></div>`}
   <div class="toolbar no-print">
-    <span class="count">الرحلات المسجلة: ${db.trips.length}</span>
+    <span class="count">الرحلات المسجلة: ${all.length}</span>
     <button class="btn ${showForm ? '' : 'btn-main'}" onclick="showForm=!showForm;tripDay='';render()">${showForm ? 'إغلاق' : 'رحلة جديدة'}</button>
   </div>
   ${showForm ? newTripForm() : ''}
   ${up.length > 1 ? `<h2 class="section-t">الرحلات القادمة</h2><div class="panel">${up.slice(1).map(t => row(t, false)).join('')}</div>` : ''}
-  ${past.length ? `<h2 class="section-t">الرحلات السابقة</h2><div class="panel">${(allPastTrips ? past : past.slice(0, 4)).map(t => row(t, true)).join('')}${past.length > 4 ? `<button class="btn btn-sm keep more-btn" onclick="allPastTrips=!allPastTrips;render()">${allPastTrips ? 'إخفاء القديمة' : 'عرض كل السابقة (' + past.length + ')'}</button>` : ''}</div>` : ''}`;
+  ${past.length ? `<h2 class="section-t">الرحلات السابقة</h2><div class="panel">${(allPastTrips ? past : past.slice(0, 4)).map(t => row(t, true)).join('')}${past.length > 4 ? `<button class="btn btn-sm keep more-btn" onclick="allPastTrips=!allPastTrips;render()">${allPastTrips ? 'إخفاء القديمة' : 'عرض كل السابقة (' + past.length + ')'}</button>` : ''}</div>` : ''}${arcLk('trips', 'trips', 'رحلات')}`;
 }
 function tripsView(){
   return `<div class="split"><section>${tueCol()}</section><section><div class="col-h"><h2>الرحلات</h2></div>${tripsCol()}</section></div>`;
@@ -3981,7 +4007,7 @@ function tripView(){
   return `
   <div class="toolbar">
     <span></span>
-    <div class="row">${t.album || medOf(t).length ? `<button class="btn keep" onclick="openAlbum('${t.id}')">ألبوم الصور</button>` : canMed() && t.date <= todayIso() ? `<button class="btn" onclick="openAlbum('${t.id}')">أضف ألبوم الصور</button>` : ''}${RO() ? '' : `<button class="btn" onclick="copyTrip('${t.id}')">انسخها لرحلة جديدة</button>`}<button class="btn" onclick="window.print()">طباعة</button>${canEdit(t) ? '<button class="btn btn-del" onclick="delTrip()">حذف الرحلة</button>' : ''}</div>
+    <div class="row">${t.album || medOf(t).length ? `<button class="btn keep" onclick="openAlbum('${t.id}')">ألبوم الصور</button>` : canMed(t) && t.date <= todayIso() ? `<button class="btn" onclick="openAlbum('${t.id}')">أضف ألبوم الصور</button>` : ''}${RO() ? '' : `<button class="btn" onclick="copyTrip('${t.id}')">انسخها لرحلة جديدة</button>`}<button class="btn" onclick="window.print()">طباعة</button>${canEdit(t) ? '<button class="btn btn-del" onclick="delTrip()">حذف الرحلة</button>' : ''}</div>
   </div>
   ${ticket(t)}
   ${warnings(t)}
@@ -4116,7 +4142,7 @@ function catsSave(){
 // تفاصيل الرحلة والجدول يعدلها أمير الطلعة فقط. إذا ما تحدد أمير، أي مشرف يقدر يحدده
 const canEdit = t => !t.amir || (me && me === t.amir) || (FBM() && isAdmin() && !RO());
 function lockNote(t){
-  if (canEdit(t)) return '';
+  if (canEdit(t) || window.WTD_ARC) return '';
   return `<div class="info-box">${me && sup(me) ? 'يمكنك رؤية' : (FBM() ? 'حسابك غير مربوط بمشرف، ويمكنك رؤية' : 'اختر اسمك من خانة «أنا» أعلى الصفحة. ويمكنك حالياً رؤية')} تفاصيل الرحلة والجدول فقط. التعديل لأمير الرحلة (${esc(supName(t.amir))}) والمشرف الرئيسي.</div>`;
 }
 
@@ -4257,11 +4283,11 @@ function annPanels(t){
       <h3>ألبوم صور الرحلة</h3>
       <div><span class="mut">${medOf(t).length || t.album ? esc(medCount(t)) : 'لا توجد صور لهذه الرحلة'}</span></div>
       <div class="ph-g" style="margin-top:10px">${medOf(t).filter(x => !x.u).slice(0, 4).map(x => medThumb(t, x)).join('')}</div>
-      <button class="btn keep" style="margin-top:12px" onclick="openAlbum('${t.id}')">${medOf(t).length || t.album ? 'افتح الألبوم' : 'أضف صور ومقاطع'}</button>
+      ${window.WTD_ARC && !hasAlbum(t) ? '' : `<button class="btn keep" style="margin-top:12px" onclick="openAlbum('${t.id}')">${medOf(t).length || t.album ? 'افتح الألبوم' : 'أضف صور ومقاطع'}</button>`}
     </div>`;
 }
 function eveInfo(){
-  const today = todayIso(), t = db.trips.filter(x => x.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const today = todayIso(), t = liveTrips().filter(x => x.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
   if (!t) return null;
   const days = Math.round((toD(t.date) - toD(today)) / 864e5);
   return days <= 2 ? {t, days} : null;
@@ -4460,25 +4486,40 @@ function carsMessage(t, mode){
   return L.map(x => /https?:\/\/|هدهد/.test(x) ? x : arD(x)).join('\n');
 }
 /* ---------- ملف PDF للجدول ----------
-   full: مع الأغراض والسيارات، للمشرفين. وبدونها ما يطلع فيه أي اسم طالب ولا فكرة المسابقة، فينرسل للجميع. والرسم في الصفحة الرئيسية (tripPdf) */
+   الأولى للجميع: الجدول ومشايخ الرحلة والروابط، وما تطلع فيها فكرة المسابقة. وfull للمشرفين: معها الأغراض والسيارات.
+   والرسم في الصفحة الرئيسية (tripPdf) */
 function openPdf(){
-  openModal('ملف PDF لجدول الرحلة', `<div class="mnu-l"><button class="btn btn-main keep" onclick="tripPdf(0,this)">الجدول فقط</button><p class="mut">المكان والأوقات والفقرات ومقدموها، بدون أسماء الطلاب. يناسب الجميع.</p>
+  const t = T(); if (!t) return;
+  openModal('ملف PDF لجدول الرحلة', `${canEdit(t) ? `<label class="field">رابط مقطع السيارة (اختياري)<input type="url" dir="ltr" id="pdfClip" value="${esc(t.clip || '')}" placeholder="https://" onchange="setClip(this)"></label><p class="mut" style="margin:6px 0 16px">يظهر زرّاً في الملف بجانب موقع الرحلة.</p>` : ''}
+    <div class="mnu-l"><button class="btn btn-main keep" onclick="tripPdf(0,this)">الجدول للجميع</button><p class="mut">الأوقات والفقرات، والإمام والمؤذن وصاحب الكلمة في كل صلاة، والروابط. ولا تظهر فيه فكرة المسابقة.</p>
     <button class="btn keep" onclick="tripPdf(1,this)">الجدول مع الأغراض والسيارات</button><p class="mut">للمشرفين فقط، لأن فيه أسماء الطلاب في السيارات.</p></div>
     <div class="mfoot"><span></span><button class="btn keep" onclick="closeModal()">إغلاق</button></div>`);
 }
+function setClip(el){
+  let u = el.value.trim(); if (u && !/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
+  if (u && !(safeUrl(u) && /^https?:\/\/[^\s/]+\.[^\s]+$/i.test(u))) { el.value = (T() || {}).clip || ''; alert('هذا ليس رابطاً. انسخ رابط المقطع كاملاً والصقه هنا.'); return; }
+  el.value = u; setTF('clip', u);
+}
+// لون الفقرة: تنقّل أو صلاة أو فقرة. واللي كتبه المشرف بيده يُعرف من اسمه
+const pdfK = it => { const n = fnorm(it.name || ''); return it.kind === 'pray' || !it.kind && /^(ال)?(وضوء|صلاه|اذان|اقامه)|^رفع الاذان/.test(n) ? 'pray' : !it.kind && /^(ال)?(انطلاق|وصول|عوده|رجوع|رجعه|تجمع|تحرك|مغادره|ركوب)/.test(n) ? 'go' : ''; };
 function pdfSpec(t, full){
-  const sc = t.sched || {}, loc = tripLoc(t), K = {pray:'pray', lesson:'les', comp:'comp'}, rows = [], all = schedCalc(t).rows, has = k => all.some(r => r.it.kind === k), meet = t.meetTxt || (t.meet ? fmtTime(t.meet) : '');
+  const sc = t.sched || {}, loc = tripLoc(t), all = schedCalc(t).rows, has = k => all.some(r => r.it.kind === k), meet = t.meetTxt || (t.meet ? fmtTime(t.meet) : ''), rows = [], at = {};
   if (meet || t.meetAt) rows.push({tm:meet, t:'التجمع وتوزيع السيارات', s:t.meetAt ? 'في ' + t.meetAt : '', k:'go'});
   if (sc.depart) rows.push({tm:fmtTime(sc.depart), t:'الانطلاق', k:'go'});
-  all.filter(r => r.from != null).concat(all.filter(r => r.from == null)).forEach(r => { const f = itemInfo(t, r.it); rows.push({tm:r.from != null ? fmtM(r.from) : '', to:r.to != null && r.it.dur ? fmtM(r.to) : '', t:r.it.kind === 'comp' && !full ? 'المسابقة' : f.name, s:full || r.it.kind !== 'pray' ? f.byName || '' : '', k:K[r.it.kind] || ''}); });
+  all.filter(r => r.from != null).concat(all.filter(r => r.from == null)).forEach(r => { const f = itemInfo(t, r.it), k = pdfK(r.it), tm = r.from != null ? fmtM(r.from) : ''; if (r.it.pk) at[r.it.pk] = tm;
+    rows.push({tm, t:r.it.kind === 'comp' && !full ? 'المسابقة' : f.name, s:r.it.kind === 'pray' ? '' : f.byName || '', k, peg:k === 'pray' && /^(ال)?صلاه/.test(fnorm(f.name)) ? 1 : 0}); });
   if (sc.ret) rows.push({tm:fmtTime(sc.ret), t:'العودة', k:'go'});
-  const S = [{t:'البرنامج', rows}], bring = (t.bring || '').split('\n').map(x => x.trim()).filter(Boolean); if (bring.length) S.push({t:'يُحضر الطالب معه', list:bring});
+  const pr = t.pr || {}, duty = tripPrays(t).map(([k, n]) => { const p = pr[k] || {}, o = {n, tm:at[k] || ''}; DUTY.forEach(([d]) => { o[d] = p[d] ? dutyName(d, p[d]) || '' : ''; }); return o; }), url = loc ? gmap(loc) : '', clip = safeUrl(t.clip), pk = pkOf(t);
+  const o = {title:'رحلة ' + wd(t.date), date:`${hTxt(t.date)} هـ، ${gTxt(t.date)} م`, pk, place:{k:'المكان', v:placeOf(t) || 'لم يُحدَّد', url},
+    facts:[meet || t.meetAt ? {k:'التجمع', v:meet || t.meetAt, s:meet ? t.meetAt || '' : ''} : 0, sc.ret ? {k:'العودة', v:fmtTime(sc.ret)} : 0].filter(Boolean),
+    more:[t.amir ? ['أمير الرحلة', supName(t.amir)] : 0, has('lesson') || !(t.lesson.title || lesWho(t)) ? 0 : ['الدرس', [t.lesson.title, lesWho(t)].filter(Boolean).join('، ')], has('comp') || !t.comp.by && !(full && compTxt(t)) ? 0 : ['المسابقة', [full ? compTxt(t) : '', supName(t.comp.by)].filter(Boolean).join('، ')]].filter(x => x && x[1]),
+    rows, flex:'الجدول مرن وقابل للتعديل', duty:duty.filter(d => d.i || d.a || d.k), bring:(t.bring || '').split('\n').map(x => x.trim()).filter(Boolean),
+    links:clip ? [url ? {t:'موقع ' + (pk === 'mix' || !pkL(pk) ? 'الرحلة' : 'ال' + pkL(pk)), s:'اضغط لفتح الخريطة', url} : 0, {t:'مقطع السيارة', s:'اضغط لتشغيل المقطع', url:clip, v:1}].filter(Boolean) : []};
   if (full) {
-    supGroupNames(t.supplies).forEach((g, i) => { const L = t.supplies.filter(x => (x.g || '') === g); if (L.length) S.push({t:g || 'أغراض أخرى', sub:1, top:S.some(x => x.sub) ? '' : 'الأغراض', list:L.map(x => x.t), ck:L.map(x => !!x.done)}); });
-    [['go', 'سيارات الذهاب'], ['back', 'سيارات العودة']].forEach(([m, n]) => { const p = (t.cars || {})[m]; if (!p) return; const C = activeCars(t).map(c => { const ids = (p.map[c.id] || []).filter(x => stu(x)); return {t:c.name, s:c.car || '', list:(m === 'back' ? dropOrder(ids, loc) : ids.map(stu)).map(x => x.name)}; }).filter(c => c.list.length); if (C.length) S.push({t:n, cars:C}); });
+    o.sup = supGroupNames(t.supplies).map(g => { const L = t.supplies.filter(x => (x.g || '') === g); return {t:g || 'أغراض أخرى', list:L.map(x => x.t), ck:L.map(x => !!x.done)}; }).filter(g => g.list.length);
+    o.cars = [['go', 'سيارات الذهاب'], ['back', 'سيارات العودة']].map(([m, n]) => { const p = (t.cars || {})[m]; return {t:n, cars:!p ? [] : activeCars(t).map(c => { const ids = (p.map[c.id] || []).filter(x => stu(x)); return {t:c.name, s:c.car || '', list:(m === 'back' ? dropOrder(ids, loc) : ids.map(stu)).map(x => x.name)}; }).filter(c => c.list.length)}; }).filter(g => g.cars.length);
   }
-  return {title:'جدول رحلة ' + wd(t.date), sub:`${hTxt(t.date)} هـ، ${gTxt(t.date)} م`, url:loc ? gmap(loc) : '',
-    info:[['المكان', placeOf(t) || 'لم يُحدَّد'], ['أمير الرحلة', supName(t.amir) || 'لم يُحدَّد']].concat(meet && sc.ret ? [['الوقت', `من ${meet} إلى ${fmtTime(sc.ret)}`]] : [], has('lesson') ? [] : [['الدرس', [t.lesson.title, lesWho(t)].filter(Boolean).join('، ') || 'لم يُحدَّد']], has('comp') ? [] : [['المسابقة', [full ? compTxt(t) : '', supName(t.comp.by)].filter(Boolean).join('، ') || 'لم تُحدَّد']]), S};
+  return o;
 }
 async function tripPdf(full, b){
   const t = T(); if (!t || !HQ || !HQ.tripPdf) return; const w = b && b.textContent; if (b) { b.disabled = true; b.textContent = 'يُجهَّز الملف…'; }
@@ -5248,8 +5289,33 @@ const curSem = () => semOf(db.curSem);
 const newSem = s => { const t = s && s.termId && HQ && (HQ.terms || []).find(x => x.id === s.termId); return !!s && [s.created, t && t.start].some(d => (d || '') >= '2027-01-02'); };
 // تعديلات الفصل الثاني ١٤٤٨ تبدأ مع أول فصل جديد، والفصول اللي قبله تبقى بأسمائها ومواعيدها
 const lesN = s => newSem(s || curSem()) ? 'الدرس الأسبوعي' : 'برنامج الثلاثاء', lesW = () => newSem(curSem()) ? 'الدرس' : 'البرنامج';
+/* ---- أرشيف الفصول ----
+   الفصل اللي انتقل إلى الأرشيف بياناته باقية هنا، لكن مكانه صفحة «الأرشيف»: ما يطلع منه شي في الصفحات العادية، واللي ينفتح منه ينفتح داخل الفصل نفسه للقراءة فقط.
+   أي قائمة فصول جديدة تاخذ من liveSems، وأي قائمة تجمع من كل الفصول تترك اللي له arcI. */
+const ARC = () => (HQ && HQ.arc) || null;
+const arcS = s => !!(s && s.termId && ARC() && ARC().of(s.termId));
+// الشي هذا (رحلة أو بطولة أو اجتماع...) انتقل مع أي فصل؟ و'' للباقي هنا
+const arcI = x => (x && x.id && ARC() && ARC().has(x.id)) || '';
+const liveSems = () => db.semesters.filter(s => !arcS(s)), liveTrips = () => db.trips.filter(t => !arcI(t)), liveLgs = () => db.leagues.filter(L => !arcI(L));
+// k مثل FINDERS، ومعه lg للبطولة. يرجع true لو كان في الأرشيف وانفتح هناك
+function arcOpen(k, id){
+  const a = arcI({id}); if (!a) return false;
+  if (!$('#modal').hidden) modalGone(); ARC().go(a, {k, id}); return true;
+}
+// اللي كان مفتوح أو مختار قبل النقل يرجع لأول قسمه
+function arcTidy(){
+  if (!ARC()) return; const gone = id => arcS(semOf(id));
+  if (arcI({id:curTrip})) curTrip = null;
+  if (arcI({id:curMeet})) curMeet = null;
+  if (arcI({id:leagueId})) { leagueId = null; mDraft = null; }
+  if (gone(semView)) semView = null;
+  if (gone(planSemId)) planSemId = '';
+  if (view !== 'arch' && gone(meetSem)) meetSem = '';
+  if (typeof calSem !== 'undefined' && gone(calSem)) calSem = '';
+  navStack = navStack.filter(x => !arcI({id:x.curTrip}));
+}
 function famView(){
-  const sems = db.semesters;
+  const sems = liveSems();
   const s = semOf(semView) || curSem() || sems[sems.length - 1];
   if (s) semView = s.id;
   const pickSem = sems.length ? `<label class="me">الفصل <select onchange="semView=this.value;render()">${sems.slice().reverse().map(x => `<option value="${x.id}" ${x.id === semView ? 'selected' : ''}>${esc(x.name)}${x.id === db.curSem ? ' (الحالي)' : x.past ? ' (أرشيف)' : ''}</option>`).join('')}</select></label>` : '<span></span>';
@@ -5302,7 +5368,7 @@ function famView(){
         <button class="btn btn-main" onclick="famSmart('${s.id}')">تقسيم ذكي</button><button class="btn btn-del" onclick="clearFamilies('${s.id}')">احذف التوزيع</button><button class="btn" onclick="addFamily('${s.id}')">أضف أسرة</button>${attOn() && s.termId ? '' : `<button class="btn btn-del" onclick="delSemester('${s.id}')">حذف الفصل</button>`}</div></div>
   </div>
   ${unplaced.length ? `<div class="panel"><div class="ph"><h2>طلاب بدون أسرة</h2><div class="row"><span class="count">${unplaced.length}</span>${s.families.length ? `<button class="btn btn-sm" onclick="famSmart('${s.id}',true)">اقترح لهم أسراً</button>` : ''}</div></div>${unplaced.map(x => `<div class="stu"><span class="nm">${esc(x.name)}</span><select onchange="moveFam('${s.id}','${x.id}',this.value)">${famOpts('')}</select></div>`).join('')}</div>` : ''}
-  <div class="groups">${cards}</div>`;
+  <div class="groups">${cards}</div>${arcLk('terms', 'fam')}`;
 }
 // خطة الفصل الجديد: نفس المهام بدون توزيع، ونسخة من الأهداف والضوابط ومحاور الدروس عشان تعدل عليها
 /* خطة الفصل الجديد ينشئها كل جهاز لحاله أول ما يبدأ الفصل: رقم المهمة يطلع من رقمها القديم، فلا تتكرر لو فتح مشرفين بنفس اللحظة */
@@ -5719,19 +5785,19 @@ function planView(){
   const P = curPlan();
   if (!P) return `<div class="panel">${empty('لا توجد خطة للفصل الحالي')}<div style="text-align:center;margin-top:12px"><button class="btn btn-main" onclick="curSem().plan=newPlanFrom(null,curSem().name);save()">إنشاء خطة للفصل</button></div></div>`;
   const today = todayIso();
-  const nextTrip = db.trips.filter(t => t.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const nextTrip = liveTrips().filter(t => t.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
   const all = [['setup','تجهيز الفصل'],['fill','تعبئة الخطة'],['weeks','الخطة الزمنية'],['hist','الدروس المقدمة'],['goals','الأهداف'],['specs','محاور الدروس'],['sups','المشرفون والأسر'],['tasks','المهام'],['crate','تقييم اللجان'],['rules','الضوابط'],['cal','التقويم الدراسي']];
   const has = {setup:!P.past && P === (curSem() || {}).plan, fill:!!P.sch && P === (curSem() || {}).plan, weeks:!P.past, hist:!!P.past, goals:true, specs:true, sups:!!P.past, tasks:!P.past, crate:!P.past, rules:!P.past || P.rules.length, cal:!P.past};
   const tabs = all.filter(([k]) => has[k]);
   if (!tabs.some(([k]) => k === planTab)) planTab = tabs[0][0] === 'setup' && P.weeks.some(w => w.tripId) ? 'weeks' : tabs[0][0];
   const body = {setup:planSetup, fill:planFill, weeks:planWeeks, hist:planHist, goals:planGoals, specs:planSpecs, sups:planSups, tasks:planTasks, crate:planCRate, rules:planRules, cal:planCal}[planTab](P);
-  const pick = `<label class="me" style="margin-bottom:14px">الفصل <select onchange="planSemId=this.value;render()">${db.semesters.slice().reverse().filter(x => x.plan).map(x => `<option value="${x.id}" ${x.id === (planSem() || {}).id ? 'selected' : ''}>${esc(x.name)}${x.id === db.curSem ? ' (الحالي)' : ''}</option>`).join('')}</select></label>`;
+  const pick = `<label class="me" style="margin-bottom:14px">الفصل <select onchange="planSemId=this.value;render()">${liveSems().slice().reverse().filter(x => x.plan).map(x => `<option value="${x.id}" ${x.id === (planSem() || {}).id ? 'selected' : ''}>${esc(x.name)}${x.id === db.curSem ? ' (الحالي)' : ''}</option>`).join('')}</select></label>`;
   return pick + `<div class="panel plan-hero">
       <h2>${esc(P.title)}</h2>${P.note ? `<p class="mut" style="margin:6px 0 0">${esc(P.note)}</p>` : ''}
       ${P.quote ? `<p class="quote">${esc(P.quote)}</p>` : ''}
       ${!P.past && nextTrip && nextTrip.amir ? `<p class="mut" style="margin:10px 0 0">مسؤول اجتماع المشرفين هذا الأسبوع هو أمير الرحلة القادمة: <b style="color:var(--txt)">${esc(supName(nextTrip.amir))}</b></p>` : ''}
     </div>
-    <nav class="tabs inner">${tabs.map(([k, l]) => `<button class="${planTab === k ? 'on' : ''}" onclick="planTab='${k}';render()">${l}</button>`).join('')}</nav>${body}`;
+    <nav class="tabs inner">${tabs.map(([k, l]) => `<button class="${planTab === k ? 'on' : ''}" onclick="planTab='${k}';render()">${l}</button>`).join('')}</nav>${body}${arcLk('terms', 'plan')}`;
 }
 /* ---------- تجهيز الفصل الجديد ---------- */
 const addDays = (iso, n) => isoOf(new Date(toD(iso).getTime() + n * 864e5));
@@ -6339,7 +6405,7 @@ const allMeets = sid => inSems('meets', sid).filter(r => r.x.date).sort((a, b) =
 const meetActs = m => { const r = findIn('meets', m.id); return r ? items(r.s.acts).filter(a => a.agr && a.meet === m.id) : []; };
 const actLate = a => a.st === 'open' && a.due && a.due < todayIso();
 const actDate = a => { const r = a.meet && findIn('meets', a.meet); return r ? r.x.date : a.d || ''; };
-const semPick = (v, fn, all = true) => `<label class="field">الفصل<select onchange="${fn}">${all ? '<option value="">كل الفصول</option>' : ''}${db.semesters.slice().reverse().filter(s => !s.past || Object.keys(s.meets || {}).length || Object.keys(s.money || {}).length).map(s => `<option value="${s.id}" ${s.id === v ? 'selected' : ''}>${esc(s.name)}${s.id === db.curSem ? ' (الحالي)' : ''}</option>`).join('')}</select></label>`;
+const semPick = (v, fn, all = true) => `<label class="field">الفصل<select onchange="${fn}">${all ? '<option value="">كل الفصول</option>' : ''}${(view === 'meet' ? liveSems() : db.semesters).slice().reverse().filter(s => !s.past || Object.keys(s.meets || {}).length || Object.keys(s.money || {}).length).map(s => `<option value="${s.id}" ${s.id === v ? 'selected' : ''}>${esc(s.name)}${s.id === db.curSem ? ' (الحالي)' : ''}</option>`).join('')}</select></label>`;
 function grow(el){ if (!el.scrollHeight) return; el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; }
 const growAll = () => document.querySelectorAll('textarea.gr').forEach(grow);
 function textModal(title, txt){
@@ -6358,6 +6424,7 @@ function goMeet(k){ curMeet = null; meetTab = k; go('meet'); render(); }
 let meetY = 0;
 function closeMeet(){ curMeet = null; render(); window.scrollTo(0, meetY); }
 function openMeet(id){
+  if (arcOpen('meet', id)) return;
   meetY = view === 'meet' && !curMeet ? window.scrollY : 0;
   meetTab = 'list'; view = 'meet'; curTrip = null; curMeet = id;
   if (!$('#modal').hidden) closeModal(); else render();
@@ -6365,16 +6432,18 @@ function openMeet(id){
   if (HQ) try { if (parent.location.hash.slice(1) !== 'meet') parent.location.hash = 'meet'; } catch(e) {}
 }
 
-/* ---- قائمة الاجتماعات وأرشيفها ---- */
+/* ---- قائمة الاجتماعات وأرشيفها ----
+   في «الاجتماعات» اللي ما انتقل، وفي «الأرشيف» كلها */
+const mtAll = sid => allMeets(sid).filter(r => view === 'arch' || !arcI(r.x));
 function meetList(){
   return `<div class="toolbar"><button class="btn btn-main" onclick="editMeet('')">اجتماع جديد</button><div class="row"><button class="btn" onclick="planMeets()">جدولة القادمة</button><button class="btn" onclick="editAxes()">المحاور الأساسية</button></div></div>
-    ${allMeets().length ? `<div class="mt-flt"><label class="field">بحث<input value="${esc(meetQ)}" class="srch" placeholder="كل الاجتماعات" oninput="meetQ=this.value;$('#mtL').innerHTML=meetRows()"></label>${semPick(meetSem, 'meetSem=this.value;render()')}</div>` : ''}
-    <div id="mtL">${meetRows()}</div>`;
+    ${mtAll().length ? `<div class="mt-flt"><label class="field">بحث<input value="${esc(meetQ)}" class="srch" placeholder="كل الاجتماعات" oninput="meetQ=this.value;$('#mtL').innerHTML=meetRows()"></label>${semPick(meetSem, 'meetSem=this.value;render()')}</div>` : ''}
+    <div id="mtL">${meetRows()}</div>${view === 'arch' ? '' : arcLk('meets', 'meet', 'اجتماعات')}`;
 }
 function meetRows(){
   const today = todayIso();
-  const L = allMeets(meetSem).filter(({x}) => has(meetQ, meetName(x), x.sum, x.place, supName(x.lead), ...items(x.pos).map(i => i.t), ...items(x.neg).flatMap(i => [i.t, i.r]), ...items(x.ax).flatMap(i => [i.t, i.n]), ...meetActs(x).map(a => a.t), ...Object.values(x.st || {}).flatMap(e => [e && e.id && stu(e.id) ? stu(e.id).name : '', (e || {}).n])));
-  if (!L.length) return `<div class="panel">${empty(allMeets().length ? 'لا يوجد اجتماع بهذا البحث' : 'لا توجد اجتماعات بعد. اضغط «اجتماع جديد»، ويمكنك إضافة الاجتماعات القديمة بتاريخها وملخصها')}</div>`;
+  const L = mtAll(meetSem).filter(({x}) => has(meetQ, meetName(x), x.sum, x.place, supName(x.lead), ...items(x.pos).map(i => i.t), ...items(x.neg).flatMap(i => [i.t, i.r]), ...items(x.ax).flatMap(i => [i.t, i.n]), ...meetActs(x).map(a => a.t), ...Object.values(x.st || {}).flatMap(e => [e && e.id && stu(e.id) ? stu(e.id).name : '', (e || {}).n])));
+  if (!L.length) return `<div class="panel">${empty(mtAll().length ? 'لا يوجد اجتماع بهذا البحث' : 'لا توجد اجتماعات بعد. اضغط «اجتماع جديد»، ويمكنك إضافة الاجتماعات القديمة بتاريخها وملخصها')}</div>`;
   const card = ({x, s}) => {
     const A = meetActs(x), np = items(x.pos).length, nn = items(x.neg).length, nst = Object.keys(x.st || {}).length, w = meetWeek(s, x.date);
     return `<button class="mt-card keep" onclick="openMeet('${x.id}')"><h3>${esc(meetName(x))}${x.date >= today ? `<span class="tk-cd" style="margin-inline-start:10px">${wtdCd(x.date)}</span>` : ''}</h3>
@@ -6410,7 +6479,7 @@ function saveMeet(id, stay){
 function addMeet(v){
   const m = Object.assign({id:uid(), sum:'', who:{}, ax:{}, pos:{}, neg:{}, at:Date.now(), added:me || ''}, v);
   if (v.date >= todayIso()) baseAxes().forEach((t, i) => { const k = uid(); m.ax[k] = {id:k, t, n:'', o:i + 1}; });
-  const s = db.semesters.find(x => !x.past && meetWeek(x, v.date)) || curSem();
+  const s = liveSems().find(x => !x.past && meetWeek(x, v.date)) || curSem();
   return box(s, 'meets')[m.id] = m;
 }
 /* جدولة الاجتماعات القادمة مرة وحدة */
@@ -6574,11 +6643,12 @@ function actRow(a, s, here, noCom){
   const c = !noCom && comOf(s, a.com), r = !here && a.meet && findIn('meets', a.meet), st = ACT_ST[a.st] ? a.st : 'open';
   const meta = [a.by && byName(a.by) ? esc(byName(a.by)) : '', c ? 'لجنة ' + esc(c.name.replace(/^(ال)?لجنة\s+/, '')) : '', a.due ? `<span class="${actLate(a) ? 'late' : ''}">${actLate(a) ? 'تأخر، موعده' : 'الموعد'} ${hTxt(a.due)}</span>` : '', st === 'rule' || st === 'x' ? ACT_ST[st] : '', r ? esc(meetName(r.x)) : ''].filter(Boolean);
   return `<div class="act ${st === 'done' ? 'done' : st === 'x' ? 'off' : ''}">
-    ${st === 'rule' || st === 'x' ? `<span class="tick ${st === 'x' ? 'off' : 'rule'}"></span>` : `<button class="tick ${st === 'done' ? 'on' : ''}" aria-label="${st === 'done' ? 'أعدها إلى «لم تتم»' : 'تم'}" aria-pressed="${st === 'done'}" onclick="tickAct('${a.id}')">✓</button>`}
+    ${st === 'rule' || st === 'x' || arcI(a) ? `<span class="tick ${st === 'x' ? 'off' : st === 'rule' ? 'rule' : 'on'}">${st === 'done' ? '✓' : ''}</span>` : `<button class="tick ${st === 'done' ? 'on' : ''}" aria-label="${st === 'done' ? 'أعدها إلى «لم تتم»' : 'تم'}" aria-pressed="${st === 'done'}" onclick="tickAct('${a.id}')">✓</button>`}
     <button class="act-b" onclick="openAct('${a.id}')"><b>${esc(a.t)}</b>${meta.length ? `<span class="mt-meta">${meta.map(x => `<span>${x}</span>`).join('')}</span>` : ''}</button></div>`;
 }
 function tickAct(id){ const r = findIn('acts', id); if (!r || RO()) return; r.x.st = r.x.st === 'done' ? 'open' : 'done'; r.x.dn = r.x.st === 'done' ? todayIso() : ''; save(); }
 function openAct(id, o){
+  if (arcOpen('dec', id)) return;
   const r = id ? findIn('acts', id) : {x:Object.assign({t:'', agr:1, meet:'', com:'', by:'', due:'', st:'open'}, o), s:curSem()}; if (!r) return;
   const a = r.x, pool = comPool(r.s), m = a.meet && findIn('meets', a.meet);
   openModal(a.agr ? (id ? 'اتفاق' : 'اتفاق جديد') : 'مهمة لجنة', `<label class="field">${a.agr ? 'المتفق عليه' : 'المهمة'}<textarea id="acT" class="gr" rows="2" oninput="grow(this)">${esc(a.t)}</textarea></label>
@@ -6599,13 +6669,13 @@ function saveAct(id, agr){
   persist(); closeModal();
 }
 async function delAct(id){ const r = findIn('acts', id); if (!r || !(await askYes(`حذف «${String(r.x.t || '').trim().slice(0, 70)}»؟ إذا لم نعد نعمل بها فيكفي أن تجعل حالتها «ملغى» وتبقى في السجل.`))) return; delete r.s.acts[id]; persist(); closeModal(); }
-const actsBase = () => inSems('acts', meetSem).filter(({x}) => x.agr && (!actWho || x.by === actWho) && has(actQ, x.t, byName(x.by))).sort((a, b) => actDate(b.x).localeCompare(actDate(a.x)) || (b.x.o || 0) - (a.x.o || 0));
+const actsBase = () => inSems('acts', meetSem).filter(({x}) => x.agr && !arcI(x) && (!actWho || x.by === actWho) && has(actQ, x.t, byName(x.by))).sort((a, b) => actDate(b.x).localeCompare(actDate(a.x)) || (b.x.o || 0) - (a.x.o || 0));
 const actsShown = () => actsBase().filter(r => !actF || (r.x.st || 'open') === actF);
 function actsView(){
   return `<div class="toolbar"><button class="btn btn-main" onclick="openAct('')">اتفاق جديد</button><button class="btn keep" onclick="textModal('سجل المتفق عليه','*سجل المتفق عليه*\\n\\n'+actsShown().map(r=>'- '+actText(r.x,r.s)).join('\\n'))">نسخ وإرسال</button></div>
     <div class="mt-flt f3"><label class="field">بحث<input value="${esc(actQ)}" class="srch" placeholder="في المتفق عليه" oninput="actQ=this.value;$('#acL').innerHTML=actRows()"></label>
       <label class="field">المسؤول<select onchange="actWho=this.value;render()">${supOptions(actWho, 'الكل')}<option value="all" ${actWho === 'all' ? 'selected' : ''}>كل المشرفين</option></select></label>${semPick(meetSem, 'meetSem=this.value;render()')}</div>
-    <div id="acL">${actRows()}</div>`;
+    <div id="acL">${actRows()}</div>${arcLk('acts', {k:'acts'}, 'اتفاقات')}`;
 }
 function actRows(){
   const B = actsBase(), L = actsShown(), cnt = k => B.filter(r => (r.x.st || 'open') === k).length;
@@ -6740,7 +6810,7 @@ function monText(){
    ========================================================= */
 let giftBy = '';
 const GIFT_BY = [['', 'الأحدث أولاً'], ['lo', 'الأقل سعراً أولاً'], ['hi', 'الأعلى سعراً أولاً']];
-const giftL = s => items(s.gifts).sort((a, b) => (giftBy === 'lo' ? a.amt - b.amt : giftBy === 'hi' ? b.amt - a.amt : 0) || (b.o || 0) - (a.o || 0));
+const giftL = s => items(s.gifts).filter(x => !arcI(x)).sort((a, b) => (giftBy === 'lo' ? a.amt - b.amt : giftBy === 'hi' ? b.amt - a.amt : 0) || (b.o || 0) - (a.o || 0));
 // اللي أضافها يعدلها ويحذفها، ومعه المشرف الرئيسي
 const giftEd = x => !RO() && (isAdmin() || !x.by || x.by === me);
 // اللي بدأ يكتبه يبقى له لو فتح جائزة وقفلها
@@ -6749,11 +6819,11 @@ function giftView(){
   if (!curSem()) return `<div class="panel">${empty('لا يوجد فصل دراسي بعد. أضف الفصل أولاً من «الخطة»')}</div>`;
   return (RO() ? '' : `<div class="panel"><div class="ph"><div><h2>اقترح جائزة</h2><span class="mut">اكتبها مع سعرها ولو تقريبياً، ويراها كل المشرفين.</span></div></div>
     <div class="gft-add"><input id="gfT" value="${giftTyp('gfT')}" maxlength="100" enterkeyhint="next" placeholder="الجائزة، مثال: سماعة بلوتوث" onkeydown="if(event.key==='Enter')$('#gfA').focus()"><input id="gfA" value="${giftTyp('gfA')}" maxlength="20" inputmode="decimal" enterkeyhint="done" placeholder="السعر بالريال" onkeydown="if(event.key==='Enter')this.nextElementSibling.click()"><button class="btn btn-main" onclick="addGift()">إضافة</button></div></div>`)
-    + giftRows() + binHtml('gift');
+    + giftRows() + arcLk('terms', 'gift', 'جوائز') + binHtml('gift');
 }
 // جوائز هذا الفصل أول، وتحتها جوائز الفصول اللي قبله
 function giftRows(){
-  const cur = curSem(), n = items(cur.gifts).length, old = db.semesters.filter(s => s !== cur && items(s.gifts).length).reverse(), all = inSems('gifts').length;
+  const cur = curSem(), n = giftL(cur).length, old = db.semesters.filter(s => s !== cur && giftL(s).length).reverse(), all = old.reduce((a, s) => a + giftL(s).length, n);
   return `${all ? `<div class="toolbar"><span class="count">${n ? nw(n, 'gift', 1) : ''}</span><div class="row">${all > 3 ? `<select class="gft-s" style="width:auto" aria-label="ترتيب الجوائز" onchange="giftBy=this.value;render();$('.gft-s').focus()">${GIFT_BY.map(([k, l]) => `<option value="${k}" ${k === giftBy ? 'selected' : ''}>${l}</option>`).join('')}</select>` : ''}${n ? `<button class="btn keep" onclick="textModal('مقترحات الجوائز',giftText())">نسخ وإرسال</button>` : ''}</div></div>` : ''}
     ${n ? `<div class="gfts" data-cut>${giftL(cur).map(giftCard).join('')}</div>` : `<div class="panel">${empty('لا توجد جوائز مقترحة ' + (old.length ? 'في هذا الفصل ' : '') + 'بعد')}</div>`}
     ${old.map(s => `<h2 class="section-t">جوائز ${esc(s.name)}</h2><div class="gfts" data-cut>${giftL(s).map(giftCard).join('')}</div>`).join('')}`;
@@ -6792,10 +6862,57 @@ const giftText = () => `السلام عليكم ورحمة الله وبركات
    الأرشيف
    ========================================================= */
 function archView(){
-  const tabs = [['lessons','الدروس'],['bank','بنك الأهداف'],['comp','أفكار المسابقات'],['motiv','البرامج التحفيزية'],['rests','الاستراحات'],['fams','الأسر السابقة'],['media','صور الرحلات'],['meets','الاجتماعات']];
-  const body = {lessons:archLessons, bank:archBank, comp:() => archIdeas('comp'), motiv:() => archIdeas('motiv'), rests:archRests, fams:archFams, media:archMedia, meets:meetList}[archTab]();
+  const tabs = (ARC() ? [['terms','أرشيف الفصول'],['trips','الرحلات'],['cups','البطولات']] : []).concat([['lessons','الدروس'],['bank','بنك الأهداف'],['comp','أفكار المسابقات'],['motiv','البرامج التحفيزية'],['rests','الاستراحات'],['fams','الأسر السابقة'],['media','صور الرحلات'],['meets','الاجتماعات']], ARC() ? [['acts','المتفق عليه']] : []);
+  if (!tabs.some(t => t[0] === archTab)) archTab = tabs[0][0];
+  const body = {terms:archTerms, trips:archTrips, cups:archCups, acts:archActs, lessons:archLessons, bank:archBank, comp:() => archIdeas('comp'), motiv:() => archIdeas('motiv'), rests:archRests, fams:archFams, media:archMedia, meets:meetList}[archTab]();
   return `<nav class="tabs inner" style="margin-top:0">${tabs.map(([k, l]) => `<button class="${archTab === k ? 'on' : ''}" onclick="archTab='${k}';render()">${l}</button>`).join('')}</nav>${body}`;
 }
+/* ---- أرشيف الفصول: كل فصل انتقل بطاقة، وينفتح كما كان في وقته للقراءة فقط ---- */
+const arcTerms = () => ARC() ? (HQ.terms || []).map(t => ({id:t.id, name:t.name, m:ARC().of(t.id)})).filter(x => x.m).sort((a, b) => b.m.s.localeCompare(a.m.s)) : [];
+// آخر كل قسم: طريق اللي انتقل منه. واللي ما تطلع له صفحة «الأرشيف» ينفتح له آخر فصل على طول
+function arcLk(k, v, w){
+  const L = arcTerms(), a = canSee('arch'); if (!L.length) return '';
+  return `<button class="btn keep cl-wide no-print" style="margin-top:16px" onclick="${a ? `archTab='${k}';go('arch')` : `ARC().go('${L[0].id}',${typeof v === 'string' ? `{v:'${v}'}` : `{k:'${v.k}',id:'${v.id || ''}'}`})`}">${a ? (w ? w + ' ' : '') + 'الفصول السابقة في الأرشيف' : `«${esc(L[0].name)}» في الأرشيف`}</button>`;
+}
+// خانات الفصل: [اسمها، عددها في النسخة، كلمة العدد، لمن تظهر، وين تنفتح]
+const ARC_T = [['التحضير', 'ss', 'ses', 'take', {v:'take'}], ['الرحلات', 'tr', 'trip', '', {v:'trips'}], ['البطولات', 'lg', 'cup', 'league', {v:'league'}], ['الاجتماعات', 'mt', 'meet', '', {v:'meet'}], ['المتفق عليه', 'ac', 'agr', '', {k:'acts'}],
+  ['التحفيزي', '', '', 'mot', {v:'mot'}], ['المتن', '', '', 'matn', {v:'matn'}], ['الأسر', 'fm', 'fam', 'fam', {v:'fam'}], ['الطلاب', 'st', 'st', 'students', {v:'students'}], ['أبناء المشرفين', 'sn', 'fol', '', {v:'sons'}], ['تقارير الأهالي', 'rp', 'rep', '', {v:'reps'}], ['صور الرحلات', 'ph', 'photo', 'arch', {k:'arch', id:'media'}],
+  ['الخطة', '', '', '', {v:'plan'}], ['جدول الفصل', '', '', '', {v:'cal'}], ['الجوائز', 'gf', 'gift', '', {v:'gift'}]];
+NW.fol = ['متابعة واحدة', 'متابعتين', 'متابعات', 'متابعة']; NW.rep = ['تقرير واحد', 'تقريرين', 'تقارير', 'تقرير'];
+const arcGoT = (id, i) => ARC().go(id, ARC_T[i][4]);
+// هل كانت هذي الخانة تظهر له في ذاك الفصل؟ مسؤولها من خطة الفصل نفسه
+function arcSee(s, k){ const c = db.curSem; db.curSem = s.id; try { return canSee(k); } finally { db.curSem = c; } }
+function archTerms(){
+  const A = ARC(), ed = A.can, L = arcTerms(), cur = (HQ.terms || []).find(t => t.id === HQ.curTerm), past = db.semesters.filter(s => s.past && s.plan).reverse(); let y = 0;
+  const card = ({id, name, m}) => {
+    const z = [m.d, addDays(m.s, 7 * m.w - 1)].sort()[0], h = hp(m.s).y, sm = db.semesters.find(s => s.termId === id), hd = h === y ? '' : `<h2 class="section-t">عام ${h} هـ</h2>`; y = h;
+    return `${hd}<div class="panel"><div class="ph"><div><h2>${esc(name)}</h2><span class="mut">من ${hp(z).y === h ? hDM(m.s) : hTxt(m.s)} إلى ${hTxt(z)} هـ</span></div><button class="btn btn-main keep" onclick="ARC().go('${id}')">افتح الفصل</button></div>
+      <div class="arc-g">${ARC_T.map(([l, n, w, k], i) => n && !m.cnt[n] || k && sm && !arcSee(sm, k) ? '' : `<button class="keep" onclick="arcGoT('${id}',${i})"><b>${l}</b>${n ? `<small>${nw(m.cnt[n], w, 1)}</small>` : ''}</button>`).join('')}</div>
+      ${ed && A.late(id) ? `<div class="alert row" style="justify-content:space-between;margin:14px 0 0"><span>وصلت تعديلات على هذا الفصل بعد نقله</span><button class="btn btn-sm" onclick="ARC().fix('${id}')">حدّث النسخة</button></div>` : ''}
+      ${ed ? `<button class="btn btn-sm" style="margin-top:14px" onclick="ARC().back('${id}')">إرجاع من الأرشيف</button>` : ''}</div>`;
+  };
+  const mv = (t, s, l, on) => `<div class="panel"><div class="ph" style="margin:0"><div><h2>${esc(t.name)}</h2><span class="mut">${s}</span></div><button class="btn" onclick="${on}">${l}</button></div></div>`;
+  return `<div class="panel"><div class="ph" style="margin:0"><div><h2>أرشيف الفصول</h2><span class="mut">افتح أي فصل سابق وشاهده كما كان في وقته، بكل صفحاته. وهو للقراءة فقط، فلا يتغير فيه شيء.</span></div></div></div>
+    ${L.map(card).join('') || (ed ? '' : `<div class="panel">${empty('لم يُنقل أي فصل إلى الأرشيف حتى الآن')}</div>`)}
+    ${ed && cur ? (L.length ? '<h2 class="section-t">نقل فصل إلى الأرشيف</h2>' : '') + mv(cur, 'الفصل الحالي. عند انتهائه انقله إلى الأرشيف، فينتقل كل ما فيه إلى مكانه هنا، ويبدأ الفصل الجديد.', 'نقل إلى الأرشيف وبدء فصل جديد', 'ARC().start()')
+      + HQ.terms.filter(t => t.start < cur.start && !A.of(t.id)).map(t => mv(t, 'فصل سابق، ولم يُنقل إلى الأرشيف.', 'نقل إلى الأرشيف', `ARC().move('${t.id}')`)).join('') : ''}
+    ${past.length ? `<h2 class="section-t">فصول قبل الموقع</h2><div class="panel"><p class="mut" style="margin:0 0 6px">هذه الفصول من الخطط القديمة، والمحفوظ منها خطتها ودروسها وأسماء أسرها.</p>${past.map(s => `<div class="lrow" style="align-items:center"><div class="info"><b>${esc(s.name)}</b></div><button class="btn btn-sm keep" onclick="planSemId='${s.id}';go('plan')">افتح خطته</button></div>`).join('')}</div>` : ''}`;
+}
+// اللي انتقل من قسم واحد، مقسوم على الفصول. وكل شي فيه ينفتح داخل فصله
+function arcBy(L, x, d, row, none){
+  return arcTerms().map(t => { const R = L.filter(r => arcI(x(r)) === t.id).sort((a, b) => d(b).localeCompare(d(a))); return R.length ? `<h2 class="section-t">${esc(t.name)}</h2><div class="panel">${R.map(row).join('')}</div>` : ''; }).join('') || `<div class="panel">${empty(none + ' إلى هنا عند نقله إلى الأرشيف')}</div>`;
+}
+const archTrips = () => arcBy(db.trips, t => t, t => t.date, t => tripRow(t, true), 'تنتقل رحلات الفصل');
+const archCups = () => arcBy(db.leagues, L => L, L => (L.matches || []).map(m => m.date).filter(Boolean).sort().pop() || L.created || '', L => {
+  let c = null; try { c = cupChamp(L); } catch(e) {}
+  return `<button class="cl-rd keep" onclick="arcOpen('lg','${L.id}')"><span><b>${esc(L.name)}</b><small>${[cupFmt(L), c && c.name ? 'البطل: ' + esc(c.name) : ''].filter(Boolean).join('، ')}</small></span></button>`;
+}, 'تنتقل بطولات الفصل');
+const archActs = () => arcBy(inSems('acts').filter(r => r.x.agr), r => r.x, r => actDate(r.x), r => actRow(r.x, r.s), 'ينتقل ما اتفقنا عليه في الفصل');
+// اللي ما اكتمل في الفصل الحالي: ينقال للرئيسي قبل ما ينقله
+window.WTD_arcLeft = () => {
+  if (!db) return null; const d = todayIso(), T = liveTrips().filter(t => t.date && t.date <= d), n = f => T.filter(f).length, a = n(t => t.date < d && !t.rating), b = n(t => !hasAlbum(t)), c = liveLgs().filter(L => !L.ended && !cupChamp(L));
+  return [T.some(t => t.date === d) ? 'رحلة اليوم' : '', c.length ? 'بطولات لم تنتهِ: ' + c.map(L => L.name).join('، ') : '', a ? nw(a, 'trip', 1) + ' بدون تقييم' : '', b ? nw(b, 'trip', 1) + ' بدون صور' : ''].filter(Boolean);
+};
 function archLessons(){
   const recs = lessonRecords(), cnt = givenCount(recs), q = lessonKey(archQ);
   const list = recs.filter(r => (!archSem || (archSem === 'none' ? !r.sem : r.sem && r.sem.id === archSem)) && (!q || lessonKey(r.title).includes(q) || (r.ses || []).some(u => lessonKey(u.sub || '').includes(q))));
@@ -6885,8 +7002,8 @@ async function delRest(id){
 const MED_MAX = 40;
 let medQ = '', medSem = '', medOnly = false, albId = '', albBusy = '', lbL = [], lbI = 0;
 const medOf = t => Object.entries((t && t.med) || {}).map(([id, v]) => v && typeof v === 'object' ? {id, u:v.u || '', t:v.t || '', o:+v.o || 0} : {id, u:'', o:+v || 0}).sort((a, b) => a.o - b.o || a.id.localeCompare(b.id));
-const canMed = () => !RO();
-const canMedDel = t => !RO() && (canEdit(t) || canAlb(t) || (FBM() && myArea('arch')));
+const canMed = t => !RO() && !arcI(t);
+const canMedDel = t => canMed(t) && (canEdit(t) || canAlb(t) || (FBM() && myArea('arch')));
 const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
 function medCount(t){
   const M = medOf(t), v = M.filter(x => x.u).length, n = M.length - v;
@@ -6908,7 +7025,7 @@ function archMedia(){
   const full = t => medOf(t).length || t.album;
   const L = past.filter(t => (!medOnly || full(t)) && (!medSem || (semT.get(t.id) || {}).id === medSem) && has(medQ, placeOf(t), t.lesson.title, hTxt(t.date), gTxt(t.date), showKind(t), ...medOf(t).map(x => x.t)));
   const G = new Map(); L.forEach(t => { const s = semT.get(t.id), k = s ? s.name : 'رحلات سابقة'; if (!G.has(k)) G.set(k, []); G.get(k).push(t); });
-  const card = t => { const M = medOf(t), P = M.filter(x => !x.u); return `<button class="alb keep" onclick="openAlbum('${t.id}')"><span class="alb-c">${P.length ? `<img data-ph="${P[0].id}t" alt="">` : `<span>${full(t) ? 'روابط' : 'بدون صور'}</span>`}</span><span class="alb-b"><b>${esc(placeOf(t) || 'رحلة')}</b><small>${wd(t.date)} ${hTxt(t.date)}</small><small>${esc(medCount(t)) || (canMed() ? 'اضغط وأضف صورها' : '')}</small></span></button>`; };
+  const card = t => { const M = medOf(t), P = M.filter(x => !x.u); return `<button class="alb keep" onclick="openAlbum('${t.id}')"><span class="alb-c">${P.length ? `<img data-ph="${P[0].id}t" alt="">` : `<span>${full(t) ? 'روابط' : 'بدون صور'}</span>`}</span><span class="alb-b"><b>${esc(placeOf(t) || 'رحلة')}</b><small>${wd(t.date)} ${hTxt(t.date)}</small><small>${esc(medCount(t)) || (canMed(t) ? 'اضغط وأضف صورها' : '')}</small></span></button>`; };
   const n = past.filter(full).length;
   return `<div class="panel"><div class="ph"><div><h2>صور ومقاطع الرحلات</h2><span class="mut">لا يرى الصور إلا من له حساب في الموقع</span></div><span class="count">${arD(String(n))} من ${nw(past.length, 'trip')} لها صور</span></div>
       <div class="mt-flt" style="margin:0"><label class="field">بحث<input id="medQ" value="${esc(medQ)}" class="srch" placeholder="المكان أو الدرس أو التاريخ" oninput="medQ=this.value;$('#medL').innerHTML=archMediaL();fillPh()"></label>
@@ -6922,7 +7039,7 @@ function openAlbum(id){ const t = tripBy(id); if (!t) return; albId = id; albBus
     <div class="mfoot"><button class="btn keep" onclick="goTrip('${t.id}');modalGone()">صفحة الرحلة</button><button class="btn btn-main keep" onclick="closeModal()">تم</button></div>`); fillPh(); }
 function albDraw(){ const t = tripBy(albId), el = $('#alb'); if (t && el) { el.innerHTML = albHtml(t); fillPh(); } }
 function albHtml(t){
-  const M = medOf(t), P = M.filter(x => !x.u), V = M.filter(x => x.u), ed = canMed(), del = canMedDel(t);
+  const M = medOf(t), P = M.filter(x => !x.u), V = M.filter(x => x.u), ed = canMed(t), del = canMedDel(t);
   return `<p class="mut" style="margin:0 0 14px">${wd(t.date)} ${hTxt(t.date)} هـ${t.lesson.title ? '، الدرس: ' + esc(t.lesson.title) : ''}</p>
     <h3>الصور${P.length ? ` (${arD(String(P.length))})` : ''}</h3>
     <div class="ph-g big">${P.map(x => `<div class="photo"><button class="ph-o keep" aria-label="افتح الصورة" onclick="medShow('${t.id}','${x.id}')"><img data-ph="${x.id}t" alt=""></button>${del ? `<button class="x" aria-label="حذف الصورة" onclick="medDel('${x.id}')">×</button>` : ''}</div>`).join('') || '<p class="mut" style="margin:0">لا توجد صور بعد</p>'}</div>
@@ -6937,7 +7054,7 @@ function albHtml(t){
     ${safeUrl(t.album) ? `<a class="btn keep" style="margin-top:10px;display:inline-block" href="${esc(t.album)}" target="_blank" rel="noopener">افتح الألبوم الكامل</a>` : ed ? '' : '<p class="mut" style="margin:0">لا يوجد رابط</p>'}`;
 }
 async function medAdd(files){
-  const id = albId, t0 = tripBy(id); if (!t0 || !canMed() || albBusy) return;
+  const id = albId, t0 = tripBy(id); if (!t0 || !canMed(t0) || albBusy) return;
   const room = MED_MAX - medOf(t0).filter(x => !x.u).length, all = [...files], L = all.slice(0, room); let bad = 0;
   for (let i = 0; i < L.length; i++) {
     albBusy = `جارٍ تجهيز الصور: ${arD(String(i + 1))} من ${arD(String(L.length))}`; if (albId === id) albDraw();
@@ -6953,12 +7070,12 @@ async function medAdd(files){
   if (albId === id && $('#alb')) { albBusy = msg; albDraw(); albBusy = ''; } else softRender();
 }
 function medClip(){
-  const t = tripBy(albId), n = $('#mvT').value.trim(); let u = $('#mvU').value.trim(); if (!t || !canMed()) return;
+  const t = tripBy(albId), n = $('#mvT').value.trim(); let u = $('#mvU').value.trim(); if (!t || !canMed(t)) return;
   if (u && !/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
   if (!safeUrl(u)) { alert('الصق رابط المقطع أولاً'); return; }
   box(t, 'med')['v' + uid()] = {u, t:n, o:Date.now()}; persist(); albDraw();
 }
-function medAlbum(v){ const t = tripBy(albId); if (!t || !canMed()) return; v = v.trim(); if (v && !/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v; if (v && !safeUrl(v)) { alert('الرابط غير صحيح. انسخه كاملاً من المتصفح والصقه هنا.'); return; } t.album = v; persist(); albDraw(); }
+function medAlbum(v){ const t = tripBy(albId); if (!t || !canMed(t)) return; v = v.trim(); if (v && !/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v; if (v && !safeUrl(v)) { alert('الرابط غير صحيح. انسخه كاملاً من المتصفح والصقه هنا.'); return; } t.album = v; persist(); albDraw(); }
 async function medDel(pid){
   const t = tripBy(albId), x = t && medOf(t).find(y => y.id === pid); if (!x || !canMedDel(t) || !(await askYes(x.u ? 'حذف المقطع من الأرشيف؟' : 'حذف الصورة من الأرشيف؟'))) return;
   delete t.med[pid]; if (!x.u) { photoDel(pid); photoDel(pid + 't'); } persist(); albDraw();
@@ -6974,7 +7091,7 @@ function lbClose(){ MO.gone($('#lb'), $('#lbImg')); $('#lb').hidden = true; lbL 
 document.addEventListener('keydown', e => { if ($('#lb').hidden) return; if (e.key === 'Escape') lbClose(); else if (e.key === 'ArrowLeft') lbGo(1); else if (e.key === 'ArrowRight') lbGo(-1); });
 function archFams(){
   if (!db.semesters.length) return `<div class="panel">${empty('لا توجد فصول بعد')}</div>`;
-  return db.semesters.slice().reverse().map(s => `<div class="panel"><div class="ph"><h2>${esc(s.name)}</h2>${s.past ? '' : `<button class="btn btn-sm" onclick="semView='${s.id}';go('fam')">فتح</button>`}</div>
+  return db.semesters.slice().reverse().map(s => `<div class="panel"><div class="ph"><h2>${esc(s.name)}</h2>${s.past ? '' : `<button class="btn btn-sm" onclick="${arcS(s) ? `ARC().go('${s.termId}',{v:'fam'})` : `semView='${s.id}';go('fam')`}">فتح</button>`}</div>
     ${s.families.length ? `<div class="task-list">${s.families.map(f => `<span class="task-chip fam" style="padding:6px 12px">${f.color ? famChip(f) : `<b style="color:var(--txt)">${esc(f.name)}</b>`}${s.past ? '' : `<span>&nbsp;${esc([supName(f.sup), supName(f.sup2)].filter(Boolean).length ? '(' + [supName(f.sup), supName(f.sup2)].filter(Boolean).join(' و') + ')' : '')}</span>`}</span>`).join('')}</div>` : '<p class="mut" style="margin:0">لا توجد أسر مسجلة لهذا الفصل</p>'}</div>`).join('');
 }
 // كشكول الأهداف: أفكار دروس، ويوضح اللي تقدم منها قبل
@@ -7297,9 +7414,9 @@ const seenOf = e => seenOn() && e && roleOf(e) ? HQ.seen.txt(e) : '';
 function seenPull(){ if (!seenOn() || Date.now() - seenAt < 60e3) return; seenAt = Date.now(); HQ.seen.load().then(ch => { if (ch && view === 'sup') softRender(); }).catch(() => { seenAt = 0; }); }
 function seenChip(e){ const t = seenOf(e); return /^لم/.test(t) ? `<span class="warn">${esc(t)}</span>` : ''; }
 // آخر زيارة على البطاقة نفسها، وضغطها يفتح سجل زياراته
-function seenBtn(e){ const t = seenOf(e); return !t || /^ل/.test(t) ? '' : `<button class="btn btn-sm seen-b" onclick="event.stopPropagation();HQ.seen.open(${jq(e)})">آخر زيارة: ${esc(t)}</button>`; }
+function seenBtn(e){ const t = seenOf(e); return !t || /^ل/.test(t) ? '' : `<button class="btn btn-sm seen-b keep" onclick="event.stopPropagation();HQ.seen.open(${jq(e)})">آخر زيارة: ${esc(t)}</button>`; }
 // آخر زيارة ووش سوّى فيها، والسجل كامل في نافذة من الصفحة الرئيسية
-function seenLine(e){ const t = seenOf(e); if (!t) return ''; if (!HQ.seen.of(e)) return `<p class="mut">${/^لا/.test(t) ? 'لا تُسجَّل الزيارات لحساب الاطلاع فقط.' : 'لم يدخل الموقع حتى الآن.'}</p>`; if (HQ.seen.last) setTimeout(seenFill, 0, e); return `<div class="rbx" id="seenB"><h3>آخر زيارة: ${esc(t)}</h3><div id="seenL" class="mut">جارٍ فتح ما عدّله فيها…</div>${HQ.seen.open ? `<button class="btn" style="margin-top:10px" onclick="HQ.seen.open(${jq(e)})">سجل الزيارات كامل</button>` : ''}</div>`; }
+function seenLine(e){ const t = seenOf(e); if (!t) return ''; if (!HQ.seen.of(e)) return `<p class="mut">${/^لا/.test(t) ? 'لا تُسجَّل الزيارات لحساب الاطلاع فقط.' : 'لم يدخل الموقع حتى الآن.'}</p>`; if (HQ.seen.last) setTimeout(seenFill, 0, e); return `<div class="rbx" id="seenB"><h3>آخر زيارة: ${esc(t)}</h3><div id="seenL" class="mut">جارٍ فتح ما عدّله فيها…</div>${HQ.seen.open ? `<button class="btn keep" style="margin-top:10px" onclick="HQ.seen.open(${jq(e)})">سجل الزيارات كامل</button>` : ''}</div>`; }
 function seenFill(e){ HQ.seen.last(e).then(v => { const el = $('#seenL'); if (!el || !v) return; const L = v.L, n = L.length; el.className = n ? '' : 'mut'; el.innerHTML = n ? `<ul class="seen-l">${L.slice(0, 6).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${n > 6 ? `<p class="mut">والباقي (${arD(n - 6)}) في السجل.</p>` : ''}` : v.old ? 'لا توجد تعديلات مسجّلة في هذه الزيارة.' : 'دخل الموقع ولم يعدّل شيئاً.'; }).catch(() => { const el = $('#seenL'); if (el) el.textContent = 'تعذّر فتح ما عدّله فيها. تأكد من اتصالك بالإنترنت.'; }); }
 function supView(){
   seenPull();
@@ -7962,13 +8079,13 @@ async function kindDel(i){ if (!motEdit()) return; const K = motCfg().kinds[i]; 
 
 // صفحتين مستقلتين: «التحفيزي» و«المتن»، ولكل وحدة مسؤولها. والفصل المختار واحد بينهم
 function motPick(s){
-  const sems = db.semesters.filter(x => !x.past); if (s && !s.past) semView = s.id;
+  const sems = liveSems().filter(x => !x.past); if (s && !s.past) semView = s.id;
   return sems.length > 1 ? `<label class="me">الفصل <select onchange="semView=this.value;render()">${sems.slice().reverse().map(x => `<option value="${x.id}" ${s && x.id === s.id ? 'selected' : ''}>${esc(x.name)}${x.id === db.curSem ? ' (الحالي)' : ''}</option>`).join('')}</select></label>` : '';
 }
 const motNone = () => `<div class="panel">${empty('لا يوجد فصل حالي. ابدأ الفصل من الإعدادات أو الأسر.')}</div>`;
 function matnView(){
   motCfg(); const s = motSem(), pick = motPick(s);
-  return (pick ? `<div class="toolbar">${pick}</div>` : '') + (!s || s.past ? motNone() : matnHtml(semMot(s)));
+  return (pick ? `<div class="toolbar">${pick}</div>` : '') + (!s || s.past ? motNone() : matnHtml(semMot(s))) + arcLk('terms', {k:'mot', id:'matn'});
 }
 function motView(){
   motCfg(); const s = motSem(), pick = motPick(s);
@@ -7976,7 +8093,7 @@ function motView(){
   let body;
   if (!s || s.past) body = motNone();
   else body = ({rank:rankHtml, rec:recTabHtml, cont:contHtml, xl:xlHtml, set:setHtml})[motTab](semMot(s));
-  return `<nav class="tabs inner" style="margin-top:0">${tabs.map(([k, l]) => `<button class="${motTab === k ? 'on' : ''}" onclick="motTab='${k}';render()">${l}</button>`).join('')}</nav>${pick || motTab === 'rank' ? `<div class="toolbar">${pick}<span></span>${motTab === 'rank' && s && !s.past ? '<button class="btn btn-main keep" onclick="tvOpen()">شاشة العرض للطلاب</button>' : ''}</div>` : ''}${body}`;
+  return `<nav class="tabs inner" style="margin-top:0">${tabs.map(([k, l]) => `<button class="${motTab === k ? 'on' : ''}" onclick="motTab='${k}';render()">${l}</button>`).join('')}</nav>${pick || motTab === 'rank' ? `<div class="toolbar">${pick}<span></span>${motTab === 'rank' && s && !s.past ? '<button class="btn btn-main keep" onclick="tvOpen()">شاشة العرض للطلاب</button>' : ''}</div>` : ''}${body}${arcLk('terms', 'mot')}`;
 }
 // تبويب التحفيزي داخل الرحلة
 const tripSem = t => db.semesters.find(x => !x.past && motTrips(x).includes(t)) || curSem();
@@ -8146,6 +8263,7 @@ const _leagueMatches = leagueMatches, _leagueTeams = leagueTeams, _saveMatch = s
 window.cupForm = {fmt:'league', type:'fam', sport:'foot'}; window.cupD = null;
 const FMT = {league:'دوري', ko:'خروج المغلوب', groups:'مجموعات ثم خروج المغلوب'};
 const fmtOf = L => L.fmt || 'league';
+window.cupFmt = L => FMT[fmtOf(L)];
 const isFoot = L => (L.sport || 'foot') === 'foot';
 const tnL = (L, id) => (teamsOf(L).find(t => t.id === id) || {}).name || (id ? 'فريق محذوف' : 'ينتظر');
 const tnA = (L, id) => ar(tnL(L, id));
@@ -8333,9 +8451,9 @@ window.newCup = function(){
 /* ---------- العرض ---------- */
 window.cupTab = t => { leagueTab = t; };
 leagueView = function(){
-  const L = lg(leagueId) || db.leagues[db.leagues.length - 1];
+  const all = liveLgs(), L = lg(leagueId) || all[all.length - 1];
   if (L) leagueId = L.id;
-  const pick = db.leagues.length ? `<label class="me">البطولة <select onchange="leagueId=this.value;mDraft=null;leagueTab='';render()">${db.leagues.map(x => `<option value="${x.id}" ${x.id === leagueId ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : '<span></span>';
+  const pick = all.length ? `<label class="me">البطولة <select onchange="leagueId=this.value;mDraft=null;leagueTab='';render()">${all.map(x => `<option value="${x.id}" ${x.id === leagueId ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : '<span></span>';
   const head = `<div class="toolbar">${pick}${RO() ? '' : `<button class="btn ${showLeagueForm ? '' : 'btn-main'}" onclick="showLeagueForm=!showLeagueForm;render()">${showLeagueForm ? 'إغلاق' : CUPI.plus + 'بطولة جديدة'}</button>`}</div>`;
   const form = showLeagueForm ? cupFormHtml() : '';
   if (!L) return head + form + (showLeagueForm ? '' : `<div class="panel cup-empty">${CUPI.big}<b>لا توجد بطولات بعد</b><span class="mut">أنشئ دورياً، أو خروج المغلوب، أو مجموعات ثم إقصائيات</span>${RO() ? '' : `<button class="btn btn-main" onclick="showLeagueForm=true;render()">بطولة جديدة</button>`}</div>`);
@@ -8610,7 +8728,7 @@ function uMark(){ uDb = db; uBase = uFlat(); }
 /* ---------- سجل الزيارات: وش عدّل كل مشرف في هذي الصفحة ----------
    ينكتب في سجل التعديلات بكلمتين (وين، ولمن)، ويتجمع لين يوقف المشرف ٢٠ ثانية أو يطلع من الموقع.
    المالية بدون أي تفصيل، لأن السجل مشترك */
-const ACT_T = {att:'كشف الحضور', absent:'كشف الحضور', mk:'نقاط التحفيزي', mi:'نقاط التحفيزي', excel:'المتميزون', pr:'الأذان والصلاة', prayT:'الأذان والصلاة', prayD:'الأذان والصلاة', med:'الصور', album:'الصور', crev:'مراجعة اللجان', cars:'السيارات', sched:'الجدول', lesson:'الدرس', lrate:'تقييم الدرس', comp:'المسابقة', supplies:'الأغراض', rating:'التقييم', notes:'الملاحظات', soc:'جدول الكرماء', amir:'الأمير', annSent:'إعلان الأهالي', place:'المكان', restId:'المكان', pk:'المكان', mx:'المكان', loc:'المكان', bk:'الحجز', date:'الموعد', meetAt:'مكان التجمع', meetTxt:'مكان التجمع', meet:'مكان التجمع'},
+const ACT_T = {att:'كشف الحضور', absent:'كشف الحضور', mk:'نقاط التحفيزي', mi:'نقاط التحفيزي', excel:'المتميزون', pr:'الأذان والصلاة', prayT:'الأذان والصلاة', prayD:'الأذان والصلاة', med:'الصور', album:'الصور', crev:'مراجعة اللجان', cars:'السيارات', sched:'الجدول', lesson:'الدرس', lrate:'تقييم الدرس', comp:'المسابقة', supplies:'الأغراض', rating:'التقييم', notes:'الملاحظات', soc:'جدول الكرماء', amir:'الأمير', annSent:'إعلان الأهالي', place:'المكان', restId:'المكان', pk:'المكان', mx:'المكان', loc:'المكان', bk:'الحجز', date:'الموعد', meetAt:'مكان التجمع', meetTxt:'مكان التجمع', meet:'مكان التجمع', clip:'مقطع السيارة'},
   ACT_M = {ax:'المحاور', pos:'الإيجابيات', neg:'السلبيات', st:'مراجعة الطلاب', who:'الحضور', sum:'الملخص', date:'الموعد', place:'المكان', lead:'المسؤول'},
   ACT_P = {weeks:'الأسابيع', lessons:'الدروس', les:'الدروس', tasks:'اللجان والمهام', calendar:'التقويم', goals:'الأهداف', rules:'الضوابط', days:'البرنامج الأسبوعي', sch:'المواعيد', ser:'الدرس المستمر'},
   ACT_A = {lessons:'الدروس السابقة', ideas:'أفكار المسابقات', rests:'الاستراحات', zones:'الأحياء', bank:'بنك الأسئلة', tcat:'أنواع الرحلات', sup:'قائمة الأغراض'},
@@ -8836,7 +8954,7 @@ function swMine(){
   return `${mine.map(x => `<div class="lrow" style="align-items:center"><div class="info"><b>${esc(swLab(x.a))}</b><small class="mut" style="display:block">${x.st === 'ask' ? 'تنتظر رد ' + esc(nmJ(supName(x.to))) : x.st === 'ok' ? 'وافق ' + esc(supName(x.to)) + ' وأصبح الدور لديه' : 'اعتذر ' + esc(supName(x.to)) + '، جرّب مشرفاً آخر'}</small></div>${RO() ? '' : `<button class="btn btn-sm" onclick="swDel('${x.id}')">${x.st === 'ask' ? 'إلغاء الطلب' : 'إخفاء'}</button>`}</div>`).join('')}<div class="row" style="margin-top:12px">${can ? '<button class="btn btn-sm" onclick="openSwapNew()">طلب تبديل دور</button>' : ''}<button class="btn btn-sm keep" onclick="openIcs()">أضفها إلى تقويم الجوال</button></div>`;
 }
 const _todo0 = meTodo; meTodo = function(id){
-  const L = _todo0(id); if (RO()) return L; const today = todayIso(), soon = addDays(today, 3), F = [];
+  const L = _todo0(id); if (RO() && !window.WTD_ARC) return L; const today = todayIso(), soon = addDays(today, 3), F = [];
   swaps().filter(x => x.to === id && x.st === 'ask' && swDate(x.a) >= today).forEach(x => F.push({top:1, t:`${supName(x.from)} يطلب التبديل معك`, s:swLab(x.a), on:`openSwap('${x.id}')`}));
   db.trips.filter(t => t.date >= today && t.date <= soon && t.lesson.by && t.lesson.by !== id && !t.lesson.rem && (t.amir === id || (id === me && isAdmin() && !t.amir))).forEach(t => L.push({d:t.date, t:`ذكّر ${nmN(lesWho(t))} بدرس الرحلة`, s:tripAt(t), on:`openRem('les','${t.id}')`}));
   if (id === me && isAdmin()) tueWeeks().filter(x => !tueOff(x) && x.w.tue.date >= today && x.w.tue.date <= soon && !x.w.tue.rem && remWho('tue', x.i).some(w => w.i !== id)).forEach(x => L.push({d:x.w.tue.date, t:`ذكّر ${nmN(tueWho(x.w.tue))} بالدرس الأسبوعي`, s:`${wd(x.w.tue.date)} ${hTxt(x.w.tue.date)}`, on:`openRem('tue','${x.i}')`}));
@@ -8949,9 +9067,9 @@ let showCh = false;
 function champHtml(){
   const L = db.leagues.map(l => { let c = null; try { c = window.cupChamp(l); } catch (e) {} const d = (l.matches || []).map(m => m.date).filter(Boolean).sort().pop() || l.ended || l.created || ''; return c && {l, c, d}; }).filter(Boolean).sort((a, b) => b.d.localeCompare(a.d));
   const cnt = {}; L.forEach(x => { const t = (x.l.teams || []).find(y => y.id === x.c.id) || (x.l.type === 'fam' ? ((semOf(x.l.semId) || {}).families || []).find(f => f.id === x.c.id) : null); x.m = ((t && t.members) || []).map(stuName).filter(Boolean); x.m.forEach(n => { cnt[n] = (cnt[n] || 0) + 1; }); }); const most = Object.entries(cnt).filter(x => x[1] > 1).sort((a, b) => b[1] - a[1]).slice(0, 5);
-  return `<div class="panel"><div class="ph"><div><h2>سجل الأبطال</h2><span class="mut">بطل كل بطولة انتهت، من كل الفصول</span></div><button class="btn btn-sm keep" onclick="showCh=false;render()">إغلاق</button></div>${L.map(x => `<div class="chr"><i>${window.CUP_T || ''}</i><div><b>${esc(x.c.name)}</b><span>${esc(x.l.name)}${x.d ? '، ' + hTxt(x.d) : ''}</span>${x.c.note ? `<small class="mut">${x.c.note}</small>` : ''}${x.m.length > 1 ? `<small class="mut">${x.m.map(esc).join('، ')}</small>` : ''}</div><button class="btn btn-sm keep" onclick="leagueId='${x.l.id}';leagueTab='';showCh=false;render()">افتحها</button></div>`).join('') || empty('لم تنتهِ بطولة حتى الآن. عندما تنتهي بطولة يُكتب بطلها هنا.')}${most.length ? `<h3>أكثر الطلاب فوزاً</h3><div class="row">${most.map(([n, c]) => `<span class="tag big">${esc(n)}: ${nw(c, 'times', 1)}</span>`).join('')}</div>` : ''}</div>`;
+  return `<div class="panel"><div class="ph"><div><h2>سجل الأبطال</h2><span class="mut">بطل كل بطولة انتهت، من كل الفصول</span></div><button class="btn btn-sm keep" onclick="showCh=false;render()">إغلاق</button></div>${L.map(x => `<div class="chr"><i>${window.CUP_T || ''}</i><div><b>${esc(x.c.name)}</b><span>${esc(x.l.name)}${x.d ? '، ' + hTxt(x.d) : ''}</span>${x.c.note ? `<small class="mut">${x.c.note}</small>` : ''}${x.m.length > 1 ? `<small class="mut">${x.m.map(esc).join('، ')}</small>` : ''}</div><button class="btn btn-sm keep" onclick="if(arcOpen('lg','${x.l.id}'))return;leagueId='${x.l.id}';leagueTab='';showCh=false;render()">افتحها</button></div>`).join('') || empty('لم تنتهِ بطولة حتى الآن. عندما تنتهي بطولة يُكتب بطلها هنا.')}${most.length ? `<h3>أكثر الطلاب فوزاً</h3><div class="row">${most.map(([n, c]) => `<span class="tag big">${esc(n)}: ${nw(c, 'times', 1)}</span>`).join('')}</div>` : ''}</div>`;
 }
-const _lgv0 = leagueView; leagueView = function(){ if (showCh) return champHtml(); const h = _lgv0.apply(this, arguments); return (db.leagues.length ? `<div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="btn btn-sm keep" onclick="showCh=true;render()">سجل الأبطال</button></div>` : '') + h + binHtml('league'); };
+const _lgv0 = leagueView; leagueView = function(){ if (showCh) return champHtml(); const h = _lgv0.apply(this, arguments); return (db.leagues.length ? `<div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="btn btn-sm keep" onclick="showCh=true;render()">سجل الأبطال</button></div>` : '') + h + arcLk('cups', 'league', 'بطولات') + binHtml('league'); };
 
 /* ---------- تقرير المالية PDF مع الفواتير ---------- */
 async function monPdf(b){
@@ -9192,7 +9310,7 @@ function calRounds(L){
 // موعد لكل جولة محددة، ولكل يوم انلعبت فيه مباريات. واليوم الواحد ما يتكرر للبطولة نفسها
 function calCups(){
   const own = ownersOf('league'), see = canSee('league'), out = [];
-  db.leagues.forEach(L => {
+  liveLgs().forEach(L => {
     const sc = L.sc || {}, P = {}, seen = {}, add = (id, d, o) => out.push(Object.assign({k:'cup', id:L.id + '|' + id, d, tm:'', lab:'بطولة', t:L.name || 'بطولة', p:'', by:own, who:'المسؤول', ed:calCupEd(L)}, o));
     (L.matches || []).forEach(m => { if (m.date) (P[m.date] = P[m.date] || []).push(m); });
     calRounds(L).forEach(r => {
@@ -9204,23 +9322,23 @@ function calCups(){
   });
   return calOk(out);
 }
-const calEvs = () => calOk(inSems('evs').map(({x}) => ({k:'ev', id:x.id, d:x.date, to:x.to > x.date ? x.to : '', tm:x.time || '', lab:'موعد آخر', t:x.t || 'موعد', s:'', p:x.place || '', by:sup(x.by) ? [x.by] : [], who:'المسؤول', ed:!RO(), on:`calEv('${x.id}')`})));
+const calEvs = () => calOk(inSems('evs').filter(r => !arcI(r.x)).map(({x}) => ({k:'ev', id:x.id, d:x.date, to:x.to > x.date ? x.to : '', tm:x.time || '', lab:'موعد آخر', t:x.t || 'موعد', s:'', p:x.place || '', by:sup(x.by) ? [x.by] : [], who:'المسؤول', ed:!RO(), on:`calEv('${x.id}')`})));
 const calMine = x => !!me && (x.by.includes(me) || x.by.includes('all'));
 const calRoles0 = meRoles;
 /* كل المواعيد مرتبة. by = المسؤولون، role = دوري أنا فيه، no = قادم وما له مسؤول، on = وين ينفتح */
 function calAll(){
   const today = todayIso(), L = [], R = {}, T = {};
   if (me) calRoles0(me).forEach(r => { R[r.on] = r.t; });
-  db.trips.forEach(t => { if (t.date) L.push({k:'trip', id:t.id, d:t.date, tm:t.meet || '', tx:t.meetTxt || '', lab:showKind(t) || 'رحلة', t:placeOf(t) || 'لم يُحدَّد المكان', s:'', p:'', by:sup(t.amir) ? [t.amir] : [], who:'أمير الرحلة',
+  liveTrips().forEach(t => { if (t.date) L.push({k:'trip', id:t.id, d:t.date, tm:t.meet || '', tx:t.meetTxt || '', lab:showKind(t) || 'رحلة', t:placeOf(t) || 'لم يُحدَّد المكان', s:'', p:'', by:sup(t.amir) ? [t.amir] : [], who:'أمير الرحلة',
     role:!me ? '' : R[`goTrip('${t.id}')`] || [t.amir === me ? 'أمير الرحلة' : '', t.lesson.by === me ? 'الدرس' : '', t.comp.by === me ? 'المسابقة' : ''].filter(Boolean).join('، '), ed:!RO() && canEdit(t), on:`openTrip('${t.id}')`}); });
   // الفصل الحالي أول، فلو تكرر نفس الدرس في خطتين يطلع مرة وحدة
   [curSem(), ...db.semesters].filter(Boolean).forEach(s => ((s.plan || {}).weeks || []).forEach(w => {
     const u = w.tue; if (!u || !u.date || T[u.date] || tueOff({w})) return;
-    const by = (u.by || []).filter(sup); if (u.date < today && !u.topic && !by.length && !u.guest) return;
+    const by = (u.by || []).filter(sup), gone = arcS(s); if ((u.date < today || gone) && !u.topic && !by.length && !u.guest || gone && u.date <= ARC().of(s.termId).d) return;
     T[u.date] = 1;
     L.push({k:'tue', id:s.id + '|' + u.date, d:u.date, tm:'', lab:lesN(s), t:tueT(u) || 'لم يُحدَّد الموضوع', s:u.guest ? 'الضيف ' + u.guest : '', gs:!!(u.ser && u.guest), p:u.place || '', by:sup(u.res) ? [u.res] : by, who:'المسؤول', role:me && by.includes(me) ? 'المقدم' : '', ed:!RO(), on:`calTue('${s.id}|${u.date}')`});
   }));
-  allMeets().forEach(({x}) => L.push({k:'meet', id:x.id, d:x.date, tm:x.time || '', lab:'اجتماع', t:'اجتماع المشرفين', s:'', p:x.place || '', by:sup(x.lead) ? [x.lead] : [], who:'المسؤول', ed:!RO(), on:`openMeet('${x.id}')`}));
+  allMeets().filter(r => !arcI(r.x)).forEach(({x}) => L.push({k:'meet', id:x.id, d:x.date, tm:x.time || '', lab:'اجتماع', t:'اجتماع المشرفين', s:'', p:x.place || '', by:sup(x.lead) ? [x.lead] : [], who:'المسؤول', ed:!RO(), on:`openMeet('${x.id}')`}));
   const K = Object.keys(CAL_N);
   return calOk(L).concat(calCups(), calEvs()).map(x => Object.assign(x, {no:!x.by.length && !x.pl && !x.gs && calEnd(x) >= today, my:calMine(x) || !!x.role})).sort((a, b) => a.d.localeCompare(b.d) || (a.tm || '99').localeCompare(b.tm || '99') || K.indexOf(a.k) - K.indexOf(b.k) || String(a.id).localeCompare(b.id));
 }
@@ -9328,15 +9446,17 @@ function calMonth(E, H){
       ${calDay && all.length < 2 ? '' : all.length ? calChips(all) : ''}
       ${calMix(L, hs)}${L.length ? '' : empty(none)}
       ${!L.length && !calDay && !calF && next && next.d >= today ? `<button class="btn keep cl-wide" onclick="calTurn('${next.d}')">الموعد القادم: ${calWd(next.d)} ${hDM(next.d)}</button>` : ''}
-      ${old.length ? `<button class="btn keep cl-wide" aria-expanded="${calOld}" onclick="calOld=!calOld;render()">${calOld ? 'إخفاء السابقة' : `السابقة في هذا الشهر (${old.length})`}</button>${calOld ? calRows(old) : ''}` : ''}
+      ${old.length ? `<button class="btn keep cl-wide" aria-expanded="${calOld}" onclick="calOld=!calOld;render()">${calOld ? 'إخفاء السابقة' : `السابقة في هذا الشهر (${old.length})`}</button>${calOld ? calRows(old) : ''}` : ''}${calArc(a, z)}
     </div>${calCupBox()}${calFoot()}</section>`;
 }
+// شهر فيه أيام من فصل انتقل: مواعيدها تنفتح من جدول ذاك الفصل
+const calArc = (a, z) => ARC() ? [...new Set([ARC().at(a), ARC().at(z)])].filter(Boolean).map(id => `<button class="btn keep cl-wide no-print" onclick="ARC().go('${id}',{v:'cal'})">مواعيد «${esc(ARC().of(id).name)}» في الأرشيف</button>`).join('') : '';
 const CAL_AR = ['m9 5 7 7-7 7', 'm15 5-7 7 7 7'].map(d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`);
 const calHolRow = h => `<div class="cl-hol"><b>${esc(h.title)}</b><span class="mut">${calSpan(h.from, h.to)}</span></div>`;
 /* عرض الفصل كله: أسبوع أسبوع من الأحد إلى السبت، والأسابيع الفاضية القادمة تطلع عشان يبان وين الفراغ */
 const calSun = d => addDays(d, -toD(d).getUTCDay());
 function calTerm(E, H){
-  const sems = db.semesters.filter(s => !s.past && semRange(s)), s = sems.find(x => x.id === calSem) || curSem(), cur = !s || s === curSem(), r = s ? semRange(s) : null, today = todayIso();
+  const sems = liveSems().filter(s => !s.past && semRange(s)), s = sems.find(x => x.id === calSem) || curSem(), cur = !s || s === curSem(), r = s ? semRange(s) : null, today = todayIso();
   // الفصل الحالي معه كل قادم ولو كان قبل بدايته، واللي ما خلص للحين يطلع في هذا الأسبوع ولو بدأ قبله
   const I = E.filter(x => !r || (x.d >= r[0] && (cur || x.d < r[1])) || (cur && calEnd(x) >= today)), W = ((s && s.plan) || {}).weeks || [], wd0 = W.map(w => w.tue ? w.tue.date : w.thu).filter(Boolean);
   const pick = sems.length > 1 ? `<label class="me" style="margin-bottom:12px">الفصل <select onchange="calSem=this.value;calOld=false;render()">${sems.slice().reverse().map(x => `<option value="${x.id}" ${s && x.id === s.id ? 'selected' : ''}>${esc(x.name)}${x.id === db.curSem ? ' (الحالي)' : ''}</option>`).join('')}</select></label>` : '';
@@ -9372,7 +9492,7 @@ function calSet(k, id, v){
 }
 
 /* ---------- موعد جديد: كل نوع ينضاف في مكانه ---------- */
-const calUndated = () => db.leagues.filter(calCupEd).map(L => ({L, R:calRounds(L).filter(r => !((L.sc || {})[r.k] || {}).d && !(r.n && r.done >= r.n))}));
+const calUndated = () => liveLgs().filter(calCupEd).map(L => ({L, R:calRounds(L).filter(r => !((L.sc || {})[r.k] || {}).d && !(r.n && r.done >= r.n))}));
 function calNew(d){
   if (RO()) return;
   const row = (k, t, s) => `<button class="me-row cl-${k}" onclick="calAdd('${k}','${d}')"><i class="cl-m"></i><span><b>${t}</b><small>${s}</small></span></button>`, s = curSem();
@@ -9396,6 +9516,7 @@ function calKind(k, d){
 
 /* ---------- موعد آخر ---------- */
 function calEv(id, d){
+  if (arcOpen('ev', id)) return;
   const r = id ? findIn('evs', id) : null; if (id && !r) return;
   const x = r ? r.x : {t:'', date:d || calDay || todayIso(), by:me && sup(me) ? me : ''}, n = x.to > x.date ? Math.round((toD(x.to) - toD(x.date)) / 864e5) + 1 : 1;
   if (RO()) { openModal(x.t, calInfo([['التاريخ', calWd(x.date) + ' ' + hTxt(x.date) + (n > 1 ? '، ' + nw(n, 'day') : '')], ['الوقت', fmtTime(x.time)], ['المكان', x.place], ['المسؤول', supName(x.by)], ['ملاحظات', x.n]])); return; }
@@ -9417,7 +9538,7 @@ function calEvSave(id){
   if (!by) { alert('اختر مسؤول الموعد'); return; }
   const v = {t, date:d, to:n > 1 ? addDays(d, n - 1) : '', time:$('#evH').value, place:$('#evP').value.trim(), by, n:$('#evW').value.trim()};
   if (id) { const r = findIn('evs', id); if (!r) { alert('حذف مشرف آخر هذا الموعد قبل أن تحفظ.'); return; } Object.assign(r.x, v); }
-  else { const s = db.semesters.find(x => !x.past && meetWeek(x, d)) || curSem(), k = uid(); if (!s) return; box(s, 'evs')[k] = Object.assign({id:k, at:Date.now(), added:me || ''}, v); if (view === 'cal' && calMode === 'm') { calM = d; calDay = ''; calF = ''; } }
+  else { const s = liveSems().find(x => !x.past && meetWeek(x, d)) || curSem(), k = uid(); if (!s) return; box(s, 'evs')[k] = Object.assign({id:k, at:Date.now(), added:me || ''}, v); if (view === 'cal' && calMode === 'm') { calM = d; calDay = ''; calF = ''; } }
   persist(); closeModal();
 }
 async function calEvDel(id){
@@ -9435,7 +9556,7 @@ function calTue(id){
 /* ---------- مواعيد البطولات ---------- */
 // يطلع جنب اسم الجولة في صفحة البطولة، واللي ما لها موعد ما يتغير فيها شي
 const calAt = (L, k) => { const c = (L.sc || {})[k]; return c && c.d ? `<small class="cl-at">${calWd(c.d)} ${hDM(c.d)}${c.tm ? '، ' + fmtTime(c.tm) : ''}</small>` : ''; };
-function calOpenLg(id){ modalGone(); leagueId = id; leagueTab = ''; mDraft = null; go('league'); }
+function calOpenLg(id){ if (arcOpen('lg', id)) return; modalGone(); leagueId = id; leagueTab = ''; mDraft = null; go('league'); }
 const calTeams = (L, M) => `<div class="cl-mt">${M.map(([a, b]) => `<div><span>${esc(a ? tnOf(L, a) : 'ينتظر')}</span><i>ضد</i><span>${esc(b ? tnOf(L, b) : 'ينتظر')}</span></div>`).join('')}</div>`;
 function calPlayed(lid, d){ const L = calLg(lid); if (L) openModal(L.name, `<p class="mut" style="margin-top:0">${calWd(d)} ${hTxt(d)}</p>${calTeams(L, L.matches.filter(m => m.date === d).map(m => [m.a, m.b]))}`); }
 function calRdRow(L, r, d, pick){
@@ -9514,6 +9635,9 @@ meTodo = function(id){
   const z = addDays(todayIso(), 14), N = calAll().filter(x => x.no && x.ed && x.d <= z), n = N.length;
   return n ? L.concat({d:N.reduce((a, x) => x.d < a ? x.d : a, z), t:`مواعيد قريبة بدون مسؤول: ${arD(String(n))}`, s:'خلال أسبوعين، حددها من جدول الفصل', on:'calNo()'}) : L;
 };
+// اللي انتقل إلى الأرشيف ما يبقى منه شي في «مهامي»
+const arcTodo0 = meTodo, arcRole0 = meRoles, arcLeft = L => L.filter(x => !(String(x.on || '').match(/'[^']+'/g) || []).some(q => arcI({id:q.slice(1, -1)})));
+meTodo = id => arcLeft(arcTodo0(id)); meRoles = id => arcLeft(arcRole0(id));
 // تقويم الجوال: معها البطولات والمواعيد الأخرى
 const calIcs0 = icsList;
 icsList = function(all){
@@ -9950,8 +10074,8 @@ function repSt(s, o){
 const repLive = s => repMonths(s).map(o => ({s, o, t:repSt(s, o)})).filter(r => r.t.n);
 // شهور خلصت وما أُرسلت تقاريرها
 const repLeft = s => newSem(s) ? repLive(s).filter(r => r.o.b <= todayIso() && !r.t.end) : [];
-// الفصل اللي قبل الحالي، فلو بدأ فصل جديد قبل ما يُرسل آخر شهر تبقى تقاريره ومهمته. واللي انتقل للأرشيف انتهى
-const repPrev = () => { const c = curSem(), L = (typeof liveSems === 'function' ? liveSems() : db.semesters).filter(x => x !== c && !x.past && newSem(x)); return L[L.length - 1]; };
+// الفصل اللي قبل الحالي، فلو بدأ فصل جديد قبل ما يُرسل آخر شهر تبقى تقاريره ومهمته لين تخلص، حتى لو انتقل الفصل للأرشيف
+const repPrev = () => { const c = curSem(), L = db.semesters.filter(x => x !== c && !x.past && newSem(x)); return L[L.length - 1]; };
 const repAll = () => { const p = repPrev(), c = curSem(); return (p ? repLeft(p) : []).concat(c ? repLive(c) : []); };
 // مشرف المتابعة هو مسؤول التحضير والتقارير. وإذا ما تحدد أحد فالمشرف الرئيسي
 const canRep = () => !RO() && (isAdmin() || myArea('take'));
@@ -10095,7 +10219,7 @@ function repHint(s){
 // «مهامي» عند مشرف المتابعة. d بعد نهاية الشهر بثلاثة أيام: فتطلع في «قريباً» قبل ما ينتهي، وأول ما ينتهي تكون في «الآن»، وتبقى لين تُرسل كلها أو ينهيها
 const sonTodo0 = meTodo;
 meTodo = function(id){
-  const L = sonTodo0(id), own = ownersOf('take'); if (RO() || !(own.length ? own.includes('all') || own.includes(id) : id === me && isAdmin())) return L;
+  const L = sonTodo0(id), own = ownersOf('take'); if (RO() && !window.WTD_ARC || !(own.length ? own.includes('all') || own.includes(id) : id === me && isAdmin())) return L;
   const today = todayIso(), far = addDays(today, ME_FAR);
   return L.concat([repPrev(), curSem()].filter(s => s && newSem(s)).flatMap(repLive).filter(r => !r.t.end && addDays(r.o.b, 3) <= far).map(({o, t}) => ({t:`أرسل تقارير ${repNm(o)} للأهالي`, s:t.k ? `أُرسل ${N2(t.k)} من ${N2(t.n)}` : o.b <= today ? 'التقارير جاهزة، راجعها ثم أرسلها' : `تكتمل أرقامها ${hDM(o.b)}`, on:`openReps('${o.r}')`, d:addDays(o.b, 3), late:addDays(o.b, 3) < today})));
 };

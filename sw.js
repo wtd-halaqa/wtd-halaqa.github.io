@@ -2,11 +2,11 @@
  - C: صفحات هذي النسخة. ما تنفعّل إلا إذا نزلت كاملة، والنسخة اللي قبلها تبقى للصفحات المفتوحة عليها.
  - L: مكتبات الحسابات والخطوط: ثابتة، تنحفظ مرة وحدة وتبقى بين التحديثات.
  - ولي الأمر تنحفظ له صفحته بس. والرحلات والمكتبات وأدوات التقارير تنحفظ لجهاز المشرف (رسالة full من الصفحة). */
-var C="watad-tahdeer-v82";
+var C="watad-tahdeer-v84";
 var L="watad-tahdeer-libs";
 var LITE=["./manifest.json","./logo.png"];
 /* badge: أيقونة التنبيه الصغيرة، بيضا وشفافة لأن الأندرويد يلوّنها بنفسه */
-var REST=["./badge.png","./icon-192.png","./icon-512.png"];
+var REST=["./badge.png","./icon-192.png","./icon-512.png","./arch/index.html","./arch/trips.html","./arch/box.js","./arch/logo.png"];
 var FBV="https://www.gstatic.com/firebasejs/10.14.1/";
 var LIBS=[FBV+"firebase-app-compat.js",FBV+"firebase-auth-compat.js",FBV+"firebase-firestore-compat.js"];
 var FONT="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;500;600;700&family=Rubik:wght@400;500;600;700&display=swap";
@@ -70,8 +70,8 @@ self.addEventListener("fetch",function(e){var r=e.request;if(r.method!=="GET")re
   e.respondWith(caches.open(C).then(function(c){return c.match(abs(HOME));}).then(function(m){return m||net(r,abs(HOME),6000);}));
   if(r.mode==="navigate")e.waitUntil(wait(5000).then(check));return;}
  if(p===abs("./trips.html")||LITE.concat(REST).some(function(x){return p===abs(x);})){var x=p+u.search;
-  /* صفحة مفتوحة من نسخة قبل 74: كانت تحفظ الرحلات بدون رقم */
-  e.respondWith(find(x).then(function(m){return m||(+u.searchParams.get("v")<1798400074?find(p):null);}).then(function(m){return m||net(r,x,6000);}));return;}
+  /* محفوظة بدون رقم: صفحة مفتوحة من نسخة قبل 74، وبوابة الأرشيف (arch/trips.html) */
+  e.respondWith(find(x).then(function(m){return m||(+u.searchParams.get("v")<1798400074||p===abs("./arch/trips.html")?find(p):null);}).then(function(m){return m||net(r,x,6000);}));return;}
  /* أي شي ثاني (نسخة التجربة): من النت، والمحفوظ إذا تأخر */
  e.respondWith(net(r,p+u.search,3500));});
 /* إشعار التحضير: يوصل بدون أي بيانات، والنص ثابت */

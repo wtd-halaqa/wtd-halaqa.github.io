@@ -2736,13 +2736,15 @@ const navKey = x => x.view + '|' + (x.curTrip || '');
 function navTrack(){
   // الصفحة تتجهز في الخلفية وهي مخفية، وما تنحسب زيارة
   try { if (window.frameElement && window.frameElement.hidden) return; } catch(e) {}
-  const x = {view, curTrip:view === 'trips' ? curTrip : null}, top = navStack[navStack.length - 1];
-  if (top && navKey(top) === navKey(x)) return;
+  // m: الاجتماع المفتوح (من الفصل الجديد)، عشان اللي يروح منه لرحلة أو للخطة يرجع له نفسه
+  const x = {view, curTrip:view === 'trips' ? curTrip : null, m:view === 'meet' && (mt(curMeet) || {}).tp ? curMeet : null}, top = navStack[navStack.length - 1];
+  if (top && navKey(top) === navKey(x)) { top.m = x.m; return; }
   if (top) top.y = window.scrollY;
   navStack.push(x); if (navStack.length > 30) navStack.shift();
 }
 function navLabel(x){
   if (x.curTrip) { const t = db.trips.find(y => y.id === x.curTrip); return t ? 'رحلة ' + placeOf(t) : 'الرحلات'; }
+  if (x.m) return 'الاجتماع';
   const b = document.querySelector(`#nav button[data-v="${x.view}"]`); return b ? b.textContent.trim().replace(/ون$/, 'ين') : 'الصفحة السابقة';
 }
 function navBar(){
@@ -2752,7 +2754,7 @@ function navBar(){
 function goBack(){
   if (navStack.length < 2) return;
   navStack.pop(); const x = navStack[navStack.length - 1];
-  view = x.view; curTrip = x.curTrip; if (x.curTrip) tab = 'prog';
+  view = x.view; curTrip = x.curTrip; if (x.curTrip) tab = 'prog'; if (x.m) curMeet = x.m;
   render(); window.scrollTo(0, x.curTrip ? 0 : x.y || 0);
   if (HQ) try { if (parent.location.hash.slice(1) !== view) parent.location.hash = view; } catch (e) {}
 }

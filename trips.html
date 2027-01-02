@@ -1161,6 +1161,7 @@ select{text-overflow:ellipsis}
         <button data-v="fam" onclick="go('fam')">الأسر</button>
         <button data-v="league" onclick="go('league')">البطولات</button>
         <button data-v="mot" onclick="go('mot')">التحفيزي</button>
+        <button data-v="matn" onclick="go('matn')">المتن</button>
         <button data-v="gift" onclick="go('gift')">الجوائز</button>
         <button data-v="arch" onclick="go('arch')">الأرشيف</button>
         <button data-v="ahd" onclick="go('ahd')">العهد</button>
@@ -2772,7 +2773,7 @@ function render(){
   if (view === 'trips' && curTrip && T()) h = tripView();
   else {
     if (view === 'trips') curTrip = null;
-    h = hid.includes(view) ? noArea(view) : ({me:meView, trips:tripsView, meet:meetView, money:moneyView, ahd:ahdView, plan:planView, cal:calView, fam:famView, league:leagueView, mot:motView, gift:giftView, arch:archView, students:studentsView, sup:supView})[view]();
+    h = hid.includes(view) ? noArea(view) : ({me:meView, trips:tripsView, meet:meetView, money:moneyView, ahd:ahdView, plan:planView, cal:calView, fam:famView, league:leagueView, mot:motView, matn:matnView, gift:giftView, arch:archView, students:studentsView, sup:supView})[view]();
   }
   navTrack(); const sy = window.scrollY, y0 = pageKey === navKey({view, curTrip}) ? tabScroll() : null; pageKey = navKey({view, curTrip});
   MO.take($('#main'), view + '|' + (curTrip ? '#' + curTrip : view === 'meet' && curMeet ? '#' + curMeet : ''));
@@ -6239,7 +6240,7 @@ const byName = id => id === 'all' ? 'كل المشرفين' : supName(id);
 /* ---- كل خانة ومين مسؤولها ----
    المسؤول من اللجنة (re)، أو اللي يختاره المشرف الرئيسي من «الخطة» ← «المهام» (own في الفصل).
    خانة ما تحدد لها أحد تبقى ظاهرة للكل، إلا المالية تبقى للمشرف الرئيسي. */
-const AREAS = [['take', 'التحضير والحضور', /تقارير|تحضير|حضور/], ['mot', 'التحفيزي والمتن', /تحفيزي|^المتن/], ['league', 'البطولات', /رياضي|بطول/], ['money', 'المالية', /ماليه/], ['fam', 'الأسر', null], ['ahd', 'العهد', /^العهد/], ['arch', 'الأرشيف', /ارشيف/], ['students', 'الطلاب', null]];
+const AREAS = [['take', 'التحضير والحضور', /تقارير|تحضير|حضور/], ['mot', 'التحفيزي', /تحفيزي/], ['matn', 'المتن', /المتن(?!وع|قل)/], ['league', 'البطولات', /رياضي|بطول/], ['money', 'المالية', /ماليه/], ['fam', 'الأسر', null], ['ahd', 'العهد', /^العهد/], ['arch', 'الأرشيف', /ارشيف/], ['students', 'الطلاب', null]];
 /* مهام الرحلة اللي تتبع لجنة: كل وحدة تطلع في «مهامي» لمسؤولها. والمسؤول من اللجنة، أو يختاره المشرف الرئيسي من نفس المكان */
 const TJOBS = [['ann', 'رسائل الأهالي: الإعلان والجدول الاجتماعي', /رقمالمرحله|رسايل|رسائل/], ['alb', 'ألبوم صور الرحلة', /اعلامي|تصوير/], ['rest', 'حجز مكان الرحلة', /استراح/], ['pray', 'الأذان والكلمة والإمامة', /المصلي|اذان/], ['soc', 'تعديل الجدول الاجتماعي', /اجتماعي/]];
 const areaOf = k => AREAS.concat(TJOBS).find(a => a[0] === k);
@@ -6248,8 +6249,12 @@ function areaComs(k){ const re = (areaOf(k) || [])[2]; return re ? comPool(curSe
 function ownersOf(k){
   if (k === 'money' && FBM()) return db.supervisors.filter(s => s.email && finL().includes(s.email)).map(s => s.id);
   const v = ((curSem() || {}).own || {})[k]; if (v === 'all' || (v && sup(v))) return [v];
-  const L = [...new Set(areaComs(k).map(c => c.sup))]; return L.includes('all') ? ['all'] : L;
+  const L = [...new Set(areaComs(k).map(c => c.sup))];
+  if (k === 'matn' && !L.length && matnOld()) return ownersOf('mot');
+  return L.includes('all') ? ['all'] : L;
 }
+// «التحفيزي والمتن» كانت خانة وحدة: اللي انحدد لها قبل يبقى معه المتن، إلى أن يتحدد للمتن مسؤول. وبدونها يطلع المتن فجأة للكل
+const matnOld = () => { const o = (curSem() || {}).own || {}; return !o.matn && (o.mot === 'all' || sup(o.mot)) && !areaComs('matn').length; };
 const ownNames = k => ownersOf(k).map(byName).join(' و') || (k === 'money' && FBM() ? finL().map(e => ((HQ.ACC || {}).names || {})[e] || e).join(' و') : '');
 // مسؤوليته: يطلع له التنبيه. ولو ما تحدد أحد يطلع للمشرف الرئيسي
 const myArea = k => { const L = ownersOf(k); return L.length ? L.includes('all') || L.includes(me) : isAdmin(); };
@@ -6261,7 +6266,7 @@ function canSee(k){
 const canFin = () => !FBM() || finMe();
 const hiddenAreas = () => AREAS.map(a => a[0]).filter(k => !canSee(k));
 const noArea = k => `<div class="panel hero-empty"><b>${esc(areaOf(k)[1])}</b><span class="mut">${ownNames(k) ? 'هذه الخانة لدى ' + esc(nmJ(ownNames(k))) : 'هذه الخانة لدى المشرف الرئيسي'}</span></div>`;
-function setOwn(k, v){ if (!isAdmin() || RO()) return; const o = box(curSem(), 'own'); if (v) o[k] = v; else delete o[k]; save(); }
+function setOwn(k, v){ if (!isAdmin() || RO()) return; const o = box(curSem(), 'own'); if (k === 'mot' && v !== o.mot && matnOld()) o.matn = o.mot; if (v) o[k] = v; else delete o[k]; save(); }
 // اللي كان المشرف الرئيسي مختاره للمالية قبل ما تنقفل
 const finPre = () => sup(((curSem() || {}).own || {}).money);
 function finSel(l, c){
@@ -6271,7 +6276,7 @@ function finSel(l, c){
 function ownPanel(){
   if (!isAdmin() || planSem() !== curSem()) return '';
   return `<div class="panel" id="ownP"><div class="ph"><div><h2>لمن تظهر كل خانة</h2><span class="mut">تظهر الخانة لمسؤولها فقط، ولأنك المشرف الرئيسي ترى الخانات كلها ما عدا المالية. والخانة التي لم يُحدَّد لها أحد تظهر للجميع. والمالية مقفلة، لا يفتحها إلا مسؤولها والمشرف الرئيسي. وآخر خمس مهام تخص الرحلات والبرامج، وتظهر في «مهامي» لدى مسؤولها.</span></div></div>
-    <div class="form">${AREAS.concat(TJOBS).map(([k, l]) => { const v = ((curSem().own || {})[k]) || '', c = areaComs(k); if (k === 'money' && FBM()) return finSel(l, c); return `<label class="field">${l}<select onchange="setOwn('${k}',this.value)"><option value="">${c.length ? 'حسب اللجنة: ' + esc([...new Set(c.map(x => byName(x.sup)))].join(' و')) : k === 'money' ? 'لم يُحدَّد (تظهر لك أنت)' : k === 'ann' || k === 'alb' ? 'لم يُحدَّد (تظهر لأمير الرحلة)' : TJOBS.some(j => j[0] === k) ? 'لم يُحدَّد' : 'لم يُحدَّد (تظهر للجميع)'}</option>${k === 'money' || TJOBS.some(j => j[0] === k) ? '' : `<option value="all" ${v === 'all' ? 'selected' : ''}>كل المشرفين</option>`}${db.supervisors.map(s => `<option value="${s.id}" ${s.id === v ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>`; }).join('')}</div></div>`;
+    <div class="form">${AREAS.concat(TJOBS).map(([k, l]) => { const v = ((curSem().own || {})[k]) || '', c = areaComs(k); if (k === 'money' && FBM()) return finSel(l, c); return `<label class="field">${l}<select onchange="setOwn('${k}',this.value)"><option value="">${c.length ? 'حسب اللجنة: ' + esc([...new Set(c.map(x => byName(x.sup)))].join(' و')) : k === 'money' ? 'لم يُحدَّد (تظهر لك أنت)' : k === 'matn' && matnOld() ? 'مع التحفيزي: ' + esc(ownNames('mot')) : k === 'ann' || k === 'alb' ? 'لم يُحدَّد (تظهر لأمير الرحلة)' : TJOBS.some(j => j[0] === k) ? 'لم يُحدَّد' : 'لم يُحدَّد (تظهر للجميع)'}</option>${k === 'money' || TJOBS.some(j => j[0] === k) ? '' : `<option value="all" ${v === 'all' ? 'selected' : ''}>كل المشرفين</option>`}${db.supervisors.map(s => `<option value="${s.id}" ${s.id === v ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>`; }).join('')}</div></div>`;
 }
 const meetWeek = (s, d) => +(((s.plan || {}).weeks || []).find(w => { const r = weekRange(w); return r && d >= r[0] && d <= r[1]; }) || {}).n || 0;
 const meetName = m => `اجتماع ${wd(m.date)} ${hTxt(m.date)}`;
@@ -7230,7 +7235,19 @@ function reqPanel(){
       <button class="btn btn-sm btn-main" onclick="HQ.reqOk(${jq(q.email)},this.parentElement.querySelector('select').value)">موافقة</button>
       <button class="btn btn-sm btn-del" onclick="askYes(${jq('رفض طلب ' + (q.name || q.email) + '؟')}).then(y=>{if(y)HQ.reqNo(${jq(q.email)})})">رفض</button></div>`).join('')}</div>`;
 }
+/* آخر زيارة لكل مشرف: تظهر للمشرف الرئيسي فقط. تنقرا من جديد كل ما فتح الصفحة، ومرة في الدقيقة بالكثير */
+let seenAt = 0;
+const seenOn = () => FBM() && isAdmin() && !!HQ.seen;
+const seenOf = e => seenOn() && e && roleOf(e) ? HQ.seen.txt(e) : '';
+function seenPull(){ if (!seenOn() || Date.now() - seenAt < 60e3) return; seenAt = Date.now(); HQ.seen.load().then(ch => { if (ch && view === 'sup') softRender(); }).catch(() => { seenAt = 0; }); }
+function seenChip(e){ const t = seenOf(e); return /^لم/.test(t) ? `<span class="warn">${esc(t)}</span>` : ''; }
+// آخر زيارة على البطاقة نفسها، وضغطها يفتح سجل زياراته
+function seenBtn(e){ const t = seenOf(e); return !t || /^ل/.test(t) ? '' : `<button class="btn btn-sm seen-b" onclick="event.stopPropagation();HQ.seen.open(${jq(e)})">آخر زيارة: ${esc(t)}</button>`; }
+// آخر زيارة ووش سوّى فيها، والسجل كامل في نافذة من الصفحة الرئيسية
+function seenLine(e){ const t = seenOf(e); if (!t) return ''; if (!HQ.seen.of(e)) return `<p class="mut">${/^لا/.test(t) ? 'لا تُسجَّل الزيارات لحساب الاطلاع فقط.' : 'لم يدخل الموقع حتى الآن.'}</p>`; if (HQ.seen.last) setTimeout(seenFill, 0, e); return `<div class="rbx" id="seenB"><h3>آخر زيارة: ${esc(t)}</h3><div id="seenL" class="mut">جارٍ فتح ما عدّله فيها…</div>${HQ.seen.open ? `<button class="btn" style="margin-top:10px" onclick="HQ.seen.open(${jq(e)})">سجل الزيارات كامل</button>` : ''}</div>`; }
+function seenFill(e){ HQ.seen.last(e).then(v => { const el = $('#seenL'); if (!el || !v) return; const L = v.L, n = L.length; el.className = n ? '' : 'mut'; el.innerHTML = n ? `<ul class="seen-l">${L.slice(0, 6).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${n > 6 ? `<p class="mut">والباقي (${arD(n - 6)}) في السجل.</p>` : ''}` : v.old ? 'لا توجد تعديلات مسجّلة في هذه الزيارة.' : 'دخل الموقع ولم يعدّل شيئاً.'; }).catch(() => { const el = $('#seenL'); if (el) el.textContent = 'تعذّر فتح ما عدّله فيها. تأكد من اتصالك بالإنترنت.'; }); }
 function supView(){
+  seenPull();
   const linkPanel = FBM() ? (() => {
     const linked = new Set(db.supervisors.map(x => x.email).filter(Boolean));
     const free = accList().filter(a => !linked.has(a.email)); const adm = isAdmin();
@@ -7241,7 +7258,7 @@ function supView(){
   const stats = id => `أمير ${db.trips.filter(t => t.amir === id).length}، درس ${db.trips.filter(t => t.lesson.by === id).length}، مسابقة ${db.trips.filter(t => t.comp.by === id).length}`;
   return `<div class="panel">
     <div class="ph"><div><h2>المشرفون</h2><span class="mut">اضغط على المشرف لتعديل بياناته وسيارته${FBM() ? ' وحسابه' : ''}</span></div><span class="count">${nw(db.supervisors.length, 'sup', 1)}</span></div>
-    ${db.supervisors.length ? `<div class="people sup-people">${db.supervisors.map(s => { const n = stN(s.id), tk = supTasks(s.id); return `<div class="person sup-card" onclick="openSup('${s.id}')">${av(s.name, s.id)}<div class="info"><div class="sn"><b>${esc(s.name)}</b>${s.title ? `<span class="tag">${esc(s.title)}</span>` : ''}${FBM() && s.email && roleOf(s.email) && roleOf(s.email) !== 'editor' ? `<span class="role-tag">${ROLES[roleOf(s.email)]}</span>` : ''}</div>${s.full ? `<small>${esc(s.full)}</small>` : ''}${tk.length ? `<div class="stk">${tk.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}<div class="sst"><span><b>${n[0]}</b>الإمارة</span><span><b>${n[1]}</b>الدروس</span><span><b>${n[2]}</b>المسابقات</span>${n[3] ? `<span><b>${n[3]}</b>العهد</span>` : ''}</div><div class="smeta"><span class="${s.seats ? 'ok' : 'warn'}">${s.seats ? `${esc(s.car || 'سيارة')}، ${nw(s.seats, 'seat', 1)}` : 'لم تُحدَّد السيارة'}</span>${FBM() ? (s.email ? `<span class="ok" dir="ltr">${esc(s.email)}</span>` : '<span class="warn">بدون حساب</span>') : ''}</div></div></div>`; }).join('')}</div>` : empty('لا يوجد مشرفون حتى الآن')}
+    ${db.supervisors.length ? `<div class="people sup-people">${db.supervisors.map(s => { const n = stN(s.id), tk = supTasks(s.id); return `<div class="person sup-card" onclick="openSup('${s.id}')">${av(s.name, s.id)}<div class="info"><div class="sn"><b>${esc(s.name)}</b>${s.title ? `<span class="tag">${esc(s.title)}</span>` : ''}${FBM() && s.email && roleOf(s.email) && roleOf(s.email) !== 'editor' ? `<span class="role-tag">${ROLES[roleOf(s.email)]}</span>` : ''}</div>${s.full ? `<small>${esc(s.full)}</small>` : ''}${tk.length ? `<div class="stk">${tk.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}<div class="sst"><span><b>${n[0]}</b>الإمارة</span><span><b>${n[1]}</b>الدروس</span><span><b>${n[2]}</b>المسابقات</span>${n[3] ? `<span><b>${n[3]}</b>العهد</span>` : ''}</div><div class="smeta"><span class="${s.seats ? 'ok' : 'warn'}">${s.seats ? `${esc(s.car || 'سيارة')}، ${nw(s.seats, 'seat', 1)}` : 'لم تُحدَّد السيارة'}</span>${FBM() ? (s.email ? `<span class="ok" dir="ltr">${esc(s.email)}</span>` : '<span class="warn">بدون حساب</span>') : ''}${seenChip(s.email)}</div>${FBM() && s.email ? seenBtn(s.email) : ''}</div></div>`; }).join('')}</div>` : empty('لا يوجد مشرفون حتى الآن')}
   </div>
   <details class="panel addsup"><summary><h2>إضافة مشرف</h2><span class="mut">اضغط هنا لإضافة مشرف جديد</span></summary>
     <div class="form">
@@ -7280,7 +7297,7 @@ function openSup(id){
       <label class="field">السيارة<input value="${esc(s.car)}" onchange="setSup('${id}','car',this.value.trim())"></label>
       <label class="field">مقاعد الطلاب (بدون السائق)<input type="number" min="0" max="20" value="${s.seats}" onchange="setSup('${id}','seats',Math.max(0,+this.value||0))"></label>
     </div>
-    <p class="mut">الطالب الكبير يُحسب بمقعد ونصف.</p>
+    <p class="mut">الطالب الكبير يُحسب بمقعد ونصف.</p>${seenLine(s.email)}
     ${FBM() && isAdmin() && !s.email ? `<div class="rbx"><h3>إضافة حساب له</h3><p class="mut" style="margin:0 0 8px">اكتب بريده الإلكتروني، ثم يُنشئ هو حساباً بالبريد نفسه من صفحة الدخول.</p>
       <div class="add"><input id="newAcc" type="email" dir="ltr" placeholder="البريد الإلكتروني"><select id="newAccR" aria-label="الصلاحية">${roleOpts('editor')}</select><button class="btn btn-main" onclick="addAccFor('${id}')">إضافة</button></div></div>` : ''}
     <div class="mfoot"><button class="btn btn-del" onclick="delSup('${id}')">حذف المشرف</button><button class="btn btn-main" onclick="closeModal()">تم</button></div>`);
@@ -7309,7 +7326,7 @@ async function delSup(id){
 }
 
 /* =========================================================
-   التحفيزي: سجل المتن، المتميزون، الماراثون، صفحة الطلعة
+   التحفيزي: المتميزون، الماراثون، صفحة الطلعة. والمتن في صفحته
    الإعدادات (البنود والمقاييس) في archive.mot عشان تبقى من فصل لفصل.
    سجل المتن والمسابقات والبنود اليدوية في الفصل نفسه، والتدوين (متميز وشقردي والبنود) في كل رحلة.
    ========================================================= */
@@ -7689,7 +7706,7 @@ function critKind(){
   const t = $('#crT').value, e = $('#crE').value;
   document.querySelectorAll('#modal [data-k]').forEach(el => { const ks = el.dataset.k.split(' '); el.hidden = !(ks.includes(t) || (ks.includes('attn') && t === 'att' && e === 'n')); });
   $('#crML').textContent = t === 'pts' ? 'أقل عدد نقاط' : 'أقل نسبة ٪';
-  $('#crHelp').textContent = t === 'man' ? 'تحدد لكل طالب في جدول المتميزين هل يحقق البند أم لا.' : t === 'matn' ? 'النسبة من أجزاء المتن في «سجل المتن». و١٠٠ تعني المتن كاملاً.' : t === 'att' && e === 'n' ? 'مثال: إذا اخترت ٣ فالطالب الذي اعتذر ٧ مرات يُحسب عليه غيابان والباقي حضور.' : '';
+  $('#crHelp').textContent = t === 'man' ? 'تحدد لكل طالب في جدول المتميزين هل يحقق البند أم لا.' : t === 'matn' ? 'النسبة من أجزاء المتن في صفحة «المتن». و١٠٠ تعني المتن كاملاً.' : t === 'att' && e === 'n' ? 'مثال: إذا اخترت ٣ فالطالب الذي اعتذر ٧ مرات يُحسب عليه غيابان والباقي حضور.' : '';
 }
 function critSave(i){
   const t = $('#crT').value, c = i == null ? {id:uid(), on:true} : motCfg().crit[i];
@@ -7792,7 +7809,7 @@ function recHtml(s, tid){
       ${other.map(i => { const n = cnt(x.id, i.id); return `<span class="ctr ${n ? 'on' : ''}"><button ${ed ? '' : 'disabled'} onclick="miAdd('${tid || ''}','${x.id}','${i.id}',-1)" aria-label="أنقص">−</button><span>${esc(i.name)}${n ? ' ' + arD(String(n)) : ''}</span><button ${ed ? '' : 'disabled'} onclick="miAdd('${tid || ''}','${x.id}','${i.id}',1)" aria-label="زد">+</button></span>`; }).join('')}</div></div>`;
   };
   const note = t ? `<div class="info-box">يختار كل مشرف للطالب «متميز» أو «شقردي» مرة واحدة في الرحلة. وإذا اختاره أي مشرف متميزاً حُسب متميزاً (${arD(String(+(M.items.find(i => i.id === 'm') || {}).pts || 0))})، وإذا اختاروه كلهم شقردياً حُسب شقردياً (${arD(String(+(M.items.find(i => i.id === 's') || {}).pts || 0))}).${meOk ? '' : ' <b>حسابك غير مربوط بمشرف، فلا يمكنك اختيار متميز أو شقردي.</b>'}</div>`
-    : `<div class="info-box">هنا البنود التي كانت خارج الرحلات. يُكتب المتميز والشقردي داخل الرحلة، ويُكتب المتن وختمه في «سجل المتن».${other.length ? '' : ' ولا توجد بنود أخرى الآن، ويمكنك إضافتها من «البنود والنقاط».'}</div>`;
+    : `<div class="info-box">هنا البنود التي كانت خارج الرحلات. يُكتب المتميز والشقردي داخل الرحلة، ويُكتب المتن وختمه في صفحة «المتن».${other.length ? '' : ' ولا توجد بنود أخرى الآن، ويمكنك إضافتها من «البنود والنقاط».'}</div>`;
   return note + famOrd.map(g => `<div class="panel"><div class="ph"><h2>${g.f ? famChip(g.f) : 'بدون أسرة'}</h2><span class="count">${cntW(g.L.length, 'طالب واحد', 'طالبين', 'طلاب', 1)}</span></div>${g.L.map(row).join('')}</div>`).join('');
 }
 function mkSet(tid, sid, v){
@@ -7870,7 +7887,7 @@ function setHtml(){
     ${M.items.map((it, i) => `<div class="crow"><input value="${esc(it.name)}" ${it.fix ? 'disabled' : ''} onchange="itemSet(${i},'name',this.value)" aria-label="اسم البند"><input type="number" min="0" value="${esc(it.pts)}" style="width:90px" onchange="itemSet(${i},'pts',this.value)" aria-label="النقاط">${it.fix ? '<span class="nox"></span>' : `<button class="x" title="حذف البند" aria-label="حذف بند ${esc(it.name)}" onclick="itemDel(${i})">×</button>`}</div>`).join('')}
     <div class="crow"><input value="المتن، لكل صفحة" disabled aria-label="اسم البند"><input type="number" min="0" value="${esc(M.matnPts)}" style="width:90px" onchange="motCfg().matnPts=Math.max(0,+this.value||0);save()" aria-label="نقاط كل صفحة من المتن"><span class="nox"></span></div>
     ${M.matnKh.map((k, i) => `<div class="crow"><input value="${esc(k.name)}" onchange="khSet(${i},'name',this.value)" aria-label="اسم الختم"><input type="number" min="0" value="${esc(k.pts)}" style="width:90px" onchange="khSet(${i},'pts',this.value)" aria-label="نقاط الختم"><span class="nox"></span></div>`).join('')}
-    <p class="mut" style="margin:4px 0 0">يُكتب المتن كله في «سجل المتن»: يأخذ الطالب نقاط كل صفحة مرة واحدة (الختمة الأولى)، و${M.matnKh.map(k => esc(k.name)).join(' و')} يُحسب تلقائياً عند إكمال أجزائه في السجل، وله نقاطه في كل ختمة.</p>
+    <p class="mut" style="margin:4px 0 0">يُكتب المتن كله في صفحة «المتن»: يأخذ الطالب نقاط كل صفحة مرة واحدة (الختمة الأولى)، و${M.matnKh.map(k => esc(k.name)).join(' و')} يُحسب تلقائياً عند إكمال أجزائه فيها، وله نقاطه في كل ختمة.</p>
     ${DUTY_IT.map(q => `<div class="crow"><input value="${esc(q.name)}" disabled aria-label="اسم البند"><input type="number" min="0" value="${esc(+(M.duty || {})[q.d] || 0)}" style="width:90px" onchange="motCfg().duty['${q.d}']=Math.max(0,+this.value||0);save()" aria-label="نقاط ${esc(q.name)}"><span class="nox"></span></div>`).join('')}
     <p class="mut" style="margin:4px 0 0">يأخذ الطالب هذه النقاط في كل مرة يُكتب فيها مؤذناً أو صاحب الكلمة في «الأذان والكلمة والإمامة» داخل صفحة الرحلة.</p>
     <label class="field" style="flex-direction:row;align-items:center;gap:8px;margin-top:14px"><input type="checkbox" ${M.attPts ? 'checked' : ''} onchange="motCfg().attPts=this.checked;save()">أضف نقاط التحضير من الموقع إلى مجموع الطالب</label>
@@ -7887,15 +7904,22 @@ function kindSet(i, k, v){ const K = motCfg().kinds[i]; if (!K || !motEdit()) re
 async function kindAdd(){ if (!motEdit()) return; const n = (await askText('اسم النوع')); if (!n || !n.trim()) return; const p = numsOf((await askText('نقاط المراكز مفصولة بفاصلة', '40، 30، 20، 10')) || ''); motCfg().kinds.push({id:uid(), name:n.trim(), pts:p.length ? p : [40, 30, 20, 10]}); save(); }
 async function kindDel(i){ if (!motEdit()) return; const K = motCfg().kinds[i]; if (!K || !(await askYes(`حذف نوع «${K.name}»؟`))) return; motCfg().kinds = motCfg().kinds.filter(x => x.id !== K.id); save(); }
 
+// صفحتين مستقلتين: «التحفيزي» و«المتن»، ولكل وحدة مسؤولها. والفصل المختار واحد بينهم
+function motPick(s){
+  const sems = db.semesters.filter(x => !x.past); if (s && !s.past) semView = s.id;
+  return sems.length > 1 ? `<label class="me">الفصل <select onchange="semView=this.value;render()">${sems.slice().reverse().map(x => `<option value="${x.id}" ${s && x.id === s.id ? 'selected' : ''}>${esc(x.name)}${x.id === db.curSem ? ' (الحالي)' : ''}</option>`).join('')}</select></label>` : '';
+}
+const motNone = () => `<div class="panel">${empty('لا يوجد فصل حالي. ابدأ الفصل من الإعدادات أو الأسر.')}</div>`;
+function matnView(){
+  motCfg(); const s = motSem(), pick = motPick(s);
+  return (pick ? `<div class="toolbar">${pick}</div>` : '') + (!s || s.past ? motNone() : matnHtml(semMot(s)));
+}
 function motView(){
-  motCfg();
-  const sems = db.semesters.filter(x => !x.past), s = motSem();
-  if (s && !s.past) semView = s.id;
-  const tabs = [['rank', 'الترتيب'], ['rec', 'التدوين'], ['cont', 'مسابقات الأسر'], ['matn', 'سجل المتن'], ['xl', 'المتميزون'], ['set', 'البنود والنقاط']];
-  const pick = sems.length > 1 ? `<label class="me">الفصل <select onchange="semView=this.value;render()">${sems.slice().reverse().map(x => `<option value="${x.id}" ${s && x.id === s.id ? 'selected' : ''}>${esc(x.name)}${x.id === db.curSem ? ' (الحالي)' : ''}</option>`).join('')}</select></label>` : '';
+  motCfg(); const s = motSem(), pick = motPick(s);
+  const tabs = [['rank', 'الترتيب'], ['rec', 'التدوين'], ['cont', 'مسابقات الأسر'], ['xl', 'المتميزون'], ['set', 'البنود والنقاط']];
   let body;
-  if (!s || s.past) body = `<div class="panel">${empty('لا يوجد فصل حالي. ابدأ الفصل من الإعدادات أو الأسر.')}</div>`;
-  else body = ({rank:rankHtml, rec:recTabHtml, cont:contHtml, matn:matnHtml, xl:xlHtml, set:setHtml})[motTab](semMot(s));
+  if (!s || s.past) body = motNone();
+  else body = ({rank:rankHtml, rec:recTabHtml, cont:contHtml, xl:xlHtml, set:setHtml})[motTab](semMot(s));
   return `<nav class="tabs inner" style="margin-top:0">${tabs.map(([k, l]) => `<button class="${motTab === k ? 'on' : ''}" onclick="motTab='${k}';render()">${l}</button>`).join('')}</nav>${pick || motTab === 'rank' ? `<div class="toolbar">${pick}<span></span>${motTab === 'rank' && s && !s.past ? '<button class="btn btn-main keep" onclick="tvOpen()">شاشة العرض للطلاب</button>' : ''}</div>` : ''}${body}`;
 }
 // تبويب التحفيزي داخل الرحلة
@@ -8045,7 +8069,7 @@ function importData(file){
 if (HQ) {
   document.body.classList.add('embedded');
   const h0 = location.hash.slice(1);
-  view = h0 === 'students' || h0 === 'tstudents' ? 'students' : (['me','meet','money','trips','plan','cal','fam','league','mot','gift','arch','ahd','sup'].includes(h0) ? h0 : 'trips');
+  view = h0 === 'students' || h0 === 'tstudents' ? 'students' : (['me','meet','money','trips','plan','cal','fam','league','mot','matn','gift','arch','ahd','sup'].includes(h0) ? h0 : 'trips');
 }
 // ننتظر موقع التحضير يجهز (الحساب والطلاب) قبل ما نبدأ
 /* ونبدأ بعد ما تكتمل الصفحة كلها: قبلها ممكن توصل البيانات وباقي أجزاء الصفحة ما نزلت، فيوقف العرض على «جاري التحميل» */
@@ -8513,6 +8537,8 @@ if (window.__cupTest) window.__cupTest = {buildKO, koSync, koChampion, koAt, koR
 .bmw{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.bmt{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--ye) 18%,var(--panel2)),var(--panel2));border:1px solid color-mix(in srgb,var(--ye) 45%,var(--line));border-radius:16px;padding:14px 16px}.bmt .av{width:58px;height:58px;font-size:20px;border-radius:18px;overflow:hidden}.bmt b{display:block;font-size:20px;line-height:1.4}.bmt span{color:var(--ye);font-weight:700}.bmt .av{color:inherit}.bmt small{display:block}
 .bmr{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:12px}
 .chr{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}.chr i{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--ye) 18%,transparent);color:var(--ye);flex:none}.chr>div{flex:1;min-width:0}.chr b{display:block;font-size:17px}.chr span,.chr small{display:block;color:var(--mut)}
+.seen-b{margin-top:10px;max-width:100%}
+.seen-l{margin:4px 0 0;padding-inline-start:18px;line-height:1.8;overflow-wrap:anywhere}
 .bin{padding:12px 18px}.bin .more{margin:0}
 @media print{#tundo,#tsay,.bin{display:none!important}}
 </style>
@@ -8525,6 +8551,59 @@ let TU = [], uDb = null, uBase = null, uAuto = false;
 const uFlat = () => { const o = flatTop(serialize(db)), m = finSent ? finFlat(db) : {}; Object.keys(m).forEach(k => { o[FINK + k] = m[k]; }); return o; };
 function uSet(f){ const t = {}, m = {}; Object.keys(f).forEach(k => { if (k.startsWith(FINK)) m[k.slice(FINK.length)] = f[k]; else t[k] = f[k]; }); setDb(t); if (finSent) { finPut(db, m); uMark(); } }
 function uMark(){ uDb = db; uBase = uFlat(); }
+/* ---------- سجل الزيارات: وش عدّل كل مشرف في هذي الصفحة ----------
+   ينكتب في سجل التعديلات بكلمتين (وين، ولمن)، ويتجمع لين يوقف المشرف ٢٠ ثانية أو يطلع من الموقع.
+   المالية بدون أي تفصيل، لأن السجل مشترك */
+const ACT_T = {att:'كشف الحضور', absent:'كشف الحضور', mk:'نقاط التحفيزي', mi:'نقاط التحفيزي', excel:'المتميزون', pr:'الأذان والصلاة', prayT:'الأذان والصلاة', prayD:'الأذان والصلاة', med:'الصور', album:'الصور', crev:'مراجعة اللجان', cars:'السيارات', sched:'الجدول', lesson:'الدرس', lrate:'تقييم الدرس', comp:'المسابقة', supplies:'الأغراض', rating:'التقييم', notes:'الملاحظات', soc:'جدول الكرماء', amir:'الأمير', annSent:'إعلان الأهالي', place:'المكان', restId:'المكان', pk:'المكان', mx:'المكان', loc:'المكان', bk:'الحجز', date:'الموعد', meetAt:'مكان التجمع', meetTxt:'مكان التجمع', meet:'مكان التجمع'},
+  ACT_M = {ax:'المحاور', pos:'الإيجابيات', neg:'السلبيات', st:'مراجعة الطلاب', who:'الحضور', sum:'الملخص', date:'الموعد', place:'المكان', lead:'المسؤول'},
+  ACT_P = {weeks:'الأسابيع', lessons:'الدروس', les:'الدروس', tasks:'اللجان والمهام', calendar:'التقويم', goals:'الأهداف', rules:'الضوابط', days:'البرنامج الأسبوعي', sch:'المواعيد', ser:'الدرس المستمر'},
+  ACT_A = {lessons:'الدروس السابقة', ideas:'أفكار المسابقات', rests:'الاستراحات', zones:'الأحياء', bank:'بنك الأسئلة', tcat:'أنواع الرحلات', sup:'قائمة الأغراض'},
+  ACT_S = {acts:['المتفق عليه', 't'], gifts:['الجوائز', 't'], evs:['مواعيد الجدول', 't'], contests:['مسابقات التحفيزي', 'name']};
+let ACTS = new Map(), actT = null, act0 = 0;
+// وش اللي تغيّر: قائمة [العنوان، الاسم]
+function actOf(b, a){
+  const out = [], J = v => { try { return v === undefined ? undefined : JSON.parse(v); } catch(e) { return undefined; } }, val = k => J(a[k]) || J(b[k]), q = n => String(n || '').trim().replace(/\s+/g, ' ').slice(0, 50),
+    Q = n => n ? ` «${q(n)}»` : '', made = {}, one = (p, n) => p.slice(0, n).join(SEP);
+  // شي أُضيف أو انحذف كامل: يكفي سطره، بدون خاناته
+  Object.keys(a).forEach(k => { if (k.endsWith(SEP + 'id') && (a[k] === undefined) !== (b[k] === undefined)) made[k.slice(0, -3)] = a[k] === undefined ? 'حذف' : 'إضافة'; });
+  Object.keys(a).forEach(k => {
+    const p = k.split(SEP), [c, id, f, x, y] = p; if (p[p.length - 1] === '_o') return;
+    if (c + SEP === FINK) return out.push(['تعديل في المالية', '']);
+    const top = made[one(p, 2)], n2 = f2 => val(one(p, 2) + SEP + f2);
+    if (c === 'trips') { const t = tripById(id), n = Q(t ? t.name || t.place : n2('name') || n2('place')); return out.push(top ? [`${top} رحلة${n}`, ''] : [`رحلة${n}`, ACT_T[f] || 'البيانات']); }
+    if (c === 'leagues') { const L = db.leagues.find(l => l.id === id); return out.push([`${top ? top + ' ' : ''}بطولة${Q(L ? L.name : n2('name'))}`, '']); }
+    if (c === 'supervisors') return out.push([(top ? top + ' مشرف' : 'بيانات المشرفين'), q(supName(id) || n2('name'))]);
+    if (c === 'custody') { const u = (db.custody || []).find(u => u.id === id); return out.push([top ? (top === 'حذف' ? 'حذف من العهد' : 'إضافة إلى العهد') : 'العهد', q(u ? u.name : n2('name'))]); }
+    if (c === 'stuX') return out.push([f === 'ratings' ? 'تقييم الطلاب' : 'بيانات الطلاب للرحلات', q(stuName(id))]);
+    if (c === 'archive') return id === 'mot' ? out.push(['إعدادات التحفيزي', '']) : ACT_A[id] && out.push([ACT_A[id], '']);
+    if (c !== 'semesters') return;
+    if (top) return out.push([`${top} فصل${Q((db.semesters.find(s => s.id === id) || {}).name || n2('name'))}`, '']);
+    if (f === 'matn') return out.push(['done', 'rn', 'adj', 'kh'].includes(x) && y ? ['المتن', q(stuName(y))] : ['إعداد المتن', '']);
+    if (f === 'xman') return out.push(['جدول المتميزين', q(stuName(y))]);
+    if (f === 'mx') return out.push(['نقاط التحفيزي', q(stuName(x))]);
+    if (f === 'crates') return out.push(['تقييم اللجان', '']);
+    if (f === 'swaps') return out.push(['تبديل المهام', '']);
+    if (f === 'money') return out.push(['تعديل في المالية', '']);
+    if (f === 'own') return out.push(['لمن تظهر كل خانة', '']);
+    if (f === 'families' || f === 'famOk') return out.push(['الأسر', '']);
+    if (f === 'plan') return out.push(['خطة الفصل', ACT_P[x] || 'البيانات']);
+    const it = one(p, 4), m4 = made[it] || (p.length === 4 && f === 'contests' && (a[k] === undefined ? 'حذف' : b[k] === undefined ? 'إضافة' : ''));
+    if (f === 'meets') { const d = (((db.semesters.find(s => s.id === id) || {}).meets || {})[x] || {}).date || val(it + SEP + 'date'), n = d ? meetName({date:d}) : 'اجتماع'; return out.push(m4 ? [`${m4} ${n}`, ''] : [n, ACT_M[y] || 'البيانات']); }
+    const S = ACT_S[f]; if (!S) return out.push(['بيانات الفصل', '']);
+    const o = ((db.semesters.find(s => s.id === id) || {})[f] || {})[x] || {}, v = p.length === 4 ? val(k) || {} : {[S[1]]:val(it + SEP + S[1])};
+    out.push([m4 ? (m4 === 'حذف' ? 'حذف من ' : 'إضافة إلى ') + S[0] : S[0], q(o[S[1]] || v[S[1]])]);
+  });
+  return out;
+}
+function actAdd(L){
+  if (!HQ || !HQ.log || !FBM() || !L.length) return;
+  if (!ACTS.size) act0 = Date.now();
+  L.forEach(([k, s]) => { k = k.replace(/ — /g, '، '); if (!ACTS.has(k)) ACTS.set(k, new Set()); if (s) ACTS.get(k).add(s.replace(/ — |، /g, ' ')); });
+  clearTimeout(actT); actT = setTimeout(actOut, Date.now() - act0 > 12e4 ? 0 : 2e4);
+}
+// ١٥ اسم بالكثير في السطر، والباقي في سطر بعده
+function actOut(){ clearTimeout(actT); const L = [...ACTS]; ACTS = new Map(); L.forEach(([k, S]) => { const A = [...S]; do { const x = A.splice(0, 15); HQ.log(k + (x.length ? ': ' + x.join('، ') : ''), k.length); } while (A.length); }); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) actOut(); }); addEventListener('pagehide', () => actOut());
 function uPush(e){
   const l = TU[TU.length - 1], now = Date.now();
   if (l && now - l.t < 80) { if (e.a) { l.b = Object.assign({}, e.b, l.b || {}); l.a = Object.assign(l.a || {}, e.a); } if (e.att) l.att = (l.att || []).concat(e.att); }
@@ -8537,7 +8616,7 @@ function uTrack(){
   if (uAuto || db !== uDb || !uBase) { uMark(); return; }
   const cur = uFlat(), b = {}, a = {}; let n = 0;
   new Set([...Object.keys(cur), ...Object.keys(uBase)]).forEach(k => { if (cur[k] !== uBase[k] && !(k.startsWith('trips' + SEP) && k.endsWith(SEP + 'sp'))) { b[k] = uBase[k]; a[k] = cur[k]; n++; } });
-  uBase = cur; if (n) uPush({b, a});
+  uBase = cur; if (n) { uPush({b, a}); try { actAdd(actOf(b, a)); } catch(e) { console.error(e); } }
 }
 const _persist0 = persist; persist = function(){ finSp(); uTrack(); return _persist0(); };
 const _auto0 = autoPersist; autoPersist = function(){ uAuto = true; try { return _auto0(); } finally { uAuto = false; } };
@@ -8570,6 +8649,7 @@ function tUndo(){
     if (did) { uSet(cur); finSp(); _persist0(); }
   }
   (u.att || []).slice().reverse().forEach(([d, k, ch, to]) => { const now = HQ.att.get(d, k) || {}, c = {}; Object.keys(ch).forEach(id => { if ((now[id] || '') === (to[id] || '')) c[id] = ch[id]; }); if (Object.keys(c).length) { did++; HQ.att._set0.call(HQ.att, d, k, c); } });
+  if (did) actAdd([['التراجع عن آخر تعديل', '']]);
   tellDays(); render(); say(did ? 'تم التراجع عن آخر تعديل' : 'غيّر مشرف آخر الشيء نفسه بعدك، فبقي تعديله.');
 }
 function say(m){ let t = $('#tsay'); if (!t) { t = document.createElement('div'); t.id = 'tsay'; t.setAttribute('role', 'status'); document.body.appendChild(t); void t.offsetWidth; } t.textContent = arD(m); t.className = 'on'; clearTimeout(t._t); t._t = setTimeout(() => { t.className = ''; }, Math.min(9000, Math.max(2600, 1200 + String(m).length * 65))); }

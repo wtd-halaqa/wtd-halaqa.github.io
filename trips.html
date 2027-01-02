@@ -9614,7 +9614,7 @@ function openPhs(f){
   let g = null; const rows = L.map(x => { const h = g === x.b ? '' : `<h3 class="rp-g">${esc(HQ.batchName(x.b))}</h3>`; g = x.b; return h + `<label class="ph-r"><span><b>${esc(x.name)}</b><small id="phS-${x.id}">${phWhy(x)}</small></span><input id="ph-${x.id}" value="${esc(arD(x.phone || ''))}" inputmode="tel" enterkeyhint="next" autocomplete="off" maxlength="24" placeholder="٠٥٠٠٠٠٠٠٠٠" oninput="phSet('${x.id}',this,1)" onchange="phSet('${x.id}',this)" onkeydown="phKey(event,this)"></label>`; }).join('');
   openModal('أرقام أولياء الأمور', `<p class="mut" style="margin:-6px 0 12px"><span id="phN"></span> اكتب الرقم أمام الاسم ويُحفظ تلقائياً.</p>
     <details class="more ph-p" ${txt ? 'open' : ''}><summary>لصق قائمة أسماء وأرقام</summary>
-      <textarea id="phT" rows="4" aria-label="قائمة الأسماء والأرقام" placeholder="فيصل سعد ٠٥٠٠٠٠٠٠٠٠&#10;خالد محمد ٠٥٥٠٠٠٠٠٠٠" oninput="phRead(this.value)">${esc(txt)}</textarea>
+      <textarea id="phT" rows="4" aria-label="قائمة الأسماء والأرقام" placeholder="اسم الطالب ٠٥٠٠٠٠٠٠٠٠&#10;اسم الطالب ٠٥٥٠٠٠٠٠٠٠" oninput="phRead(this.value)">${esc(txt)}</textarea>
       <p class="mut" style="margin:6px 0 0">انسخ القائمة من الجوال أو من ملف إكسل والصقها كما هي، ويتعرّف الموقع على كل طالب من اسمه.</p><div id="phP"></div></details>
     <div class="stu-chips rp-ch" style="margin:0">${chip('', 'الكل')}${chip('no', 'بدون رقم')}${mine.length ? chip('me', 'أبنائي') : ''}</div>
     ${rows || empty(phF === 'no' ? 'اكتملت الأرقام' : 'لا يوجد طلاب')}
@@ -9637,7 +9637,7 @@ const phL = t => String(t == null ? '' : t).replace(/[٠-٩]/g, d => d.charCodeA
 // جوال سعودي بأي كتابة، أو رقم دولي يبدأ بـ + أو 00. ورقم التسلسل اللي قبله ما يدخل فيه
 const PH_RE = /(^|[^\d+])((?:\+|00)?966[\s\-.()]*0?5(?:[\s\-.()]*\d){8}|05(?:[\s\-.()]*\d){8}|5\d{8}|(?:\+|00)[1-9](?:[\s\-.()]*\d){9,13})(?!\d)/;
 const phNum = d => { const w = waN(d); return /^9665\d{8}$/.test(w) ? '0' + w.slice(3) : w ? '+' + w : ''; };
-// كلمات الاسم بدون «أبو» و«بن» و«ولي أمر» وأل التعريف، عشان «ولي أمر فيصل الأحمد» يطابق «فيصل بن سعد الأحمد»
+// كلمات الاسم بدون «أبو» و«بن» و«ولي أمر» وأل التعريف، عشان «ولي أمر فلان الفلاني» يطابق «فلان بن فلان الفلاني»
 const PH_W = /^(ولي|ولى|امر|والد|والده|والدته|ابو|ابي|ابا|ام|اب|بن|ابن|طالب|جوال|رقم|هاتف|واتس|واتساب|اسم|صف|رابع|خامس|سادس|ابتدائي|اول|ثاني|ثالث|متوسط|ثانوي)$/;
 const phW = n => fnorm(n).replace(/[^\u0621-\u064A ]+/g, ' ').replace(/(^| )عبد +(?=\S)/g, '$1عبد').replace(/(^| )ال +(?=\S)/g, '$1ال').split(/\s+/).map(w => w.replace(/^ال(?=\S{2})/, '')).filter(w => w && !PH_W.test(w));
 // ok: اسمه الأول موجود، ومعه كل اسمه أو كل كلمات السطر، وما يشاركه فيه أحد. وغيرها يقترح الأقرب، ويتأكد منه المشرف بنفسه

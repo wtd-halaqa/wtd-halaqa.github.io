@@ -2011,6 +2011,7 @@ main.addEventListener('click',csClick);
 main.addEventListener('click',e=>{const b=e.target.closest('[data-theme-set]');if(!b)return;const k=b.dataset.themeSet;try{localStorage.setItem('watad-theme',k)}catch(x){}
  if(k==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',k);render()});
 main.addEventListener('click',e=>{if(e.target.closest('[data-pmsgs]')){e.preventDefault();openParentMsgs()}});
+main.addEventListener('click',e=>{if(!e.target.closest('[data-phs]'))return;location.hash='students';let n=0;const go=()=>{try{const w=tripsWin();if(w&&w.WTD_phs&&ui.view==='students'){w.WTD_phs();return}}catch(x){}if(++n<40)setTimeout(go,150)};setTimeout(go,60)});
 main.addEventListener('submit',e=>{if(e.target.id!=='csForm')return;e.preventDefault();e.stopImmediatePropagation();if(readOnly)return;const sid=$('#csSid').value,why=$('#csWhy').value.trim();if(!sid){toast('اختر الطالب أولاً');return}
  const ex=openCase(sid);if(ex){toast('عنده حالة مفتوحة');goCase(ex.id);return}$('#csWhy').blur();goCase(newCase(sid,why||'متابعة'))},true);
 main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-csx]')){e.preventDefault();const b=main.querySelector(`[data-csadd="${CSS.escape(e.target.dataset.csx)}"]`);b&&b.click()}});
@@ -2179,6 +2180,7 @@ const HELP=[
  ['تغيير النقاط أو الأيام','من «الإعدادات»: نقاط كل حالة، ولكل برنامج أيامه ونقاطه الخاصة.'],
  ['الطلاب والدفعات','«الطلاب» فيها إضافة الطالب وتعديل اسمه ودفعته وجوال ولي أمره وبيانات الرحلات. والدفعات وترتيب الطلاب وترقية الدفعات من «الإعدادات».'],
  ['إضافة مشرف','أرسل إليه رابط الموقع. يُنشئ حساباً ببريده الإلكتروني ويرسل طلب انضمام، ثم توافق عليه من «المشرفون» وتختار صلاحيته: مشرف رئيسي، أو مشرف يحضّر، أو اطلاع فقط.'],
+ ['أرقام أولياء الأمور','من «الطلاب» ← «أرقام أولياء الأمور». اكتب الرقم أمام كل طالب ويُحفظ تلقائياً، أو الصق قائمة بالأسماء والأرقام كما هي، ويتعرّف الموقع على كل طالب من اسمه ويعرضها عليك قبل الحفظ.'],
  ['أولياء الأمور','من «الطلاب» افتح «ملف الطالب» ثم «ولي الأمر»، وفيه «إنشاء رابط ولي الأمر» يعطيك رابطاً خاصاً يرى فيه حضور ابنه ونقاطه. ومن صفحة التحضير: «رسائل أولياء الأمور» رسالة جاهزة لكل ولي أمر عبر واتساب.'],
  ['الطلاب الذين يحتاجون إلى متابعة','في الإحصائيات «يحتاجون إلى انتباه» و«الأكثر تحسّناً». ومن تبويب «المتابعة» تفتح حالة للطالب وتسجّل كل إجراء تتخذه.'],
  ['التقارير','من «الإحصائيات»: صورة أو PDF أو ملف إكسل، ومن «ملف الطالب» ← «تقرير الطالب» تقريره الخاص.'],
@@ -2703,6 +2705,7 @@ function exBox(n,s){const L=exFor(n,s).filter(x=>!x.ok);return L.length?`<div cl
 function vParents(){rpLoad(true);const N=S.cfg.pnews||{},d=readOnly?' disabled':'',L=AS(),wl=L.filter(x=>x.portal),on=!!RLY();
  let h=`<h1>أولياء الأمور</h1><div class="acts" style="margin:8px 0 0"><button class="btn" data-pmsgs="1">رسائل الأسبوع لأولياء الأمور</button><a class="btn g" style="display:inline-flex;align-items:center;text-decoration:none" href="#reps">التقارير الشهرية</a></div>`;
  if(wl.length<L.length)h+=`<div class="note tip"><span>طلاب بدون رابط لولي الأمر: ${L.length-wl.length}. ولا يصل أولياء أمورهم شيء من هذه الصفحة.</span>${readOnly?'':'<button class="btn g s" data-pmk="1">إنشاء الروابط للكل</button>'}</div>`;
+ const np=L.filter(x=>!waNum(x.phone||'')).length;if(np&&!readOnly&&TV('students'))h+=`<div class="note tip"><span>طلاب بدون رقم لولي الأمر: ${np}. ولا تصلهم الرسائل ولا التقارير.</span><button class="btn g s" data-phs="1">أضف الأرقام</button></div>`;
  const G=sibGroups();if(G.length)h+=`<h2>طلاب لهم رقم ولي الأمر نفسه</h2>${G.map(sibRow).join('')}`;
  const X=excL(),tr=(()=>{try{return tripsWin().WTD_aprs()}catch(e){ensureTrips();return []}})();
  h+=`<h2>الأعذار الواردة</h2>${X.length?`<div class="panel exb" style="margin-top:0">${X.map(exLine).join('')}</div>`:`<p class="mut">لم يصل عذر من ولي أمر في آخر عشرة أيام.</p>`}`;
@@ -3681,6 +3684,7 @@ window.WTD_view=()=>PORTALV?'portal':AUTHV?'login':ui.view;window.WTD={setHid,fi
   rename(id,v){const s=stu(id);v=(v||'').trim();if(s&&v&&v!==s.name){log('تغيير اسم '+s.name+' إلى '+v);s.name=v;saveSt();render()}},
   move(id,b){const s=stu(id);if(!s||s.b===b)return;s.b=b;saveSt();log('نقل '+s.name+' إلى '+batchName(b));render()},
   phone(id,v){const s=stu(id);v=toL(v||'').trim();if(s&&v!==(s.phone||'')){s.phone=v;saveSt();log('جوال ولي أمر '+s.name);render()}},
+  phones(m){const L=S.students.filter(s=>s.id in m&&toL(m[s.id]).trim()!==(s.phone||''));if(readOnly||!L.length)return 0;L.forEach(s=>{s.phone=toL(m[s.id]).trim().slice(0,24)});saveSt();portalSoon();log(L.length>1?'جوالات أولياء الأمور: '+nSt(L.length):'جوال ولي أمر '+L[0].name);render();return L.length},
   arch(id){const s=stu(id);if(!s)return;s.arch=true;saveSt();log('أرشفة '+s.name);toast('أُرشف '+s.name);render()},
   unarch(id){const s=stu(id);if(!s)return;s.arch=false;delete s.grad;saveSt();log('استرجاع '+s.name+' من الأرشيف');render()},
   async del(id){const s=stu(id);if(!s)return false;if(!await ask('حذف الطالب «'+s.name+'»؟ يختفي من الإحصائيات، ويبقى في «المحذوفات» ٣٠ يوماً، ويمكنك استعادته منها. للإخفاء فقط استخدم «أرشفة».','حذف'))return false;S.students=S.students.filter(x=>x!==s);saveSt();toTrash('st',s.name,clone(s));log('حذف الطالب '+s.name);render();return true},

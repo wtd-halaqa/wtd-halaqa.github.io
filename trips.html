@@ -4807,7 +4807,7 @@ function skillBars(ids, keys = ['ball','cult','shq']){
    ========================================================= */
 const semOf = id => db.semesters.find(s => s.id === id);
 const curSem = () => semOf(db.curSem);
-const newSem = s => !!s && (s.created || '') >= '2027-01-02';
+const newSem = s => { const t = s && s.termId && HQ && (HQ.terms || []).find(x => x.id === s.termId); return !!s && [s.created, t && t.start].some(d => (d || '') >= '2027-01-02'); };
 function famView(){
   const sems = db.semesters;
   const s = semOf(semView) || curSem() || sems[sems.length - 1];
@@ -6434,7 +6434,7 @@ function studentsViewHQ(){
       </details>
     </div>`}
   <div class="panel">
-    <div class="toolbar" style="margin-bottom:10px"><span></span><button class="btn" onclick="HQ.stu.reports && HQ.stu.reports()">تقارير نهاية الفصل للطباعة</button></div>
+    <div class="toolbar" style="margin-bottom:10px"><span></span><div class="row">${canPh() ? `<button class="btn" onclick="WTD_phs()">أرقام أولياء الأمور${noPh ? ` (ينقص ${N2(noPh)})` : ''}</button>` : ''}<button class="btn" onclick="HQ.stu.reports && HQ.stu.reports()">تقارير نهاية الفصل للطباعة</button></div></div>
     <div class="ph"><div><h2>الطلاب</h2><span class="mut">اضغط على الطالب لتعديل بياناته، و«ملف الطالب» يجمع لك حضوره ومتنه ونقاطه ورحلاته${noPh ? `، و<span class="ph-miss">ينقص جوال ولي الأمر عند ${nw(noPh, 'st')}</span>` : ''}</span></div><div class="row"><input style="width:200px" placeholder="بحث بالاسم أو الدفعة" value="${esc(stuSearch)}" oninput="stuSearch=this.value;findSoon(this)"><span class="count">${nw(db.students.length, 'st', 1)}</span></div></div>
     ${stuFilters()}
     ${list.length ? stuCards(list, sem) : empty(db.students.length ? 'لا توجد نتائج' : 'لا يوجد طلاب حتى الآن')}
@@ -8892,6 +8892,9 @@ FINDERS.push({k:'ev', t:'مواعيد أخرى', c:'var(--mut)', open:id => { go
 .sn-one > span{min-width:0;overflow-wrap:anywhere;font-weight:600}
 .sn-one small{display:block;color:var(--mut);font-weight:400;font-size:13px}
 .sn-one select{width:auto;max-width:54%;min-height:44px}
+.sn-np{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin:0;padding-block:14px}
+.sn-np > span{flex:1 1 220px}
+.sn-np .btn{min-height:44px}
 .sn-hero{text-align:center;padding:34px 20px}
 .sn-hero h2{font-size:27px;margin-bottom:8px}
 .sn-hero p{max-width:520px;margin:0 auto 18px;color:var(--mut)}
@@ -8946,6 +8949,7 @@ table.sn-t{width:100%;border-collapse:collapse;font-size:15.5px}
 .rp-bar{height:10px;border-radius:99px;background:var(--panel2);overflow:hidden;margin:12px 0}
 .rp-bar i{display:block;height:100%;border-radius:99px;background:var(--te);transition:width .4s var(--ease)}
 .rp-nx{display:flex;width:100%;min-height:52px;font-size:16.5px;white-space:normal}
+.rp-ad{min-height:44px;margin-top:10px}
 .rp-end{display:block;min-height:44px;margin-top:4px;font-size:15px}
 .rp-g{margin:18px 0 4px;font-size:15px;color:var(--mut);font-weight:600}
 .rp-r{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
@@ -8962,7 +8966,9 @@ table.sn-t{width:100%;border-collapse:collapse;font-size:15.5px}
 .rp-h{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin:18px 0 8px}
 .rp-h h3{margin:0;font-size:17px}
 .rp-h .btn{min-height:40px}
+.rp-ns{display:grid;gap:14px}
 .rp-q{background:var(--bg);border-radius:12px;padding:10px 14px;margin-top:10px;font-size:14.5px;line-height:1.7}
+.rp-ns .rp-q{margin:0}
 .rp-q .btn{margin-top:8px;min-height:40px}
 .rp-q p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .rp-pn{display:flex;justify-content:space-between;gap:8px;margin-bottom:14px}
@@ -8970,6 +8976,23 @@ table.sn-t{width:100%;border-collapse:collapse;font-size:15.5px}
 .rp-pn .btn:disabled,.sn-ft .btn:disabled{opacity:.45;cursor:default}
 .rp-ft{display:flex;gap:8px;flex-wrap:wrap}
 .rp-ft .btn{min-height:44px}
+/* ---------- أرقام أولياء الأمور ---------- */
+.ph-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,176px);gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.ph-r:last-child{border-bottom:0}
+.ph-r b{display:block;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+.ph-r small{display:block;color:var(--mut);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.ph-r small:empty{display:none}
+.ph-r input{direction:ltr;unicode-bidi:bidi-override;text-align:right;width:100%;min-height:44px}
+.ph-r select{width:100%;min-height:44px}
+.ph-r bdi{direction:ltr;unicode-bidi:bidi-override;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ph-r .ph-x{color:var(--ye)}
+.ph-p{background:var(--bg);border-radius:14px;padding:6px 14px;margin:0 0 16px}
+.ph-p[open]{padding-bottom:14px}
+.ph-p > summary{padding:10px 0!important;line-height:24px;font-size:15px!important;color:var(--txt)!important;margin:0!important}
+.ph-p textarea{width:100%;line-height:1.8}
+.ph-p h3{margin:16px 0 2px;font-size:16px}
+.ph-p .btn{min-height:44px;margin-top:12px}
+.ph-p .btn:disabled{opacity:.45;cursor:default}
 @media(max-width:760px){.sn-all{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){
  .sn-top .seg2{display:flex;width:100%}.sn-top .seg2 button{flex:1;padding:8px 6px}
@@ -8985,7 +9008,7 @@ table.sn-t{width:100%;border-collapse:collapse;font-size:15.5px}
    كل البيانات داخل الفصل نفسه، فتروح معه للأرشيف:
      s.sons[الطالب] = المشرف
      s.sonr[الطالب][رقم] = {id, d:اليوم, k:الحالة, t:الملاحظة, by:المشرف, at:الوقت}
-     s.reps[الشهر][الطالب] = {id, n:ملاحظة المشرفين, x:نص كتبه المشرف بدل الجاهز, at:يوم الإرسال, by}
+     s.reps[الشهر][الطالب] = {id, n_المشرف:ملاحظته, x:نص كتبه المشرف بدل الجاهز, at:يوم الإرسال, by}
      s.reps[الشهر]._end = {id, at, by} إذا أنهاه المشرف وباقي طلاب ما أُرسل لهم
    ========================================================= */
 const SON_K = {up:'متحسن', ok:'ثابت', at:'يحتاج إلى انتباه'};
@@ -8997,7 +9020,7 @@ const isoD = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v);
 const sonNotes = (id, s = curSem()) => Object.values(((s && s.sonr) || {})[id] || {}).filter(e => e && /^\w+$/.test(e.id) && isoD(e.d) && SON_K[e.k]).sort((a, b) => b.d.localeCompare(a.d) || (b.at || 0) - (a.at || 0));
 const sonNote = (id, s = curSem()) => sonNotes(id, s)[0] || null;
 // يكتب المتابعة مشرف الطالب والمشرف الرئيسي، والتوزيع للرئيسي
-const sonEd = id => !RO() && (isAdmin() || (!!me && sonSup(id) === me));
+const sonEd = id => !RO() && (isAdmin() || (!!me && sonSup(id) === me)), sonOwn = (id, e) => sonEd(id) && (isAdmin() || e.by === me);
 const sonDist = () => isAdmin() && !RO();
 // المشاهد يرى الكل مثل الرئيسي. والمشرف في فصل مؤرشف يرى أبناءه بس، مثل ما كان
 const sonSee = () => isAdmin() || (RO() && (!HQ || HQ.ROLE !== 'editor'));
@@ -9005,9 +9028,13 @@ const sonSee = () => isAdmin() || (RO() && (!HQ || HQ.ROLE !== 'editor'));
 const sonSoon = s => !newSem(s) && !db.semesters.some(newSem);
 
 /* ---------- الأرقام: آخر أربعة أسابيع والأربعة اللي قبلها ----------
-   الأسبوع من الأحد. وإذا انتهى الفصل تنحسب من آخر يوم فيه، فيبقى الفصل المؤرشف مثل ما كان */
-function sonLast(s){ const p = semSpan(s), e = p && (p.own || p.all)[1], t = todayIso(); return e && e <= t ? addDays(e, -1) : t; }
-const attR = (a, b) => HQ && HQ.att && HQ.att.range ? HQ.att.range(a, b) : {};
+   الأسبوع من الأحد. وفي إجازة طويلة أو فصل انتهى تنحسب من آخر أسبوع فيه تحضير، فما تطلع المقارنة فاضية */
+const attR = (a, b) => HQ && HQ.att && HQ.att.range ? HQ.att.range(a, b) : {}, attAny = R => Object.values(R).some(r => r.n);
+function sonLast(s){
+  const p = semSpan(s), r = p && (p.own || p.all), t = todayIso(), e = r && r[1] <= t ? addDays(r[1], -1) : t; let w = addDays(e, -toD(e).getUTCDay());
+  for (let i = 0; r && i < 40 && addDays(w, 6) >= r[0]; i++, w = addDays(w, -7)) if (attAny(attR(w, addDays(w, 7)))) return i < 3 ? e : addDays(w, 6);
+  return e;
+}
 function sonWeeks(s){
   const end = sonLast(s), sun = addDays(end, -toD(end).getUTCDay()), p = semSpan(s), lo = p ? (p.own || p.all)[0] : '';
   return Array.from({length:8}, (_, i) => { const w = addDays(sun, (i - 7) * 7), b = addDays(w, 7), a = w < lo ? lo : w; return {a, b, R:a < b ? attR(a, b) : {}}; });
@@ -9050,11 +9077,12 @@ let sonTab = '';
 function sonsView(){
   const s = curSem(); if (!s) return `<div class="panel">${empty('لا يوجد فصل دراسي بعد. أضف الفصل أولاً من «الخطة»')}</div>`;
   const mine = sonsOf(me, s), all = sonSee(), t = !all ? 'me' : sonTab || (mine.length ? 'me' : 'all'), n = db.students.filter(x => sonSup(x.id, s)).length;
-  const W = sonWeeks(s), hint = repHint(s), old = !sonSoon(s) ? '' : `<div class="info-box">هذه الخانة للفصل القادم${sonDist() ? '، ويمكنك تجهيزها من الآن. وعندما يبدأ الفصل تنقل إليه التوزيع نفسه بضغطة واحدة.' : '.'}</div>`;
-  return `<div class="sn-top"><div><h1>أبناء المشرفين</h1><span class="mut">${t === 'me' ? (mine.length ? `${nw(mine.length, 'st', 1)} تراجع تحسنهم` : 'لكل مشرف طلاب يراجع تحسنهم') : `${N2(n)} من ${N2(db.students.length)} طالباً لهم مشرف يراجع تحسنهم`}</span></div>${all ? `<div class="seg2"><button class="${t === 'me' ? 'on' : ''}" onclick="sonTab='me';render()">أبنائي</button><button class="${t === 'all' ? 'on' : ''}" onclick="sonTab='all';render()">كل المشرفين</button></div>` : ''}</div>${old}${hint}${t === 'me' ? sonMine(mine, s, W) : sonAll(s, W, n)}${hint ? '' : repLink(s)}`;
+  const W = sonWeeks(s), to = addDays(W[7].b, -1), gap = to < addDays(todayIso(), -13) ? `<p class="mut" style="margin:0 0 12px">المقارنة إلى ${hDM(to)}، آخر أسبوع فيه تحضير.</p>` : '', hint = repHint(s), old = !sonSoon(s) ? '' : `<div class="info-box">هذه الخانة للفصل القادم${sonDist() ? '، ويمكنك تجهيزها من الآن. وعندما يبدأ الفصل تنقل إليه التوزيع نفسه بضغطة واحدة.' : '.'}</div>`;
+  return `<div class="sn-top"><div><h1>أبناء المشرفين</h1><span class="mut">${t === 'me' ? (mine.length ? `${nw(mine.length, 'st', 1)} تراجع تحسنهم` : 'لكل مشرف طلاب يراجع تحسنهم') : `${N2(n)} من ${N2(db.students.length)} طالباً لهم مشرف يراجع تحسنهم`}</span></div>${all ? `<div class="seg2"><button class="${t === 'me' ? 'on' : ''}" onclick="sonTab='me';render()">أبنائي</button><button class="${t === 'all' ? 'on' : ''}" onclick="sonTab='all';render()">كل المشرفين</button></div>` : ''}</div>${old}${hint}${n ? gap : ''}${t === 'me' ? sonMine(mine, s, W) : sonAll(s, W, n)}${hint ? '' : repLink()}`;
 }
 function sonMine(L, s, W){
-  if (L.length) return `<div class="sn-g">${L.map(id => sonCard(id, s, W)).join('')}</div>`;
+  const np = canPh() ? L.map(stu).filter(x => x && phNo(x)) : [];
+  if (L.length) return `<div class="sn-g">${L.map(id => sonCard(id, s, W)).join('')}</div>${np.length ? `<div class="panel sn-np"><span class="mut">بدون رقم لولي الأمر: ${np.map(x => esc(x.name)).join('، ')}</span><button class="btn" onclick="openPhs('me')">أضف ${np.length > 1 ? 'الأرقام' : 'الرقم'}</button></div>` : ''}`;
   return `<div class="panel hero-empty"><b>${me || !FBM() ? 'لم يُحدَّد لك طلاب بعد' : 'حسابك غير مربوط بمشرف'}</b><span class="mut">${sonDist() ? 'وزّع الطلاب على المشرفين، واختر لنفسك طلاباً إن أردت.' : me || !FBM() ? 'يوزّع المشرف الرئيسي الطلاب على المشرفين، ثم يظهر أبناؤك هنا.' : 'افتح صفحة «المشرفون» واختر حسابك عند اسمك، ثم يظهر أبناؤك هنا.'}</span>${sonDist() ? `<div style="margin-top:14px"><button class="btn btn-main" onclick="sonTab='all';render()">وزّع الطلاب</button></div>` : ''}</div>`;
 }
 // آخر فصل فيه توزيع غير هذا، عشان ينتقل للفصل الجديد
@@ -9103,7 +9131,7 @@ async function sonCopy(){
 let sonD = null;
 function sonSplit(P, keep, s){
   const A = absMap() || {}, hi = x => (A[x.id] || 0) >= ABS_HI, G = {}, O = shuffle(P.slice()); P.forEach(id => { G[id] = []; });
-  const free = shuffle(db.students.slice()).filter(x => { const k = keep && G[sonSup(x.id, s)]; if (k) k.push(x); return !k; }).sort((a, b) => hi(b) - hi(a) || batchRank(a.b) - batchRank(b.b));
+  const free = shuffle(db.students.slice()).filter(x => { const p = keep && sonSup(x.id, s); if (p && G[p]) G[p].push(x); return !p; }).sort((a, b) => hi(b) - hi(a) || batchRank(a.b) - batchRank(b.b));
   free.forEach(x => { const w = id => [hi(x) ? G[id].filter(hi).length : 0, G[id].length, G[id].filter(y => y.b === x.b).length]; G[O.reduce((a, b) => { const p = w(a), q = w(b), i = [0, 1, 2].find(j => p[j] !== q[j]); return i !== undefined && q[i] < p[i] ? b : a; })].push(x); });
   const at = new Map(db.students.map((x, i) => [x.id, i])); P.forEach(id => { G[id] = G[id].map(x => x.id).sort((a, b) => at.get(a) - at.get(b)); }); return G;
 }
@@ -9153,28 +9181,28 @@ function openSon(id, keep){
     <div class="sn-sec"><h3>منذ بداية الفصل</h3><div class="sn-tot"><span>الحضور<b>${all.n ? N2(pcOf(all)) + '٪' : '-'}</b></span>${mt_.parts.length ? `<span>المتن<b>${of(mk, mt_.parts.length)}</b></span>` : ''}<span>التحفيزي<b>${nw(I.tot || 0, 'pt', 1)}</b></span>${T.length ? `<span>الرحلات<b>${of(T.filter(g => g[id]).length, T.length)}</b></span>` : ''}</div></div>
     ${ed ? `<div class="sn-sec" id="snF"><h3>${E ? 'تعديل المتابعة' : 'اكتب متابعتك'}</h3><div class="sn-fw"><div class="sn-ch" style="margin:0" role="group" aria-label="حاله الآن">${Object.keys(SON_K).map(k => `<button type="button" class="sn-${k} ${sonKv === k ? 'on' : ''}" aria-pressed="${sonKv === k}" data-k="${k}" onclick="sonKey('${k}')">${SON_I[k]}<span>${SON_K[k]}</span></button>`).join('')}</div>
       <textarea class="gr" id="snT" rows="2" maxlength="600" aria-label="ملاحظة المتابعة" placeholder="ماذا لاحظت عليه؟ وماذا ستفعل معه؟">${E ? esc(E.t || '') : ''}</textarea><div class="row"><button class="btn btn-main" onclick="sonAdd('${id}')">${E ? 'حفظ التعديل' : 'أضف المتابعة'}</button>${E ? `<button class="btn" onclick="openSon('${id}')">إلغاء</button>` : ''}</div></div></div>` : ''}
-    ${N.length || !ed ? `<div class="sn-sec"><h3>المتابعات</h3>${N.map(e => `<div class="sn-e" data-e="${e.id}"><div class="sn-eh"><span>${sonTag(e.k)}<small>${hTxt(e.d)}${supName(e.by) && e.by !== p ? '، ' + esc(supName(e.by)) : ''}</small></span>${!RO() && (isAdmin() || e.by === me) ? `<button class="lnk-b" onclick="sonEdit('${id}','${e.id}')">تعديل</button><button class="x" aria-label="حذف متابعة ${hTxt(e.d)}" onclick="sonDel('${id}','${e.id}')">×</button>` : ''}</div>${e.t ? `<p>${esc(e.t)}</p>` : ''}</div>`).join('') || '<p class="mut" style="margin:0">لم تُكتب له متابعة بعد.</p>'}</div>` : ''}
+    ${N.length || !ed ? `<div class="sn-sec"><h3>المتابعات</h3>${N.map(e => `<div class="sn-e" data-e="${e.id}"><div class="sn-eh"><span>${sonTag(e.k)}<small>${hTxt(e.d)}${supName(e.by) && e.by !== p ? '، ' + esc(supName(e.by)) : ''}</small></span>${sonOwn(id, e) ? `<button class="lnk-b" onclick="sonEdit('${id}','${e.id}')">تعديل</button><button class="x" aria-label="حذف متابعة ${hTxt(e.d)}" onclick="sonDel('${id}','${e.id}')">×</button>` : ''}</div>${e.t ? `<p>${esc(e.t)}</p>` : ''}</div>`).join('') || '<p class="mut" style="margin:0">لم تُكتب له متابعة بعد.</p>'}</div>` : ''}
     ${M.length ? `<div class="sn-sec"><h3>في اجتماعات المشرفين</h3>${M.map(m => `<div class="sn-e"><div class="sn-eh"><span>${sonTag(m.e.k)}<small>${hTxt(m.d)}</small></span></div>${m.e.n || m.e.w ? `<p>${esc(arD(m.e.n || m.e.w))}</p>` : ''}</div>`).join('')}</div>` : ''}
     <div class="mfoot">${HQ && HQ.stu && HQ.stu.profile ? `<button class="btn keep" onclick="if(!sonHold()){closeModal();HQ.stu.profile('${id}')}">ملف الطالب</button>` : '<span></span>'}${waN(x.phone) ? `<a class="btn keep" target="_blank" rel="noopener" href="https://wa.me/${waN(x.phone)}">واتساب ولي الأمر</a>` : ''}</div>`);
   growAll(); const t = $('#snT'); if (t) t.oninput = () => grow(t);
 }
 // متابعة أو علامات ما انحفظت: الضغط برا النافذة ينبهه قبل ما تروح
 const sonDirty0 = modalDirty;
-modalDirty = function(){ return sonDirty0() || sonBoxes().some(i => i.checked !== i.defaultChecked) || (!!$('#snF') && sonKv !== sonK0); };
+modalDirty = function(){ return sonDirty0() || (!!$('#phT') && phR.some(r => r.id && r.p)) || sonBoxes().some(i => i.checked !== i.defaultChecked) || (!!$('#snF') && sonKv !== sonK0); };
 const sonHold = () => { const d = modalDirty(); if (d) alert('كتبت متابعة ولم تحفظها. احفظها أو امسحها أولاً.'); return d; };
 function sonKey(k){ sonKv = sonKv === k ? '' : k; document.querySelectorAll('#modal .sn-ch button').forEach(b => { const on = b.dataset.k === sonKv; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
 function sonAdd(id){
   const s = curSem(), T = $('#snT'); if (!s || !T || !sonEd(id)) return;
   if (!sonKv) { alert('اختر حاله أولاً: متحسن، أو ثابت، أو يحتاج إلى انتباه'); return; }
-  const t = T.value.trim(), B = box(box(s, 'sonr'), id), e = sonEid && B[sonEid], k = uid();
+  const t = T.value.trim(), B = box(box(s, 'sonr'), id), e = sonEid && B[sonEid], k = uid(); if (e && !sonOwn(id, e)) return;
   if (e) Object.assign(e, {k:sonKv, t}); else B[k] = {id:k, d:todayIso(), k:sonKv, t, by:me || '', at:Date.now()};
   persist(); sonRe(id); say(e ? 'حُفظ التعديل' : 'أُضيفت المتابعة');
 }
 // النافذة تنرسم من جديد وهي في مكانها
 function sonRe(id, keep){ const y = $('#modal').scrollTop; openSon(id, keep); $('#modal').scrollTop = y; }
-function sonEdit(id, eid){ const e = (((curSem() || {}).sonr || {})[id] || {})[eid]; if (!e || sonHold()) return; sonEid = eid; sonKv = sonK0 = e.k; openSon(id, 1); const t = $('#snF'); if (t) { t.scrollIntoView({block:'center'}); $('#snT').focus({preventScroll:true}); } }
+function sonEdit(id, eid){ const e = (((curSem() || {}).sonr || {})[id] || {})[eid]; if (!e || !sonOwn(id, e) || sonHold()) return; sonEid = eid; sonKv = sonK0 = e.k; openSon(id, 1); const t = $('#snF'); if (t) { t.scrollIntoView({block:'center'}); $('#snT').focus({preventScroll:true}); } }
 // السطر ينطوي وحده، فاللي يكتبه في الخانة يبقى
-async function sonDel(id, eid){ const B = ((curSem() || {}).sonr || {})[id], e = B && B[eid]; if (!e || RO() || !(isAdmin() || e.by === me) || !(await askYes('حذف هذه المتابعة؟', 'حذف'))) return; delete B[eid]; persist(); const el = $(`#modal [data-e="${eid}"]`); if (sonEid === eid) sonRe(id); else if (el) MO.toggle(sonNotes(id).length ? el : el.parentNode, false); }
+async function sonDel(id, eid){ const B = ((curSem() || {}).sonr || {})[id], e = B && B[eid]; if (!e || !sonOwn(id, e) || !(await askYes('حذف هذه المتابعة؟', 'حذف'))) return; delete B[eid]; persist(); const el = $(`#modal [data-e="${eid}"]`); if (sonEid === eid) sonRe(id); else if (el) MO.toggle(sonNotes(id).length ? el : el.parentNode, false); }
 // ملف الطالب يكتب اسم مشرفه
 const sonFile0 = window.WTD_stuFile;
 window.WTD_stuFile = function(id, tid){ const o = sonFile0.apply(null, arguments); if (o) o.son = supName(sonSup(id, db.semesters.find(x => x.termId === tid) || (HQ && HQ.curTerm === tid ? curSem() : null))) || ''; return o; };
@@ -9186,31 +9214,51 @@ function sonMe(){
 
 /* =========================================================
    تقارير الطلاب الشهرية للأهالي: النص جاهز من أرقام الموقع، والمشرفون يضيفون ملاحظاتهم ويعدلون قبل الإرسال.
-   الشهر هجري ومقصوص على الفصل. ولا ينحفظ إلا اللي كتبه المشرف ويوم الإرسال.
+   ولا ينحفظ إلا اللي كتبه المشرف ويوم الإرسال.
    ========================================================= */
-let repK = '', repF = '', repC = {k:''}, repEdt = '';
-const REP_N = '📝 *ملاحظة المشرفين:*';
-const repNm = o => `${HM[o.m - 1]} ${o.y}`;
+let repK = '', repF = '', repEdt = '', repZ = null; // الشهر المفتوح، والفلتر، والتقرير اللي يتعدل نصه، وأرقام النافذة
+const repC = {}, REP_N = 'ملاحظة المشرفين📝:', repNm = o => `${HM[o.m - 1]} ${o.y}`;
+/* شهور الفصل بالهجري. أوله إذا كان أقل من أسبوعين ينضم للشهر اللي بعده، وآخره للشهر اللي قبله، فما يجي الأهل تقريرين ورا بعض.
+   ونهاية الفصل من أسابيعه المخططة (pw)، لأن weeks يزيد أسبوع كل أسبوع والفصل شغال فما يدل عليها. وبدون pw تمشي الشهور كاملة لين يبدأ فصل بعده.
+   r رقم الشهر في الأزرار: الفصل معه، لأن باقي الفصل السابق يظهر مع الحالي */
 function repMonths(s){
-  const p = s && !s.past ? semSpan(s) : null, r = p && (p.own || p.all); if (!r) return [];
-  const key = s.id + '|' + r; if (repC.k === key) return repC.L;
-  const L = [], len = o => (toD(o.b) - toD(o.a)) / 864e5; let d = r[0];
-  for (let i = 0; i < 24 && d < r[1]; i++) { const h = hp(d), n = h.m === 12 ? h2iso(h.y + 1, 1, 1) : h2iso(h.y, h.m + 1, 1), b = n && n > d && n < r[1] ? n : r[1]; L.push({k:h.y + '-' + h.m, y:h.y, m:h.m, a:d, b}); d = b; }
-  // أول الفصل أو آخره أقل من أسبوعين: ينضم للشهر اللي جنبه، فما يجي الأهل تقريرين ورا بعض
-  if (L.length > 1 && len(L[0]) < 14) { L[1].a = L[0].a; L.shift(); }
-  if (L.length > 1 && len(L[L.length - 1]) < 14) { L[L.length - 2].b = L[L.length - 1].b; L.pop(); }
-  repC = {k:key, L}; return L;
+  const p = s && !s.past ? semSpan(s) : null; if (!p) return [];
+  const a0 = (p.own || p.all)[0], now = todayIso(), T = (HQ && HQ.terms) || [], t = T.find(x => x.id === s.termId) || {}, nx = T.map(x => x.start || '').filter(d => d > a0).sort()[0] || '';
+  let e = +t.pw ? addDays(a0, t.pw * 7) : p.own ? nx : p.all[1]; if (nx && nx < e) e = nx;
+  if (e && e !== nx && e <= now && attAny(attR(e, nx && nx <= now ? nx : addDays(now, 1)))) e = nx; // استمرت الحلقة بعد المخطط لها
+  const key = [a0, e, now].join(), c = repC[s.id]; if (c && c.key === key) return c.L;
+  const L = [], gap = (a, b) => (toD(b) - toD(a)) / 864e5, up = (y, m) => m === 12 ? [y + 1, 1] : [y, m + 1];
+  for (let a = a0, i = 0; i < 30 && a <= now && (!e || a < e); i++) {
+    const h = hp(a); let y = h.y, m = h.m, b = h2iso(...up(y, m), 1);
+    if (!i && b && gap(a, b) < 14) { [y, m] = up(y, m); b = h2iso(...up(y, m), 1); }
+    if (e && (!b || e < b || gap(b, e) < 14)) b = e;
+    if (!b || b <= a) break;
+    L.push({k:y + '-' + m, r:s.id + '|' + y + '-' + m, y, m, a, b}); a = b;
+  }
+  repC[s.id] = {key, L}; return L;
 }
+function repAt(r){ const s = semOf(r.slice(0, r.indexOf('|'))), o = s && repMonths(s).find(x => x.r === r); return o ? {s, o} : null; }
 const repIn = (v, o) => typeof v === 'string' && v >= o.a && v < o.b;
 // الطلاب اللي لهم شي مسجل في الشهر
 function repWho(s, o){ const A = attR(o.a, o.b), D = semMot(s).matn.done; return db.students.filter(x => (A[x.id] && A[x.id].n) || Object.values(D[x.id] || {}).some(v => repIn(v, o))); }
 const repOf = (s, k, id) => { const e = ((s.reps || {})[k] || {})[id] || {}; return e.at && !isoD(e.at) ? Object.assign({}, e, {at:''}) : e; };
+function repBox(s, k, id){ const B = box(box(s, 'reps'), k); return B[id] && B[id].id ? B[id] : (B[id] = Object.assign({}, B[id], {id})); }
+/* ملاحظة كل مشرف في خانة لحالها، فلو كتب اثنان عن نفس الطالب بنفس الوقت ما تروح ملاحظة أحد. والتقرير يجمعها بترتيب المشرفين */
+const repMy = () => 'n_' + (me || ''), repAtSup = p => { const i = db.supervisors.findIndex(x => x.id === p); return i < 0 ? 99 : i; };
+const repNs = e => Object.keys(e).filter(k => /^n_\w*$/.test(k) && typeof e[k] === 'string' && e[k].trim()).map(k => ({p:k.slice(2), t:e[k].trim()})).sort((a, b) => repAtSup(a.p) - repAtSup(b.p));
+const repN = e => repNs(e).map(n => n.t).join('\n');
+const repLab = p => p === (me || '') ? 'ملاحظتك' : esc('ملاحظة ' + (nmJ(supName(p)) || 'أخرى'));
 // وين وصل الشهر: كم طالب، وكم أُرسل، ومتى خلص
 function repSt(s, o){
   const L = repWho(s, o), S = L.filter(x => repOf(s, o.k, x.id).at), e = repOf(s, o.k, '_end').at;
   return {n:L.length, k:S.length, L, end:e || (L.length && S.length === L.length ? S.map(x => repOf(s, o.k, x.id).at).sort().pop() : '')};
 }
-const repLive = s => repMonths(s).filter(o => o.a <= todayIso()).map(o => ({o, t:repSt(s, o)})).filter(r => r.t.n);
+const repLive = s => repMonths(s).map(o => ({s, o, t:repSt(s, o)})).filter(r => r.t.n);
+// شهور خلصت وما أُرسلت تقاريرها
+const repLeft = s => newSem(s) ? repLive(s).filter(r => r.o.b <= todayIso() && !r.t.end) : [];
+// الفصل اللي قبل الحالي، فلو بدأ فصل جديد قبل ما يُرسل آخر شهر تبقى تقاريره ومهمته. واللي انتقل للأرشيف انتهى
+const repPrev = () => { const c = curSem(), L = (typeof liveSems === 'function' ? liveSems() : db.semesters).filter(x => x !== c && !x.past && newSem(x)); return L[L.length - 1]; };
+const repAll = () => { const p = repPrev(), c = curSem(); return (p ? repLeft(p) : []).concat(c ? repLive(c) : []); };
 // مشرف المتابعة هو مسؤول التحضير والتقارير. وإذا ما تحدد أحد فالمشرف الرئيسي
 const canRep = () => !RO() && (isAdmin() || myArea('take'));
 const repOwn = () => { const L = ownersOf('take'); return L.includes('all') ? '' : L.map(supName).join(' و'); };
@@ -9227,139 +9275,232 @@ function repGood(z){
   const a = z.a, p = z.p, ta = a.ty + a.tn, tp = p.ty + p.tn, h = a.n >= 3 && p.n >= 3 && a.a / a.n - p.a / p.n >= .1, t = ta >= 3 && tp >= 3 && a.ty / ta - p.ty / tp >= .15;
   return a.n >= 3 && a.a === a.n ? 'ما شاء الله، لم يغب هذا الشهر' : h || t ? `ما شاء الله، تحسّن ${h && t ? 'حضوره وتسميعه' : h ? 'حضوره' : 'تسميعه'} عن الشهر الماضي` : '';
 }
+// الأرقام عربية، إلا السطر اللي فيه رابط، عشان ما ينكسر
+const repAr = t => t.split('\n').map(y => /:\/\/|[a-z0-9]\.[a-z]{2,}/i.test(y) ? y : arD(y)).join('\n');
+// بنفس طريقة رسائلهم في مجموعة الأهالي: التحية، ثم عنوان، ثم سطر لكل بند
 function repAuto(s, o, x, z, n){
-  const a = z.a, L = [`السلام عليكم ورحمة الله وبركاته`, `ولي أمر الطالب ${x.name} حفظه الله`, '', `📋 *تقرير شهر ${repNm(o)}*`, `من ${hDM(o.a)} إلى ${hDM(addDays(o.b, -1))}`, ''], g = repGood(z), u = HQ && HQ.stu && HQ.stu.link ? HQ.stu.link(x.id) : '', T = HQ ? HQ.title || ((HQ.S.cfg || {}).title || '').trim() : '';
-  L.push(`✅ الحضور: ${a.n ? repAtt(a) : 'لا يوجد تحضير مسجّل له هذا الشهر'}`);
-  if (a.ty + a.tn) L.push(`📖 التسميع: سمّع ${N2(a.ty)} من ${N2(a.ty + a.tn)}`);
-  if (z.mn) L.push(`📚 ${z.mt}: ${z.mk >= z.mn ? 'أتمّه كاملاً' : !z.mk ? 'لم يُتم منه جزءاً حتى الآن' : `${z.mm ? `أنجز ${nw(z.mm, 'part')} هذا الشهر، و` : ''}أتم ${N2(z.mk)} من ${N2(z.mn)}`}`);
-  if (z.tn) L.push(`🏕️ الرحلات: حضر ${N2(z.tk)} من ${N2(z.tn)}`);
-  if (z.pt > 0) L.push(`⭐ التحفيزي: ${nw(z.pt, 'pt', 1)} منذ بداية الفصل`);
-  if (g) L.push('', `🌟 ${g}`);
+  const a = z.a, L = ['السلام عليكم ورحمة الله وبركاته💫', 'حيّاكم الله وبيّاكم وجعل الجنة مثوانا ومثواكم💐', '', `ولي أمر الطالب ${x.name} حفظه الله`, '', `تقرير شهر ${repNm(o)}🗒️:`, `- المدة📆: من ${hDM(o.a)} إلى ${hDM(addDays(o.b, -1))}`], g = repGood(z), u = HQ && HQ.stu && HQ.stu.link ? HQ.stu.link(x.id) : '', T = HQ ? HQ.title || ((HQ.S.cfg || {}).title || '').trim() : '';
+  L.push(`- الحضور🕌: ${a.n ? repAtt(a) : 'لا يوجد تحضير مسجّل له هذا الشهر'}`);
+  if (a.ty + a.tn) L.push(`- التسميع📖: سمّع ${N2(a.ty)} من ${N2(a.ty + a.tn)}`);
+  if (z.mn) L.push(`- ${z.mt}📚: ${z.mk >= z.mn ? 'أتمّه كاملاً' : !z.mk ? 'لم يُتم منه جزءاً حتى الآن' : `${z.mm ? `أنجز ${nw(z.mm, 'part')} هذا الشهر، و` : ''}أتم ${N2(z.mk)} من ${N2(z.mn)}`}`);
+  if (z.tn) L.push(`- الرحلات🏕️: حضر ${N2(z.tk)} من ${N2(z.tn)}`);
+  if (z.pt > 0) L.push(`- التحفيزي⭐: ${nw(z.pt, 'pt', 1)} منذ بداية الفصل`);
+  if (g) L.push('', g + '🌟');
   if (n) L.push('', REP_N, n);
-  if (u) L.push('', 'يمكنكم متابعة حضوره ونقاطه من هذا الرابط الخاص بكم:', u);
-  L.push('', 'جزاكم الله خيراً'); if (T) L.push(T);
-  return L.map(y => /https?:\/\//.test(y) ? y : arD(y)).join('\n');
+  if (u) L.push('', 'يمكنكم متابعة حضوره ونقاطه من هذا الرابط الخاص بكم🔗:', u);
+  L.push('', 'جزاكم الله خير الجزاء💐'); if (T) L.push(T);
+  return repAr(L.join('\n'));
 }
-const repTxt = (s, o, x, z) => { const e = repOf(s, o.k, x.id); return e.x || repAuto(s, o, x, z, (e.n || '').trim()); };
-const repHref = (x, t) => `https://wa.me/${waN(x.phone)}?text=${encodeURIComponent(t)}`;
-function openReps(k, f){ if (k) repK = k; repF = f || ''; if (!$('#modal').hidden) modalGone(); if (view === 'reps') { render(); window.scrollTo(0, 0); } else go('reps'); }
+const repTxt = (s, o, x, z) => { const e = repOf(s, o.k, x.id); return e.x || repAuto(s, o, x, z, repN(e)); };
+// نص انقص في نص رمز تعبيري يوقف الرابط كله، فينشال الناقص
+const repHref = (x, t) => `https://wa.me/${waN(x.phone)}?text=${encodeURIComponent(t.replace(/[\ud800-\udbff][\udc00-\udfff]|[\ud800-\udfff]/g, c => c.length > 1 ? c : ''))}`;
+function openReps(r, f){ if (r) repK = r; repF = f || ''; if (!$('#modal').hidden) modalGone(); if (view === 'reps') { render(); window.scrollTo(0, 0); } else go('reps'); }
 // الشهر المفتوح: اللي اختاره المشرف، وإلا أول شهر انتهى وما خلصت تقاريره، وإلا آخر شهر. وفصل ما بدأت فيه التقارير: آخر شهر انتهى
-const repCur = (R, k = repK) => { const E = R.filter(r => r.o.b <= todayIso()); return R.find(r => r.o.k === k) || (newSem(curSem()) ? E.find(r => !r.t.end) : E[E.length - 1]) || R[R.length - 1]; };
+const repCur = (R, k = repK) => { const E = R.filter(r => r.o.b <= todayIso()); return R.find(r => r.o.r === k) || E.find(r => newSem(r.s) && !r.t.end) || (newSem(curSem()) ? null : E[E.length - 1]) || R[R.length - 1]; };
 // ينرسل بعد نهاية الشهر، أو في آخر أسبوع منه إذا بغوا يقدمونه
 const repCan = o => o.b <= addDays(todayIso(), 7);
 function repsView(){
-  const s = curSem(), R = s ? repLive(s) : [], top = `<div class="sn-top"><div><h1>تقارير الأهالي الشهرية</h1><span class="mut">التقرير جاهز من أرقام الموقع. أضيفوا ملاحظاتكم وعدّلوا فيه قبل الإرسال.</span></div></div>`;
+  const R = repAll(), top = `<div class="sn-top"><div><h1>تقارير الأهالي الشهرية</h1><span class="mut">التقرير جاهز من أرقام الموقع. أضيفوا ملاحظاتكم وعدّلوا فيه قبل الإرسال.</span></div></div>`;
   if (!R.length) return top + `<div class="panel">${empty('يجهز أول تقرير بعد أول تحضير في الفصل')}</div>`;
-  const {o, t} = repCur(R), today = todayIso(), done = o.b <= today, Z = repData(s, o), send = canRep(), mine = sonsOf(me, s), own = repOwn(), left = t.L.filter(x => !repOf(s, o.k, x.id).at), ph = left.filter(x => waN(x.phone)), no = left.filter(x => !waN(x.phone)), nl = HQ && HQ.stu && HQ.stu.link ? left.filter(x => !HQ.stu.link(x.id)).length : 0;
-  const f = repF === 'mine' && !mine.length ? '' : repF, L = f === 'mine' ? t.L.filter(x => mine.includes(x.id)) : f === 'left' ? left : t.L, nx = ph[0], nn = t.L.filter(x => (repOf(s, o.k, x.id).n || '').trim() || repOf(s, o.k, x.id).x).length, rest = db.students.filter(x => !t.L.includes(x));
+  const {s, o, t} = repCur(R), today = todayIso(), done = o.b <= today, Z = repData(s, o), send = canRep(), mine = sonsOf(me, s), own = repOwn(), left = t.L.filter(x => !repOf(s, o.k, x.id).at), ph = left.filter(x => waN(x.phone)), no = left.filter(x => !waN(x.phone)), nl = HQ && HQ.stu && HQ.stu.link ? left.filter(x => !HQ.stu.link(x.id)).length : 0;
+  const f = repF === 'mine' && !mine.length ? '' : repF, L = f === 'mine' ? t.L.filter(x => mine.includes(x.id)) : f === 'left' ? left : t.L, nx = ph[0], nn = t.L.filter(x => { const e = repOf(s, o.k, x.id); return e.x || repN(e); }).length, rest = db.students.filter(x => !t.L.includes(x));
   const chip = (k, l, n) => `<button class="${f === k ? 'on' : ''}" onclick="repF='${k}';render()">${l} <b>${N2(n)}</b></button>`;
   let g = null; const rows = L.map(x => { const h = g === x.b ? '' : `<h3 class="rp-g">${esc(HQ ? HQ.batchName(x.b) : '')}</h3>`; g = x.b; return h + repRow(s, o, x, Z[x.id], send); }).join('');
-  return top + (!sonSoon(s) ? '' : `<div class="info-box">تبدأ التقارير الشهرية مع الفصل القادم، وتصل مهمتها حينها إلى «مهامي» والاجتماعات. وهذه تقارير هذا الفصل إن أردتم الاطلاع عليها.</div>`) + (R.length > 1 ? `<div class="stu-chips rp-ch">${R.map(r => `<button class="${r.o.k === o.k ? 'on' : ''}" onclick="repK='${r.o.k}';render()">${HM[r.o.m - 1]} <b>${r.t.end ? '✓' : `${N2(r.t.k)} من ${N2(r.t.n)}`}</b></button>`).join('')}</div>` : '') + `
-    <div class="panel"><div class="ph" style="margin-bottom:0"><div><h2>${repNm(o)}</h2><span class="mut">من ${hDM(o.a)} إلى ${hDM(addDays(o.b, -1))}${nn ? `، وكُتبت ملاحظات على ${nw(nn, 'st')}` : ''}</span></div><span class="count">أُرسل ${N2(t.k)} من ${N2(t.n)}</span></div>
+  return top + (!sonSoon(s) ? '' : `<div class="info-box">تبدأ التقارير الشهرية مع الفصل القادم، وتصل مهمتها حينها إلى «مهامي» والاجتماعات. وهذه تقارير هذا الفصل إن أردتم الاطلاع عليها.</div>`) + (R.length > 1 ? `<div class="stu-chips rp-ch">${R.map(r => `<button class="${r.o.r === o.r ? 'on' : ''}" onclick="repK='${r.o.r}';render()">${HM[r.o.m - 1]} <b>${r.t.end ? '✓' : `${N2(r.t.k)} من ${N2(r.t.n)}`}</b></button>`).join('')}</div>` : '') + `
+    <div class="panel"><div class="ph" style="margin-bottom:0"><div><h2>${repNm(o)}</h2><span class="mut">${s === curSem() ? '' : esc(s.name) + '، '}من ${hDM(o.a)} إلى ${hDM(addDays(o.b, -1))}${nn ? `، وكُتبت ملاحظات على ${nw(nn, 'st')}` : ''}</span></div><span class="count">أُرسل ${N2(t.k)} من ${N2(t.n)}</span></div>
       <div class="rp-bar"><i style="width:${pct(t.k, t.n)}%"></i></div>
-      ${!done && !t.end ? `<p class="mut" style="margin:0 0 ${send && repCan(o) ? 12 : 0}px">لم ينتهِ الشهر بعد، وتكتمل أرقامه ${hDM(o.b)}. ${send && repCan(o) ? 'وإذا أرسلتها الآن فلن تدخل فيها الأيام الباقية.' : 'ويمكنكم كتابة الملاحظات من الآن.'}</p>` : ''}${!done && !t.end && !(send && repCan(o)) ? '' : t.end ? `<p class="mut" style="margin:0">${left.length ? `أُنهيت ${hDM(t.end)}، ولم يُرسل إلى ${nw(left.length, 'st')}.` : `أُرسلت كلها، وآخرها ${hDM(t.end)}.`}${send && left.length ? ` <button class="lnk-b" onclick="repEnd('${o.k}',0)">إكمال الإرسال</button>` : ''}</p>` : !send ? `<p class="mut" style="margin:0">${own ? `يرسلها ${esc(own)} بعد أن تضيفوا ملاحظاتكم.` : 'أضيفوا ملاحظاتكم قبل الإرسال.'}</p>` : `
-      ${nx ? `<a class="btn btn-main rp-nx" href="${esc(repHref(nx, repTxt(s, o, nx, Z[nx.id])))}" target="_blank" rel="noopener" onclick="repSent('${o.k}','${nx.id}',1)">${t.k ? 'التالي' : 'ابدأ الإرسال'}: ${esc(nx.name)}</a><p class="mut" style="margin:10px 0 0">يفتح واتساب على ولي أمره والرسالة مكتوبة، ثم ترجع لإرسال التالي.</p>` : ''}
-      ${no.length ? `<p class="mut" style="margin:10px 0 0">بدون جوال لولي الأمر: ${no.map(x => esc(x.name)).join('، ')}. انسخ تقاريرهم، أو أضف الجوال من «الطلاب».</p>` : ''}
+      ${!done && !t.end ? `<p class="mut" style="margin:0 0 ${send && repCan(o) ? 12 : 0}px">لم ينتهِ الشهر بعد، وتكتمل أرقامه ${hDM(o.b)}. ${send && repCan(o) ? 'وإذا أرسلتها الآن فلن تدخل فيها الأيام الباقية.' : 'ويمكنكم كتابة الملاحظات من الآن.'}</p>` : ''}${!done && !t.end && !(send && repCan(o)) ? '' : t.end ? `<p class="mut" style="margin:0">${left.length ? `أُنهيت ${hDM(t.end)}، ولم يُرسل إلى ${nw(left.length, 'st')}.` : `أُرسلت كلها، وآخرها ${hDM(t.end)}.`}${send && left.length ? ` <button class="lnk-b" onclick="repEnd('${o.r}',0)">إكمال الإرسال</button>` : ''}</p>` : !send ? `<p class="mut" style="margin:0">${own ? `يرسلها ${esc(own)} بعد أن تضيفوا ملاحظاتكم.` : 'أضيفوا ملاحظاتكم قبل الإرسال.'}</p>` : `
+      ${nx ? `<a class="btn btn-main rp-nx" href="${esc(repHref(nx, repTxt(s, o, nx, Z[nx.id])))}" target="_blank" rel="noopener" onclick="repSent('${o.r}','${nx.id}',1)">${t.k ? 'التالي' : 'ابدأ الإرسال'}: ${esc(nx.name)}</a><p class="mut" style="margin:10px 0 0">يفتح واتساب على ولي أمره والرسالة مكتوبة، ثم ترجع لإرسال التالي.</p>` : ''}
+      ${no.length ? `<p class="mut" style="margin:10px 0 0">بدون رقم لولي الأمر: ${no.map(x => esc(x.name)).join('، ')}. أضف أرقامهم، أو انسخ تقاريرهم.</p>${canPh() ? `<button class="btn rp-ad" onclick="openPhs('no')">أضف الأرقام</button>` : ''}` : ''}
       ${nl ? `<p class="mut" style="margin:10px 0 0">${nw(nl, 'st', 1)} بدون رابط لولي الأمر، فلا يظهر الرابط في تقاريرهم. أنشئ الروابط من «أولياء الأمور» في التحضير.</p>` : ''}
-      ${t.k ? `<button class="lnk-b rp-end" onclick="repEnd('${o.k}',1)">إنهاء تقارير هذا الشهر</button>` : ''}`}</div>
+      ${t.k ? `<button class="lnk-b rp-end" onclick="repEnd('${o.r}',1)">إنهاء تقارير هذا الشهر</button>` : ''}`}</div>
     <div class="panel">${mine.length || (send && t.k) ? `<div class="stu-chips rp-ch" style="margin:0 0 4px">${chip('', 'الكل', t.n)}${mine.length ? chip('mine', 'أبنائي', t.L.filter(x => mine.includes(x.id)).length) : ''}${send && t.k ? chip('left', 'لم يُرسل', left.length) : ''}</div>` : ''}${rows || empty(f === 'left' ? 'أُرسلت كلها' : 'لا يوجد لهم تحضير في هذا الشهر')}
       ${rest.length && !f ? `<p class="mut" style="margin:14px 0 0">ليس لهم تحضير في هذا الشهر: ${rest.map(x => esc(x.name)).join('، ')}</p>` : ''}</div>`;
 }
 function repRow(s, o, x, z, send){
-  const e = repOf(s, o.k, x.id), n = (e.n || '').trim(), t = z.a.ty + z.a.tn;
-  return `<div class="rp-r" data-id="rp-${x.id}"><button class="rp-o keep" onclick="openRep('${o.k}','${x.id}')"><b>${esc(x.name)}</b><small>${z.a.n ? `حضر ${N2(z.a.a)} من ${N2(z.a.n)}` : 'بدون تحضير'}${t ? `، وسمّع ${N2(z.a.ty)} من ${N2(t)}` : ''}</small>${e.x ? '<small class="nt">عُدّل نصه</small>' : n ? `<small class="nt">ملاحظة: ${esc(n.length > 90 ? n.slice(0, 88) + '…' : n)}</small>` : ''}</button>${repBtn(s, o, x, z, send)}</div>`;
+  const e = repOf(s, o.k, x.id), n = repN(e).replace(/\s*\n\s*/g, '، '), t = z.a.ty + z.a.tn;
+  return `<div class="rp-r" data-id="rp-${x.id}"><button class="rp-o keep" onclick="openRep('${o.r}','${x.id}')"><b>${esc(x.name)}</b><small>${z.a.n ? `حضر ${N2(z.a.a)} من ${N2(z.a.n)}` : 'بدون تحضير'}${t ? `، وسمّع ${N2(z.a.ty)} من ${N2(t)}` : ''}</small>${e.x ? '<small class="nt">عُدّل نصه</small>' : n ? `<small class="nt">ملاحظة: ${esc(n.length > 90 ? n.slice(0, 88) + '…' : n)}</small>` : ''}</button>${repBtn(s, o, x, z, send)}</div>`;
 }
 // زر آخر السطر: أُرسل (والضغط عليه يلغيها)، أو واتساب، أو نسخ للي ما له جوال
 function repBtn(s, o, x, z, send){
   const e = repOf(s, o.k, x.id), lab = `أُرسل ${hDM(e.at || todayIso())}`;
-  if (e.at) return send ? `<button class="btn btn-sm rp-ok" aria-label="${lab} ✓ إلى ولي أمر ${esc(x.name)}، اضغط لإلغاء العلامة" onclick="repSent('${o.k}','${x.id}',0)">${lab} ✓</button>` : `<span class="btn-sm rp-ok">${lab} ✓</span>`;
+  if (e.at) return send ? `<button class="btn btn-sm rp-ok" aria-label="${lab} ✓ إلى ولي أمر ${esc(x.name)}، اضغط لإلغاء العلامة" onclick="repSent('${o.r}','${x.id}',0)">${lab} ✓</button>` : `<span class="btn-sm rp-ok">${lab} ✓</span>`;
   if (!send || !repCan(o)) return '';
-  return waN(x.phone) ? `<a class="btn btn-sm" href="${esc(repHref(x, repTxt(s, o, x, z)))}" target="_blank" rel="noopener" aria-label="إرسال تقرير ${esc(x.name)} عبر واتساب" onclick="repSent('${o.k}','${x.id}',1)">واتساب</a>` : `<button class="btn btn-sm" aria-label="نسخ تقرير ${esc(x.name)}" onclick="openRep('${o.k}','${x.id}')">نسخ</button>`;
+  return waN(x.phone) ? `<a class="btn btn-sm" href="${esc(repHref(x, repTxt(s, o, x, z)))}" target="_blank" rel="noopener" aria-label="إرسال تقرير ${esc(x.name)} عبر واتساب" onclick="repSent('${o.r}','${x.id}',1)">واتساب</a>` : `<button class="btn btn-sm" aria-label="نسخ تقرير ${esc(x.name)}" onclick="openRep('${o.r}','${x.id}')">نسخ</button>`;
 }
-function repBox(s, k, id){ const B = box(box(s, 'reps'), k); return B[id] && B[id].id ? B[id] : (B[id] = Object.assign({}, B[id], {id})); }
 // العلامة بعد ما ينفتح الرابط، وإلا راح الزر من تحت الضغطة. والشهر يثبت، عشان ما ينقلب لشهر ثاني بعد آخر إرسال
-function repSent(k, id, v){
-  setTimeout(() => { const s = curSem(); if (!s || !canRep()) return; repK = k; const e = repBox(s, k, id); if (v) { e.at = todayIso(); e.by = me || ''; } else { delete e.at; delete e.by; } persist(); if ($('#modal').hidden) render(); else openRep(k, id, 1); }, 0);
+function repSent(r, id, v){
+  setTimeout(() => { const q = repAt(r); if (!q || !canRep()) return; repK = r; const e = repBox(q.s, q.o.k, id); if (v) { e.at = todayIso(); e.by = me || ''; } else { delete e.at; delete e.by; } persist(); if ($('#modal').hidden) render(); else openRep(r, id, 1); }, 0);
 }
-async function repEnd(k, v){
-  const s = curSem(), o = s && repMonths(s).find(x => x.k === k); if (!o || !canRep()) return; const t = repSt(s, o), n = t.n - t.k;
+async function repEnd(r, v){
+  const q = repAt(r); if (!q || !canRep()) return; const {s, o} = q, t = repSt(s, o), n = t.n - t.k;
   if (v && n && !(await askYes(`إنهاء تقارير ${repNm(o)}؟ لم يُرسل التقرير إلى ${nw(n, 'st')}.`, 'إنهاء'))) return;
-  repK = k; const B = box(box(s, 'reps'), k); if (v) B._end = {id:'_end', at:todayIso(), by:me || ''}; else delete B._end; save();
+  repK = r; const B = box(box(s, 'reps'), o.k); if (v) B._end = {id:'_end', at:todayIso(), by:me || ''}; else delete B._end; save();
 }
-/* ---- نافذة تقرير طالب: الملاحظة، والنص كما يصل لولي الأمر ---- */
-let repZ = null;
+/* ---- نافذة تقرير طالب: ملاحظات المشرفين، والنص كما يصل لولي الأمر ---- */
 const repOrd = (s, o) => { const L = repSt(s, o).L, m = sonsOf(me, s); return repF === 'mine' && m.length ? L.filter(x => m.includes(x.id)) : L; };
-function openRep(k, id, same){
-  const s = curSem(), o = s && repMonths(s).find(x => x.k === k), x = stu(id); if (!o || !x) return; if (!same) repEdt = '';
-  const Z = repZ = repData(s, o), z = Z[id], e = repOf(s, k, id), ed = !RO(), send = canRep() && repCan(o), L = repOrd(s, o), i = L.findIndex(y => y.id === id), pv = L[i - 1], nx = L[i + 1], f = sonNotes(id, s).find(n => n.t && repIn(n.d, o)), y0 = same ? $('#modal').scrollTop : 0, tx = repTxt(s, o, x, z), own = !!e.x || (ed && repEdt === k + '|' + id), n = (e.n || '').trim(), lost = own && n && !repHas(tx, n) ? n : '';
-  const add = (l, q, on) => `<div class="rp-q"><span class="mut">${l}</span><p>${esc(q)}</p><button class="btn btn-sm" onclick="${on}">${own ? 'أضفها إلى النص' : 'أضفها إلى الملاحظة'}</button></div>`;
+function openRep(r, id, same){
+  const q = repAt(r), x = stu(id); if (!q || !x) return; if (!same) repEdt = '';
+  const {s, o} = q, Z = repZ = repData(s, o), z = Z[id], e = repOf(s, o.k, id), ed = !RO(), all = canRep(), send = all && repCan(o), L = repOrd(s, o), i = L.findIndex(y => y.id === id), pv = L[i - 1], nx = L[i + 1], f = sonNotes(id, s).find(n => n.t && repIn(n.d, o)), y0 = same ? $('#modal').scrollTop : 0, tx = repTxt(s, o, x, z), own = !!e.x || (ed && repEdt === r + id), N = repNs(e);
+  const add = (l, t, k) => `<div class="rp-q"><span class="mut">${l}</span><p>${esc(t)}</p><button class="btn btn-sm" onclick="repUse('${r}','${id}','${k}')">${own ? 'أضفها إلى النص' : 'أضفها إلى ملاحظتك'}</button></div>`;
+  // ملاحظات غيره يعدلها اللي يرسل، ويقراها الباقين
+  const notes = own ? '' : N.filter(n => n.p !== (me || '') || !ed).map(n => all ? `<label class="field">${repLab(n.p)}<textarea class="gr" rows="2" maxlength="600" oninput="grow(this);repNote('${r}','${id}',this.value,'${n.p}')">${esc(n.t)}</textarea></label>` : `<div class="rp-q"><span class="mut">${repLab(n.p)}</span><p>${esc(n.t)}</p></div>`).join('') + (ed ? `<label class="field">ملاحظتك لولي الأمر<textarea class="gr" id="rpN" rows="2" maxlength="600" placeholder="اختيارية، وتظهر في التقرير كما تكتبها" oninput="grow(this);repNote('${r}','${id}',this.value)">${esc(e[repMy()] || '')}</textarea></label>` : '');
   openModal(x.name, `<span class="mut" style="display:block;margin:-6px 0 12px">تقرير ${repNm(o)}${o.b <= todayIso() ? '' : `، وتكتمل أرقامه ${hDM(o.b)}`}</span>
-    ${L.length > 1 && i >= 0 ? `<div class="rp-pn"><button class="btn keep" ${pv ? `onclick="openRep('${k}','${pv.id}')"` : 'disabled'}>السابق</button><span class="mut" style="align-self:center">${N2(i + 1)} من ${N2(L.length)}</span><button class="btn keep" ${nx ? `onclick="openRep('${k}','${nx.id}')"` : 'disabled'}>التالي</button></div>` : ''}
-    ${own ? '' : `<label class="field">ملاحظة المشرفين لولي الأمر<textarea class="gr" id="rpN" rows="2" maxlength="600" ${ed ? '' : 'readonly'} placeholder="اختيارية، وتظهر في التقرير كما تكتبها" oninput="grow(this);repNote('${k}','${id}',this.value)">${esc(e.n || '')}</textarea></label>`}
-    ${lost && ed ? add('ملاحظة كُتبت ولم تدخل في النص المعدّل:', lost, `repUse('${k}','${id}')`) : ''}
-    ${f && ed && !repHas(tx, f.t) ? add(`متابعة ${esc(nmJ(supName(f.by)) || 'المشرف')} ${hDM(f.d)}، ولا تصل إلى ولي الأمر:`, f.t, `repUse('${k}','${id}','${f.id}')`) : ''}
-    <div class="rp-h"><h3>التقرير كما يصل</h3>${ed ? `<button class="btn btn-sm" onclick="repOwnTxt('${k}','${id}',${own ? 0 : 1})">${own ? 'استعادة النص الجاهز' : 'عدّل النص'}</button>` : ''}</div>
+    ${L.length > 1 && i >= 0 ? `<div class="rp-pn"><button class="btn keep" ${pv ? `onclick="openRep('${r}','${pv.id}')"` : 'disabled'}>السابق</button><span class="mut" style="align-self:center">${N2(i + 1)} من ${N2(L.length)}</span><button class="btn keep" ${nx ? `onclick="openRep('${r}','${nx.id}')"` : 'disabled'}>التالي</button></div>` : ''}
+    ${notes ? `<div class="rp-ns">${notes}</div>` : ''}${own && ed ? N.filter(n => !repHas(tx, n.t)).map(n => add(`${repLab(n.p)} لم تدخل في النص المعدّل:`, n.t, 'n_' + n.p)).join('') : ''}
+    ${f && ed && !repHas(tx, f.t) ? add(`متابعة ${esc(nmJ(supName(f.by)) || 'المشرف')} ${hDM(f.d)}، ولا تصل إلى ولي الأمر:`, f.t, f.id) : ''}
+    <div class="rp-h"><h3>التقرير كما يصل</h3>${ed ? `<button class="btn btn-sm" onclick="repOwnTxt('${r}','${id}',${own ? 0 : 1})">${own ? 'استعادة النص الجاهز' : 'عدّل النص'}</button>` : ''}</div>
     ${own ? `<p class="mut" style="margin:0 0 8px">${ed ? 'عدّل ما تريد، واكتب ملاحظتك داخله. ' : ''}ولا تتغير أرقام النص المعدّل إذا تغيّر التحضير.</p>` : ''}
-    <textarea class="gr rp-m" id="rpM" maxlength="2000" aria-label="نص التقرير" ${own && ed ? `oninput="grow(this);repText('${k}','${id}',this.value)" onblur="setTimeout(()=>repLiveTxt('${k}','${id}'),0)"` : 'readonly'}>${esc(tx)}</textarea>
-    <div class="mfoot"><div class="rp-ft"><button class="btn keep" id="rpC" onclick="copyBox('rpM','rpC')">نسخ</button>${send ? (e.at ? `<button class="btn" onclick="repSent('${k}','${id}',0)">إلغاء العلامة</button>` : `<button class="btn" onclick="repSent('${k}','${id}',1)">أرسلته</button>`) : ''}</div>${e.at ? `<span class="rp-ok" style="align-self:center">أُرسل ${hDM(e.at)} ✓</span>` : send && waN(x.phone) ? `<a class="btn btn-main" id="rpW" href="${esc(repHref(x, tx))}" target="_blank" rel="noopener" onclick="repSent('${k}','${id}',1)">إرسال عبر واتساب</a>` : `<button class="btn btn-main keep" onclick="closeModal()">تم</button>`}</div>`);
+    <textarea class="gr rp-m" id="rpM" maxlength="2000" aria-label="نص التقرير" ${own && ed ? `oninput="grow(this);repText('${r}','${id}',this.value)" onblur="setTimeout(()=>repLiveTxt('${r}','${id}'),0)"` : 'readonly'}>${esc(tx)}</textarea>
+    <div class="mfoot"><div class="rp-ft"><button class="btn keep" id="rpC" onclick="copyBox('rpM','rpC')">نسخ</button>${send ? (e.at ? `<button class="btn" onclick="repSent('${r}','${id}',0)">إلغاء العلامة</button>` : `<button class="btn" onclick="repSent('${r}','${id}',1)">أرسلته</button>`) : ''}</div>${e.at ? `<span class="rp-ok" style="align-self:center">أُرسل ${hDM(e.at)} ✓</span>` : send && waN(x.phone) ? `<a class="btn btn-main" id="rpW" href="${esc(repHref(x, tx))}" target="_blank" rel="noopener" onclick="repSent('${r}','${id}',1)">إرسال عبر واتساب</a>` : `<button class="btn btn-main keep" onclick="closeModal()">تم</button>`}</div>`);
   growAll(); if (same) $('#modal').scrollTop = y0;
 }
 // الملاحظة موجودة في النص؟ وإذا لا، تدخل قبل الرابط والخاتمة
-const repHas = (x, n) => arD(x).includes(arD(n.trim()));
+const repHas = (x, n) => repAr(x).includes(repAr(n.trim()));
 function repIns(x, n){
-  const L = x.split('\n'), h = L.indexOf(REP_N); let i = h < 0 ? L.findIndex(y => /^(يمكنكم متابعة|جزاكم الله)/.test(y)) : h + 1;
-  if (h >= 0) { while (i < L.length && L[i].trim()) i++; L.splice(i, 0, arD(n)); } else if (i < 0) L.push('', REP_N, arD(n)); else L.splice(i, 0, REP_N, arD(n), ''); return L.join('\n');
+  const L = x.split('\n'), h = L.indexOf(REP_N), t = repAr(n); let i = h < 0 ? L.findIndex(y => /^(يمكنكم متابعة|جزاكم الله)/.test(y)) : h + 1;
+  if (h >= 0) { while (i < L.length && L[i].trim()) i++; L.splice(i, 0, t); } else if (i < 0) L.push('', REP_N, t); else L.splice(i, 0, REP_N, t, ''); return L.join('\n');
 }
 // وهو يكتب: النص تحت والرابط يتحدثون معه بدون ما تنرسم النافذة
-function repLiveTxt(k, id){
-  const s = curSem(), o = s && repMonths(s).find(x => x.k === k), x = stu(id), m = $('#rpM'), w = $('#rpW'); if (!o || !x || !m || !repZ || !repZ[id]) return;
-  const t = repTxt(s, o, x, repZ[id]); if (document.activeElement !== m) { m.value = t; grow(m); } if (w) w.href = repHref(x, t);
+function repLiveTxt(r, id){
+  const q = repAt(r), x = stu(id), m = $('#rpM'), w = $('#rpW'); if (!q || !x || !m || !repZ || !repZ[id]) return;
+  const t = repTxt(q.s, q.o, x, repZ[id]); if (document.activeElement !== m) { m.value = t; grow(m); } if (w) w.href = repHref(x, t);
 }
-function repNote(k, id, v){ const s = curSem(); if (!s || RO()) return; const e = repBox(s, k, id); if (v.trim()) e.n = v; else delete e.n; persist(); repLiveTxt(k, id); }
+// p مشرف ثاني: اللي يرسل يعدّل ملاحظته
+function repNote(r, id, v, p){ const q = repAt(r), k = p === undefined ? repMy() : 'n_' + p; if (!q || RO() || (k !== repMy() && !canRep())) return; const e = repBox(q.s, q.o.k, id); if (v.trim()) e[k] = v; else delete e[k]; persist(); repLiveTxt(r, id); }
 // نفس الجاهز أو فاضي = ما ينحفظ شي، فتبقى أرقامه تتحدث. والفاضي يرجع له الجاهز أول ما يطلع من الخانة
-function repText(k, id, v){
-  const s = curSem(), o = s && repMonths(s).find(x => x.k === k); if (!o || RO() || !repZ || !repZ[id]) return; const e = repBox(s, k, id);
-  if (v.trim() && v !== repAuto(s, o, stu(id), repZ[id], (e.n || '').trim())) e.x = v; else delete e.x; persist(); repLiveTxt(k, id);
+function repText(r, id, v){
+  const q = repAt(r); if (!q || RO() || !repZ || !repZ[id]) return; const e = repBox(q.s, q.o.k, id);
+  if (v.trim() && v !== repAuto(q.s, q.o, stu(id), repZ[id], repN(e))) e.x = v; else delete e.x; persist(); repLiveTxt(r, id);
 }
-function repUse(k, id, eid){
-  const s = curSem(), o = s && repMonths(s).find(x => x.k === k), x = stu(id), f = eid && ((s.sonr || {})[id] || {})[eid]; if (!o || !x || RO()) return; const e = repBox(s, k, id), q = ((eid ? f && f.t : e.n) || '').trim(); if (!q) return;
-  if (e.x || repEdt === k + '|' + id) e.x = repIns(repTxt(s, o, x, repZ[id]), q).slice(0, 2000); else e.n = [(e.n || '').trim(), q].filter(Boolean).join('\n').slice(0, 600);
-  persist(); openRep(k, id, 1); say('أُضيفت الملاحظة');
+// k ملاحظة مشرف (n_رقمه) أو رقم متابعة
+function repUse(r, id, k){
+  const q = repAt(r), x = stu(id); if (!q || !x || RO()) return;
+  const {s, o} = q, e = repOf(s, o.k, id), f = ((s.sonr || {})[id] || {})[k], t = String((/^n_/.test(k) ? e[k] : f && f.t) || '').trim(); if (!t) return;
+  const own = e.x || repEdt === r + id, v = own ? repIns(repTxt(s, o, x, repZ[id]), t) : [(e[repMy()] || '').trim(), t].filter(Boolean).join('\n');
+  if (v.length > (own ? 2000 : 600)) { alert('لا تتسع الخانة لهذه الإضافة. اختصر النص أولاً.'); return; }
+  repBox(s, o.k, id)[own ? 'x' : repMy()] = v; persist(); openRep(r, id, 1); say('أُضيفت الملاحظة');
 }
-async function repOwnTxt(k, id, v){
-  const s = curSem(); if (!s || RO()) return; const e = repOf(s, k, id);
-  if (v) { repEdt = k + '|' + id; openRep(k, id, 1); const m = $('#rpM'); m.focus({preventScroll:true}); m.setSelectionRange(0, 0); return; }
+async function repOwnTxt(r, id, v){
+  const q = repAt(r); if (!q || RO()) return; const e = repOf(q.s, q.o.k, id);
+  if (v) { repEdt = r + id; openRep(r, id, 1); const m = $('#rpM'); m.focus({preventScroll:true}); m.setSelectionRange(0, 0); return; }
   if (e.x && !(await askYes('استعادة النص الجاهز؟ سيُحذف ما عدّلته في النص.', 'استعادة'))) return;
-  repEdt = ''; if (e.x) { delete repBox(s, k, id).x; persist(); } if (!$('#modal').hidden) openRep(k, id, 1);
+  repEdt = ''; if (e.x) { delete repBox(q.s, q.o.k, id).x; persist(); } if (!$('#modal').hidden) openRep(r, id, 1);
 }
 // آخر صفحة «أبناء المشرفين»: باب التقارير لكل المشرفين
-function repLink(s){
-  const R = repLive(s); if (!R.length) return ''; const r = repCur(R, '');
-  return `<div class="panel sn-rl" style="margin-top:16px"><button class="me-row keep" onclick="openReps('${r.o.k}')"><span><b>تقارير الأهالي الشهرية</b><small>${repNm(r.o)}: ${r.t.end ? 'أُرسلت' : r.t.k ? `أُرسل ${N2(r.t.k)} من ${N2(r.t.n)}` : 'جاهزة للمراجعة والملاحظات'}</small></span></button></div>`;
+function repLink(){
+  const R = repAll(); if (!R.length) return ''; const r = repCur(R, '');
+  return `<div class="panel sn-rl" style="margin-top:16px"><button class="me-row keep" onclick="openReps('${r.o.r}')"><span><b>تقارير الأهالي الشهرية</b><small>${repNm(r.o)}: ${r.t.end ? 'أُرسلت' : r.t.k ? `أُرسل ${N2(r.t.k)} من ${N2(r.t.n)}` : 'جاهزة للمراجعة والملاحظات'}</small></span></button></div>`;
 }
 // في صفحة «أبناء المشرفين»: شهر خلص وما أُرسلت تقاريره، فيضيف ملاحظته على أبنائه قبلها
 function repHint(s){
-  if (RO() || !newSem(s)) return ''; const L = sonsOf(me, s); if (!L.length) return '';
-  const r = repLive(s).find(x => x.o.b <= todayIso() && !x.t.end), M = r ? r.t.L.filter(x => L.includes(x.id) && !repOf(s, r.o.k, x.id).at) : []; if (!M.length) return '';
-  const n = M.filter(x => !(repOf(s, r.o.k, x.id).n || '').trim() && !repOf(s, r.o.k, x.id).x).length;
-  return `<div class="alert cl-al"><span>تقارير ${repNm(r.o)} تُرسل إلى الأهالي قريباً. ${n ? `أضف ملاحظتك على أبنائك إن أردت، وبقي ${nw(n, 'st', 1)} بدون ملاحظة.` : 'كتبت ملاحظاتك على أبنائك.'}</span><button class="btn" onclick="openReps('${r.o.k}','mine')">${n ? 'اكتب الملاحظات' : 'مراجعة'}</button></div>`;
+  const mine = RO() ? [] : sonsOf(me, s), r = mine.length && repLeft(s)[0], M = r ? r.t.L.filter(x => mine.includes(x.id) && !repOf(s, r.o.k, x.id).at) : []; if (!M.length) return '';
+  const n = M.filter(x => { const e = repOf(s, r.o.k, x.id); return !e.x && !(e[repMy()] || '').trim(); }).length;
+  return `<div class="alert cl-al"><span>تقارير ${repNm(r.o)} تُرسل إلى الأهالي قريباً. ${n ? `أضف ملاحظتك على أبنائك إن أردت، وبقي ${nw(n, 'st', 1)} بدون ملاحظة.` : 'كتبت ملاحظاتك على أبنائك.'}</span><button class="btn" onclick="openReps('${r.o.r}','mine')">${n ? 'اكتب الملاحظات' : 'مراجعة'}</button></div>`;
 }
 // «مهامي» عند مشرف المتابعة: أول ما ينتهي الشهر، وتبقى لين تُرسل كلها أو ينهيها. d آخر موعد لها
 const sonTodo0 = meTodo;
 meTodo = function(id){
-  const L = sonTodo0(id), s = curSem(), own = ownersOf('take'); if (RO() || !newSem(s) || !(own.length ? own.includes('all') || own.includes(id) : id === me && isAdmin())) return L;
-  return L.concat(repLive(s).filter(r => r.o.b <= todayIso() && !r.t.end).map(r => ({t:`أرسل تقارير ${repNm(r.o)} للأهالي`, s:r.t.k ? `أُرسل ${N2(r.t.k)} من ${N2(r.t.n)}` : 'التقارير جاهزة، راجعها ثم أرسلها', on:`openReps('${r.o.k}')`, d:addDays(r.o.b, 3), late:addDays(r.o.b, 3) < todayIso()})));
+  const L = sonTodo0(id), own = ownersOf('take'); if (RO() || !(own.length ? own.includes('all') || own.includes(id) : id === me && isAdmin())) return L;
+  return L.concat([repPrev(), curSem()].filter(Boolean).flatMap(repLeft).map(({o, t}) => ({t:`أرسل تقارير ${repNm(o)} للأهالي`, s:t.k ? `أُرسل ${N2(t.k)} من ${N2(t.n)}` : 'التقارير جاهزة، راجعها ثم أرسلها', on:`openReps('${o.r}')`, d:addDays(o.b, 3), late:addDays(o.b, 3) < todayIso()})));
 };
 /* محور في الاجتماع: أول اجتماع بعد نهاية كل شهر، ويبقى في اللي بعده إلى أن تُرسل التقارير.
    والاجتماع القديم يبقى على ما كان وقته: ينحسب اللي أُرسل إلى يومه */
-function repFor(s, m){
-  return repMonths(s).filter(o => o.b <= m.date).map(o => ({o, t:repSt(s, o)})).filter(({o, t}) => t.n && (!t.end || t.end >= m.date || !allMeets(s.id).some(r => r.x.id !== m.id && r.x.date >= o.b && r.x.date < m.date)));
-}
+const repFor = (s, m) => repLive(s).filter(({o, t}) => o.b <= m.date && (!t.end || t.end >= m.date || !allMeets(s.id).some(r => r.x.id !== m.id && r.x.date >= o.b && r.x.date < m.date)));
+const repDid = (s, o, t, m, live) => live ? t.k : t.L.filter(x => { const a = repOf(s, o.k, x.id).at; return a && a <= m.date; }).length;
 function repMeet(m, s, live){
-  return repFor(s, m).map(({o, t}) => { const k = live ? t.k : t.L.filter(x => { const a = repOf(s, o.k, x.id).at; return a && a <= m.date; }).length, own = repOwn(), end = live && t.end;
-    return `<div style="margin-top:10px"><b>${repNm(o)}</b><span class="mut" style="margin-inline-start:8px">أُرسل ${N2(k)} من ${N2(t.n)}</span><div class="rp-bar" style="margin:8px 0"><i style="width:${pct(k, t.n)}%"></i></div>${live ? `<p class="mut" style="margin:0 0 10px">${end ? 'انتهى إرسالها.' : `التقارير جاهزة. أضيفوا ملاحظاتكم على الطلاب، ثم ${own ? 'يرسلها ' + esc(own) : 'تُرسل إلى الأهالي'}.`}</p>${s.id === db.curSem ? `<button class="btn ${end ? '' : 'btn-main'} keep" onclick="openReps('${o.k}')">افتح التقارير</button>` : ''}` : ''}</div>`; }).join('');
+  return repFor(s, m).map(({o, t}) => { const k = repDid(s, o, t, m, live), own = repOwn(), end = live && t.end;
+    return `<div style="margin-top:10px"><b>${repNm(o)}</b><span class="mut" style="margin-inline-start:8px">أُرسل ${N2(k)} من ${N2(t.n)}</span><div class="rp-bar" style="margin:8px 0"><i style="width:${pct(k, t.n)}%"></i></div>${live ? `<p class="mut" style="margin:0 0 10px">${end ? 'انتهى إرسالها.' : `التقارير جاهزة. أضيفوا ملاحظاتكم على الطلاب، ثم ${own ? 'يرسلها ' + esc(own) : 'تُرسل إلى الأهالي'}.`}</p>${s.id === db.curSem ? `<button class="btn ${end ? '' : 'btn-main'} keep" onclick="openReps('${o.r}')">افتح التقارير</button>` : ''}` : ''}</div>`; }).join('');
 }
-if (typeof MT_SEC !== 'undefined') MT_SEC.push({k:'rep', t:'إرسال تقارير الطلاب الشهرية للأهالي', on:(m, s) => newSem(s) && repFor(s, m).length > 0, html:(m, s, live) => repMeet(m, s, live)});
+if (typeof MT_SEC !== 'undefined') MT_SEC.push({k:'rep', t:'إرسال تقارير الطلاب الشهرية للأهالي', c:'var(--te)', on:(m, s) => newSem(s) && repFor(s, m).length > 0, html:(m, s, live) => repMeet(m, s, live), brief:(m, s) => repFor(s, m).map(({o, t}) => `${repNm(o)}: أُرسل ${N2(repDid(s, o, t, m))} من ${N2(t.n)}`).join('، ')});
+/* ---------- أرقام أولياء الأمور: كلها في مكان واحد. يكتب الرقم قدام الاسم، أو يلصق قائمة أسماء وأرقام كما هي ----------
+   الرقم نفسه محفوظ مع الطالب في التحضير (phone)، وما ينحط في أي ملف من ملفات الموقع */
+NW.num = ['رقم واحد', 'رقمين', 'أرقام', 'رقم'];
+let phF = '', phR = []; // الفلتر، والأسطر اللي انقرت من القائمة الملصوقة وما انحفظت
+const canPh = () => !RO() && !!(HQ && HQ.stu && HQ.stu.phones), phNo = x => !waN(x.phone);
+const phWhy = x => !x.phone ? 'بدون رقم' : waN(x.phone) ? '' : '<span class="ph-x">الرقم غير مكتمل</span>';
+// الأرقام العربية اللي بينها مسافات ينقلب ترتيبها، فلها bdi واتجاه ثابت في التنسيق فوق
+const phOne = n => `<bdi>${esc(arD(n))}</bdi>`;
+function openPhs(f){
+  if (!canPh()) return; if (typeof f === 'string') phF = f;
+  const mine = sonsOf(me).filter(stu); if (phF === 'me' && !mine.length) phF = '';
+  const L = db.students.filter(x => phF === 'no' ? phNo(x) : phF === 'me' ? mine.includes(x.id) : true), chip = (k, l) => `<button class="${phF === k ? 'on' : ''}" onclick="openPhs('${k}')">${l} <b id="phC-${k}"></b></button>`;
+  let g = null; const rows = L.map(x => { const h = g === x.b ? '' : `<h3 class="rp-g">${esc(HQ.batchName(x.b))}</h3>`; g = x.b; return h + `<label class="ph-r"><span><b>${esc(x.name)}</b><small id="phS-${x.id}">${phWhy(x)}</small></span><input id="ph-${x.id}" value="${esc(arD(x.phone || ''))}" inputmode="tel" enterkeyhint="next" autocomplete="off" maxlength="24" placeholder="٠٥٠٠٠٠٠٠٠٠" onchange="phSet('${x.id}',this)" onkeydown="phKey(event,this)"></label>`; }).join('');
+  openModal('أرقام أولياء الأمور', `<p class="mut" style="margin:-6px 0 12px"><span id="phN"></span> اكتب الرقم أمام الاسم ويُحفظ تلقائياً.</p>
+    <details class="more ph-p" ${phR.length ? 'open' : ''}><summary>لصق قائمة أسماء وأرقام</summary>
+      <textarea id="phT" rows="4" aria-label="قائمة الأسماء والأرقام" placeholder="فيصل سعد ٠٥٠٠٠٠٠٠٠٠&#10;خالد محمد ٠٥٥٠٠٠٠٠٠٠" oninput="phRead(this.value)"></textarea>
+      <p class="mut" style="margin:6px 0 0">انسخ القائمة من الجوال أو من ملف إكسل والصقها كما هي، ويتعرّف الموقع على كل طالب من اسمه.</p><div id="phP"></div></details>
+    <div class="stu-chips rp-ch" style="margin:0">${chip('', 'الكل')}${chip('no', 'بدون رقم')}${mine.length ? chip('me', 'أبنائي') : ''}</div>
+    ${rows || empty(phF === 'no' ? 'اكتملت الأرقام' : 'لا يوجد طلاب')}
+    <div class="mfoot"><span></span><button class="btn btn-main keep" onclick="modalOut()">تم</button></div>`);
+  phUp(); if (phR.length) phDraw();
+}
+// العدد فوق وفي الأزرار يتحدث بدون ما تنرسم النافذة من تحت إصبعه
+function phUp(){
+  const n = db.students.filter(phNo).length, set = (k, v) => { const e = $(k); if (e) e.textContent = v; }, mine = sonsOf(me).filter(stu).length;
+  set('#phN', n ? `ينقص ${nw(n, 'num')} من ${N2(db.students.length)}.` : 'اكتملت الأرقام.'); set('#phC-', N2(db.students.length)); set('#phC-no', N2(n)); set('#phC-me', N2(mine));
+}
+function phSet(id, e){
+  const x = stuHere(id); if (!x || !canPh()) return; const t = phL(e.value).trim(), v = phNum(t) || t;
+  HQ.stu.phones({[id]:v}); syncStudents(false); e.value = arD(v); const s = $('#phS-' + id); if (s) s.innerHTML = phWhy(stu(id) || {}); phUp();
+}
+function phKey(ev, e){ if (ev.key !== 'Enter') return; ev.preventDefault(); const L = [...document.querySelectorAll('#modal .ph-r input')], n = L[L.indexOf(e) + 1]; if (n) { n.focus(); n.select(); } else e.blur(); }
+/* ---- قراءة القائمة الملصوقة. ما ينحفظ شي إلا بعد ما يشوفها ويضغط حفظ ---- */
+const phL = t => String(t == null ? '' : t).replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776).replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/[\u00a0\t]/g, ' ').replace(/[\u2010-\u2015\u2212]/g, '-');
+// جوال سعودي بأي كتابة، أو رقم دولي يبدأ بـ + أو 00. ورقم التسلسل اللي قبله ما يدخل فيه
+const PH_RE = /(^|[^\d+])((?:\+|00)?966[\s\-.()]*0?5(?:[\s\-.()]*\d){8}|05(?:[\s\-.()]*\d){8}|5\d{8}|(?:\+|00)[1-9](?:[\s\-.()]*\d){9,13})(?!\d)/;
+const phNum = d => { const w = waN(d); return /^9665\d{8}$/.test(w) ? '0' + w.slice(3) : w ? '+' + w : ''; };
+// كلمات الاسم بدون «أبو» و«بن» و«ولي أمر» وأل التعريف، عشان «ولي أمر فيصل الأحمد» يطابق «فيصل بن سعد الأحمد»
+const PH_W = /^(ولي|ولى|امر|والد|والده|والدته|ابو|ابي|ابا|ام|اب|بن|ابن|طالب|جوال|رقم|هاتف|واتس|واتساب|اسم|صف|رابع|خامس|سادس|ابتدائي|اول|ثاني|ثالث|متوسط|ثانوي)$/;
+const phW = n => fnorm(n).replace(/[^\u0621-\u064A ]+/g, ' ').replace(/(^| )عبد +(?=\S)/g, '$1عبد').replace(/(^| )ال +(?=\S)/g, '$1ال').split(/\s+/).map(w => w.replace(/^ال(?=\S{2})/, '')).filter(w => w && !PH_W.test(w));
+// ok: اسمه الأول موجود، ومعه كل اسمه أو كل كلمات السطر، وما يشاركه فيه أحد. وغيرها يقترح الأقرب، ويتأكد منه المشرف بنفسه
+function phFind(name, S){
+  const T = phW(name), one = L => { const m = Math.max(...L.map(a => a.v)), B = L.filter(a => a.v === m); return B.length === 1 ? B[0] : null; }; if (!T.length) return {};
+  const same = S.filter(x => x.w.join(' ') === T.join(' ')); if (same.length) return same.length > 1 ? {} : {id:same[0].id, ok:T.length > 1 || !S.some(x => x !== same[0] && x.w[0] === T[0])};
+  const A = S.map(x => { const R = T.slice(), c = x.w.filter(w => { const i = R.indexOf(w); return i >= 0 && !!R.splice(i, 1); }).length, f = T.includes(x.w[0]); return {id:x.id, f, c, v:c, ok:f && c > 1 && (c === x.w.length || !R.length), w:x.w}; }).filter(a => a.f || a.c > 1), K = A.filter(a => a.ok);
+  const q = K.length ? one(K) : null; if (q) return {id:q.id, ok:true};
+  (K.length ? K : A).forEach(a => { a.v = a.c * 4 + (T[0] === a.w[0] ? 2 : a.f ? 1 : 0); }); const g = A.length ? one(K.length ? K : A) : null; return g ? {id:g.id, ok:false} : {};
+}
+function phParse(text){
+  const S = db.students.map(x => ({id:x.id, w:phW(x.name)})).filter(x => x.w.length), L = [];
+  phL(text).split(/\r?\n/).forEach(y => {
+    const P = []; let m; while ((m = y.match(PH_RE))) { P.push(phNum(m[2])); y = y.slice(0, m.index) + m[1] + ' ' + y.slice(m.index + m[0].length); }
+    const bad = !P.length && (y.match(/\d/g) || []).length > 5; let t = norm(y.replace(/[^\u0621-\u0652a-zA-Z ]+/g, ' ')); if (!/[\u0621-\u064A]/.test(t)) t = '';
+    if (P.length || bad || t) L.push({t, p:P[0] || '', two:P.length > 1, bad});
+  });
+  // الاسم في سطر والرقم في سطر: الرقم للاسم اللي قبله أو اللي بعده؟ نحسب أيهم يطابق طلاباً أكثر
+  const N = l => !!l && !!l.t && !l.p && !l.bad, O = l => !l.t && (l.p || l.bad), solo = L.filter(l => N(l) || O(l)); let d = -1, chk = false;
+  if (L.some(O)) {
+    const k = q => L.filter((l, i) => O(l) && N(L[i + q]) && phFind(L[i + q].t, S).ok).length, a = k(-1), b = k(1), f = O(solo[0]), z = O(solo[solo.length - 1]);
+    d = b > a || (a === b && f) ? 1 : -1; chk = a === b && f === z;
+  }
+  const seen = {};
+  return L.map((l, i) => {
+    if (!l.p && !l.bad) return null; const t = l.t || (N(L[i + d]) ? L[i + d].t : ''); if (l.bad) return {t, bad:1};
+    const q = phFind(t, S), x = q.id && stu(q.id), r = {t, p:l.p, two:l.two, id:q.id || '', ok:!!q.ok && !(chk && !l.t)};
+    if (x && seen[q.id]) { if (seen[q.id] === l.p) return null; r.id = ''; r.ok = false; r.dup = x.name; } else if (x) seen[q.id] = l.p;
+    if (r.ok && waN(x.phone) === waN(l.p)) r.same = 1; return r;
+  }).filter(Boolean);
+}
+function phRead(v){ phR = phParse(v); phDraw(v); }
+const phN = () => phR.filter(r => r.id && r.p && !r.same).length, phOld = (x, p) => x && x.phone && waN(x.phone) !== waN(p) ? `بدل ${phOne(x.phone)}` : '';
+function phDraw(v){
+  const e = $('#phP'); if (!e) return; const A = phR.filter(r => r.ok && !r.same), B = phR.filter(r => r.p && !r.ok), X = phR.filter(r => r.bad), same = phR.filter(r => r.same).length;
+  e.innerHTML = !phR.length ? (v && v.trim() ? '<p class="mut" style="margin:12px 0 0">لم نجد أرقاماً بعد. اكتب في كل سطر الاسم ثم الرقم.</p>' : '') : (A.length ? `<h3>جاهزة للحفظ (${N2(A.length)})</h3>${A.map(r => { const x = stu(r.id); return `<div class="ph-r"><span><b>${esc(x.name)}</b><small>${[phOld(x, r.p), r.two ? 'في السطر أكثر من رقم، وأُخذ الأول' : ''].filter(Boolean).join('، ')}</small></span>${phOne(r.p)}</div>`; }).join('')}` : '')
+    + (B.length ? `<h3>اختر الطالب لهذه الأرقام (${N2(B.length)})</h3>${B.map(r => { const i = phR.indexOf(r); return `<div class="ph-r"><span><b>${phOne(r.p)}</b><small>${esc([r.t || 'بدون اسم', r.dup ? `وله رقم آخر في القائمة` : ''].filter(Boolean).join('، '))}</small></span><select aria-label="طالب الرقم ${arD(r.p)}" onchange="phPick(${i},this.value)"><option value="">اختر الطالب</option>${db.students.map(x => `<option value="${x.id}" ${x.id === r.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select><small id="phO-${i}" style="grid-column:1/-1">${phOld(stu(r.id), r.p)}</small></div>`; }).join('')}` : '')
+    + (X.length ? `<h3>أرقام غير مكتملة (${N2(X.length)})</h3><p class="mut" style="margin:4px 0 0">${X.map(r => esc(r.t || 'بدون اسم')).join('، ')}</p>` : '')
+    + (same ? `<p class="mut" style="margin:12px 0 0">${nw(same, 'num', 1)} في القائمة مطابق لما هو محفوظ.</p>` : '')
+    + (A.length || B.length ? `<button class="btn btn-main" id="phB" onclick="phSave()"></button>` : '');
+  phBtn();
+}
+function phBtn(){ const b = $('#phB'), n = phN(); if (b) { b.textContent = n ? `حفظ ${nw(n, 'num')}` : 'حفظ'; b.disabled = !n; } }
+function phPick(i, id){ const r = phR[i]; if (!r) return; r.id = id; const o = $('#phO-' + i); if (o) o.innerHTML = phOld(stu(id), r.p); phBtn(); }
+function phSave(){
+  const m = {}, L = phR.filter(r => r.id && r.p && !r.same), two = L.find(r => m[r.id] ? true : (m[r.id] = r.p, false)); if (!canPh() || !L.length) return;
+  if (two) { alert(`اخترت ${nmJ((stu(two.id) || {}).name)} لأكثر من رقم. اختر له رقماً واحداً.`); return; }
+  HQ.stu.phones(m); syncStudents(false); phR = phR.filter(r => !r.id && r.p); openPhs(); say(`حُفظ ${nw(L.length, 'num', 1)}${phR.length ? `، وبقي ${nw(phR.length, 'num', 1)} بدون طالب` : ''}`);
+}
+window.WTD_phs = () => { if (db) openPhs(db.students.some(phNo) ? 'no' : ''); };
 </script>
 <!--/sons-->
 <!--kit-->

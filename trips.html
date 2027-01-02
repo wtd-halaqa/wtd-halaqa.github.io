@@ -6254,6 +6254,8 @@ function savePlanMeets(){
    والنموذج يتبدل مع كل اجتماع، فالأسبوع الملغى ما ياكل دور نموذجه. وفتح الجدول وحفظه بدون تغيير ما يغير شي.
    S = {a,b:اليوم 0 إلى 6, ta,tb:الوقت, ev:كل كم أسبوع, f:أول نموذج لو اختاروه, pl:المكان, x:{أسبوع: محدد أو لا}}، وتنحفظ في الفصل (mtc) للمرة الجاية.
    وكل سطر في الخطة: fix مسجل ويبقى مكانه، أو on مجدول (ex اجتماعه لو كان موجود)، أو kp ما عاد له يوم وفيه كلام فيبقى */
+// كلام عزام في خطة الفصل: «أهم شي مافيه شي بالعشر الأواخر». وتُقترح بدون اجتماع ولو انحذفت إجازة العيد من التقويم
+const pmTen = d => { const h = hp(d); return h.m === 9 && h.d > 20 ? {title:'العشر الأواخر من رمضان'} : null; };
 const mtBlank = (m, s) => !mtUsed(m, s) && !m.lm && !Object.keys(m.sx || {}).length && items(m.ax).every(i => i.b);
 const pmOwn = (m, s) => !!m.pm && !mtHeld(m) && calSun(m.date) >= calSun(todayIso()) && !(m.date < todayIso() && mtUsed(m, s));
 function pmPlan(s, S){
@@ -6267,7 +6269,7 @@ function pmPlan(s, S){
     const W = L.filter(m => calSun(m.date) === w), ex = W[0]; gap++;
     if (W.some(m => !pmOwn(m, s))) { W.forEach(m => { out.push({w, d:m.date, tp:m.tp, fix:m}); if (m.tp && !mtSkip(m, s)) tp = tpNext(pt = m.tp); }); gap = 0; continue; }
     // أول أسبوع: اللي اختاروه، أو نموذج المجدول فيه من قبل. واللي تغير نموذجه باليد (fx) يبقى عليه. ولو اليوم الجديد فات هذا الأسبوع يبقى اجتماعه على موعده
-    const q = f || (ex && (ex.fx || !st) ? ex.tp : tp), D = addDays(w, +(q === 'b' && S.b !== '' ? S.b : S.a)), d = D < from && ex && ex.date >= today ? ex.date : D, ok = d >= from && d <= e, hol = calHol(H, d), on = ok && (w in S.x ? !!S.x[w] : !hol && (ex && same ? ex.date >= today : gap >= S.ev && w > z));
+    const q = f || (ex && (ex.fx || !st) ? ex.tp : tp), D = addDays(w, +(q === 'b' && S.b !== '' ? S.b : S.a)), d = D < from && ex && ex.date >= today ? ex.date : D, ok = d >= from && d <= e, hol = calHol(H, d) || pmTen(d), on = ok && (w in S.x ? !!S.x[w] : !hol && (ex && same ? ex.date >= today : gap >= S.ev && w > z));
     if (!on && ex && ex.date >= today && !mtBlank(ex, s)) { out.push({w, d:ex.date, tp:ex.tp, kp:1, ex}); tp = tpNext(ex.tp); gap = 0; st = 1; continue; }
     if (ok) out.push({w, d, tp:q, hol, on, ex}); if (on) { tp = tpNext(q); gap = 0; f = ''; st = 1; continue; }
     if ((S.x[w] === false && gap >= S.ev) || (ex && ex.date < today)) gap = 0;

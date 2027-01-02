@@ -637,11 +637,11 @@ body.authm main{min-height:calc(100vh - 140px);display:flex;align-items:center;j
 @media(prefers-reduced-motion:reduce){.authc .alogo{animation:none}}
 .authc a{color:var(--te);font-weight:600;text-decoration:none}
 .authc a:hover{text-decoration:underline}
-/* الأقسام كثرت (تصير ١٦ إذا طلعت المالية): الأيقونة فوق الاسم عشان تطلع كلها. وعلى الشاشة الأضيق من ١٠٢٤ ينسحب الشريط، ويبهت طرفه إذا باقي بعده أقسام */
-@media(min-width:761px){.top nav#nav a{flex-direction:column;gap:3px;padding:7px 4px 10px!important;font-size:13.5px!important}.top nav#nav a svg{width:17px;height:17px}}
-@media(min-width:1201px){.top nav#nav a{padding:7px 8px 10px!important;font-size:14px!important}.top nav#nav a svg{width:18px;height:18px}}
+/* الأقسام كثرت (تصير ١٧ إذا طلعت المالية): الأيقونة فوق الاسم عشان تطلع كلها. وعلى الشاشة الأضيق من ١٠٢٤ ينسحب الشريط، ويبهت طرفه إذا باقي بعده أقسام */
+@media(min-width:761px){.top nav#nav a{flex-direction:column;gap:3px;padding:7px 3px 10px!important;font-size:13.5px!important}.top nav#nav a svg{width:17px;height:17px}}
+@media(min-width:1201px){.top nav#nav a{padding:7px 7px 10px!important;font-size:14px!important}.top nav#nav a svg{width:18px;height:18px}}
 .top nav#nav.more{-webkit-mask-image:linear-gradient(to right,transparent,#000 52px);mask-image:linear-gradient(to right,transparent,#000 52px)}
-body:not(.fin) a[data-v=money],body.hid-take a[data-v=take],body.hid-mot a[data-v=mot],body.hid-league a[data-v=league],body.hid-fam a[data-v=fam],body.hid-ahd a[data-v=ahd],body.hid-arch a[data-v=arch],body.hid-students a[data-v=students],body:not(.hid-take):not(.hid-mot):not(.hid-students) .wtd-bar a[data-v=meet]{display:none!important}
+body:not(.fin) a[data-v=money],body.hid-take a[data-v=take],body.hid-mot a[data-v=mot],body.hid-matn a[data-v=matn],body:not(.hid-mot) .wtd-bar a[data-v=matn],body.hid-mot:not(.hid-matn):not(.hid-take):not(.hid-students) .wtd-bar a[data-v=meet],body.hid-league a[data-v=league],body.hid-fam a[data-v=fam],body.hid-ahd a[data-v=ahd],body.hid-arch a[data-v=arch],body.hid-students a[data-v=students],body:not(.hid-take):not(.hid-mot):not(.hid-students) .wtd-bar a[data-v=meet]{display:none!important}
 body.has-ov .wtd-bar,body.tripsOn.wtd-modal .wtd-bar{transform:translateY(120%);pointer-events:none}
 .wtd-bar{transition:transform .3s var(--ease)}
 main :where(p,li,td,small,.mut,.note,label) > a:not(.btn){color:var(--te)}
@@ -781,6 +781,7 @@ body.tripsOn #undo{display:none!important}
     <a href="#fam" data-v="fam">الأسر</a>
     <a href="#league" data-v="league">البطولات</a>
     <a href="#mot" data-v="mot">التحفيزي</a>
+    <a href="#matn" data-v="matn">المتن</a>
     <a href="#gift" data-v="gift">الجوائز</a>
     <a href="#arch" data-v="arch">الأرشيف</a>
     <a href="#ahd" data-v="ahd">العهد</a>
@@ -1926,7 +1927,7 @@ function vCmp(){const X=cmData(),{T,A,B}=X;let h='<h1>مقارنة الفصول<
  if(!X.half)h+=cmLine(X);
  if(X.prog.length>1||X.bat.length)h+=`<div class="two" style="margin-top:14px">${X.prog.length>1?`<div><h2>الحضور حسب البرنامج</h2>${cmBars(X.prog)}</div>`:''}<div><h2>الحضور حسب الدفعة</h2>${cmBars(X.bat)}</div></div>`;
  if(!X.half){const a=A.m,b=B.m;h+='<h2>المتن</h2>';
-  if(!a||!b){ensureTrips();if(cmTry<15){cmTry++;setTimeout(()=>{if(ui.view==='cmp')redraw()},1200);h+='<p class="mut" data-wait>جارٍ التحميل…</p>'}else h+='<p class="mut">تعذّر تحميل سجل المتن. افتح «التحفيزي» مرة ثم ارجع إلى هنا.</p>'}
+  if(!a||!b){ensureTrips();if(cmTry<15){cmTry++;setTimeout(()=>{if(ui.view==='cmp')redraw()},1200);h+='<p class="mut" data-wait>جارٍ التحميل…</p>'}else h+='<p class="mut">تعذّر تحميل سجل المتن. افتح «المتن» مرة ثم ارجع إلى هنا.</p>'}
   else{cmTry=0;if(!a.np&&!b.np)h+='<p class="mut">لا يوجد سجل متن في الفصلين.</p>';
    else h+=`<div class="cmp">${[[A,a],[B,b]].map(([s,m])=>`<div class="kpi"><small>${esc(s.l)}</small>${m.np?`<b>${pctT(m.v)}</b><span class="mut">متوسط إنجاز ${nSt(m.cnt)} في «${esc(m.name)}»، وأجزاؤه ${m.np}</span><small>أتمّوه كاملاً: ${m.full}${m.kh.map(q=>'، '+esc(q.n)+': '+q.c).join('')}</small>`:'<b>—</b><span class="mut">لم يُكتب له سجل متن</span>'}</div>`).join('')}</div>${X.same?'<p class="mut" style="margin-top:6px">يُحسب المتن بتاريخ وضع العلامة على الجزء في السجل، فالجزء الذي وُضعت علامته متأخرة يُحسب متأخراً.</p>':''}`}}
  const pl=(L,e)=>L.length?L.slice(0,8).map(x=>`<div class="al"><button class="lnk" data-prof="${esc(x.s.id)}"><b>${esc(x.s.name)}</b></button><span class="mut">${pctT(x.b)} ← ${pctT(x.a)}</span>${cmDT(x.d)}</div>`).join(''):`<p class="mut">${e}</p>`;
@@ -2157,6 +2158,7 @@ const HELP=[
  ['ثلاثة تحاضير مستقلة','في أعلى صفحة «التحضير» ثلاث خانات: الحلقة، ووسط الأسبوع، والخميس. لكل واحدة أيامها وتنبيهاتها ونسبتها، والنقطة الحمراء تعني أن فيها جلسة لم تُحضَّر.'],
  ['مهامي','تجمع لك صفحة «مهامي» ما يحتاج إلى تصرّف منك، وأدوارك في الرحلات والثلاثاء، ولجانك وأسرتك والعهد التي عندك. ويجب أن يكون حسابك مربوطاً باسمك من «المشرفون».'],
  ['شاشة العرض للطلاب','من «التحفيزي» ← «الترتيب» ← «شاشة العرض للطلاب». افتحها على جهاز موصول بالتلفاز، وتتنقل تلقائياً بين ترتيب الأسر والأوائل ونجوم آخر رحلة.'],
+ ['المتن','صفحة «المتن» لتقسيم المتن إلى أجزاء ووضع علامة على ما سمّعه كل طالب، وتُضاف نقاطه تلقائياً إلى «التحفيزي». ولكل واحدة منهما مسؤولها.'],
  ['الرحلات وبرامج الثلاثاء','صفحة «الرحلات» فيها برامج الثلاثاء، وبعدها الرحلات. اضغط على أي برنامج أو رحلة لفتح تفاصيلها. أمير الرحلة يرتب جدولها وسياراتها ومستلزماتها.'],
  ['جدول الفصل','«جدول الفصل» يجمع الرحلات وبرامج الثلاثاء والاجتماعات ومواعيد البطولات في تقويم واحد، ومع كل موعد مسؤوله. والنقطة الحمراء تعني موعداً بدون مسؤول. ومن «موعد جديد» تضيف أي موعد آخر، مثل الحفل الختامي.'],
  ['تقييم الدروس','بعد الرحلة افتحها ← «التقييم» وقيّم نجاح الدرس من ٥. وبرنامج الثلاثاء تقيّمه من نافذته بعد تقديمه. يرى المشرف الرئيسي تقييم كل مشرف والمعدل، ويرى الباقون تقييمهم فقط.'],
@@ -3057,7 +3059,7 @@ async function onMainChange(e){const t=e.target,D=t.dataset;
   if(await bkFirst())applyRestore(v)}}
 main.addEventListener('focusout',()=>setTimeout(()=>{if(deferRender&&!main.contains(document.activeElement))redraw()},0));
 main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-ren],[data-bren],[data-pren],[data-tren],#q'))e.target.blur()});
-function TVM(){return {me:'me',trips:'trips',plan:'plan',cal:'cal',fam:'fam',league:'league',mot:'mot',arch:'arch',ahd:'ahd',meet:'meet',money:'money',students:'students',tstudents:'students',sup:'sup',gift:'gift'}}
+function TVM(){return {me:'me',trips:'trips',plan:'plan',cal:'cal',fam:'fam',league:'league',mot:'mot',matn:'matn',arch:'arch',ahd:'ahd',meet:'meet',money:'money',students:'students',tstudents:'students',sup:'sup',gift:'gift'}}
 function TV(v){return TVM()[v]}
 function navOf(v){return ['take','stats','cmp','cases','parents'].includes(v)?'take':v==='tstudents'?'students':['help','platform'].includes(v)?'settings':v}
 function tabsSee(){document.querySelectorAll('.subtabs,.ptabs').forEach(n=>{const a=n.querySelector('.on,[aria-selected=true]');if(!a||n.scrollWidth<=n.clientWidth+2)return;const r=a.getBoundingClientRect(),p=n.getBoundingClientRect();if(r.left<p.left+8||r.right>p.right-8)n.scrollLeft+=(r.left+r.width/2)-(p.left+p.width/2)})}
@@ -3438,16 +3440,23 @@ async function fbRoute(){const u=authUser;
  db=wrapFS(FBS);fillLoad();if(!readOnly)jr.load();subscribe()}
 /* بعد ما توصل البيانات من الخادم */
 function afterSrv(){try{localStorage.setItem(INK,ME)}catch(e){}swGo();swSay('full');markSeen();if(ROLE==='admin'){setTimeout(seenAlert,3000);setTimeout(()=>invSweep(),6000)}}
-function markSeen(){if(!ME||ROLE==='viewer')return;const k='wtd-seen-'+HIDV;let l=0;try{l=+localStorage.getItem(k)||0}catch(e){}if(Date.now()-l<20*60e3)return;const ref=FBS.doc(HP('app/seen'));
- ref.get().then(x=>{const u=((x.exists&&x.data().u)||{})[ME]||{};return ref.set({u:{[ME]:{t:Date.now(),f:u.f||Date.now(),n:(u.n||0)+1}}},{merge:true})}).then(()=>{try{localStorage.setItem(k,Date.now())}catch(e){}}).catch(()=>{})}
+let seenT=0;
+function markSeen(){if(!ME||ROLE==='viewer'||Date.now()-seenT<20*60e3)return;const k='wtd-seen-'+HIDV;let l=0;try{l=+localStorage.getItem(k)||0}catch(e){}if(Date.now()-l<20*60e3)return;seenT=Date.now();const ref=FBS.doc(HP('app/seen'));
+ ref.get().then(x=>{const u=((x.exists&&x.data().u)||{})[ME]||{};return ref.set({u:{[ME]:{t:Date.now(),f:u.f||Date.now(),n:(u.n||0)+1}}},{merge:true})}).then(()=>{try{localStorage.setItem(k,Date.now())}catch(e){}}).catch(()=>{seenT=0})}
+/* التطبيق يبقى مفتوح في الجوال أيام: كل رجعة له زيارة، مو بس أول فتحة */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&fbStarted&&!AUTHV&&!PORTALV)markSeen()});
+/* آخر زيارة بكلام قريب: «اليوم ٤:٤٥ ص»، «أمس ١٠:٢١ م»، «قبل ٣ أيام». وفاضي = ما وصلت الزيارات إلى الآن */
+function seenTxt(e){if(!ui.seen)return '';const x=ui.seen[e];if(!x||!x.t)return ((ACC||{}).viewers||[]).includes(e)?'لا تُسجَّل لحساب الاطلاع فقط':'لم يدخل حتى الآن';
+ const d=new Date(x.t),n=Math.round((today0()-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);return n<=0?'اليوم '+ar(fmtTm(x.t)):n===1?'أمس '+ar(fmtTm(x.t)):n<=30?'قبل '+nW(n,N_DY):ar(hfull(d))}
+const seenLoad=()=>FBS.doc(HP('app/seen')).get().then(x=>{const u=(x.exists&&x.data().u)||{},ch=JSON.stringify(u)!==JSON.stringify(ui.seen||0);ui.seen=u;return ch});
 async function seenAlert(){const k='wtd-seen-ack-'+HIDV;let a=0;try{a=+localStorage.getItem(k)||0}catch(e){}
  try{const x=await FBS.doc(HP('app/seen')).get();const u=(x.exists&&x.data().u)||{};ui.seen=u;const nw=Object.keys(u).filter(e=>e!==ME&&u[e].f>a);
   if(a&&nw.length)toast('دخل الموقع لأول مرة: '+nw.map(e=>whoN(e)||e).join('، '));localStorage.setItem(k,Date.now())}catch(e){}}
-function seenBox(){if(ui.seen===undefined){ui.seen=null;FBS.doc(HP('app/seen')).get().then(x=>{ui.seen=(x.exists&&x.data().u)||{};if(ui.view==='settings')render()}).catch(()=>{ui.seen={}})}
+function seenBox(){if(ui.seen===undefined){ui.seen=null;seenLoad().then(()=>{if(ui.view==='settings')render()}).catch(()=>{ui.seen={}})}
  const u=ui.seen||{},A=ACC||{},all=[...new Set([].concat(A.admins||[],A.editors||[],A.viewers||[],Object.keys(u)))];
  const L=all.map(e=>({e,x:u[e]})).sort((p,q)=>((q.x&&q.x.t)||0)-((p.x&&p.x.t)||0)),wk=Date.now()-7*864e5;
- return '<h2>دخول المشرفين</h2><p class="mut" style="margin:0 0 6px">آخر مرة فتح فيها كل مشرف الموقع. وإذا دخل أحد لأول مرة يظهر لك تنبيه.</p><div class="scroll"><table><thead><tr><th class="n">المشرف</th><th>آخر دخول</th><th>أول دخول</th><th>مرات الدخول</th></tr></thead><tbody>'+
-  L.map(({e,x})=>`<tr><td class="n">${esc(whoN(e)||e)}${x&&x.f>wk?' <span class="mut">(جديد)</span>':''}</td><td>${x?hfull(new Date(x.t)):`<span class="mut">${(A.viewers||[]).includes(e)?'لا يُسجَّل لحساب الاطلاع فقط':'لم يدخل حتى الآن'}</span>`}</td><td>${x?fmt(new Date(x.f)):'—'}</td><td>${x?num(x.n||1):'—'}</td></tr>`).join('')+'</tbody></table></div>'}
+ return '<h2>زيارات المشرفين</h2><p class="mut" style="margin:0 0 6px">آخر مرة فتح فيها كل مشرف الموقع. وإذا دخل أحد لأول مرة يظهر لك تنبيه.</p><div class="scroll"><table><thead><tr><th class="n">المشرف</th><th>آخر زيارة</th><th>أول زيارة</th><th>عدد الزيارات</th></tr></thead><tbody>'+
+  L.map(({e,x})=>`<tr><td class="n">${esc(whoN(e)||e)}${x&&x.f>wk?' <span class="mut">(جديد)</span>':''}</td><td>${x?seenTxt(e):`<span class="mut">${seenTxt(e)}</span>`}</td><td>${x?fmt(new Date(x.f)):'—'}</td><td>${x?num(x.n||1):'—'}</td></tr>`).join('')+'</tbody></table></div>'}
 async function fbStart(){window.__wtdOK=true;const quick=!NEWH&&!INV&&known(),say=m=>quick||authView('loading',m);say('جارٍ تحميل نظام الحسابات…');
  try{await tmo(loadFirebase(),25000,'timeout')}catch(e){return authView('error')}
  let off=()=>{};try{firebase.initializeApp(FB);off=authFast(quick);FBA=firebase.auth();FBA.languageCode='ar';FBS=firebase.firestore();await wipeIfAsked();await deadTabs();try{await tmo(FBS.enablePersistence({synchronizeTabs:true}),4000,'slow')}catch(e){}}catch(e){off();window.WTD_err(e,'login','start');return authView('error','حدث خطأ في تشغيل الموقع. حاول مرة أخرى، وإذا تكرر ذلك فتواصل مع المشرف الرئيسي.')}
@@ -3654,12 +3663,12 @@ function openFind(){if(findEl||PORTALV||AUTHV||!(ready||stale))return;ensureTrip
 const hidKey=()=>'wtd-hid-'+HIDN()+'-'+ME;let HIDL=[],HIDW='';
 function setHid(L,who,cached){const k=JSON.stringify([L,who||'']);if(!cached)try{if(localStorage.getItem(hidKey())!==k)localStorage.setItem(hidKey(),k)}catch(e){}
  if(document.body.dataset.hid===k)return;document.body.dataset.hid=k;const had=HIDL.includes('take');HIDL=[...L];HIDW=who||'';
- document.body.classList.toggle('fin',!L.includes('money'));['take','mot','league','fam','ahd','arch','students'].forEach(v=>document.body.classList.toggle('hid-'+v,L.includes(v)));
+ document.body.classList.toggle('fin',!L.includes('money'));['take','mot','matn','league','fam','ahd','arch','students'].forEach(v=>document.body.classList.toggle('hid-'+v,L.includes(v)));
  if(had!==HIDL.includes('take')&&navOf(ui.view)==='take'&&(ready||stale))render()}
 const hidT=setInterval(()=>{if(PORTALV)return clearInterval(hidT);if(AUTHV||!(ready||stale))return;clearInterval(hidT);if(!isFB())return setHid([]);if(document.body.dataset.hid)return;let k=null;try{k=JSON.parse(localStorage.getItem(hidKey()))}catch(e){}if(k)setHid(k[0],k[1],true);else ensureTrips()},300);
 window.WTD_view=()=>PORTALV?'portal':AUTHV?'login':ui.view;window.WTD={setHid,find:{add:f=>FINDERS.push(f),open:openFind},get S(){return S},get ACC(){return ACC},get ME(){return ME},get ROLE(){return ROLE},get readOnly(){return readOnly},
  get ready(){return ready||stale},get fresh(){return ready},get FBS(){return FBS},isFB:()=>isFB(),HP:p=>HP(p),psoon:()=>portalSoon(),tv:on=>{document.body.classList.toggle('tv',on);tripsFit()},goSess:(n,k)=>goSess(n,k),
- miss:()=>{const k=ui.term;ui.term=S.cfg.cur;try{return missList().map(x=>({n:x.n,k:x.s.key,p:x.s.pname,d:DAYS[x.s.day]+' '+fmt(x.d),today:x.today}))}finally{ui.term=k}},batchName:id=>batchName(id),
+ miss:()=>{const k=ui.term;ui.term=S.cfg.cur;try{return missList().map(x=>({n:x.n,k:x.s.key,p:x.s.pname,d:DAYS[x.s.day]+' '+fmt(x.d),today:x.today}))}finally{ui.term=k}},batchName:id=>batchName(id),seen:{txt:e=>seenTxt(e),of:e=>(ui.seen||{})[e],load:()=>seenLoad()},
  parseJSON:t=>JSON.parse(t),get FieldPath(){return firebase.firestore.FieldPath},get DEL(){return firebase.firestore.FieldValue.delete()},AU:a=>firebase.firestore.FieldValue.arrayUnion(...a),forms,jr,typed,bkFirst,tidy,
  get REQS(){return typeof REQS!=='undefined'?reqs():[]},
  accSet:(e,r,nm)=>accSave(A=>{accRm(A,e);A[r+'s'].push(e);if(nm&&!A.names[e])A.names[e]=nm},'تغيّرت صلاحية '+e),
@@ -3804,6 +3813,7 @@ var I={
  fam:S+'<path d="M5 21V4"/><path d="M5 4h11l-2.2 4L16 12H5"/></svg>',
  league:S+'<path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9 20h6M10 17h4"/></svg>',
  mot:S+'<path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7L12 3z"/></svg>',
+ matn:S+'<path d="M12 6.5C10 5 7 4.5 3.5 4.5v14c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-14c-3.5 0-6.5.5-8.5 2z"/><path d="M12 6.5v14"/></svg>',
  gift:S+'<rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5V20h14v-7.5M12 8.5V20M12 8.5S10.5 4 8 4a2.2 2.2 0 0 0 0 4.5h4zM12 8.5S13.5 4 16 4a2.2 2.2 0 0 1 0 4.5h-4z"/></svg>',
  arch:S+'<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9"/><path d="M10 13h4"/></svg>',
  meet:S+'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 12.5z"/><path d="M8 7.5h8M8 11h5"/></svg>',
@@ -3813,7 +3823,7 @@ var I={
  sup:S+'<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>',
  settings:S+'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
  more:S+'<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg>'};
-var MAIN=(window.WTD_BAR||['me','trips','take','mot','meet','students']);
+var MAIN=(window.WTD_BAR||['me','trips','take','mot','matn','meet','students']);
 var links=[].slice.call(nav.querySelectorAll('a[data-v]'));
 /* أيقونات صغيرة في التبويبات العلوية */
 links.forEach(function(a){if(I[a.dataset.v]&&!a.querySelector('svg')){a.insertAdjacentHTML('afterbegin',I[a.dataset.v]);a.classList.add('wtd-ic')}});

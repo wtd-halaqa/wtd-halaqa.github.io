@@ -7,7 +7,7 @@
 <script>
 /* تقرير الأعطال: يوصلنا إذا تعطل شي عند مشرف أو ولي أمر. فيه نوع العطل ومكانه في ملفات الموقع والشاشة ونوع الجوال بس.
    ما ينرسل اسم ولا رقم ولا رابط ولا ملاحظة: أي كلام عربي أو أرقام أو نص بين علامات تنصيص ينشال قبل الإرسال. */
-(function(){var DSN='https://81ff33a4d9eb6f90fa38129f10e56c04@o4512668607905792.ingest.de.sentry.io/4512669270933584',V='83',KEY='wtd-err',n=0,seen={};
+(function(){var DSN='https://81ff33a4d9eb6f90fa38129f10e56c04@o4512668607905792.ingest.de.sentry.io/4512669270933584',V='86',KEY='wtd-err',n=0,seen={};
  function clean(m){m=String(m==null?'':m).slice(0,400);var keep=[];
   m=m.replace(/\((reading|setting) '([A-Za-z_$][A-Za-z_$]{0,20})'\)/g,function(a){keep.push(a);return '\u0001'+(keep.length-1)+'\u0001'});
   m=m.replace(/^(Uncaught )?([\w.]*Error: )?([A-Za-z_$][\w$.]{0,40}) (is not (?:defined|a function|iterable|an object))/,function(a,u,t,i,r){if(/\d/.test(i)&&i.length>10)i='…';keep.push((t||'')+i+' '+r);return '\u0001'+(keep.length-1)+'\u0001'});
@@ -287,6 +287,7 @@ main .pill{background:#383634;border:1px solid #55504c}
 main details.panel summary,main details summary{color:#f8f4ee}
 main .scroll,main table{border-radius:12px}
 main th{color:#b5ada3;font-weight:500}
+.arc [data-au],.arc [data-csnew],.arc #inst,.arc [data-act=backup]{display:none!important}
 </style>
 <style id="wtd-theme">
 /* ===== هوية «الوتد المتين» (الأساس + الحركة) =====
@@ -758,6 +759,24 @@ body.tripsOn #undo{display:none!important}
 @media(prefers-color-scheme:dark){:root:not([data-theme]) .amap .m1{background:#2b4648}:root:not([data-theme]) .amap .m2{background:#1F7F86}:root:not([data-theme]) .amap .m3{background:#2DBFC9}}
 .amp{text-align:end;line-height:1.2}.amp b{font-size:14.5px}.amp small{display:block;font-size:12px;color:var(--rdt)}
 @media(min-width:700px){.amc i{width:26px}.amr{grid-template-columns:minmax(0,1fr) auto 90px}}
+
+/* أرشيف الفصول: الفصل المفتوح يغطي الموقع كله، وفوقه شريط يبيّن أي فصل هو وزر الخروج منه */
+html.arcon{overflow:hidden}
+#arcV{position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;display:flex;flex-direction:column;background:var(--bg);animation:arcin .26s var(--ease)}
+#arcV.out{pointer-events:none;animation:arcout .19s ease-in both}
+@keyframes arcout{to{opacity:0;transform:translateY(10px)}}
+#arcV iframe{flex:1 1 0;min-height:0;width:100%;border:0;display:block}
+.arcb{position:relative;z-index:2;flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px;background:#FCBE14;color:#2A2826}
+.arcb div{min-width:0}.arcb b{display:block;font-size:16px;line-height:1.4;overflow-wrap:anywhere}.arcb small{display:block;font-size:13px;line-height:1.4}
+.arcb button{flex:none;min-height:42px;padding:6px 20px;border:0;border-radius:12px;background:#2A2826;color:#fff;font:600 15px/1.3 'Readex Pro',Rubik,Tahoma,sans-serif;cursor:pointer}
+.arcb button:focus-visible{outline:3px solid #2A2826;outline-offset:2px}
+.arcm{position:absolute;top:0;right:0;bottom:0;left:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:80px 24px 24px;text-align:center;background:var(--bg);color:var(--ink)}
+.arcm p{margin:0;max-width:420px;line-height:1.7}.arcm .arcl{width:180px;margin:0}
+.arcl{position:relative;height:4px;margin-top:14px;border-radius:4px;background:var(--line);overflow:hidden}
+.arcl i{position:absolute;top:0;bottom:0;right:0;width:40%;border-radius:4px;background:var(--or);animation:arcl 1.1s ease-in-out infinite alternate}
+@keyframes arcl{to{transform:translateX(-150%)}}
+@keyframes arcin{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){#arcV,.arcl i{animation:none}.arcl i{width:100%;opacity:.55}}
 
 @media(max-width:350px){.seg button{font-size:12px;padding:0}.amr{grid-template-columns:minmax(0,1fr) auto 46px}.amc{gap:1px}.amc i{width:11px}}
 /* اللمس: كل زر مساحته ٤٠ على الأقل حتى لو شكله أصغر */
@@ -1639,7 +1658,7 @@ function alerts(kd){const A=S.cfg.alerts,out=[],from=addD(today0(),-29),KS=kinds
  return out.sort((a,b)=>b.streak-a.streak||(a.pct==null?100:a.pct)-(b.pct==null?100:b.pct))}
 function alertsBox(open,kd){const al=alerts(kd);if(!al.length)return '';
  return `<details class="alerts"${open?' open':''}><summary>تنبيهات${kd&&kinds().length>1?' '+kindL(kd):''} (${al.length})</summary>${al.map(a=>`<div class="al"><button class="lnk" data-prof="${esc(a.st.id)}"><b>${esc(a.st.name)}</b></button><span class="mut">${esc(batchName(a.st.b))} · ${a.r.map(esc).join(' · ')}</span>${openCase(a.st.id)?'<span class="tag">تحت المتابعة</span>':readOnly?'':`<button class="xb" data-csnew="${esc(a.st.id)}">فتح حالة متابعة</button>`}</div>`).join('')}</details>`}
-function termSel(){if(S.cfg.terms.length<2)return '';return `<div class="tsel"><span class="mut">الفصل:</span><select id="term" aria-label="الفصل الدراسي">${S.cfg.terms.map(t=>`<option value="${esc(t.id)}"${t.id===TERM().id?' selected':''}>${esc(t.name)}${t.id===S.cfg.cur?' (الحالي)':''}</option>`).join('')}</select></div>`}
+function termSel(){const L=S.cfg.terms.filter(t=>!arcOf(t.id));if(L.length<2)return '';return `<div class="tsel"><span class="mut">الفصل:</span><select id="term" aria-label="الفصل الدراسي">${L.map(t=>`<option value="${esc(t.id)}"${t.id===TERM().id?' selected':''}>${esc(t.name)}${t.id===S.cfg.cur?' (الحالي)':''}</option>`).join('')}</select></div>`}
 
 /* والإصبع أو الماوس نازل: أي رسم يبدّل الزر اللي تحته وتضيع الضغطة. ننتظر لين يرفع وتنحسب، ثم نرسم */
 let prs=0,prsT=0,prsWait=false,must=true;
@@ -1665,16 +1684,16 @@ let wkSig='';function wkTell(need){if(!ready||readOnly||!isFB())return;if(!trips
  const k=S.cfg.terms.map(t=>t.id+t.start+t.weeks).join();if(k===wkSig)return;wkSig=k;setTimeout(()=>{try{tripsWin().WTD_onChange()}catch(e){wkSig=''}},0)}
 /* bg=1: رسم سببه وصول بيانات، مو ضغطة. لو ما تغيّر شي ينشاف ما نكتب الصفحة من جديد، فما تنقطع حركة ولا يتقفل قسم مفتوح.
    must: رسم من ضغطة تأجل، فلازم يتم حتى لو الصفحة نفسها (يرجّع خانة تغيّرت وما انقبل تغييرها) */
-function render(bg){if(bg!==1)must=true;if(ready)bkSoon();wkTell();if(prs>performance.now()||document.querySelector('.kpop')){prsWait=true;return}prsWait=false;syncMark();if(quickD)quickD();if(tripsSync())return;if(PORTALV){takeH='';MO.take(main,'p');main.innerHTML=PORTALV;return}if(ready)applyBrand();if(AUTHV){takeH='';MO.take(main,'a');main.innerHTML=AUTHV;return}const a=document.activeElement;
+function render(bg){if(arcW)arcTry();if(bg!==1)must=true;if(ready)bkSoon();wkTell();if(prs>performance.now()||arcB||document.querySelector('.kpop')){prsWait=true;return}prsWait=false;syncMark();if(quickD)quickD();if(tripsSync())return;if(PORTALV){takeH='';MO.take(main,'p');main.innerHTML=PORTALV;return}if(ready)applyBrand();if(AUTHV){takeH='';MO.take(main,'a');main.innerHTML=AUTHV;return}const a=document.activeElement;
  if(a&&main.contains(a)&&a.matches('input[type=text],input[type=email],input[type=number],textarea')){deferRender=true;return}
  deferRender=false;
  if(!ready&&!stale){takeH='';main.innerHTML='<div class="empty">'+(!slow?'جارٍ التحميل…':(navigator.onLine?'<h2>الاتصال ضعيف</h2><p class="mut">لم تصل البيانات حتى الآن، وستظهر هنا تلقائياً عند وصولها.</p>':'<h2>لا يوجد اتصال بالإنترنت</h2><p class="mut">لا توجد نسخة محفوظة من البيانات في هذا الجهاز. ستظهر هنا تلقائياً عند عودة الاتصال.</p>')+'<p><button class="btn" onclick="location.reload()">حاول مرة أخرى</button></p>')+'</div>';return}
- if(!ui.term||!S.cfg.terms.some(t=>t.id===ui.term))ui.term=S.cfg.cur;
+ if(!ui.term||!S.cfg.terms.some(t=>t.id===ui.term)||arcOf(ui.term))ui.term=S.cfg.cur;
  document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('on',x.dataset.v===navOf(ui.view)));
  document.body.classList.toggle('ro',readOnly);
  let h='';
  h+=tipBox();if(isFB()&&ROLE==='admin'&&reqs().length&&ui.view==='take')h+=`<div class="note tip"><span>طلبات انضمام تنتظر موافقتك: ${reqs().length}</span><a class="btn s" href="${HIDN()==='wtd'?'#sup':'#settings'}" style="text-decoration:none;display:inline-flex;align-items:center">عرض الطلبات</a></div>`;
- if(readOnly)h+='<div class="note">لديك صلاحية اطلاع فقط: ترى كل شيء ولا يمكنك التعديل.</div>';
+ if(readOnly&&!window.WTD_ARC)h+='<div class="note">لديك صلاحية اطلاع فقط: ترى كل شيء ولا يمكنك التعديل.</div>';
  if(stale&&(slow||!navigator.onLine))h+=navigator.onLine?'<div class="note">تعذّر الوصول إلى البيانات حالياً، وقد لا يكون المعروض هو الأحدث.</div>':'<div class="note">لا يوجد اتصال بالإنترنت الآن. يمكنك التحضير كالمعتاد، ويُحفظ التحضير في الجوال ثم يُرسل تلقائياً عند عودة الاتصال.</div>';
  if(HIDL.includes('take')&&navOf(ui.view)==='take')h+=`<div class="hol"><b>التحضير</b><p class="mut">${HIDW?'هذه الخانة لدى '+esc(nmJ(HIDW)):''}</p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#me">مهامي</a></div>`;else h+=subTabs()+({take:vTake,stats:vStats,cmp:vCmp,cases:vCases,parents:vParents,students:vStudents,settings:vSettings,help:vHelp,platform:vPlatform}[ui.view])();
  const keep=takeKeep(),y0=window.scrollY,draw=!(h===takeH&&(keep.same?main.querySelector('.wtd-take'):!must&&takeV===ui.view&&ui.view!=='take'));must=false;if(draw){if(keep.same&&performance.now()-takeMv>600)MO.redo(main);else MO.take(main,navOf(ui.view)+'|'+ui.view);main.innerHTML=h}takeH=h;takeV=ui.view;main.classList.toggle('locked',ui.view==='take'&&!!ui.week&&isLocked(ui.week));if(draw)takeBack(keep);if(draw&&!keep.same&&window.scrollY!==y0)window.scrollTo(0,y0);showUndo();applySearch();if(draw)tabsSee();if(draw&&ui.view==='take')main.querySelectorAll('.strip .chip.on').forEach(c=>{const st=c.parentElement;st.scrollLeft+=c.getBoundingClientRect().left-st.getBoundingClientRect().left-(st.clientWidth-c.clientWidth)/2});if(ui.prof)drawProfile();if(ui.view==='settings')resolveNames(allLogs().slice(0,300).map(x=>x.u));portalSoon();regSync();ntfSync();}
@@ -2006,7 +2025,7 @@ function vCases(){const L=csList(),op=L.filter(c=>c.st!=='c').sort((a,b)=>lastT(
  let h='<h1>حالات المتابعة</h1><p class="mut" style="margin:6px 0 0">افتح حالة لكل طالب يحتاج إلى متابعة، وسجّل كل إجراء تتخذه، وانظر أثره في حضوره، ثم أغلقها.</p>';
  h+=`<div class="kpis"><div class="kpi"><b>${op.length}</b>الحالات المفتوحة</div><div class="kpi"><b>${op.filter(csLate).length}</b>تحتاج إلى إجراء (أكثر من أسبوع بدون إجراء)</div><div class="kpi"><b>${cl.length}</b>الحالات المغلقة</div></div>`;
  const sug=alerts().filter(a=>!openCase(a.st.id));
- if(sug.length&&!readOnly)h+=`<h2>مقترح فتح حالة لهم (${sug.length})</h2><div class="panel" style="margin-top:0">${sug.map(a=>`<div class="al"><button class="lnk" data-prof="${esc(a.st.id)}"><b>${esc(a.st.name)}</b></button><span class="mut">${esc(batchName(a.st.b))} · ${a.r.map(esc).join(' · ')}</span><button class="xb" data-csnew="${esc(a.st.id)}">فتح حالة</button></div>`).join('')}</div>`;
+ if(sug.length&&(!readOnly||window.WTD_ARC))h+=`<h2>مقترح فتح حالة لهم (${sug.length})</h2><div class="panel" style="margin-top:0">${sug.map(a=>`<div class="al"><button class="lnk" data-prof="${esc(a.st.id)}"><b>${esc(a.st.name)}</b></button><span class="mut">${esc(batchName(a.st.b))} · ${a.r.map(esc).join(' · ')}</span><button class="xb" data-csnew="${esc(a.st.id)}">فتح حالة</button></div>`).join('')}</div>`;
  if(!readOnly)h+=`<details class="edit" style="margin-top:14px"${L.length?'':' open'}><summary>فتح حالة لطالب آخر</summary><form class="form" id="csForm" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;margin-top:8px"><select id="csSid" aria-label="الطالب" required><option value="">اختر الطالب</option>${grouped(AS()).filter(g=>g.items.length).map(g=>`<optgroup label="${esc(g.b.name)}">${g.items.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</optgroup>`).join('')}</select><input type="text" id="csWhy" placeholder="السبب، مثلاً: تأخره" aria-label="سبب المتابعة" autocomplete="off"><button class="btn">فتح حالة</button></form></details>`;
  h+=`<h2>المفتوحة (${op.length})</h2>`;if(!op.length)h+='<p class="mut">لا توجد حالات مفتوحة.</p>';op.forEach(c=>h+=caseCard(c));
  if(cl.length)h+=`<details style="margin-top:18px"><summary>المغلقة (${cl.length})</summary>${cl.map(caseCard).join('')}</details>`;
@@ -2160,7 +2179,7 @@ function onbBox(){if(readOnly||!isFB()||HIDN()==='wtd')return '';const o=S.cfg.o
   st.map(([t,d,ok,href,k])=>`<div class="ost${ok?' ok':''}"><span class="ock">${ok?'✓':''}</span><div style="flex:1"><b>${t}</b><div class="mut">${d}</div></div>${ok?'':`<a class="btn g s" style="display:inline-flex;align-items:center;text-decoration:none" href="${href}">افتح</a>${k?`<button class="btn s" data-onb="${k}">تم</button>`:''}`}</div>`).join('')+
   '<p class="mut" style="margin:8px 0 0">تحتاج إلى شرح؟ <a href="#help">دليل الاستخدام</a></p></div>'}
 function goSess(n,key){ui.week=n;ui.wAuto=null;ui.sess=key;if(ui.view!=='take')location.hash='take';else{render();window.scrollTo(0,0)}}
-function missList(){if(readOnly||!AS().length||TERM().id!==S.cfg.cur)return [];const t0=today0(),cw=Math.min(weekByDate(),NW()),out=[];
+function missList(){if(readOnly&&!window.WTD_ARC||!AS().length||TERM().id!==S.cfg.cur)return [];const t0=today0(),cw=Math.min(weekByDate(),NW()),out=[];
  for(let n=Math.max(1,cw-1);n<=cw;n++)active(n).forEach(s=>{const d=dayDate(n,s.day);if(d>t0||Object.keys(recOf(n,s.key)).length)return;out.push({n,s,d,today:+d===+t0})});
  return out}
 function missBox(kd){const out=missList().filter(x=>!kd||kindOf(x.s.pid)===kd);if(!out.length)return '';const td=out.filter(x=>x.today),past=out.filter(x=>!x.today);
@@ -2205,6 +2224,7 @@ const HELP=[
  ['الطلاب الذين يحتاجون إلى متابعة','في الإحصائيات «يحتاجون إلى انتباه» و«الأكثر تحسّناً». ومن تبويب «المتابعة» تفتح حالة للطالب وتسجّل كل إجراء تتخذه.'],
  ['التقارير','من «الإحصائيات»: صورة أو PDF أو ملف إكسل، ومن «ملف الطالب» ← «تقرير الطالب» تقريره الخاص.'],
  ['فصل أو سنة جديدة','من «الإعدادات» ← الفصول الدراسية ← بدء فصل جديد. ويمكنك اختيار ترقية الدفعات معه بالضغطة نفسها. ويبقى السجل القديم وترجع إليه متى شئت.'],
+ ['أرشيف الفصول','عند بدء فصل جديد ينتقل الفصل السابق كاملاً إلى «الأرشيف» ← «أرشيف الفصول». تفتحه منه فترى الموقع كما كان في ذلك الفصل بكل صفحاته، للقراءة فقط. وإذا بقي فيه شيء يحتاج إلى إكمال فللمشرف الرئيسي زر «إرجاع من الأرشيف».',1],
  ['بدون إنترنت','يمكنك التحضير كالمعتاد، ويُرسل كل شيء تلقائياً عند عودة الإنترنت.'],
  ['توقف الموقع أو لم يُفتح','أغلق الصفحة وافتحها من جديد. وإذا ظهرت شاشة «لم يعمل الموقع» فاضغط «إعادة تحميل كاملة».'],
  ['نسخة جديدة من الموقع','تنزل تلقائياً. وإذا كنت تعمل في الموقع يظهر لك في الأسفل شريط «نزلت نسخة جديدة»، فأكمل ما بيدك ثم اضغط «حدّث الآن».'],
@@ -2214,7 +2234,7 @@ const HELP=[
  ['أريد تبديل دوري مع مشرف','«مهامي» ← «أدوارك القادمة» ← «طلب تبديل دور». وعندما يوافق يتغير الدور في الرحلة والخطة.'],
  ['تثبيت الموقع كتطبيق','آيفون: سفاري ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية». أندرويد: كروم ← القائمة ← «تثبيت التطبيق».']];
 function vHelp(){let h='<h1>دليل الاستخدام</h1><p class="mut" style="margin:6px 0 14px">أكثر الأسئلة التي يحتاج إليها المشرف، وجواب كل منها في سطرين.</p>';
- (planT()?HELP.map(x=>x.map(helpN)).concat(HELP2):HELP).forEach(([q,a],i)=>{h+=`<details class="panel hq"${i===0?' open':''}><summary><b>${q}</b></summary><p style="margin:8px 0 0">${a}</p></details>`});
+ const H=HELP.filter(x=>!x[2]||arcOn()).map(x=>x.slice(0,2));(planT()?H.map(x=>x.map(helpN)).concat(HELP2):H).forEach(([q,a],i)=>{h+=`<details class="panel hq"${i===0?' open':''}><summary><b>${q}</b></summary><p style="margin:8px 0 0">${a}</p></details>`});
  return h+contactBox()}
 function vPlatform(){if(!isOwner())return '<div class="empty">هذه الصفحة لصاحب المنصة فقط.</div>';
  if(!ui.reg){ui.reg='l';FBS.collection('registry').get().then(async q=>{const L=q.docs.map(d=>Object.assign({id:d.id},d.data()));
@@ -2368,7 +2388,7 @@ const INVD7=7*864e5,invLeft=x=>x.exp?Math.ceil((x.exp-Date.now())/864e5):null;
 async function invSweep(L){if(!L){try{L=(await FBS.collection(HP('invites')).get()).docs.map(d=>Object.assign({id:d.id},d.data()))}catch(e){return []}}
  L.filter(x=>x.exp&&x.exp<=Date.now()).forEach(x=>FBS.doc(HP('invites/'+x.id)).delete().catch(()=>{}));return L.filter(x=>!x.exp||x.exp>Date.now())}
 function invURL(c){return location.origin+location.pathname+'?'+(HIDN()==='wtd'?'':'h='+HIDN()+'&')+'inv='+c}
-function fbExtraBox(){if(ROLE!=='admin')return '';let h='';
+function fbExtraBox(){if(ROLE!=='admin')return '';if(window.WTD_ARC)return seenBox()+actBox();let h='';
  if(ui.invs===undefined){ui.invs=null;invSweep().then(L=>{ui.invs=L;if(ui.view==='settings')render()}).catch(()=>{ui.invs=[]})}
  h+='<h2>روابط الدعوة</h2><p class="mut" style="margin:0 0 6px">من يفتح الرابط ويسجّل يدخل مباشرة بالصلاحية المحددة بدون انتظار موافقتك. يعمل الرابط أسبوعاً ثم يُحذف تلقائياً.</p>';
  (ui.invs||[]).forEach(x=>{h+=`<div class="srow trow"><span><b>${RN[x.role]||''}</b> <span class="mut">· ${x.exp?(k=>k<=1?'ينتهي اليوم':'ينتهي بعد '+nW(k,N_DY))(invLeft(x)):(x.t?hfull(new Date(x.t))+' · ':'')+'<span style="color:var(--rdt)">قديم ولا ينتهي تلقائياً، احذفه إذا لم تكن بحاجة إليه</span>'}</span><div class="plink lat" dir="ltr">${esc(invURL(x.id))}</div></span><button class="btn g s" data-inv="copy" data-id="${esc(x.id)}">نسخ</button><button class="btn dg s" data-inv="del" data-id="${esc(x.id)}">حذف</button></div>`});
@@ -2446,8 +2466,9 @@ function vSettings(){const d=readOnly?' disabled':'',t=TERM();
  h+=`<h2>التنبيهات</h2><div class="ptsg"><label>غياب متتالٍ (عدد المرات)<input type="text" inputmode="numeric" value="${ar(+S.cfg.alerts.streak)}" data-al="streak"${d}></label><label>نسبة حضور أقل من (%)<input type="text" inputmode="numeric" value="${ar(+S.cfg.alerts.pct)}" data-al="pct"${d}></label><label>أعذار في ٣٠ يوماً (عدد المرات)<input type="text" inputmode="numeric" value="${ar(+S.cfg.alerts.exc)}" data-al="exc"${d}></label></div>
  <p class="mut">اكتب ٠ لإيقاف أي تنبيه. تبدأ النسبة بعد ٣ جلسات مسجّلة للطالب.</p>
  ${ntfBox()}<h2>الفصول الدراسية</h2>`;if(HIDN()==='wtd')h+='<p class="mut" style="margin:0 0 8px">هذه الفصول هي نفسها فصول الخطة والأسر و'+(planT()?'الدرس الأسبوعي':'برامج الثلاثاء')+'. عندما تبدأ فصلاً جديداً هنا تبدأ خطته في «الخطة» تلقائياً، وتوزّع أسره من «الأسر».</p>';
- S.cfg.terms.forEach(x=>{h+=`<div class="srow trow"><input type="text" value="${esc(x.name)}" data-tren="${esc(x.id)}" aria-label="اسم الفصل"${d}><span class="mut">${nW(x.weeks,N_WK)} · من ${esc(hlong(parse(x.start)))}${x.id===S.cfg.cur?' · الحالي':''}</span>${x.id===t.id?'<span class="tag">معروض</span>':`<button class="btn g s" data-tview="${esc(x.id)}">عرض</button>`}</div>`});
- if(!readOnly)h+=`<details class="edit" style="margin-top:8px"><summary>بداية فصل جديد</summary><div class="form" style="grid-template-columns:minmax(0,1fr)"><input type="text" id="ntName" aria-label="اسم الفصل الجديد" placeholder="اسم الفصل، مثلاً: الفصل الثاني"><div class="lbl" style="margin:4px 0 0">تاريخ البداية</div>${hpick('nts',today0(),'')}${TV('plan')?`<label class="af">يوم الدرس الأسبوعي<select id="ntLes">${DAYS.map((x,i)=>`<option value="${i}"${i===1?' selected':''}>${x}</option>`).join('')}</select></label><label class="af">أيام الرحلات<select id="ntTr">${[['4,6','خميس ثم سبت بالتناوب'],['6,4','سبت ثم خميس بالتناوب'],['4','كل خميس'],['5','كل جمعة'],['6','كل سبت']].map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></label><label class="af">الدرس المستمر (اتركه فارغاً إذا لا يوجد)<input type="text" id="ntSer" value="${esc((ser0().t==null?'تعامله صلى الله عليه وسلم':ser0().t))}"></label><label class="af">مقدم الدرس المستمر إذا كان ضيفاً<input type="text" id="ntGst" value="${esc(ser0().g||'')}" placeholder="اسم الضيف، مرة واحدة لكل الفصل"></label>`:''}<label class="af">عدد أسابيع الفصل<input type="number" id="ntW" min="1" max="30" ${TV('plan')?'placeholder="تلقائياً إلى إجازة نهاية الفصل"':'value="18"'}></label><label class="chk" style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" id="ntPro"> ترقية الدفعات معه وتخريج الدفعة الأعلى (بداية سنة جديدة)</label><button class="btn" data-act="newterm">بدء</button></div><p class="mut">ينتقل الفصل الحالي إلى الأرشيف ويبقى سجله كاملاً. وبعدها يُفتح لك «تجهيز الفصل» في صفحة الخطة: رحلة ودرس لكل أسبوع مع تنبيه الإجازات، وقائمة الدروس، وتوزيع المهام على المشرفين. ويمكنك تغيير المواعيد بعدها لكل الفصل أو لأسبوع واحد.</p></details>`;
+ S.cfg.terms.forEach(x=>{if(arcOf(x.id)){h+=`<div class="srow trow"><span><b>${esc(x.name)}</b> <span class="tag">في الأرشيف</span></span><span class="mut">${nW(x.weeks,N_WK)} · من ${esc(hlong(parse(x.start)))}</span><button class="btn g s" data-arcgo="${esc(x.id)}">فتح</button></div>`;return}
+  h+=`<div class="srow trow"><input type="text" value="${esc(x.name)}" data-tren="${esc(x.id)}" aria-label="اسم الفصل"${d}><span class="mut">${nW(x.weeks,N_WK)} · من ${esc(hlong(parse(x.start)))}${x.id===S.cfg.cur?' · الحالي':''}</span>${x.id===t.id?'<span class="tag">معروض</span>':`<button class="btn g s" data-tview="${esc(x.id)}">عرض</button>`}</div>`});
+ if(!readOnly)h+=`<details class="edit" style="margin-top:8px"><summary>بداية فصل جديد</summary><div class="form" style="grid-template-columns:minmax(0,1fr)"><input type="text" id="ntName" aria-label="اسم الفصل الجديد" placeholder="اسم الفصل، مثلاً: الفصل الثاني"><div class="lbl" style="margin:4px 0 0">تاريخ البداية</div>${hpick('nts',today0(),'')}${TV('plan')?`<label class="af">يوم الدرس الأسبوعي<select id="ntLes">${DAYS.map((x,i)=>`<option value="${i}"${i===1?' selected':''}>${x}</option>`).join('')}</select></label><label class="af">أيام الرحلات<select id="ntTr">${[['4,6','خميس ثم سبت بالتناوب'],['6,4','سبت ثم خميس بالتناوب'],['4','كل خميس'],['5','كل جمعة'],['6','كل سبت']].map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></label><label class="af">الدرس المستمر (اتركه فارغاً إذا لا يوجد)<input type="text" id="ntSer" value="${esc((ser0().t==null?'تعامله صلى الله عليه وسلم':ser0().t))}"></label><label class="af">مقدم الدرس المستمر إذا كان ضيفاً<input type="text" id="ntGst" value="${esc(ser0().g||'')}" placeholder="اسم الضيف، مرة واحدة لكل الفصل"></label>`:''}<label class="af">عدد أسابيع الفصل<input type="number" id="ntW" min="1" max="30" ${TV('plan')?'placeholder="تلقائياً إلى إجازة نهاية الفصل"':'value="18"'}></label><label class="chk" style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" id="ntPro"> ترقية الدفعات معه وتخريج الدفعة الأعلى (بداية سنة جديدة)</label>${arcOn()&&ROLE==='admin'?`<label class="chk" style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" id="ntArc" checked> نقل «${esc(arcT(S.cfg.cur).name)}» كاملاً إلى الأرشيف</label>`:''}<button class="btn" data-act="newterm">بدء</button></div><p class="mut">${arcOn()?'الفصل المنقول يُفتح من «الأرشيف» ← «أرشيف الفصول» كما كان بكل صفحاته، للقراءة فقط. ':'ينتقل الفصل الحالي إلى الأرشيف ويبقى سجله كاملاً. '}وبعدها يُفتح لك «تجهيز الفصل» في صفحة الخطة: رحلة ودرس لكل أسبوع مع تنبيه الإجازات، وقائمة الدروس، وتوزيع المهام على المشرفين. ويمكنك تغيير المواعيد بعدها لكل الفصل أو لأسبوع واحد.</p></details>`;
  h+=`<h2>أسابيع «${esc(t.name)}»</h2><div class="ptsg"><div style="grid-column:1/-1"><div class="lbl" style="margin-top:0">بداية الأسبوع الأول (تُضبط على الأحد)</div>${hpick('start',parse(t.start),d)}${readOnly?'':'<div class="acts" style="margin-top:8px"><button class="btn g s" data-act="savestart">حفظ تاريخ البداية</button></div>'}<div class="mut">يوافق الأحد ${hlong(parse(t.start))}</div></div>
  <div><div class="lbl" style="margin-top:0">عدد الأسابيع: ${t.weeks}</div>${readOnly?'':'<div class="acts"><button class="btn g s" data-act="addweek">+ أسبوع</button><button class="btn dg s" data-act="delweek">حذف آخر أسبوع</button></div>'}</div></div>
  <label class="chk"><input type="checkbox" id="lockOpt"${S.cfg.lock===false?'':' checked'}${d}> قفل الأسابيع المنتهية (تفتحها عند الحاجة بزر «فتح للتعديل»)</label>
@@ -2545,8 +2566,8 @@ function fileTrips(X){const T=tripCount(X);let h=`<h2>الرحلات</h2>`;
  return h}
 function tripsWin(){try{const f=document.getElementById('tripsF'),w=f&&f.contentWindow;return w&&w.WTD_stuTrips?w:null}catch(e){return null}}
 /* رقم النسخة يتغيّر مع كل نشر. sw.js يقراه من هنا عشان يحفظ صفحة الرحلات اللي تناسب هذي الصفحة */
-const TRV='trips.html?v=1799070083';
-function tripsNew(tv,hide){const f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.hidden=!!hide;f.addEventListener('load',()=>{try{['pointerdown','keydown'].forEach(k=>f.contentWindow.addEventListener(k,()=>{lastUse=Date.now()},true))}catch(e){}});f.src=TRV+'#'+tv;document.body.appendChild(f);return f}
+const TRV='trips.html?v=1799070086';
+function tripsNew(tv,hide){const f=document.createElement('iframe');f.id='tripsF';f.title='وتد';f.hidden=!!hide;f.addEventListener('load',()=>{try{['pointerdown','keydown'].forEach(k=>f.contentWindow.addEventListener(k,()=>{lastUse=Date.now()},true))}catch(e){}});f.src=TRV+'#'+tv;if(arcEl)f.setAttribute('inert','');document.body.appendChild(f);return f}
 function ensureTrips(){if(!document.getElementById('tripsF'))tripsNew('trips',true)}
 function termRange(){const t=TERM();if(!t)return ['',''];const a=parse(t.start);return [iso(a),iso(addD(a,7*t.weeks-1))]}
 function tripInfo(id){const w=tripsWin();if(!w)return null;const [a,b]=termRange();try{return w.WTD_stuTrips(id,a,b)}catch(e){return null}}
@@ -2798,7 +2819,7 @@ const ntfH=()=>{const h=+((S.cfg.ntf||{}).h);return h>=12&&h<=23?h:21};
 const hrT=h=>(h%12||12)+(h<12?' ص':' م');
 /* نظام الآيفون: ١٦٫٤ يرجع 1604، و0 إذا مو آيفون. والآيباد يعرّف نفسه كأنه كمبيوتر ماك */
 function iosV(){const u=navigator.userAgent,m=/(?:iPhone|iPad|iPod).* OS (\d+)_(\d+)/.exec(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1&&(/Version\/(\d+)\.(\d+)/.exec(u)||[0,99,0]));return m?+m[1]*100+ +m[2]:0}
-function ntfBox(){if(!RLY()||!isFB())return '';const ios=iosV(),stand=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true,on=ntfOn()&&ntfCan()&&Notification.permission==='granted';
+function ntfBox(){if(!RLY()||!isFB()||window.WTD_ARC)return '';const ios=iosV(),stand=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true,on=ntfOn()&&ntfCan()&&Notification.permission==='granted';
  let h='<h2>إشعار التحضير على الجوال</h2><p class="mut" style="margin:0 0 8px">يصلك إشعار إذا حان الوقت وجلسة اليوم لم تُحضَّر، ولا يصلك شيء في الإجازة. يشغّله كل مشرف من جواله.</p><div class="ptsg"><div style="grid-column:1/-1">';
  if(!ntfCan())h+=ios&&ios<1604?'<div class="note">يحتاج الإشعار إلى نظام ١٦٫٤ أو أحدث. حدّث الآيفون ثم حاول مرة أخرى.</div>':ios&&!stand?'<div class="note">على الآيفون يجب أن تضيف الموقع إلى الشاشة الرئيسية أولاً: من سفاري «مشاركة» ثم «إضافة إلى الشاشة الرئيسية»، ثم افتحه من هناك وشغّل الإشعار.</div>':'<div class="note">هذا المتصفح لا يدعم الإشعارات. جرّب كروم أو سفاري.</div>';
  else if(Notification.permission==='denied')h+='<div class="note">الإشعارات مقفلة لهذا الموقع من إعدادات الجوال. اسمح بها من هناك ثم ارجع إلى هنا.</div>';
@@ -2980,6 +3001,7 @@ async function onMainClick(e){const t=e.target.closest('button,[data-act]');if(!
  if(D.kind){ui.kind=D.kind;ui.sess=null;render();return}
  if(D.stp){ui.stP=D.stp;render();return}
  if(D.cmw){ui.cmW=D.cmw;render();return}
+ if(D.arcgo){arcGo(D.arcgo);return}
  if(D.tview){ui.term=D.tview;ui.week=null;ui.sess=null;toast('تعرض الآن: '+TERM().name);render();return}
  if(readOnly&&!['expsess','expstats','expcmp','expterm','backup','xlsx','expweek','blank','absmsgs'].includes(D.act))return;
  const n=ui.week;
@@ -3037,10 +3059,11 @@ async function onMainClick(e){const t=e.target.closest('button,[data-act]');if(!
    if(!await ask(msg,'ترقية'))return;grads.forEach(s=>{s.arch=true;s.grad=true});
    for(let i=1;i<B.length;i++)AS().filter(s=>s.b===B[i].id&&!grads.includes(s)).forEach(s=>s._to=B[i-1].id);
    S.students.forEach(s=>{if(s._to){s.b=s._to;delete s._to}});saveSt();log('ترقية الدفعات وتخريج '+nSt(grads.length)+' من '+top.name);toast('تمت الترقية');render();break}
-  case 'newterm':{const nm=$('#ntName').value.trim()||'فصل جديد',sd=iso(readH('nts')),pro=$('#ntPro')&&$('#ntPro').checked,B=S.cfg.batches,top=B[0],grads=pro&&B.length>1?AS().filter(s=>s.b===top.id):[];
-    if(!await ask('بدء «'+nm+'» من الأحد '+hlong(sunday(parse(sd)))+'؟ يبقى الفصل الحالي محفوظاً كما هو.'+(pro&&B.length>1?'\nومعه ترقية الدفعات:\n'+B.slice(1).map((b,i)=>'• '+b.name+' ← '+B[i].name).join('\n')+'\n• '+top.name+' ('+nSt(grads.length)+') ← الأرشيف بصفتهم متخرّجين':''),'بدء الفصل'))return;
+  case 'newterm':{const nm=$('#ntName').value.trim()||'فصل جديد',sd=iso(readH('nts')),pro=$('#ntPro')&&$('#ntPro').checked,B=S.cfg.batches,top=B[0],grads=pro&&B.length>1?AS().filter(s=>s.b===top.id):[],ar0=$('#ntArc')&&$('#ntArc').checked&&arcT(S.cfg.cur);
+    if(!await ask('بدء «'+nm+'» من الأحد '+hlong(sunday(parse(sd)))+'؟ يتحوّل إليه الموقع عند كل المشرفين. '+(ar0?'وينتقل «'+ar0.name+'» كاملاً إلى الأرشيف: تحضيره ورحلاته وبطولاته وأسره واجتماعاته وكل ما فيه. تفتحه من هناك كما كان، للقراءة فقط.'+await arcLeft():'ويبقى الفصل الحالي محفوظاً كما هو.')+(pro&&B.length>1?'\nومعه ترقية الدفعات:\n'+B.slice(1).map((b,i)=>'• '+b.name+' ← '+B[i].name).join('\n')+'\n• '+top.name+' ('+nSt(grads.length)+') ← الأرشيف بصفتهم متخرّجين':''),'بدء الفصل'))return;
+   if(ar0&&!await arcRun(ar0.id,'نقل «'+ar0.name+'» إلى الأرشيف'))return;
    if(pro&&B.length>1){grads.forEach(s=>{s.arch=true;s.grad=true});for(let i=1;i<B.length;i++)AS().filter(s=>s.b===B[i].id&&!grads.includes(s)).forEach(s=>s._to=B[i-1].id);S.students.forEach(s=>{if(s._to){s.b=s._to;delete s._to}});saveSt();log('ترقية الدفعات وتخريج '+nSt(grads.length)+' من '+top.name)}
-   const t={id:uid(),name:nm,start:iso(sunday(parse(sd))),weeks:1,pw:Math.min(30,Math.max(0,+toL(($('#ntW')||{}).value||'')||(TV('plan')?0:18)))};if($('#ntLes')){const l=+$('#ntLes').value,r=$('#ntTr').value.split(',').map(Number);t.sch={les:l,trips:r,ser:{t:$('#ntSer').value.trim(),g:$('#ntGst').value.trim()}};t.days={};[['tue',l],['wkend',r[0]]].forEach(([k,v])=>{const p=progK(k);if(p)t.days[p.id]={d:v}});nameLes()}S.cfg.terms.push(t);S.cfg.cur=t.id;ui.term=t.id;ui.week=null;ui.sess=null;autoWeeks();saveCfg();log('بدء فصل جديد: '+nm);toast('بدأ '+nm+'، جهّزه من صفحة الخطة');if(TV('plan')){location.hash='plan';setTimeout(()=>{try{const w=document.getElementById('tripsF').contentWindow;w.WTD_planSetup&&w.WTD_planSetup()}catch(e){}},1500)}else render();break}
+   const t={id:uid(),name:nm,start:iso(sunday(parse(sd))),weeks:1,pw:Math.min(30,Math.max(0,+toL(($('#ntW')||{}).value||'')||(TV('plan')?0:18)))};if($('#ntLes')){const l=+$('#ntLes').value,r=$('#ntTr').value.split(',').map(Number);t.sch={les:l,trips:r,ser:{t:$('#ntSer').value.trim(),g:$('#ntGst').value.trim()}};t.days={};[['tue',l],['wkend',r[0]]].forEach(([k,v])=>{const p=progK(k);if(p)t.days[p.id]={d:v}});nameLes()}S.cfg.terms.push(t);S.cfg.cur=t.id;ui.term=t.id;ui.week=null;ui.sess=null;autoWeeks();saveCfg();log('بدء فصل جديد: '+nm);toast((ar0?'انتقل «'+ar0.name+'» إلى الأرشيف، و':'')+'بدأ '+nm+'، جهّزه من صفحة الخطة');if(TV('plan')){location.hash='plan';setTimeout(()=>{try{const w=document.getElementById('tripsF').contentWindow;w.WTD_planSetup&&w.WTD_planSetup()}catch(e){}},1500)}else render();break}
   case 'savestart':{const v=iso(sunday(readH('start')));if(v===TERM().start){toast('لم يتغيّر التاريخ');render();break}
    if(!await ask('ستكون بداية الأسبوع الأول يوم الأحد '+hlong(parse(v))+'، وتواريخ كل أسابيع «'+TERM().name+'» ستتحرك معها. متابعة؟','حفظ'))return;
    TERM().start=v;saveCfg();log('بداية '+TERM().name+': '+hlong(parse(v)));toast('بداية الأسبوع الأول: الأحد '+hlong(parse(v)));render();break}
@@ -3106,7 +3129,7 @@ function tripsSync(){const tv=TV(ui.view),on=!!tv&&!PORTALV&&!AUTHV&&(ready||sta
 function tripsFit(){const f=document.getElementById('tripsF'),t=document.querySelector('.top');if(!f||!t||f.hidden)return;const y=Math.max(0,t.getBoundingClientRect().bottom);f.style.top=y+'px';f.style.height=(innerHeight-y)+'px'}
 window.addEventListener('resize',tripsFit);
 try{new ResizeObserver(tripsFit).observe(document.querySelector('.top'))}catch(e){}
-function route(){if(ui.prof)closeProfile();document.querySelectorAll('.ov').forEach(o=>{if(!o.querySelector('[data-x="seed"]'))o.remove()});if(PORTALV){if(location.hash!=='#p-'+encodeURIComponent(PTOK)&&location.hash!=='#p-'+PTOK)location.reload();return}const ae=document.activeElement;if(ae&&main.contains(ae)&&!ae.matches('a,button,summary'))ae.blur();deferRender=false;prs=0;const h=location.hash.slice(1);cmTry=0;ui.view=['take','stats','cmp','cases','parents','students','settings','help','platform'].concat(Object.keys(TVM())).includes(h)?h:'trips';if(ui.view==='platform')ui.reg=null;if(ui.view==='settings')ui.bks=undefined;render();window.scrollTo(0,0);csFocusNow()}
+function route(e){const A=arcRoute(e&&e.oldURL);if(A===1)return;if(ui.prof)closeProfile();document.querySelectorAll('.ov').forEach(o=>{if(!o.querySelector('[data-x="seed"]'))o.remove()});if(PORTALV){if(location.hash!=='#p-'+encodeURIComponent(PTOK)&&location.hash!=='#p-'+PTOK)location.reload();return}const ae=document.activeElement;if(ae&&main.contains(ae)&&!ae.matches('a,button,summary'))ae.blur();deferRender=false;prs=0;const h=A?'arch':location.hash.slice(1);cmTry=0;ui.view=['take','stats','cmp','cases','parents','students','settings','help','platform'].concat(Object.keys(TVM())).includes(h)?h:'trips';if(ui.view==='platform')ui.reg=null;if(ui.view==='settings')ui.bks=undefined;render();window.scrollTo(0,0);csFocusNow()}
 window.addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ready){bkSoon();const w=S.cfg.terms.find(x=>x.id===S.cfg.cur),b=w&&w.weeks;autoWeeks();if(w&&w.weeks!==b)render()}});
 
@@ -3197,42 +3220,101 @@ async function finPdf(spec,name,imgs){await loadLib('https://cdnjs.cloudflare.co
    if(im){const k=Math.min((W-120)/im.width,770/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(W-w)/2,y+52+(770-h)/2,w,h)}else{x.fillStyle='#8a8580';x.fillText('تعذّر جلب صورة هذه الفاتورة',W-60,y+120)}}
   doc.addPage([595,842],'p');doc.addImage(c.toDataURL('image/jpeg',.8),'JPEG',0,0,595,842)}
  await save(name+'.pdf',doc.output('blob'))}
-/* جدول الرحلة: صفحات A4 مرسومة، والمواقع رابطها ينضغط. spec من pdfSpec في الرحلات:
-   {title, sub, url, info:[[الاسم، القيمة]], S:[{t, rows:[{tm,to,t,s,k}]} | {t, list, ck, sub, top} | {t, cars:[{t,s,list}]}]} */
+/* جدول الرحلة: صفحات A4 مرسومة، والأزرار روابطها تنضغط. spec من pdfSpec في الرحلات:
+   {title, date, pk, facts:[{k,v,s}], place:{k,v,s,url}, more:[[الاسم، القيمة]], rows:[{tm,t,s,k}], flex, duty:[{n,tm,i,a,k}], bring:[], links:[{t,s,url}], sup:[{t,list,ck}], cars:[{t,cars:[{t,s,list}]}]}
+   الرسمة فوق تتبع نوع المكان: استراحة ist، شعيب shb، نفود nfd، مركّبة mix */
 async function tripPdf(spec,name){
  await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf);
- const F='Rubik,Tahoma,sans-serif';try{await Promise.all([document.fonts.load('700 30px Rubik'),document.fonts.load('400 30px Rubik'),document.fonts.load('52px Lalezar')])}catch(e){}
- const W=1240,H=1754,K=1.5,X=70,R=W-X,IN=W-2*X,BT=H-90,lg=await getLogo();let P=[];
- // البرنامج يبقى في صفحة وحدة إذا أمكن: لو زاد عنها شوي تتقارب سطوره
- const draw=Z=>{P=[];let over=false;const CK={les:'#2FBFCB',comp:'#F6941F',pray:'#FCBE14',go:'#383735'},z1=n=>Math.round(n*Z);let c,y;
- const txt=(s,x,yy,f,col,al)=>{c.font=f+' '+F;c.fillStyle=col||'#2a2927';c.textAlign=al||'right';c.fillText(ar(String(s)),x,yy)};
- const wrap=(s,f,w)=>{c.font=f+' '+F;const L=[];let l='';ar(String(s)).split(/\s+/).forEach(x=>{const n=l?l+' '+x:x;if(l&&c.measureText(n).width>w){L.push(l);l=x}else l=n});if(l)L.push(l);return L.map(x=>c.measureText(x).width>w?fit(c,x,w):x)};
- const page=()=>{const cv=document.createElement('canvas');cv.width=W*K;cv.height=H*K;c=cv.getContext('2d');c.scale(K,K);c.direction='rtl';c.textBaseline='middle';c.fillStyle='#fff';c.fillRect(0,0,W,H);P.push({cv,L:[]});y=P.length>1?80:0};
- const room=h=>{if(y+h>BT){page();return true}return false};
- page();c.fillStyle='#383735';c.fillRect(0,0,W,230);[['#FCBE14',0],['#2FBFCB',1],['#F6941F',2]].forEach(([k,i])=>{c.fillStyle=k;c.fillRect(i*W/3,222,W/3+1,8)});
- let tx=R;if(lg){const lh=150,lw=lh*lg.naturalWidth/lg.naturalHeight;c.drawImage(lg,R-lw,36,lw,lh);tx=R-lw-28}
- c.fillStyle='#fff';c.textAlign='right';c.font='60px Lalezar,'+F;c.fillText(fit(c,spec.title,tx-X),tx,88);txt(spec.sub,tx,150,'400 28px','#e9e6df');y=262;
- // بطاقات المعلومات: المكان على العرض كله، والباقي اثنين اثنين
- const cell=(k,v,x,w,url)=>{const L=wrap(v,'700 27px',w-48),h=66+L.length*38;return {h,draw(hh){c.fillStyle='#f6f4ef';rr(c,x-w,y,w,hh,16);c.fill();txt(k,x-24,y+32,'400 21px','#7a756f');L.forEach((l,i)=>txt(l,x-24,y+68+i*38,'700 27px'));
-  if(url){const bw=210,bx=x-w+22,by=y+(hh-52)/2;c.fillStyle='#2FBFCB';rr(c,bx,by,bw,52,26);c.fill();txt('افتح الموقع',bx+bw/2,by+27,'700 23px','#10282a','center');P[P.length-1].L.push([bx,by,bw,52,url])}}}};
- const I=spec.info.slice(),f0=I.shift();if(f0){const b=cell(f0[0],f0[1],R,IN,spec.url);b.draw(b.h);y+=b.h+14}
- for(let i=0;i<I.length;i+=2){const w=I[i+1]?(IN-14)/2:IN,a=cell(I[i][0],I[i][1],R,w),b=I[i+1]&&cell(I[i+1][0],I[i+1][1],R-w-14,w),h=Math.max(a.h,b?b.h:0);room(h);a.draw(h);if(b)b.draw(h);y+=h+14}
- const head=(t,need)=>{room(84+(need||70));y+=18;txt(t,R,y+20,'700 32px');c.fillStyle='#FCBE14';c.fillRect(R-70,y+44,70,5);y+=66};
- spec.S.forEach(s=>{
-  if(s.rows){if(!s.rows.length)return;head(s.t,90);s.rows.forEach((r,i)=>{const L=wrap(r.t,'700 27px',IN-330),S2=r.s?wrap(r.s,'400 23px',IN-330):[],h=Math.max(z1(72),z1(24)+L.length*z1(38)+S2.length*z1(32));if(room(h))y+=4;
-    if(i%2===0){c.fillStyle='#faf8f4';rr(c,X,y,IN,h-6,12);c.fill()}c.fillStyle=CK[r.k]||'#c9c3ba';rr(c,R-8,y+10,8,h-26,4);c.fill();
-    const my=y+(h-6)/2;txt(r.tm||'-',R-32,r.to?my-z1(14):my,'700 26px',r.tm?'#2a2927':'#a8a198');if(r.to)txt('إلى '+r.to,R-32,my+z1(18),'400 20px','#7a756f');
-    let ty=my-(L.length*z1(38)+S2.length*z1(32))/2+z1(19);L.forEach(l=>{txt(l,R-270,ty,'700 27px');ty+=z1(38)});ty-=3;S2.forEach(l=>{txt(l,R-270,ty,'400 23px','#6f6a64');ty+=z1(32)});y+=h})}
-  else if(s.cars){head(s.t,200);const w=(IN-28)/3;for(let i=0;i<s.cars.length;i+=3){const G=s.cars.slice(i,i+3),h=Math.max(...G.map(x=>74+(x.s?28:0)+x.list.length*34));if(h<BT-80&&room(h))y+=4;
-    G.forEach((g,j)=>{const x=R-j*(w+14);c.fillStyle='#f6f4ef';rr(c,x-w,y,w,h,16);c.fill();let yy=y+34;c.font='700 26px '+F;txt(fit(c,g.t,w-90),x-22,yy,'700 26px');txt(g.list.length,x-w+22,yy,'700 23px','#7a756f','left');if(g.s){yy+=30;c.font='400 20px '+F;txt(fit(c,g.s,w-44),x-22,yy,'400 20px','#7a756f')}yy+=38;g.list.forEach(n=>{c.font='400 23px '+F;txt(fit(c,n,w-44),x-22,yy,'400 23px');yy+=34})});y+=h+14}}
-  else if(s.list){if(s.top)head(s.top,130);if(s.sub){room(96);y+=6;txt(s.t,R,y+16,'700 24px','#7a756f');y+=40}else head(s.t,60);
-   const w=(IN-20)/2;for(let i=0;i<s.list.length;i+=2){const G=[0,1].map(j=>s.list[i+j]==null?null:wrap(s.list[i+j],'400 25px',w-56)),h=Math.max(...G.map(g=>g?g.length*34:0))+14;room(h);
-    G.forEach((g,j)=>{if(!g)return;const x=R-j*(w+20),on=s.ck&&s.ck[i+j];if(s.ck){c.lineWidth=2.5;c.strokeStyle='#8a8580';rr(c,x-28,y+6,24,24,6);c.stroke();if(on){c.strokeStyle='#1d8f99';c.lineWidth=4;c.beginPath();c.moveTo(x-9,y+14);c.lineTo(x-18,y+25);c.lineTo(x-24,y+18);c.stroke()}}else{c.fillStyle='#F6941F';c.beginPath();c.arc(x-14,y+18,6,0,7);c.fill()}g.forEach((l,k)=>txt(l,x-44,y+19+k*34,'400 25px'))});y+=h}}
-  if(!s.ck&&!s.cars&&P.length>1)over=true});return over};
- if(![1,.9,.8].some(z=>!draw(z)))draw(1);
- const {jsPDF}=window.jspdf,d=new jsPDF({orientation:'p',unit:'pt',format:[595,842]}),z=595/W;
- P.forEach((p,i)=>{const c=p.cv.getContext('2d');c.font='400 20px '+F;c.fillStyle='#8a8580';c.textAlign='center';c.fillText(ar(hTitle()+(P.length>1?' · صفحة '+(i+1)+' من '+P.length:'')),W/2,H-44);if(i)d.addPage([595,842],'p');d.addImage(p.cv.toDataURL('image/jpeg',.9),'JPEG',0,0,595,842);p.L.forEach(([a,b,w,h,u])=>d.link(a*z,b*z,w*z,h*z,{url:u}))});
+ const P=await tripPages(spec),{jsPDF}=window.jspdf,d=new jsPDF({orientation:'p',unit:'pt',format:[595,842]}),z=595/1240;
+ P.forEach((p,i)=>{if(i)d.addPage([595,842],'p');d.addImage(p.cv.toDataURL('image/jpeg',.92),'JPEG',0,0,595,842);p.cv.width=p.cv.height=0;p.L.forEach(([a,b,w,h,u])=>d.link(a*z,b*z,w*z,h*z,{url:u}))});
  await save(name+'.pdf',d.output('blob'))}
+async function tripPages(spec){
+ const F='Rubik,Tahoma,sans-serif',LZ='Lalezar,'+F;try{await Promise.all(['700 30px Rubik','400 30px Rubik','52px Lalezar'].map(f=>document.fonts.load(f,'رحلة ٣')))}catch(e){}
+ const W=1240,H=1754,X=72,R=W-X,IN=W-2*X,BT=H-112,lg=await getLogo();
+ const BG='#2A2927',PN='#383735',LN='#56524C',YE='#FCBE14',OR='#F6941F',TE='#2FBFCB',MU='#C2BCB1',INK='#2A2927',CK={go:YE,pray:OR};
+ let P=[],c,y,K=.02;
+ const txt=(s,x,yy,f,col,al)=>{c.font=f;c.fillStyle=col||'#fff';c.textAlign=al||'right';c.fillText(ar(String(s)),x,yy)},tw=(s,f)=>{c.font=f;return c.measureText(ar(String(s))).width};
+ const wrap=(s,f,w)=>{c.font=f;const L=[];let l='';ar(String(s)).split(/\s+/).forEach(x=>{const n=l?l+' '+x:x;if(l&&c.measureText(n).width>w){L.push(l);l=x}else l=n});if(l)L.push(l);return L.map(x=>c.measureText(x).width>w?fit(c,x,w):x)};
+ const poly=(pts,col)=>{c.fillStyle=col;c.beginPath();pts.forEach((p,i)=>!i?c.moveTo(p[0],p[1]):p.length>4?c.bezierCurveTo(...p):p.length>2?c.quadraticCurveTo(...p):c.lineTo(p[0],p[1]));c.closePath();c.fill()};
+ const line=(pts,col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();pts.forEach((p,i)=>!i?c.moveTo(p[0],p[1]):p.length>2?c.quadraticCurveTo(...p):c.lineTo(p[0],p[1]));c.stroke()};
+ const dot=(x,yy,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,yy,r,0,7);c.fill()},box=(x,yy,w,h,r,col)=>{c.fillStyle=col;rr(c,x,yy,w,h,r);c.fill()};
+ const page=()=>{const cv=document.createElement('canvas');cv.width=W*K;cv.height=H*K;c=cv.getContext('2d');c.scale(K,K);c.direction='rtl';c.textBaseline='middle';c.fillStyle=BG;c.fillRect(0,0,W,H);P.push({cv,L:[]});y=0;if(P.length<2)return;c.fillStyle=PN;c.fillRect(0,0,W,132);if(lg){const lh=100,lw=lh*lg.naturalWidth/lg.naturalHeight;c.drawImage(lg,X-4,16,lw,lh)}txt(spec.title,R,68,'52px '+LZ);txt(spec.date,R-tw(spec.title,'52px '+LZ)-28,72,'400 27px '+F,MU);y=150};
+ const room=h=>{if(y+h>BT){page();return true}return false},link=(x,yy,w,h,u)=>P[P.length-1].L.push([x,yy,w,h,u]);
+ /* ---------- الرسمة ---------- */
+ const SH='#C96E0E',BR='#6E3B06',DK='#1E1D1C';
+ const dune=(x0,x1,top,cx,g,a,b)=>{poly([[x0,g],[x0+(cx-x0)*.55,g-6,cx-(cx-x0)*.3,top+8,cx,top],[cx+40,top+(g-top)*.45,cx-30,g-(g-top)*.25,cx+70,g]],a);poly([[cx,top],[cx+(x1-cx)*.35,top+14,x1-(x1-cx)*.45,g-8,x1,g],[cx+70,g],[cx-30,g-(g-top)*.25,cx+40,top+(g-top)*.45,cx,top]],b)};
+ const palm=(x,g,h,s)=>{line([[x,g],[x+h*.05,g-h*.5,x-h*.03,g-h]],SH,9*s);const tx=x-h*.03,ty=g-h;[[-1,.15],[-.95,-.35],[-.5,-.75],[.1,-.85],[.62,-.65],[1,-.25],[.95,.25]].forEach(([a,b])=>{const ex=tx+a*78*s,ey=ty+b*52*s+26*s*Math.abs(a);c.fillStyle=TE;c.beginPath();c.moveTo(tx,ty);c.quadraticCurveTo(tx+a*40*s,ty+b*64*s-20*s,ex,ey);c.quadraticCurveTo(tx+a*34*s,ty+b*40*s+4*s,tx,ty);c.fill()});dot(tx-7*s,ty+8*s,7*s,OR);dot(tx+8*s,ty+9*s,7*s,OR)};
+ const acacia=(x,g,h,s)=>{line([[x,g],[x-6*s,g-h*.5,x+4*s,g-h*.62]],BR,9*s);line([[x-2*s,g-h*.5],[x-40*s,g-h*.72,x-62*s,g-h*.86]],BR,6*s);line([[x+1*s,g-h*.55],[x+36*s,g-h*.74,x+58*s,g-h*.88]],BR,6*s);poly([[x-120*s,g-h*.84],[x-96*s,g-h*1.1,x-30*s,g-h*1.16],[x+56*s,g-h*1.2,x+122*s,g-h*.86],[x+60*s,g-h*.94,x,g-h*.88],[x-60*s,g-h*.82,x-120*s,g-h*.84]],TE)};
+ // بيت شعر: ثلاث قمم، وحبال مشدودة بأوتاد
+ const tent=(x,g,w,h)=>{const pegs=[],e=w*.5,pk=[x-w*.27,x,x+w*.27],low=g-h*.5;[[-1,-1],[1,1]].forEach(([q])=>{const ex=x+q*e;line([[ex,low],[ex+q*w*.2,g-10]],'#F4F0E6',3.5);pegs.push([ex+q*w*.2+q*4,g-14,q])});
+  poly([[x-e+10,g],[x-e+6,low],[x+e-6,low],[x+e-10,g]],DK);const roof=[[x-e-8,low+4],[x-w*.38,low-h*.1,pk[0],g-h],[x-w*.13,low-h*.18,pk[1],g-h*1.06],[x+w*.13,low-h*.18,pk[2],g-h],[x+w*.38,low-h*.1,x+e+8,low+4]];poly(roof.concat([[x,low+16,x-e-8,low+4]]),'#F4F0E6');
+  c.save();c.beginPath();roof.forEach((p,i)=>!i?c.moveTo(p[0],p[1]):c.quadraticCurveTo(...p));c.quadraticCurveTo(x,low+16,x-e-8,low+4);c.clip();[[pk[0],OR],[pk[1],TE],[pk[2],OR]].forEach(([q,k])=>poly([[q,g-h*1.2],[q-w*.065,low+30],[q+w*.065,low+30]],k));c.restore();
+  const q=w*.115,t=low+7;poly([[x-q,t],[x+q,t],[x+q,g],[x-q,g]],YE);[-1,1].forEach(d=>poly([[x+d*q*1.12,t],[x+d*q*.05,t],[x+d*q*.3,g-h*.16,x+d*q*.8,g],[x+d*q*1.12,g]],'#F4F0E6'));pegs.forEach(([a,b,d])=>{c.save();c.translate(a,b);if(d<0)c.scale(-1,1);peg(0,0,.82,INK);c.restore()})};
+ const peg=(x,yy,k,col)=>{c.save();c.translate(x,yy);c.scale(k,k);c.rotate(.3);poly([[-6,-15],[6,-15],[4,16],[0,27],[-4,16]],col);c.fillStyle=col;c.beginPath();c.ellipse(0,-20,14,6.5,0,0,7);c.fill();c.restore()};
+ const sky=(x,yy,r,n)=>{if(!n)return dot(x,yy,r,YE);dot(x,yy-20,r*.72,'#F4F0E6');dot(x-r*.34,yy-20-r*.16,r*.62,BG)};
+ const scene=(k,g,n)=>{c.save();c.beginPath();c.rect(0,g-300,W,300);c.clip();if(n){c.translate(W,0);c.scale(-1,1)}
+  if(k==='nfd'){sky(420,g-92,92,n);dune(-160,820,g-150,300,g,OR,SH);dune(560,1500,g-112,980,g,YE,OR);dune(180,1010,g-66,560,g,YE,OR)}
+  else if(k==='shb'){sky(560,g-120,78,n);poly([[-10,g],[-10,g-190],[90,g-206],[120,g-168],[232,g-176],[262,g-116],[372,g-108],[430,g-40],[520,g]],SH);poly([[-10,g],[-10,g-128],[70,g-136],[104,g-92],[210,g-88],[262,g-34],[360,g]],OR);poly([[W+10,g],[W+10,g-150],[1120,g-158],[1080,g-112],[952,g-106],[908,g-54],[800,g-44],[740,g]],SH);poly([[W+10,g],[W+10,g-92],[1140,g-86],[1084,g-40],[960,g]],OR);acacia(640,g+4,118,.92);acacia(838,g+4,78,.6)}
+  else if(k==='ist'){sky(872,g-96,70,n);c.fillStyle=OR;c.fillRect(0,g-58,W,58);c.fillStyle=SH;for(let i=0;i<W;i+=62)c.fillRect(i,g-58,31,10);palm(104,g,126,.86);palm(206,g,92,.66);palm(1136,g,128,.84);tent(560,g,430,150)}
+  else{sky(1010,g-84,76,n);dune(700,1560,g-118,1090,g,OR,SH);dune(-260,420,g-96,60,g,YE,OR);c.fillStyle=SH;c.fillRect(0,g-30,W,30);palm(872,g,150,.86);tent(470,g,400,142)}
+  c.restore()};
+ const head=(t)=>{y+=22;txt(t,R,y+26,'46px '+LZ,YE);y+=74};
+ const draw=(Z,force)=>{P=[];page();const S0=430;
+  scene(spec.pk,S0);
+  if(lg){const lh=176,lw=lh*lg.naturalWidth/lg.naturalHeight;c.drawImage(lg,X-6,44,lw,lh)}
+  let ts=148;while(tw(spec.title,ts+'px '+LZ)>IN-240&&ts>80)ts-=6;txt(spec.title,R,122,ts+'px '+LZ,'#fff');txt(spec.date,R,216,'400 32px '+F,MU);
+  // شريط أهم ما يحتاجه الأهل: متى يجتمعون، ومتى يرجعون، وأين
+  y=S0;const QL=spec.place?wrap(spec.place.v,'700 36px '+F,(spec.facts||[]).length?480:IN).slice(0,2):[],FH=spec.place?(spec.place.url?188+QL.length*44:Math.max(200,120+QL.length*44)):200;c.fillStyle=PN;c.fillRect(0,y,W,FH);
+  const fs=spec.facts||[],pw=!spec.place?0:fs.length?520:IN+34,fw=(IN-pw)/Math.max(1,fs.length);fs.forEach((f,i)=>{const x=R-i*fw,w=fw-34;txt(f.k,x,y+46,'400 28px '+F,MU);let n=62;const u=f.v.match(/^(\S+:\S+) (ص|م)$/),v=u?u[1]:f.v;
+    if(u){txt(v,x,y+104,n+'px '+LZ,'#fff');txt(u[2],x-tw(v,n+'px '+LZ)-12,y+110,'400 28px '+F,MU)}else wrap(v,'700 34px '+F,w).slice(0,2).forEach((l,j)=>txt(l,x,y+96+j*42,'700 34px '+F));
+    if(f.s)wrap(f.s,'400 28px '+F,w).slice(0,2).forEach((l,j)=>txt(l,x,y+162+j*36,'400 28px '+F,'#fff'))});
+  if(spec.place){const q=spec.place,x=X+pw-34;if(fs.length){c.fillStyle=LN;c.fillRect(X+pw-6,y+34,2,FH-68)}txt(q.k,x,y+46,'400 28px '+F,MU);QL.forEach((l,j)=>txt(l,x,y+96+j*44,'700 36px '+F));
+    if(q.url){const bw=270,bh=58,by=y+FH-bh-26;box(x-bw,by,bw,bh,29,TE);txt('افتح الخريطة',x-bw/2,by+31,'700 28px '+F,INK,'center');link(x-bw,by,bw,bh,q.url)}}
+  y+=FH+10;
+  (spec.more||[]).forEach(([k,v])=>{const kw=tw(k+':','400 29px '+F)+14,L=wrap(v,'700 29px '+F,IN-kw);y+=20;L.forEach((l,i)=>{if(!i)txt(k+':',R,y+20,'400 29px '+F,MU);txt(l,R-kw,y+20,'700 29px '+F);y+=40})});if((spec.more||[]).length)y+=10;
+  /* الجدول: عمودان، وكل عمود يبدأ بصلاة إذا أمكن */
+  let over=false;const all=spec.rows||[];
+  if(all.length){const two=all.length>8,g=56,w=two?(IN-g)/2:IN,z=n=>Math.round(n*Z),tf='700 '+z(40)+'px '+F,nf='700 '+z(35)+'px '+F,sf='400 '+z(27)+'px '+F,ap=all.some(r=>/ ص$/.test(r.tm||'')),TX=z(62),NX=TX+z((two?136:150)+(ap?34:0));
+   const MM=all.map(r=>{const big=r.k==='pray'&&r.peg,nw=two||!r.s||big?w-NX-(big?24:0):w-NX-360,L=wrap(r.t,nf,nw),s=r.s&&two?wrap(r.s,sf,w-NX):[],h=Math.max(z(big?82:72),z(big?40:28)+L.length*z(44)+s.length*z(35))+(big?z(26):0);return {r,L,s,h,big}});
+   const hs=(M,a,b)=>M.slice(a,b).reduce((n,m)=>n+m.h,0),pr=m=>m.r.k==='pray';
+   const split=M=>{const sum=hs(M,0);let cut=M.length,best=1e9;if(two)for(let i=1;i<M.length;i++){const a=hs(M,0,i),v=Math.max(a,sum-a)+(!pr(M[i])?sum*.07:pr(M[i-1])?sum*.2:0)+(a*2<sum?6:0);if(v<best){best=v;cut=i}}return {cut,h:Math.max(hs(M,0,cut),hs(M,cut))}};
+   let yb=0;for(let rest=MM;rest.length;){y+=26;let n=rest.length;if(y+split(rest).h+70>BT){over=true;if(!force)return true;while(n>1&&y+split(rest.slice(0,n)).h+70>BT)n--}
+   const M=rest.slice(0,n),{cut}=split(M),y0=y,cols=two?[[0,cut],[cut,n]]:[[0,n]],sum=(a,b)=>hs(M,a,b);rest=rest.slice(n);yb=y0;
+   cols.forEach(([a,b],ci)=>{const x=R-ci*(w+g),nx=x-z(26);let yy=y0;if(b<=a)return;
+    line([[nx,y0+(M[a].big?z(13)+z(41):M[a].h/2)],[nx,y0+sum(a,b)-M[b-1].h/2]],LN,z(6));
+    for(let i=a;i<b;i++){const {r,L,s,h,big}=M[i],col=CK[r.k]||TE,u=String(r.tm||'').match(/^(\S+:\S+) (ص|م)$/),my=yy+h/2;
+     if(big){const bh=h-z(26);box(x-w,yy+z(13),w,bh,z(18),OR)}else{dot(nx,my,z(15),BG);dot(nx,my,z(10),col)}
+     const ink=big?INK:'#fff',tc=big?INK:col;
+     if(big)peg(nx-z(4),my,Z,INK)
+     if(u){txt(u[1],x-TX,my+z(1),tf,tc);if(ap)txt(u[2],x-TX-tw(u[1],tf)-z(8),my+z(3),sf,big?INK:MU)}else if(r.tm)wrap(r.tm,'700 '+z(26)+'px '+F,NX-TX-z(14)).slice(0,2).forEach((l,j,A)=>txt(l,x-TX,my+(j-(A.length-1)/2)*z(32),'700 '+z(26)+'px '+F,tc));
+     let ty=my-(L.length*z(44)+s.length*z(35))/2+z(23);L.forEach(l=>{txt(l,x-NX,ty,nf,ink);ty+=z(44)});ty-=z(4);s.forEach(l=>{txt(l,x-NX,ty,sf,big?INK:MU);ty+=z(35)});
+     if(!two&&r.s&&!big){c.font=sf;txt(fit(c,r.s,340),X,my,sf,MU,'left')}
+     yy+=h}yb=Math.max(yb,yy)});
+   if(rest.length)page()}
+   y=yb+18;
+   // معنى الألوان، وإن الجدول مرن
+   let x=R;const ky=y+24;[['التنقل',YE],['الفقرات',TE],['الصلاة',OR]].filter(([,k])=>all.some(r=>(CK[r.k]||TE)===k)).forEach(([t,k])=>{dot(x-10,ky,10,k);txt(t,x-32,ky+1,'400 27px '+F,MU);x-=32+tw(t,'400 27px '+F)+40});
+   if(spec.flex)txt(spec.flex,X,ky+1,'700 27px '+F,YE,'left');y+=62}
+  /* مشايخ الرحلة: صلاة في كل سطر، والإمام والمؤذن وصاحب الكلمة تحت بعض */
+  const D=spec.duty||[];if(D.length){const q=[['الإمام','i'],['المؤذن','a'],['الكلمة','k']],cw=(IN-230)/3,f='700 35px '+F,rs=D.map(d=>{const A=q.map(([,k])=>wrap(d[k]||'لم يُحدَّد',f,cw-28));return {d,A,h:Math.max(...A.map(a=>a.length))*44+78}});room(150+rs.reduce((n,r)=>n+r.h+14,0));head('مشايخ الرحلة');
+   q.forEach(([t],i)=>txt(t,R-230-i*cw,y+10,'400 28px '+F,MU));y+=42;
+   rs.forEach(({d,A,h})=>{box(X,y,IN,h,18,PN);c.save();rr(c,X,y,IN,h,18);c.clip();c.fillStyle=OR;c.fillRect(R-200,y,200,h);c.restore();txt(d.n,R-28,y+h/2-(d.tm?18:0),'44px '+LZ,INK);if(d.tm)txt(d.tm,R-28,y+h/2+30,'700 27px '+F,INK);
+    A.forEach((a,i)=>a.forEach((l,j)=>txt(l,R-230-i*cw,y+h/2+(j-(a.length-1)/2)*44+1,f,d[q[i][1]]?'#fff':'#9b958b')));y+=h+14});y+=10}
+  const list=(L,ck)=>{const f='400 31px '+F,w=(IN-40)/2;for(let i=0;i<L.length;i+=2){const G=[0,1].map(j=>L[i+j]==null?null:wrap(L[i+j],f,w-60)),h=Math.max(...G.map(g=>g?g.length*42:0))+16;room(h);G.forEach((g,j)=>{if(!g)return;const x=R-j*(w+40),on=ck&&ck[i+j];
+    if(ck){if(on)box(x-32,y+7,30,30,8,TE);else{c.lineWidth=3;c.strokeStyle=MU;rr(c,x-31,y+8,28,28,7);c.stroke()}if(on)line([[x-10,y+16],[x-19,y+28],[x-25,y+22]],INK,5)}else dot(x-13,y+22,8,TE);g.forEach((l,n)=>txt(l,x-50,y+23+n*42,f))});y+=h}};
+  if((spec.bring||[]).length){room(90+Math.min(4,Math.ceil(spec.bring.length/2))*58);head('يُحضر الطالب معه');list(spec.bring);y+=10}
+  const LK=spec.links||[];if(LK.length){const w=LK.length>1?(IN-24)/2:IN,h=128;room(96+Math.ceil(LK.length/2)*(h+20));head('الروابط');LK.forEach((l,i)=>{const x=R-(i%2)*(w+24),yy=y+Math.floor(i/2)*(h+20);box(x-w,yy,w,h,26,l.v?YE:TE);c.font='44px '+LZ;txt(fit(c,l.t,w-150),x-36,yy+48,'44px '+LZ,INK);txt(l.s,x-36,yy+94,'400 27px '+F,INK);
+    const ix=x-w+66,iy=yy+h/2;dot(ix,iy,36,INK);if(l.v)poly([[ix+14,iy-17],[ix+14,iy+17],[ix-17,iy]],YE);else{dot(ix,iy-6,14,TE);poly([[ix-13,iy],[ix+13,iy],[ix,iy+22]],TE);dot(ix,iy-6,5,INK)}link(x-w,yy,w,h,l.url)});y+=Math.ceil(LK.length/2)*(h+20)}
+  /* للمشرفين: الأغراض والسيارات */
+  const SP=spec.sup||[],CR=spec.cars||[];if(SP.length||CR.length)page();
+  SP.forEach((s,i)=>{if(!i)head('الأغراض');room(110);if(s.t){txt(s.t,R,y+18,'700 30px '+F,MU);y+=50}list(s.list,s.ck);y+=14});
+  CR.forEach(s=>{const w=(IN-40)/3,ln=G=>Math.max(...G.map(x=>86+(x.s?34:0)+x.list.length*40));room(110+ln(s.cars.slice(0,3)));head(s.t);for(let i=0;i<s.cars.length;i+=3){const G=s.cars.slice(i,i+3),h=ln(G);if(h<BT-240&&room(h)&&i)head(s.t+' (تكملة)');
+    G.forEach((g,j)=>{const x=R-j*(w+20);box(x-w,y,w,h,20,PN);let yy=y+42;c.font='700 32px '+F;txt(fit(c,g.t,w-100),x-26,yy,'700 32px '+F,YE);txt(g.list.length,x-w+26,yy,'700 29px '+F,MU,'left');if(g.s){yy+=36;c.font='400 26px '+F;txt(fit(c,g.s,w-52),x-26,yy,'400 26px '+F,MU)}yy+=44;g.list.forEach(n=>{c.font='400 28px '+F;txt(fit(c,n,w-52),x-26,yy,'400 28px '+F);yy+=40})});y+=h+20}});
+  if(P.length>1&&y<H-430)scene(spec.pk,H-92,1);return over};
+ // أكبر خط يخلي الجدول كله في الصفحة الأولى، وإذا كفت صفحة وحدة لكل شي فهي أولى. والقياس على لوحة صغيرة عشان ذاكرة الجوال
+ const ZS=[1.2,1.12,1.05,1,.94,.88,.82,.76],Z=ZS.slice(0,4).find(z=>!draw(z)&&P.length===1)||ZS.find(z=>!draw(z));K=1.5;Z?draw(Z):draw(.94,1);
+ P.forEach((p,i)=>{c=p.cv.getContext('2d');c.fillStyle=PN;c.fillRect(0,H-92,W,92);txt(hTitle(),R,H-45,'400 26px '+F,MU);if(P.length>1)txt('صفحة '+(i+1)+' من '+P.length,X,H-45,'400 26px '+F,MU,'left')});
+ return P}
 function loadLib(src,has){if(has())return Promise.resolve();return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 async function expXlsx(){toast('جارٍ تجهيز ملف إكسل…');
  try{await loadLib('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',()=>window.XLSX)}catch(e){toast('ملف الإكسل يحتاج إلى الإنترنت في أول مرة. تأكد من اتصالك وحاول مرة أخرى.');return}
@@ -3381,7 +3463,7 @@ async function fsGet(ref,ms){if(!navigator.onLine){try{return await ref.get({sou
   try{return await ref.get({source:'cache'})}catch(x){}if(c==='timeout'&&ms>7000)return await tmo(p,ms-7000,'timeout');throw e}}
 const AUTHERR={'auth/invalid-email':'البريد الإلكتروني غير صحيح','auth/user-not-found':'لا يوجد حساب بهذا البريد الإلكتروني','auth/wrong-password':'كلمة المرور غير صحيحة','auth/invalid-credential':'البريد الإلكتروني أو كلمة المرور غير صحيحة','auth/invalid-login-credentials':'البريد الإلكتروني أو كلمة المرور غير صحيحة','auth/email-already-in-use':'يوجد حساب بهذا البريد الإلكتروني، سجّل الدخول','auth/weak-password':'يجب أن تكون كلمة المرور ٦ خانات أو أكثر','auth/too-many-requests':'محاولات كثيرة، انتظر قليلاً ثم حاول','auth/network-request-failed':'لا يوجد اتصال بالإنترنت. تأكد منه وحاول مرة أخرى','auth/missing-password':'اكتب كلمة المرور'};
 const aErr=e=>AUTHERR[e&&e.code]||'حدث خطأ، حاول مرة أخرى';
-function loadFirebase(){const b='https://www.gstatic.com/firebasejs/10.14.1/',L=['firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js'];
+function loadFirebase(){if(window.WTD_ARC)return Promise.resolve();const b='https://www.gstatic.com/firebasejs/10.14.1/',L=['firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js'];
  /* المكتبات الثلاث تنزل مع بعض بدل وحدة ورا وحدة */L.forEach(f=>{const l=document.createElement('link');l.rel='preload';l.as='script';l.href=b+f;document.head.appendChild(l)});return L.reduce((p,f)=>p.then(()=>loadLib(b+f,()=>false)),Promise.resolve())}
 function authView(kind,extra){const u=authUser,em=u&&u.email?esc(u.email):'';let b='';
  if(kind==='loading')b=`<p class="mut">${esc(extra||'جارٍ التحميل…')}</p>`;
@@ -3413,7 +3495,7 @@ function authView(kind,extra){const u=authUser,em=u&&u.email?esc(u.email):'';let
   <div class="acts"><button class="btn g" data-au="recheck">تحقق الآن</button><button class="btn g" data-au="out">خروج</button></div>`;
  else{b=`<h1>تعذّر فتح الموقع</h1><p>${esc(extra||'الاتصال بالإنترنت ضعيف أو مقطوع. تأكد منه وحاول مرة أخرى.')}</p><div class="acts"><button class="btn" data-au="reload">حاول مرة أخرى</button></div>`;addEventListener('online',()=>location.reload(),{once:true})}
  const cb=HIDV==='wtd'?{t:'وتد',l:'logo.png'}:(()=>{try{return JSON.parse(localStorage.getItem('watad-brand-'+HIDV)||'null')}catch(e){return null}})()||{t:'',l:''};if(cb.t)applyBrand(cb.t,cb.l);
- AUTHV=`<section class="authc">${cb.l?`<img src="${esc(cb.l)}" alt="" class="alogo">`:''}${b}</section>`;document.body.classList.add('authm');takeH='';main.innerHTML=AUTHV;if(kind!=='loading')swGo();
+ AUTHV=`<section class="authc">${cb.l?`<img src="${esc(cb.l)}" alt="" class="alogo">`:''}${b}</section>`;document.body.classList.add('authm');if(arcEl)arcHide();takeH='';main.innerHTML=AUTHV;if(kind!=='loading')swGo();
  const f=$('#aEm');if(f)setTimeout(()=>f.focus(),0)}
 function aMsg(m,ok){const e=$('#aErr');if(e){e.textContent=m;e.classList.toggle('ok',!!ok)}}
 async function authAct(a){const em=($('#aEm')||{}).value,pw=($('#aPw')||{}).value;
@@ -3494,15 +3576,15 @@ async function fbRoute(){const u=authUser;
    if(!g.exists){if(ROLE==='admin'){try{await rg.set({title:ACC.title||'',admin:em,created:Date.now(),last:Date.now(),students:0,sups:1,off:false,pending:true})}catch(x){}}return authView('pending')}
    const R0=g.data()||{};if(R0.off)return authView('off');if(R0.pending)return authView('pending')}catch(x){}}
  if(!(a.metadata&&a.metadata.fromCache))try{localStorage.removeItem(CHK)}catch(e){}
- fbStarted=true;AUTHV=null;document.body.classList.remove('authm');ME=em;if(ROLE==='viewer')readOnly=true;
+ fbStarted=true;AUTHV=null;document.body.classList.remove('authm');ME=em;if(ROLE==='viewer'||window.WTD_ARC)readOnly=true;
  /* لو تغيّرت صلاحية المشرف أو انشال، الصفحة المفتوحة عنده تتحدث لحالها */
  const again=gone=>{try{localStorage.setItem(CHK,gone?'x':'1')}catch(e){}if(gone){authView('loading','جارٍ التحقق من صلاحيتك…');render()}let t=0;try{t=+sessionStorage.getItem('wtd-rl')||0;if(Date.now()-t<60e3){if(gone)authView('error','تعذّر التحقق من صلاحيتك. حاول مرة أخرى، وإذا تكرر ذلك فتواصل مع المشرف الرئيسي.');return}sessionStorage.setItem('wtd-rl',Date.now())}catch(e){return}setTimeout(()=>location.reload(),gone?300:1500)};
- AR.onSnapshot(s=>{if(s.exists){ACC=s.data();const r=roleIn(ACC,ME);if(r!==ROLE&&!s.metadata.fromCache&&!s.metadata.hasPendingWrites){again(!r);return}if(ui.view==='settings'&&ready)redraw();try{tripsWin().WTD_onChange()}catch(x){}}},e=>{if(e&&e.code==='permission-denied')again(true)});
+ AR.onSnapshot(s=>{if(s.exists){ACC=s.data();const r=roleIn(ACC,ME);if(r!==ROLE&&!s.metadata.fromCache&&!s.metadata.hasPendingWrites){again(!r);return}const q=JSON.stringify(ACC.arc||0);if(ready&&(ui.view==='settings'||arcQ!==undefined&&arcQ!==q))redraw();arcQ=q;try{tripsWin().WTD_onChange()}catch(x){}}},e=>{if(e&&e.code==='permission-denied')again(true)});
  const info=(p,f)=>FBS.doc('platform/'+p).onSnapshot(x=>{f(x.exists?(x.data()||{}):{});if(ready||stale)redraw()},()=>{});info('info',v=>{PINFO=v});info('news',v=>{NEWS=v});
  if(ROLE==='admin')FBS.collection(HP('requests')).onSnapshot(q=>{REQS=q.docs.map(d=>{const x=d.data()||{};return {email:d.id,name:String(x.name||'').slice(0,80),t:okN(x.t)}}).sort((a,b)=>a.t-b.t);if(ready)redraw()},()=>{});
  db=wrapFS(FBS);fillLoad();if(!readOnly)jr.load();subscribe()}
 /* بعد ما توصل البيانات من الخادم */
-function afterSrv(){try{localStorage.setItem(INK,ME)}catch(e){}swGo();swSay('full');markSeen();if(ROLE==='admin'){setTimeout(seenAlert,3000);setTimeout(()=>invSweep(),6000)}}
+function afterSrv(){setTimeout(arcPre,25000);try{localStorage.setItem(INK,ME)}catch(e){}swGo();swSay('full');markSeen();if(ROLE==='admin'){setTimeout(seenAlert,3000);setTimeout(()=>invSweep(),6000)}}
 const VGAP=20*60e3;let seenT=0;
 /* t آخر زيارة، f أول زيارة، n عددها، v أوقات الزيارات كلها (من نسخة ٧٩، وآخر ٤٠٠) */
 function markSeen(){if(!ME||ROLE==='viewer'||Date.now()-seenT<VGAP)return;const k='wtd-seen-'+HIDV+'-'+ME;let l=0;try{l=+localStorage.getItem(k)||0}catch(e){}if(Date.now()-l<VGAP)return;const now=seenT=Date.now(),ref=FBS.doc(HP('app/seen'));
@@ -3672,6 +3754,134 @@ async function fbInit(){if(HIDV!=='wtd'){const tp=TPL[(ACC&&ACC.tpl)||'daily']||
   CFGX=true;saveCfg();saveSt();saveBn();Object.keys(S.all).forEach(id=>persist('weeks/'+id,()=>S.all[id]));log('تهيئة قاعدة البيانات');o.remove();toast('تم رفع البيانات');render()});
  document.body.appendChild(o)}
 
+/* ---------- أرشيف الفصول ----------
+   النقل: نسخة كاملة من بيانات الفصل تنقرأ من الخادم وتنحفظ أجزاء (app/arc-<مفتاح>-<رقم>)، ثم تنقرأ مرة ثانية ولازم تتطابق، وبعدها بس تنكتب علامة الفصل في meta/access (arc.<الفصل>، وما يكتبها إلا الرئيسي). وما ينحذف شي من بيانات الموقع.
+   الفتح: كود الموقع وقتها فوق النسخة المحفوظة، داخل إطار arch/ فوق هذي الصفحة (راجع arch/box.js). للقراءة فقط، ويشتغل بدون نت بعد ما تنزل نسخته مرة.
+   العلامة: {k مفتاح النسخة، n عدد أجزائها، h بصمتها، now ساعة الفصل لما ينفتح (arcDay)، d آخر يوم دخل فيها، c كود الموقع، name وs وw اسم الفصل وبدايته وأسابيعه، cnt أعداده، ids أرقام اللي انتقل معه (رحلات وبطولات واجتماعات…)، sig بصمة سجلاته، off رجّعه الرئيسي} */
+const arcOn=()=>isFB()&&HIDN()==='wtd',arcAll=()=>arcOn()&&(ACC||{}).arc||{},arcT=id=>S.cfg.terms.find(t=>t.id===id);
+/* الفصل اللي في الأرشيف، وإلا null. والفصل الحالي ما ينحسب منه لو بقت له علامة */
+const arcOf=id=>{const m=arcAll()[id];return m&&m.k&&!m.off&&id!==S.cfg.cur?m:null};
+/* التاريخ هذا تبع أي فصل من الأرشيف؟ أول فصل نسخته وصلت لهذا اليوم. ولو كان اليوم في فصل ما انتقل (أو قبله) يبقى في الموقع */
+function arcAt(d){for(const t of S.cfg.terms.slice().sort((a,b)=>a.start<b.start?-1:1)){const m=arcOf(t.id);if(m?m.d>=d:parse(d)<addD(parse(t.start),7*t.weeks))return m?t.id:null}return null}
+const sha=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),b=>('0'+b.toString(16)).slice(-2)).join('');
+const arcEr=(m,e)=>{const x=new Error(m);x.say=m;x.e=e;return x};
+/* نص طويل في أجزاء. القص ما يجي في نص إيموجي */
+function arcCh(s){const o=[];for(let i=0;i<s.length;){let e=Math.min(i+3e5,s.length);if(e<s.length&&/[\ud800-\udbff]/.test(s[e-1]))e--;o.push(s.slice(i,e));i=e}return o}
+const arcP=(k,i)=>HP('app/arc-'+k+'-'+i);
+/* من الجهاز أول، وإلا من الخادم. net: من الخادم على طول */
+async function arcDoc(p,net){const r=FBS.doc(p);let x=null;if(!net)try{x=await r.get({source:'cache'})}catch(e){}if(!x||!x.exists)x=await tmo(r.get({source:'server'}),45000,'timeout');if(!x.exists)throw arcEr('نسخة هذا الفصل ناقصة');return x.data().d}
+async function arcTxt(m,net){return (await Promise.all(Array.from({length:m.n},(_,i)=>arcDoc(arcP(m.k,i),net)))).join('')}
+async function arcGet(m){let s=await arcTxt(m);if(await sha(s)===m.h)return s;s=await arcTxt(m,true);if(await sha(s)!==m.h)throw arcEr('نسخة هذا الفصل تغيّرت بعد حفظها، فلا نفتحها');return s}
+async function arcPut(k,s,say){const L=arcCh(s);for(let i=0;i<L.length;i++){say(i+1,L.length);await tmo(FBS.doc(arcP(k,i)).set({d:L[i]}),60000,'timeout')}const m={k,n:L.length,h:await sha(s)};say(0);if(await arcTxt(m,true)!==s)throw 0;return m}
+/* كل بيانات الموقع من الخادم: {المسار: المستند}. والمالية ما تدخل النسخة لأن كل المشرفين يفتحونها، فتنقرأ من مكانها المقفل وقت الفتح للي يقدر يفتحها بس */
+async function arcRead(){const D={},G=(p,r)=>tmo(r.get({source:'server'}),45000,'timeout').then(x=>{if(x.docs)x.docs.forEach(d=>{D[p+d.id]=d.data()});else if(x.exists)D[p]=x.data()});
+ await Promise.all(['app/config','app/students','app/bonus','app/cases','app/trash','app/brand','app/stph','app/trips','app/seen','meta/access'].map(p=>G(p,FBS.doc(HP(p)))).concat(G('weeks/',FBS.collection(HP('weeks'))),G('log/',FBS.collection(HP('log')).orderBy('d','desc').limit(14))));
+ const A=D['meta/access'],T=D['app/trips'];if(!A||!T||!D['app/config']||!D['app/students'])throw 0;finSplit({trips:T});delete A.lastInv;const C=D['app/config']=norm(D['app/config']);D.rp=rpGet();
+ /* فصل بدأ ثم انلغى: خطته تبقى في بيانات الرحلات، وما تدخل النسخة */
+ const q=T.semesters||{},g=T.leagues||{},no=Object.keys(q).filter(k=>q[k]&&q[k].termId&&!C.terms.some(t=>t.id===q[k].termId));no.forEach(k=>{delete q[k]});Object.keys(g).forEach(k=>{if(g[k]&&no.includes(g[k].semId))delete g[k]});return clone(D)}
+const arcWk=(tid,p)=>p.startsWith('weeks/')&&(tid==='t1'?/^w\d+$/.test(p.slice(6)):p.startsWith('weeks/'+tid+'-w')),arcBn=(D,f)=>((D['app/bonus']||{}).list||[]).filter(f),arcSm=(D,tid)=>Object.values(D['app/trips'].semesters||{}).find(s=>s&&s.termId===tid);
+/* آخر ما تحضّر من الفصل: {n رقم أسبوعه، d يومه}. الموقع يزيد الأسابيع لحاله لين يبدأ فصل جديد، فاللي بعد نهاية الفصل أسابيع إجازة فاضية */
+function arcLast(t,W){let n=0,d='';Object.keys(W).forEach(id=>{if(!arcWk(t.id,'weeks/'+id))return;const k=+/\d+$/.exec(id)[0];['rec','notes','tas'].forEach(q=>Object.entries((W[id]||{})[q]||{}).forEach(([s,v])=>{if(arcNil(arcPk(v)))return;const x=iso(addD(parse(t.start),7*(k-1)+(+s.split('@')[1]||0)));if(k>n)n=k;if(x>d)d=x}))});return {n,d}}
+/* اليوم اللي ينفتح عليه الفصل: آخر يوم صار فيه شي منه (تحضير أو رحلة أو اجتماع، أو نقاط أو متن أو متابعة طالب أو تقرير)، مو يوم النقل اللي يكون غالباً في الإجازة */
+const arcDs=o=>typeof o==='string'?[o]:o&&typeof o==='object'?Object.values(o).flatMap(arcDs):[],
+ arcDay=(la,I,d,bn,sm)=>[la.d].concat(I.trip.filter(t=>t.place||t.restId||!arcNil(t.att)).map(t=>t.date),I.meet.filter(m=>m.sum||[m.who,m.pos,m.neg,m.st].some(x=>!arcNil(x))).map(m=>m.date),bn.map(b=>b.date),
+  arcDs([(sm.matn||{}).done,(sm.matn||{}).kh,sm.sonr,sm.reps])).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)&&x<=d).sort().pop()||d;
+/* فصل سابق ما انحفظت نسخته وقتها: البيانات الحالية ترجع لآخر يوم فيه (d)، واللي بعده ينشال. وقائمة الطلاب تبقى الحالية */
+function arcCut(D,tid,d){const C=D['app/config'],T=D['app/trips'],st=C.terms.find(t=>t.id===tid).start,late=C.terms.filter(t=>t.start>st).map(t=>t.id),end=+addD(parse(d),1),sm=arcSm(D,tid),sem=T.semesters||{},drop=(o,f)=>Object.keys(o||{}).forEach(k=>{if(f(o[k]||{}))delete o[k]});
+ C.terms=C.terms.filter(t=>!late.includes(t.id));C.cur=tid;late.forEach(t=>{delete (D['meta/access'].arc||{})[t]});Object.keys(D).forEach(p=>{if(late.some(t=>arcWk(t,p))||p==='app/seen')delete D[p]});
+ D['app/bonus']={list:arcBn(D,b=>!late.includes(b.term||'t1'))};if(sm)T.curSem=sm.id;drop(sem,s=>late.includes(s.termId));drop(T.trips,t=>t.date>d);drop(T.leagues,L=>L.semId?!sem[L.semId]:L.created>d);
+ drop((D['app/cases']||{}).m,c=>c.t>=end);Object.keys(D).forEach(p=>{if(p.startsWith('log/')&&p.slice(4)>d)delete D[p]});return D}
+/* اللي ينتقل مع الفصل. واللي ما خلص (اتفاق ينتظر التنفيذ، أو موعد قادم) يبقى في الموقع لين يخلص، ثم ينتقل مع الفصل اللي بعده */
+function arcIts(D,tid,d){const T=D['app/trips'],t0=arcT(tid),was=new Set(Object.keys(arcAll()).filter(k=>k!==tid&&arcOf(k)).flatMap(k=>arcOf(k).ids.split(','))),V=(o,f)=>Object.values(o||{}).filter(x=>x&&x.id&&!was.has(x.id)&&(!f||f(x))),
+ /* يومه في هذا الفصل أو قبله، ومو في فصل قبله باقي في الموقع */
+ mine=x=>x<=d&&!S.cfg.terms.some(t=>t.start<t0.start&&!arcOf(t.id)&&parse(x)<addD(parse(t.start),7*t.weeks)),
+ sm=Object.values(T.semesters||{}).filter(s=>s&&s.termId&&(s.termId===tid||arcOf(s.termId))),all=(k,f)=>sm.flatMap(s=>V(s[k],f));
+ return {trip:V(T.trips,t=>t.date&&mine(t.date)),lg:V(T.leagues,L=>{const s=(T.semesters||{})[L.semId];return s&&s.termId?sm.includes(s):mine(L.created||'')}),meet:all('meets',x=>!x.date||x.date<=d),dec:all('acts',x=>x.st==='done'||x.st==='x'),gift:all('gifts'),ev:all('evs',x=>(x.to||x.date||'')<=d)}}
+/* نسخة محفوظة يدخلها آخر ما في الموقع من بيانات الفصل نفسه، وباقي النسخة مثل ما هي. رجّعه الرئيسي وعدّله (off): تعديله يمشي كله حتى الحذف.
+   وإلا فهو تعديل وصل متأخر من جوال كان بدون نت: يدخل، وما ينقص من النسخة شي */
+const arcNil=v=>v===undefined||v===null||v===''||typeof v==='object'&&!Object.keys(v).length,
+ arcKeep=(o,n)=>arcNil(n)?o===undefined?n:o:isO(o)&&isO(n)?Object.fromEntries([...new Set(Object.keys(o).concat(Object.keys(n)))].map(k=>[k,k in n?arcKeep(o[k],n[k]):o[k]])):n;
+function arcMix(B,D,tid,d,was){const X=B['app/trips'],sm=arcSm(D,tid),I=arcIts(D,tid,d),old=was.ids.split(','),off=was.off,put=(o,n)=>off||o===undefined?n:arcKeep(o,n),me=b=>(b.term||'t1')===tid,nb=arcBn(D,me),nid=new Set(nb.map(b=>b.id));
+ if(off)Object.keys(B).forEach(p=>{if(arcWk(tid,p))delete B[p]});Object.keys(D).forEach(p=>{if(arcWk(tid,p))B[p]=put(B[p],D[p])});
+ B['app/bonus']={list:arcBn(B,b=>!me(b)||!off&&!nid.has(b.id)).concat(nb)};if(sm){const q=X.semesters=X.semesters||{};q[sm.id]=put(q[sm.id],sm)}
+ [['trips',I.trip],['leagues',I.lg]].forEach(([k,L])=>{const o=X[k]=X[k]||{};if(off)old.forEach(i=>{delete o[i]});L.forEach(x=>{o[x.id]=put(o[x.id],x)})});return B}
+/* بصمة تحضير الفصل ونقاطه ومتنه ومتابعات طلابه وتقاريرهم وحضور رحلاته وصورها ونتائج بطولاته: لو تغيّرت بعد النقل (جوال كان بدون نت) يطلع للرئيسي «حدّث النسخة».
+   أسماء المشرفين ما تدخل فيها، لأن حذف مشرف من الموقع بعد النقل يغيّرها */
+const arcPk=v=>Array.isArray(v)?v.map(arcPk):isO(v)?Object.fromEntries(Object.entries(v).filter(x=>!arcNil(x[1])).map(([k,x])=>[k,arcPk(x)]).filter(x=>!arcNil(x[1]))):v;
+function arcSig(tid,all,bn,T,ids){const o=Object.keys(all).filter(id=>arcWk(tid,'weeks/'+id)).sort().map(id=>{const f=flat(all[id]||{});delete f['["open"]'];delete f['["term"]'];return Object.keys(f).length?[id,f]:0}).filter(Boolean),
+ sm=arcSm({'app/trips':T},tid)||{},it=ids.split(',').sort().map(i=>{const t=(T.trips||{})[i],g=(T.leagues||{})[i];return t?[i,t.att,t.mk,t.mi,t.rating,t.lrate,t.med]:g?[i,g.matches]:0}).filter(Boolean),
+ s=stb([o,bn.filter(b=>(b.term||'t1')===tid).sort((x,y)=>x.id<y.id?-1:1),arcPk([it,sm.matn,sm.contests,sm.xman,sm.mx,sm.crates,sm.sonr,sm.reps])]);
+ let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}return ((a^a>>>16)>>>0).toString(36)+((b^b>>>13)>>>0).toString(36)}
+const arcLate=id=>{const m=arcOf(id);if(!m||!ready||ROLE!=='admin')return false;let T=null;try{T=tripsWin().WTD_raw()}catch(e){}return !!T&&m.sig!==arcSig(id,S.all,S.bonus||[],T,m.ids)};
+/* رقم أي شي (رحلة أو بطولة أو اجتماع…) ← الفصل اللي انتقل معه، وإلا '' */
+let arcI={};
+function arcHas(id){const a=(ACC||{}).arc,c=S.cfg.cur;if(!arcI.m||arcI.a!==a||arcI.c!==c){arcI={a,c,m:new Map()};Object.keys(arcAll()).forEach(t=>{const m=arcOf(t);if(m)m.ids.split(',').forEach(i=>{if(i)arcI.m.set(i,t)})})}return arcI.m.get(id)||''}
+/* الأعداد اللي تطلع في بطاقة الفصل */
+function arcCnt(D,tid,I){const sm=arcSm(D,tid)||{},n=(o,f)=>Object.values(o||{}).filter(x=>x&&(!f||f(x))).length;let ss=0;Object.keys(D).forEach(p=>{if(arcWk(tid,p))ss+=n(D[p].rec,r=>Object.keys(r).length)});
+ return {st:(D['app/students'].list||[]).filter(s=>!s.arch).length,ss,tr:I.trip.length,ph:I.trip.reduce((a,x)=>a+n(x.med,y=>!y.u),0),lg:I.lg.length,mt:n(sm.meets,x=>x.date),ac:n(sm.acts,x=>x.agr),fm:(sm.families||[]).length,gf:n(sm.gifts),sn:Object.values(sm.sonr||{}).reduce((a,o)=>a+n(o),0),rp:Object.values(sm.reps||{}).reduce((a,o)=>a+n(o,x=>x.at&&x.id!=='_end'),0)}}
+/* كود الموقع المفتوح الآن نفسه ينحفظ مع الفصل، وبصمته في meta/access عشان ما يتغيّر. فأي تعديل ينزل بعده على الموقع ما يغيّر شكل الفصل. ونفس النسخة ينحفظ كودها مرة وحدة */
+async function arcCode(say){const V=window.WTD_V,old=Object.values(arcAll()).find(m=>m.c&&m.c.v===V&&m.c.k);if(old)return old.c;
+ const g=async u=>{const r=await tmo(fetch(u),45000,'timeout');if(!r.ok)throw 0;return r.text()},ix=await g('./');if(!ix.includes("V='"+V+"'")||!ix.includes(TRV))throw arcEr('نزلت نسخة جديدة من الموقع. حدّث الصفحة ثم حاول مرة أخرى.');
+ return Object.assign({v:V},await arcPut('v'+V+'-'+uid().slice(-5),JSON.stringify([ix,await g(TRV)]),say))}
+/* ينقل الفصل أو يحدّث نسخته، وما يرجع إلا بعد ما تتأكد وتنكتب علامته. ولو تعطّل شي في النص ما يتغيّر الموقع */
+async function arcSave(tid,say){if(!ready)throw arcEr(NOTYET);if(!navigator.onLine)throw 0;const t=arcT(tid),was=arcAll()[tid],nx=S.cfg.terms.filter(x=>x.start>t.start).sort((a,b)=>a.start<b.start?-1:1)[0],end=addD(parse(t.start),7*t.weeks+6),cur=tid===S.cfg.cur,re=!cur&&!!(was&&was.k);
+ say('جارٍ إرسال آخر التعديلات…');ensureTrips();await rpLoad(true).catch(()=>{});try{trBusy=q=>{try{return !!tripsWin().WTD_flush(q)}catch(e){return false}};trBusy()}catch(e){}await new Promise(r=>setTimeout(r,900));if(await unsent())throw arcEr('توجد تعديلات لم تصل إلى قاعدة البيانات حتى الآن. انتظر قليلاً ثم حاول مرة أخرى.');
+ say('جارٍ قراءة بيانات الفصل…');let D=await arcRead();const d=[re?was.d:'',re&&!was.off?'':cur?iso(new Date()):iso(new Date(Math.min(+end,nx?+addD(parse(nx.start),-1):+end,+today0())))].sort()[1];
+ const W={},bn=arcBn(D,()=>true),T=clone(D['app/trips']);Object.keys(D).forEach(p=>{if(p.startsWith('weeks/'))W[p.slice(6)]=clone(D[p])});
+ if(re)D=arcMix(JSON.parse(await arcGet(was)),D,tid,d,was);else if(!cur)D=arcCut(D,tid,d);
+ const pt=(i,n)=>say(i?'جارٍ حفظ النسخة: '+i+' من '+n:'جارٍ التأكد من النسخة…'),c=re&&was.c||await arcCode(pt),I=arcIts(D,tid,d),ids=Object.values(I).flat().map(x=>x.id).join(',');
+ const ct=D['app/config'].terms.find(x=>x.id===tid),la=arcLast(ct,Object.fromEntries(Object.keys(D).filter(p=>p.startsWith('weeks/')).map(p=>[p.slice(6),D[p]]))),e=arcDay(la,I,d,bn.filter(b=>(b.term||'t1')===tid),arcSm(D,tid)||{}),now=e===iso(new Date())?Date.now():+parse(e)+756e5;if(la.n)ct.weeks=la.n;
+ const m=Object.assign(await arcPut(tid+'-'+Date.now().toString(36)+uid().slice(-3),JSON.stringify(D),pt),{now,d,c,name:t.name,s:t.start,w:ct.weeks,cnt:arcCnt(D,tid,I),ids,sig:arcSig(tid,W,bn,T,ids),t:Date.now(),by:ME});
+ if(!await accPut(A=>{A.arc=Object.assign({},A.arc,{[tid]:m})},re&&!was.off?'تحديث نسخة «'+t.name+'» في الأرشيف':'نقل «'+t.name+'» إلى الأرشيف'))throw arcEr('');return m}
+/* نافذة تبيّن وين وصل النقل، وما ينضغط شي تحتها. والصفحة ما تنرسم من جديد لين يخلص، عشان ما يروح اللي معبّى في نموذج الفصل الجديد */
+let arcB=0,arcQ;
+async function arcRun(tid,title){if(arcB)return null;arcB=1;const o=document.createElement('div');o.className='ov';o.style.zIndex=58;o.innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h2 style="margin:0 0 8px"></h2><p class="mut" style="margin:0" role="status"></p><div class="arcl"><i></i></div><p class="mut" style="margin:12px 0 0;font-size:14px">لا تغلق الموقع حتى يكتمل.</p><span data-x="seed" hidden></span></div>';
+ o.querySelector('h2').textContent=ar(title);const p=o.querySelector('[role=status]'),say=m=>{p.textContent=ar(m)};document.body.appendChild(o);
+ try{return await arcSave(tid,say)}catch(e){if(!e||e.say!=='')toast(e&&e.say||'لم يُنقل الفصل، ولم يتغيّر شيء في الموقع. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.');if(e&&!e.say&&e.code!=='timeout'&&e.message)window.WTD_err(e,'arch','save');return null}
+ finally{arcB=0;o.remove();if(prsWait)setTimeout(()=>{if(prsWait)redraw()},0)}}
+/* اللي ما اكتمل في الفصل: ينقال له قبل النقل، لأنه ما ينعدل بعده */
+async function arcLeft(){let L=[],q=null;ensureTrips();for(let i=0;i<30&&!q;i++){try{q=tripsWin().WTD_arcLeft()}catch(e){}if(!q)await new Promise(r=>setTimeout(r,150))}const u=ui.term;try{ui.term=S.cfg.cur;const k=arcLast(TERM(),S.all).n,t0=today0();let n=0;[k-1,k].forEach(w=>{if(w>0)n+=active(w).filter(s=>dayDate(w,s.day)<=t0&&!Object.keys(recOf(w,s.key)).length).length});if(n)L.push(nW(n,N_SS)+' لم يكتمل تحضيرها')}catch(e){}ui.term=u;L=L.concat(q||[]);return L.length?'\n\nبقي في هذا الفصل، ولا يمكن إكماله بعد النقل:\n'+L.map(x=>'• '+x).join('\n'):''}
+const arcNo=()=>{if(!arcOn())return true;if(ROLE!=='admin'||readOnly){toast('هذا الإجراء للمشرف الرئيسي فقط');return true}return false};
+async function arcMove(id){const t=arcT(id),m=arcAll()[id];if(arcNo()||!t)return;if(id===S.cfg.cur)return arcStart();
+ if(await ask('نقل «'+t.name+'» إلى الأرشيف؟ تنتقل رحلاته وبطولاته واجتماعاته وكل ما فيه إلى الأرشيف، وتفتحه من هناك للقراءة فقط.'+(m&&m.k?'':' وستُحفظ نسخته بقائمة الطلاب الحالية، لأنها لم تُحفظ وقت انتهائه.'),'نقل إلى الأرشيف')&&await arcRun(id,'نقل «'+t.name+'» إلى الأرشيف'))redraw()}
+async function arcFix(id){const t=arcT(id);if(arcNo()||!t)return;if(await ask('وصلت تعديلات على «'+t.name+'» بعد نقله، غالباً من جوال كان بدون إنترنت. هل تدخلها في نسخته المحفوظة؟ وبقية النسخة تبقى كما هي.','حدّث النسخة')&&await arcRun(id,'تحديث نسخة «'+t.name+'»'))redraw()}
+async function arcBack(id){const t=arcT(id);if(arcNo()||!t)return;if(await ask('إرجاع «'+t.name+'» من الأرشيف؟ يظهر مرة أخرى في صفحات الموقع ويمكن تعديله. وتبقى نسخته محفوظة، وتستطيع نقله إلى الأرشيف بعد ذلك.','إرجاع'))accSave(A=>{const m=(A.arc||{})[id];if(m)A.arc=Object.assign({},A.arc,{[id]:Object.assign({},m,{off:1})})},'إرجاع «'+t.name+'» من الأرشيف')}
+/* نقل الفصل الحالي يجي مع بداية الفصل الجديد: يفتح نموذجها */
+function arcStart(){const go=()=>{const e=$('#ntName'),d=e&&e.closest('details');if(!d)return;d.open=true;d.scrollIntoView({block:'center'});e.focus({preventScroll:true})};if(location.hash==='#settings')go();else{location.hash='settings';setTimeout(go,350)}}
+
+/* ---- فتح الفصل ---- */
+let arcW=null,arcEl=null,arcFd=null,arcFrom=null,arcMem=null,arcUp=1,arcFoc=null,arcX=0;window.WTD_ARCV={feed:()=>arcFd};
+/* to: {v القسم} أو {k النوع، id} لشي بعينه (رحلة أو بطولة أو اجتماع…) */
+function arcGo(tid,to){if(window.WTD_ARC){WTD_ARC.go(tid,to);return}const h='#arc-'+encodeURIComponent(tid);arcW={tid,to:to||null};if(location.hash===h)arcTry();else location.hash=h.slice(1)}
+/* 1: الرابط لفصل من الأرشيف فوق الصفحة اللي كان فيها، أو رجع لها وهي مثل ما تركها. 2: رابط مباشر، وتحته صفحة الأرشيف. 0: رابط عادي.
+   arcFrom: الصفحة اللي جا منها، وarcUp: كم خطوة رجوع بينها وبين هذا الفصل */
+const arcIn=()=>{try{return arcEl.querySelector('iframe').contentWindow.arcDep||0}catch(e){return 0}};
+function arcRoute(was){const m=/^#arc-(.+)$/.exec(location.hash);if(PORTALV||window.WTD_ARC)return 0;if(!m){clearTimeout(arcX);const same=!!arcEl&&arcFrom===location.hash&&!AUTHV;arcHide();return same?1:0}let id='';try{id=decodeURIComponent(m[1])}catch(e){}
+ if(was&&!/#arc-/.test(was))arcFrom=was.replace(/^[^#]*/,'');const st=history.state;if(st&&st.arcUp)arcUp=st.arcUp;else{arcUp=arcEl?arcUp+arcIn()+1:1;try{history.replaceState({arcUp},'')}catch(e){}}
+ if(!arcW||arcW.tid!==id)arcW={tid:id,to:null};arcTry();return arcFrom===null?2:1}
+function arcTry(){const w=arcW;if(!w||PORTALV||AUTHV||!(ready||stale)||!ACC)return;const m=arcOf(w.tid);if(!m&&!ready)return;arcW=null;if(!m){arcHide();location.replace('#arch');return}arcOpen(w.tid,m,w.to)}
+function arcHide(){arcFrom=arcW=null;if(!arcEl)return;const e=arcEl,f=arcFoc;arcEl=arcFd=arcFoc=null;[].forEach.call(document.body.children,x=>x.removeAttribute('inert'));document.documentElement.classList.remove('arcon');e.classList.add('out');setTimeout(()=>e.remove(),matchMedia('(prefers-reduced-motion:reduce)').matches?0:190);if(f&&f.isConnected)f.focus({preventScroll:true});try{tripsWin().WTD_onChange()}catch(x){}}
+/* يطلع من الأرشيف كله بضغطة، مهما مشى بين صفحاته */
+function arcExit(){const n=arcUp+arcIn(),f=arcFrom;if(arcEl)arcEl.classList.add('out');if(f===null){location.replace('#arch');return}history.go(-n);clearTimeout(arcX);arcX=setTimeout(()=>{if(/^#arc-/.test(location.hash))location.replace(f||'#trips')},700)}
+async function arcOpen(tid,m,to){const t=arcT(tid)||m;let o=arcEl;if(!o){arcFoc=document.activeElement;o=arcEl=document.createElement('div');o.id='arcV';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o);[].forEach.call(document.body.children,x=>{if(x!==o)x.setAttribute('inert','')});document.documentElement.classList.add('arcon')}
+ o.setAttribute('aria-label','أرشيف الفصول: '+t.name);o.innerHTML=`<div class="arcb"><div><b>${esc(t.name)}</b><small>من الأرشيف، للقراءة فقط</small></div><button type="button">خروج</button></div><div class="arcm" role="status"><p>جارٍ فتح الفصل…</p><div class="arcl"><i></i></div></div>`;
+ const x=o.querySelector('button'),msg=o.querySelector('.arcm');x.onclick=arcExit;x.focus({preventScroll:true});const mine=arcFd={};
+ try{const [s,[ix,tr],fin]=await Promise.all([arcMem&&arcMem.k===m.k?arcMem.s:arcGet(m),arcSrc(m.c),finGet().catch(()=>null)]);if(arcFd!==mine)return;arcMem={k:m.k,s};
+  const D=JSON.parse(s),A=D['meta/access'],rp=D.rp||{},in0=!!roleIn(A,ME);delete D.rp;
+  /* الأسماء والصلاحيات مثل ما كانت، وصلاحية اللي فاتح الآن من حسابه الحالي. واللي ما كان معنا وقتها يشوف كل شي */
+  ['admins','editors','viewers'].forEach(k=>{A[k]=(A[k]||[]).filter(e=>e!==ME)});A[(in0?ROLE:'viewer')+'s'].push(ME);A.fin=(ACC.fin||[]).slice();if(!A.fin.length)delete A.fin;
+  if(fin&&in0){const q=Object.keys((D['app/trips']||{}).semesters||{}),z={};q.forEach(k=>{if((fin.sems||{})[k])z[k]=fin.sems[k]});D['fin/main']={sems:z,bin:{}}}
+  arcFd={id:tid,name:t.name,ix,tr,data:JSON.stringify(D),now:m.now,me:ME,mem:{'wtd-installed':'1'},rp,to:to&&to.k?to:null,go:arcGo,
+   photo:async p=>{const r=FBS.doc(HP(p));let y=null;try{y=await r.get({source:'cache'})}catch(e){}if(!y||!y.exists)try{y=await r.get()}catch(e){}return y&&y.exists?y.data():null}};
+  const f=document.createElement('iframe');f.title=t.name;f.addEventListener('load',()=>{msg.remove();try{f.contentWindow.focus()}catch(e){}});f.src=ARCD+'index.html#'+(to&&to.v||'trips');o.appendChild(f)}
+ catch(e){if(arcFd!==mine)return;msg.innerHTML='<p></p><button type="button" class="btn">حاول مرة أخرى</button>';msg.querySelector('p').textContent=e&&e.say||(navigator.onLine?'تعذّر فتح الفصل. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.':'لم تُحفظ نسخة هذا الفصل في جهازك حتى الآن. افتحه مرة والإنترنت متصل، ثم يُفتح بعدها بدون إنترنت.');msg.querySelector('button').onclick=()=>arcOpen(tid,m,to);if(e&&!e.say&&!e.code&&navigator.onLine)window.WTD_err(e,'arch','open')}}
+const ARCD=/\/test\//.test(location.pathname)?'../arch/':'arch/';
+const arcSrc=async c=>JSON.parse(await arcGet(c));
+/* نسخ الفصول تنزل لجهاز المشرف لحالها مرة، بعد ما يهدا الموقع، عشان تنفتح بدون نت */
+async function arcPre(){const K='wtd-arc-got',c=navigator.connection;if(!arcOn()||!navigator.onLine||window.WTD_ARC||c&&c.saveData)return;let L=[];try{L=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){}
+ for(const m of Object.values(arcAll()))if(m&&m.k&&!m.off&&!L.includes(m.k))try{await arcGet(m);await arcSrc(m.c);L=L.concat(m.k).slice(-40);localStorage.setItem(K,JSON.stringify(L))}catch(e){return}}
+const ARC={of:arcOf,has:arcHas,at:arcAt,go:arcGo,late:arcLate,move:arcMove,back:arcBack,fix:arcFix,start:arcStart,get all(){return arcAll()},get can(){return ROLE==='admin'&&!readOnly}};
+
 /* ---------- start ---------- */
 /* التخزين اللي يخلي الموقع يفتح بدون نت: يتسجل دايماً، مع الحسابات أو بدونها */
 const SW='serviceWorker' in navigator&&location.protocol==='https:'&&!/\/(test|demo)\//.test(location.pathname)?navigator.serviceWorker:null;
@@ -3684,7 +3894,7 @@ const swSay=t=>{if(SW)SW.ready.then(r=>r.active&&r.active.postMessage({t})).catc
 if(SW){let old=!!SW.controller,nw=false,from=Date.now(),hid=0;const rlK='wtd-vr';
  const used=()=>lastUse>=from,touch=()=>{lastUse=Date.now()};addEventListener('pointerdown',touch,true);addEventListener('keydown',touch,true);
  const docs=()=>{const L=[document];try{L.push(document.getElementById('tripsF').contentDocument)}catch(e){}return L.filter(Boolean)};
- const free=()=>!document.querySelector('.ov')&&!document.body.classList.contains('wtd-modal')&&!docs().some(d=>d.body&&d.body.classList.contains('lvb'))&&!docs().some(d=>[...d.querySelectorAll('input,textarea')].some(x=>/^(text|textarea|email|tel|number|password|search|url)$/.test(x.type)&&x.value!==x.defaultValue));
+ const free=()=>!arcEl&&!document.querySelector('.ov')&&!document.body.classList.contains('wtd-modal')&&!docs().some(d=>d.body&&d.body.classList.contains('lvb'))&&!docs().some(d=>[...d.querySelectorAll('input,textarea')].some(x=>/^(text|textarea|email|tel|number|password|search|url)$/.test(x.type)&&x.value!==x.defaultValue));
  const go=()=>{try{document.getElementById('tripsF').contentWindow.WTD_flush()}catch(e){}setTimeout(()=>location.reload(),500)};
  const bar=()=>{if($('#nver'))return;const t=document.createElement('div');t.id='nver';t.setAttribute('role','status');t.innerHTML='<span>نزلت نسخة جديدة</span><button class="btn s">حدّث الآن</button><button class="xb" aria-label="إغلاق">✕</button>';const [a,b]=t.querySelectorAll('button');a.onclick=()=>{a.disabled=true;go()};b.onclick=()=>{MO.bye(t);t.remove()};document.body.appendChild(t)};
  /* مرة كل ١٠ دقايق بالكثير، عشان ما تدخل الصفحة في دوامة تحديث */
@@ -3770,7 +3980,7 @@ function setHid(L,who,cached){const k=JSON.stringify([L,who||'']);if(!cached)try
  document.body.classList.toggle('fin',!L.includes('money'));['take','mot','matn','league','fam','ahd','arch','students'].forEach(v=>document.body.classList.toggle('hid-'+v,L.includes(v)));
  if(had!==HIDL.includes('take')&&navOf(ui.view)==='take'&&(ready||stale))render()}
 const hidT=setInterval(()=>{if(PORTALV)return clearInterval(hidT);if(AUTHV||!(ready||stale))return;clearInterval(hidT);if(!isFB())return setHid([]);if(document.body.dataset.hid)return;let k=null;try{k=JSON.parse(localStorage.getItem(hidKey()))}catch(e){}if(k)setHid(k[0],k[1],true);else ensureTrips()},300);
-window.WTD_view=()=>PORTALV?'portal':AUTHV?'login':ui.view;window.WTD={setHid,find:{add:f=>FINDERS.push(f),open:openFind},get S(){return S},get ACC(){return ACC},get ME(){return ME},get ROLE(){return ROLE},get readOnly(){return readOnly},
+window.WTD_view=()=>PORTALV?'portal':AUTHV?'login':ui.view;window.WTD={setHid,find:{add:f=>FINDERS.push(f),open:openFind},get arc(){return arcOn()?ARC:null},get S(){return S},get ACC(){return ACC},get ME(){return ME},get ROLE(){return ROLE},get readOnly(){return readOnly},
  get ready(){return ready||stale},get fresh(){return ready},get FBS(){return FBS},isFB:()=>isFB(),HP:p=>HP(p),psoon:()=>portalSoon(),tv:on=>{document.body.classList.toggle('tv',on);tripsFit()},goSess:(n,k)=>goSess(n,k),
  miss:()=>{const k=ui.term;ui.term=S.cfg.cur;try{return missList().map(x=>({n:x.n,k:x.s.key,p:x.s.pname,d:DAYS[x.s.day]+' '+fmt(x.d),today:x.today}))}finally{ui.term=k}},batchName:id=>batchName(id),seen:{txt:e=>seenTxt(e),of:e=>(ui.seen||{})[e],load:()=>seenLoad(),last:e=>visLast(e),open:e=>openVisits(e)},log:(x,k)=>log(x,k),
  parseJSON:t=>JSON.parse(t),get FieldPath(){return firebase.firestore.FieldPath},get DEL(){return firebase.firestore.FieldValue.delete()},AU:a=>firebase.firestore.FieldValue.arrayUnion(...a),forms,jr,typed,bkFirst,tidy,
@@ -3847,7 +4057,7 @@ window.WTD_view=()=>PORTALV?'portal':AUTHV?'login':ui.view;window.WTD={setHid,fi
    if(!this.daysIn(sl).includes(sl.day))this.addDay(w,sl);
    const r=w.rec[sl.key]||(w.rec[sl.key]={});tookBy(w,sl.key);Object.entries(changes).forEach(([sid,v])=>{if(fill){if(r[sid])return;fillAdd(sl.id,sl.key,sid)}if(v)r[sid]=v;else delete r[sid];if(v!=='e')whySet(w,sl.key,sid,'')});
    persist('weeks/'+sl.id,()=>S.all[sl.id]||{});log('تحضير '+sl.pname+' من صفحة '+(kind==='tue'?(planT()?'الدرس الأسبوعي':'برامج الثلاثاء'):'الرحلة'));render();return true},
-  open(date,kind){const sl=this.slot(date,kind);if(!sl)return false;ui.term=sl.tid===S.cfg.cur?null:sl.tid;ui.week=sl.n;ui.wAuto=null;ui.sess=sl.key;
+  open(date,kind){const sl=this.slot(date,kind);if(!sl)return false;if(arcOf(sl.tid)){arcGo(sl.tid,{v:'take'});return true}ui.term=sl.tid===S.cfg.cur?null:sl.tid;ui.week=sl.n;ui.wAuto=null;ui.sess=sl.key;
    if(!readOnly&&!this.daysIn(sl).includes(sl.day)){const W=S.all[sl.id]||(S.all[sl.id]={});['rec','sched','notes','cancel','tas'].forEach(k=>W[k]=W[k]||{});W.term=sl.tid;this.addDay(W,sl);persist('weeks/'+sl.id,()=>S.all[sl.id]||{})}
    location.hash='take';return true}
  }};

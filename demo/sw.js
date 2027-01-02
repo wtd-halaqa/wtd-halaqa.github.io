@@ -6,7 +6,7 @@ self.addEventListener("activate",function(e){e.waitUntil(c.keys().then(function(
  - C: صفحات هذي النسخة. ما تنفعّل إلا إذا نزلت كاملة، والنسخة اللي قبلها تبقى للصفحات المفتوحة عليها.
  - L: مكتبات الحسابات والخطوط: ثابتة، تنحفظ مرة وحدة وتبقى بين التحديثات.
  - ولي الأمر تنحفظ له صفحته بس. والرحلات والمكتبات وأدوات التقارير تنحفظ لجهاز المشرف (رسالة full من الصفحة). */
-var C="athar-tahdeer-v82";
+var C="athar-tahdeer-v83";
 var L="athar-tahdeer-libs";
 var LITE=["./manifest.json","./logo.png"];
 /* badge: أيقونة التنبيه الصغيرة، بيضا وشفافة لأن الأندرويد يلوّنها بنفسه */

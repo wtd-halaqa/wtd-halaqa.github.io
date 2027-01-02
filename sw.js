@@ -1,11 +1,9 @@
 /* موقع وتد: يفتح من الجهاز على طول، مع نت ضعيف أو بدون نت، والنسخة الجديدة تنزل في الخلفية
  - C: صفحات هذي النسخة. ما تنفعّل إلا إذا نزلت كاملة، والنسخة اللي قبلها تبقى للصفحات المفتوحة عليها.
  - L: مكتبات الحسابات والخطوط: ثابتة، تنحفظ مرة وحدة وتبقى بين التحديثات.
- - A: كود المواقع القديمة اللي ينفتح بها «أرشيف الفصول» (arch/v*.txt): يبقى بين التحديثات، وما ينزل إلا لجهاز المشرف.
  - ولي الأمر تنحفظ له صفحته بس. والرحلات والمكتبات وأدوات التقارير تنحفظ لجهاز المشرف (رسالة full من الصفحة). */
-var C="watad-tahdeer-v81";
+var C="watad-tahdeer-v83";
 var L="watad-tahdeer-libs";
-var A="watad-arch";
 var LITE=["./manifest.json","./logo.png"];
 /* badge: أيقونة التنبيه الصغيرة، بيضا وشفافة لأن الأندرويد يلوّنها بنفسه */
 var REST=["./badge.png","./icon-192.png","./icon-512.png","./arch/index.html","./arch/trips.html","./arch/box.js","./arch/logo.png"];
@@ -45,7 +43,7 @@ var fullP=null;
 function full(){return fullP||(fullP=caches.open(C).then(function(c){return c.match(abs(HOME)).then(function(m){return m?m.text():null;}).then(function(t){if(!t)return pack(true).then(save);
   return each(REST.concat(tripsOf(t)),function(u){return c.match(abs(u)).then(function(m){return m?null:grab(u).then(function(r){return c.put(abs(u),r);});});});});}).then(libs).then(tools).then(function(){fullP=null;},function(){fullP=null;}));}
 /* جهاز ولي أمر حفظت عنده النسخ القديمة صفحة الرحلات: تنشال، والنسخ الجاية ما تنزّلها له */
-function lite(){caches.delete(A);return vers().then(function(ks){return each(ks,function(k){return caches.open(k).then(function(c){return c.keys().then(function(rs){return each(rs.filter(function(r){return /\/trips\.html/.test(r.url);}),function(r){return c.delete(r);});});});});});}
+function lite(){return vers().then(function(ks){return each(ks,function(k){return caches.open(k).then(function(c){return c.keys().then(function(rs){return each(rs.filter(function(r){return /\/trips\.html/.test(r.url);}),function(r){return c.delete(r);});});});});});}
 self.addEventListener("message",function(e){var d=e.data||{};if(d.t==="full")e.waitUntil(full());if(d.t==="lite")e.waitUntil(lite());if(d.t==="check")e.waitUntil(check());if(d.t==="ver"&&e.source)e.source.postMessage({t:"ver",v:num(C)});});
 /* بعد كل فتحة: هل الصفحات على الموقع غير المحفوظة؟ تصلّح نشر انقطع بنصه، أو نشر ما تغيّر معه رقم النسخة. وإذا ما تغيّر شي الرد كم حرف بس */
 var chkT=0;
@@ -72,11 +70,8 @@ self.addEventListener("fetch",function(e){var r=e.request;if(r.method!=="GET")re
   e.respondWith(caches.open(C).then(function(c){return c.match(abs(HOME));}).then(function(m){return m||net(r,abs(HOME),6000);}));
   if(r.mode==="navigate")e.waitUntil(wait(5000).then(check));return;}
  if(p===abs("./trips.html")||LITE.concat(REST).some(function(x){return p===abs(x);})){var x=p+u.search;
-  /* صفحة مفتوحة من نسخة قبل 74: كانت تحفظ الرحلات بدون رقم */
-  e.respondWith(find(x).then(function(m){return m||(+u.searchParams.get("v")<1798400074?find(p):null);}).then(function(m){return m||net(r,x,6000);}));return;}
- /* كود فصل من الأرشيف: من الجهاز على طول. وبعد ما ينفتح نتأكد في الخلفية إنه ما انصلح فيه شي */
- if(p.indexOf(abs("./arch/v"))===0){var ac=caches.open(A),pull=function(){return grab(p).then(function(r){return ac.then(function(c){return c.put(p,r.clone());}).then(function(){return r;},function(){return r;});});},
-  hit=ac.then(function(c){return c.match(p);});e.respondWith(hit.then(function(m){return m||pull();}));e.waitUntil(hit.then(function(m){return m&&wait(5000).then(pull);}).catch(function(){}));return;}
+  /* محفوظة بدون رقم: صفحة مفتوحة من نسخة قبل 74، وبوابة الأرشيف (arch/trips.html) */
+  e.respondWith(find(x).then(function(m){return m||(+u.searchParams.get("v")<1798400074||p===abs("./arch/trips.html")?find(p):null);}).then(function(m){return m||net(r,x,6000);}));return;}
  /* أي شي ثاني (نسخة التجربة): من النت، والمحفوظ إذا تأخر */
  e.respondWith(net(r,p+u.search,3500));});
 /* إشعار التحضير: يوصل بدون أي بيانات، والنص ثابت */

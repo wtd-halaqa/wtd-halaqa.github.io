@@ -6738,7 +6738,8 @@ function pmSave(s, S){
   });
   // اللي بقى على موعده لأن فيه كلام طلع من الجدول، فما ينقله بعدها
   R.filter(r => r.kp).forEach(r => delete r.ex.pm); D.forEach(m => delete s.meets[m.id]);
-  s.mtc = {a:S.a, b:S.b, ta:S.ta, tb:S.tb, ev:S.ev, pl:S.pl, x:S.a === '' ? {} : S.x, z:(R[R.length - 1] || {}).w || ''};
+  // علامات الأسابيع اللي طلعت في الجدول بس: أسبوع فات يومه ما يرجع من علامة قديمة
+  s.mtc = {a:S.a, b:S.b, ta:S.ta, tb:S.tb, ev:S.ev, pl:S.pl, x:Object.fromEntries(R.filter(r => r.w in S.x).map(r => [r.w, S.x[r.w]])), z:(R[R.length - 1] || {}).w || ''};
 }
 // أسبوع طلع منه اجتماعه المجدول (انحذف، أو انتقل إلى d في أسبوع ثاني): يبقى بدون اجتماع لو انفتح الجدول مرة ثانية
 function pmOff(m, s, d){ const w = calSun(m.date); if (m.pm && s.mtc && !(d && calSun(d) === w)) s.mtc = Object.assign({}, s.mtc, {x:Object.assign({}, s.mtc.x, {[w]:false})}); }

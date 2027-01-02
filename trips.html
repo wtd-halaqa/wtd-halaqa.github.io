@@ -8652,7 +8652,7 @@ function uMark(){ uDb = db; uBase = uFlat(); }
    ينكتب في سجل التعديلات بكلمتين (وين، ولمن)، ويتجمع لين يوقف المشرف ٢٠ ثانية أو يطلع من الموقع.
    المالية بدون أي تفصيل، لأن السجل مشترك */
 const ACT_T = {att:'كشف الحضور', absent:'كشف الحضور', mk:'نقاط التحفيزي', mi:'نقاط التحفيزي', excel:'المتميزون', pr:'الأذان والصلاة', prayT:'الأذان والصلاة', prayD:'الأذان والصلاة', med:'الصور', album:'الصور', crev:'مراجعة اللجان', cars:'السيارات', sched:'الجدول', lesson:'الدرس', lrate:'تقييم الدرس', comp:'المسابقة', supplies:'الأغراض', rating:'التقييم', notes:'الملاحظات', soc:'جدول الكرماء', amir:'الأمير', annSent:'إعلان الأهالي', place:'المكان', restId:'المكان', loc:'المكان', bk:'الحجز', date:'الموعد', meetAt:'مكان التجمع', meetTxt:'مكان التجمع', meet:'مكان التجمع'},
-  ACT_M = {ax:'المحاور', pos:'الإيجابيات', neg:'السلبيات', st:'مراجعة الطلاب', who:'الحضور', sum:'الملخص', date:'الموعد', place:'المكان', lead:'المسؤول'},
+  ACT_M = {ax:'المحاور', pos:'الإيجابيات', neg:'السلبيات', rec:'التوصيات', st:'مراجعة الطلاب', cr:'سير اللجان', sx:'خانات الاجتماع', who:'الحضور', th:'قراءة التعاهد', t0:'وقت الاجتماع', ms:'وقت الاجتماع', sum:'الملخص', date:'الموعد', time:'الموعد', pm:'الموعد', tp:'النموذج', fx:'النموذج', place:'المكان', lead:'المسؤول', lm:'المسؤول'},
   ACT_P = {weeks:'الأسابيع', lessons:'الدروس', les:'الدروس', tasks:'اللجان والمهام', calendar:'التقويم', goals:'الأهداف', rules:'الضوابط'},
   ACT_A = {lessons:'الدروس السابقة', ideas:'أفكار المسابقات', rests:'الاستراحات', zones:'الأحياء', bank:'بنك الأسئلة', tcat:'أنواع الرحلات', sup:'قائمة الأغراض'},
   ACT_S = {acts:['المتفق عليه', 't'], gifts:['الجوائز', 't'], evs:['مواعيد الجدول', 't'], contests:['مسابقات التحفيزي', 'name']};
@@ -8660,7 +8660,10 @@ let ACTS = new Map(), actT = null, act0 = 0;
 // وش اللي تغيّر: قائمة [العنوان، الاسم]
 function actOf(b, a){
   const out = [], J = v => { try { return v === undefined ? undefined : JSON.parse(v); } catch(e) { return undefined; } }, val = k => J(a[k]) || J(b[k]), q = n => String(n || '').trim().replace(/\s+/g, ' ').slice(0, 50),
-    Q = n => n ? ` «${q(n)}»` : '', made = {}, one = (p, n) => p.slice(0, n).join(SEP);
+    Q = n => n ? ` «${q(n)}»` : '', made = {}, one = (p, n) => p.slice(0, n).join(SEP), bare = o => { o = Object.assign({}, o); ['rate', 'rm', 'rates', 'x'].forEach(k => delete o[k]); return o; };
+  // أكثر من اجتماعين دفعة وحدة: جدولة (أو محاور أساسية انضافت لها كلها)، فيكفيها سطر واحد
+  const mK = Object.keys(a).map(k => k.split(SEP)).filter(p => p[2] === 'meets'), mN = new Set(mK.map(p => p[3])).size, mAll = mN < 3 ? '' : mK.every(p => p[4] === 'ax') ? 'المحاور الأساسية للاجتماعات' : 'جدولة الاجتماعات';
+  const noRate = v => stable([].concat(J(v) || []).map(w => w && w.tue ? Object.assign({}, w, {tue:bare(w.tue)}) : w));
   // شي أُضيف أو انحذف كامل: يكفي سطره، بدون خاناته
   Object.keys(a).forEach(k => { if (k.endsWith(SEP + 'id') && (a[k] === undefined) !== (b[k] === undefined)) made[k.slice(0, -3)] = a[k] === undefined ? 'حذف' : 'إضافة'; });
   Object.keys(a).forEach(k => {
@@ -8683,8 +8686,13 @@ function actOf(b, a){
     if (f === 'money') return out.push(['تعديل في المالية', '']);
     if (f === 'own') return out.push(['لمن تظهر كل خانة', '']);
     if (f === 'families' || f === 'famOk') return out.push(['الأسر', '']);
-    if (f === 'plan') return out.push(['خطة الفصل', ACT_P[x] || 'البيانات']);
+    if (f === 'plan') return out.push(x === 'weeks' && noRate(a[k]) === noRate(b[k]) ? ['تقييم الدرس', ''] : ['خطة الفصل', ACT_P[x] || 'البيانات']);
+    if (f === 'meetAx') return out.push(['المحاور الأساسية للاجتماعات', '']);
+    if (f === 'mtc') return mN && !mAll && stable(bare(J(a[k]))) === stable(bare(J(b[k]))) ? 0 : out.push(['جدولة الاجتماعات', '']);
     const it = one(p, 4), m4 = made[it] || (p.length === 4 && f === 'contests' && (a[k] === undefined ? 'حذف' : b[k] === undefined ? 'إضافة' : ''));
+    if (f === 'meets' && mAll) return out.push([mAll, '']);
+    // المسؤول يثبت من نفسه مع أول كتابة (ld)، والخانة الفاضية اللي بقت فاضية: مو تعديل من أحد
+    if (f === 'meets' && !m4 && (y === 'ld' || (y === 'lead' && a[it + SEP + 'ld'] && !(it + SEP + 'lm' in a)) || (!J(a[k]) && !J(b[k])))) return;
     if (f === 'meets') { const d = (((db.semesters.find(s => s.id === id) || {}).meets || {})[x] || {}).date || val(it + SEP + 'date'), n = d ? meetName({date:d}) : 'اجتماع'; return out.push(m4 ? [`${m4} ${n}`, ''] : [n, ACT_M[y] || 'البيانات']); }
     const S = ACT_S[f]; if (!S) return out.push(['بيانات الفصل', '']);
     const o = ((db.semesters.find(s => s.id === id) || {})[f] || {})[x] || {}, v = p.length === 4 ? val(k) || {} : {[S[1]]:val(it + SEP + S[1])};

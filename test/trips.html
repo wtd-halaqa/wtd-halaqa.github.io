@@ -6462,7 +6462,8 @@ const secLast = (m, s, k) => semPrev(m, s).filter(x => x.tp && secOf(x, s).some(
 const secAt = (m, k) => box(m, 'sx')[k] || (m.sx[k] = {id:k});
 function secNote(id, k, v){ const m = mt(id); if (m) { secAt(m, k).n = v; if (v.trim()) mtLk(m); persist(); } }
 function secMv(id, k){ const m = mt(id); if (!m || RO()) return; const x = secAt(m, k); if (x.mv) delete x.mv; else x.mv = 1; save(); }
-function secOn(id, k){ const r = findIn('meets', id); if (!r || RO()) return; const x = secAt(r.x, k); delete x.off; if (!secOf(r.x, r.s).some(y => y.S.k === k && y.on)) x.on = 1; save(); }
+// الأزرار تحت كل الخانات، والخانة تنضاف فوقها: نروح لأولها، وإلا لقى المشرف نفسه في نص خانة طويلة
+function secOn(id, k){ const r = findIn('meets', id); if (!r || RO()) return; const x = secAt(r.x, k); delete x.off; if (!secOf(r.x, r.s).some(y => y.S.k === k && y.on)) x.on = 1; save(); spot('#sx-' + k); }
 async function secOff(id, k){
   const r = findIn('meets', id), y = r && !RO() && secOf(r.x, r.s).find(y => y.S.k === k); if (!y) return;
   if (y.h && !(await askYes(`إزالة «${y.S.t}» من هذا الاجتماع؟ ما كُتب فيها يبقى محفوظاً، ويرجع إذا أضفتها مرة ثانية.`))) return;

@@ -2881,7 +2881,7 @@ const compEdit = (t, mid = '') => `<div class="cmp-e"><textarea class="gr" rows=
    soc = {L:[{id, k:الصنف كما يظهر في الرسالة, n:من تكفّل به}], at:تاريخ الإرسال, end:تاريخ الاكتمال, no:1 إذا كان البرنامج بدون جدول}، ومكانه في الرحلة نفسها أو في درس الأسبوع نفسه.
    الأماكن الأساسية أرقامها ثابتة والاسم الفاضي ما ينكتب، عشان مشرفين يبدؤون الجدول بنفس الوقت ما يتكرر الصنف ولا يروح اسم */
 const SOCX = 'أُخرى', SOCK = [['🍶قهوة', 2], ['☕️شاهي', 2], ['🍫حلا', 2], ['🥪فطائر', 2], [SOCX, 1]], SOCM = ['☕️نعناع', '🧋كرك', '🍫شوكولاتة ساخنة', '🌽ذرة', '🍿فشار', '🥙بليلة', '🍪كوكيز', '🥧حنيني'];
-const socOf = o => o.soc && typeof o.soc === 'object' ? o.soc : {};
+const socOf = o => o.soc && typeof o.soc === 'object' && !Array.isArray(o.soc) ? o.soc : {};
 function socProgs(){
   const today = todayIso();
   return db.trips.filter(t => t.date >= today).map(t => socProg('trip', t))
@@ -2932,11 +2932,11 @@ function socBody(p){
     ${ed && !S.at ? `<button class="btn btn-sm" style="margin-top:16px" onclick="socMark(${a},'no',1)">هذا البرنامج بدون جدول</button>` : ''}
     ${S.end ? foot('اكتملت القائمة', mk('end', 0, 'أعد فتحها')) : S.at ? foot(socTxt(p), mk('at', 0, 'لم يُرسل') + mk('end', 1, 'اكتملت القائمة', 'btn-main')) : foot('بعد أن ترسله اضغط «أرسلته»', mk('at', 1, 'أرسلته', 'btn-main'))}`;
 }
-const socTxt = p => { const n = socLeft(p); return `أُرسل ${hTxt(socOf(p.o).at)}${n ? `، وباقي ${nw(n, 'slot', 1)}` : ''}`; };
+const socTxt = p => { const n = socLeft(p); const at = socOf(p.o).at; return `أُرسل${/^\d{4}-\d\d-\d\d$/.test(at) ? ' ' + hTxt(at) : ''}${n ? `، وباقي ${nw(n, 'slot', 1)}` : ''}`; };
 function socDraw(p, id){ const w = $('#socW'); if (!w) return; w.innerHTML = socBody(p); growAll(); const e = id && $('#so-' + id); if (e) e.focus(); }
-function socEdit(k, ref, f){ const p = socGet(k, ref); if (!canSoc(p)) return null; const S = box(p.o, 'soc'); if (!Array.isArray(S.L)) S.L = socBase(); f(S); persist(); return p; }
+function socEdit(k, ref, f){ const p = socGet(k, ref); if (!canSoc(p)) return null; const S = box(p.o, 'soc'); S.L = socL(p); f(S); persist(); return p; }
 function socName(k, ref, e){
-  const id = e.id.slice(3), p = socEdit(k, ref, S => { const x = S.L.find(x => x.id === id); if (x) { if (e.value.trim()) x.n = e.value.trim(); else delete x.n; } }), m = $('#socP'); if (!p || !m) return;
+  const id = e.id.slice(3), p = socEdit(k, ref, S => { const x = S.L.find(x => String(x.id) === id); if (x) { if (e.value.trim()) x.n = e.value.trim(); else delete x.n; } }), m = $('#socP'); if (!p || !m) return;
   m.value = socMsg(p); grow(m); const F = $('#socF'), v = socFull(p); if (F.hidden === v) MO.toggle(F, v); if (v) grow($('#socE')); if (socOf(p.o).at && !socOf(p.o).end) $('#socT').textContent = socTxt(p);
   e.nextElementSibling.setAttribute('aria-label', (e.value.trim() ? 'امسح الاسم' : 'احذف هذا المكان') + ': ' + e.previousElementSibling.textContent);
 }
@@ -2944,7 +2944,7 @@ function socNext(e){ const A = [...document.querySelectorAll('#socR input')], i 
 // × يمسح الاسم أول، ولو المكان فاضي يحذفه
 function socDel(k, ref, b){
   const e = b.previousElementSibling; if (e.value.trim()) { e.value = ''; socName(k, ref, e); e.focus(); return; }
-  const id = e.id.slice(3), p = socEdit(k, ref, S => { S.L = S.L.filter(x => x.id !== id); }); if (p) socDraw(p);
+  const id = e.id.slice(3), p = socEdit(k, ref, S => { S.L = S.L.filter(x => String(x.id) !== id); }); if (p) socDraw(p);
 }
 function socAdd(k, ref, kind){
   const v = (kind || ($('#socK') || {}).value || '').trim(); if (!v) { $('#socK').focus(); say('اكتب الصنف أولاً'); return; }

@@ -3984,7 +3984,7 @@ function exEval(s){
 const exIds = t => (exOpen(t) && exEval(tripSem(t))) || t.exl || (t.date < todayIso() && t.excel) || [];
 function exKeep(){
   let ch = false; exM = null;
-  db.trips.forEach(t => { if ((t.wt !== 'ex' && !t.annNames) || !exOpen(t)) return; const L = exEval(tripSem(t)); if (L && JSON.stringify(L.slice().sort()) !== JSON.stringify(t.exl)) { t.exl = L.slice().sort(); ch = true; } });
+  db.trips.forEach(t => { if (t.wt !== 'ex' || !exOpen(t)) return; const L = exEval(tripSem(t)); if (L && JSON.stringify(L.slice().sort()) !== JSON.stringify(t.exl)) { t.exl = L.slice().sort(); ch = true; } });
   if (ch) autoPersist();
 }
 // المدعوين للرحلة، و null = كل الطلاب
@@ -4210,8 +4210,8 @@ function annMessage(t){
   if (sc.ret) L.push(`- ${out ? 'الخروج من ' + out : 'نهاية البرامج'}: ${annT(sc.ret)} 🌃`);
   const bring = (t.bring || '').split('\n').map(x => x.trim()).filter(Boolean);
   if (bring.length) L.push('', 'لا تنسَ إحضار🎒:', ...bring.map(x => '- ' + x));
-  const ex = t.annNames ? exIds(t).map(stu).filter(Boolean) : [];
-  if (t.annNames && ex.length) L.push('', 'الطلاب المتميزون🌟:', ...ex.map(x => '- ' + x.name));
+  const ex = t.wt === 'ex' && t.annNames ? exIds(t).map(stu).filter(Boolean) : [];
+  if (ex.length) L.push('', 'الطلاب المتميزون🌟:', ...ex.map(x => '- ' + x.name));
   L.push('', 'نتمنى منكم تأكيد الحضور أو الاعتذار على الخاص💐');
   return L.map(x => /https?:\/\//.test(x) ? x : arD(x)).join('\n');
 }
@@ -4223,7 +4223,7 @@ function annPanels(t){
       <label class="field">وقت التجمع كتابةً (اختياري)<input value="${esc(t.meetTxt || '')}" placeholder="مثال: بعد صلاة الفجر" onchange="setTF('meetTxt',this.value.trim())"></label>
       <label class="field">ما يُحضره الطالب (كل شيء في سطر)<textarea rows="3" onchange="setTF('bring',this.value)">${esc(t.bring || '')}</textarea></label>
       <label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" ${annProg(t) ? 'checked' : ''} onchange="setTF('annProg',this.checked)">اذكر برامج اللقاء (من جدول الرحلة)</label>
-      <label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" ${t.annNames ? 'checked' : ''} onchange="setTF('annNames',this.checked)">اذكر أسماء المتميزين (من أنجز الشروط)</label>
+      ${t.wt === 'ex' ? `<label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" ${t.annNames ? 'checked' : ''} onchange="setTF('annNames',this.checked)">اذكر أسماء المتميزين (من أنجز الشروط)</label>` : ''}
       <textarea class="msgbox" id="annMsg" aria-label="نص الرسالة" readonly>${esc(annMessage(t))}</textarea>
       <div class="row" style="margin-top:10px"><button class="btn btn-main" id="annCopy" onclick="copyBox('annMsg','annCopy')">نسخ الرسالة</button><button class="btn" onclick="waSend('annMsg')">فتح واتساب</button></div>
     </div>

@@ -6693,7 +6693,7 @@ function savePlanMeets(){
    يوم لأسبوع أ ويوم لأسبوع ب (نفسه أو غيره)، إلى نهاية الفصل. المجدول عليه pm: لو تغير اليوم ينتقل هو نفسه بكل ما فيه، وما ينضاف غيره.
    واللي انعقد، أو انضاف باليد، أو تغير موعده باليد يبقى على موعده هو واللي معه في أسبوعه، والجدول يكمل بعده.
    والنموذج يتبدل مع كل اجتماع، فالأسبوع الملغى ما ياكل دور نموذجه. وفتح الجدول وحفظه بدون تغيير ما يغير شي.
-   S = {a,b:اليوم 0 إلى 6, ta,tb:الوقت, ev:كل كم أسبوع, f:أول نموذج لو اختاروه, pl:المكان, x:{أسبوع: محدد أو لا}}، وتنحفظ في الفصل (mtc) للمرة الجاية.
+   S = {a,b:اليوم 0 إلى 6, ta,tb:الوقت, ev:كل كم أسبوع, f:أول نموذج لو اختاروه, pl:المكان, x:{أسبوع: محدد أو لا}}، وتنحفظ في الفصل (mtc) للمرة الجاية، ومعها z آخر أسبوع في الجدول.
    وكل سطر في الخطة: fix مسجل ويبقى مكانه، أو on مجدول (ex اجتماعه لو كان موجود)، أو kp ما عاد له يوم وفيه كلام فيبقى */
 // كلام عزام في خطة الفصل: «أهم شي مافيه شي بالعشر الأواخر». وتُقترح بدون اجتماع ولو انحذفت إجازة العيد من التقويم
 const pmTen = d => { const h = hp(d); return h.m === 9 && h.d > 20 ? {title:'العشر الأواخر من رمضان'} : null; };
@@ -6704,8 +6704,8 @@ const pmOwn = (m, s) => !!m.pm && !mtHeld(m) && calSun(m.date) >= calSun(todayIs
 function pmPlan(s, S){
   const r = semSpan(s), today = todayIso(), e = semEnd(s) || addDays(calSun(today), 18 * 7 - 1), from = [today, (r && r.own && r.own[0]) || ''].sort().pop(), w0 = calSun(from), L = semMeets(s), H = calHols(), C = s.mtc || {}, out = [];
   if (S.a === '') return out;
-  // نفس الأيام والتكرار اللي انحفظت: كل أسبوع يبقى على حاله، والفاضي فاضي، والجديد بس اللي بعد آخر مجدول (زادت مدة الفصل)
-  const same = !!C.a && S.a === String(C.a) && S.b === String(C.b || '') && S.ev === (+C.ev || 1), z = same ? L.filter(m => m.pm).map(m => calSun(m.date)).pop() || '' : '';
+  // نفس الأيام والتكرار اللي انحفظت: كل أسبوع يبقى على حاله، والفاضي فاضي، والجديد بس اللي بعد آخر أسبوع كان في الجدول وقت حفظه (زادت مدة الفصل)
+  const same = !!C.a && S.a === String(C.a) && S.b === String(C.b || '') && S.ev === (+C.ev || 1), z = same ? C.z || L.filter(m => m.pm).map(m => calSun(m.date)).pop() || '' : '';
   // النموذج يكمل من آخر اجتماع انعقد، والتكرار يكمل من آخر موعد ولو ما انعقد
   const B = L.filter(m => calSun(m.date) < w0), g = B[B.length - 1], p = B.filter(m => !mtSkip(m, s)).pop(); let pt = p && p.tp, tp = pt ? tpNext(pt) : 'a', f = S.f, st = 0, gap = g ? Math.round((toD(w0) - toD(calSun(g.date))) / 6048e5) - 1 : 9;
   for (let w = w0; w <= e; w = addDays(w, 7)) {
@@ -6738,7 +6738,7 @@ function pmSave(s, S){
   });
   // اللي بقى على موعده لأن فيه كلام طلع من الجدول، فما ينقله بعدها
   R.filter(r => r.kp).forEach(r => delete r.ex.pm); D.forEach(m => delete s.meets[m.id]);
-  s.mtc = {a:S.a, b:S.b, ta:S.ta, tb:S.tb, ev:S.ev, pl:S.pl, x:S.a === '' ? {} : S.x};
+  s.mtc = {a:S.a, b:S.b, ta:S.ta, tb:S.tb, ev:S.ev, pl:S.pl, x:S.a === '' ? {} : S.x, z:(R[R.length - 1] || {}).w || ''};
 }
 // أسبوع طلع منه اجتماعه المجدول (انحذف، أو انتقل إلى d في أسبوع ثاني): يبقى بدون اجتماع لو انفتح الجدول مرة ثانية
 function pmOff(m, s, d){ const w = calSun(m.date); if (m.pm && s.mtc && !(d && calSun(d) === w)) s.mtc = Object.assign({}, s.mtc, {x:Object.assign({}, s.mtc.x, {[w]:false})}); }
